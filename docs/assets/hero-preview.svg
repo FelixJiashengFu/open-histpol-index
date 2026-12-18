@@ -1,13 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 696" role="img" lang="en" aria-labelledby="title desc" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Segoe UI', sans-serif" fill="currentColor">
 <title id="title">History &amp; politics fields and their overlap</title>
-<desc id="desc">Of 46,454 entries across 14 fields, 15,195 (32.7%) belong to more than one field.</desc>
+<desc id="desc">Of 46,485 entries across 14 fields, 15,104 (32.5%) belong to more than one field.</desc>
 <style>.paper{color:#fcfcfa}.ink{color:#182731}.muted{color:#536472}.axis{color:#70818c}.rule{color:#bcc7cb}.grid{color:#dee4e5}.bar{color:#405f73}.accent{color:#006d6b}.heat1{color:#e1edeb}.heat2{color:#bad9d4}.heat3{color:#80b9b1}.heat4{color:#3d9188}.heat5{color:#005c5b}@media (prefers-color-scheme:dark){.paper{color:#10151b}.ink{color:#eef2f4}.muted{color:#a7b5c1}.axis{color:#8899a8}.rule{color:#394651}.grid{color:#28333e}.bar{color:#91afc3}.accent{color:#6ed2bf}.heat1{color:#20333c}.heat2{color:#2c5057}.heat3{color:#3b797a}.heat4{color:#57a69d}.heat5{color:#90e1cd}}text{font-variant-numeric:tabular-nums}</style>
 <rect class="paper" x="0" y="0" width="1100.00" height="696"></rect>
 <text class="accent" x="32" y="53" font-size="24" text-anchor="start" font-family="Georgia, 'Times New Roman', 'Songti SC', 'Noto Serif CJK SC', SimSun, serif" font-weight="600">Fig. 1</text>
 <path class="rule" d="M116 28L116 57" fill="none" stroke="currentColor" stroke-width="1.4"/>
 <text class="ink" x="139" y="55" font-size="34" text-anchor="start" font-family="Georgia, 'Times New Roman', 'Songti SC', 'Noto Serif CJK SC', SimSun, serif" font-weight="600">History &amp; politics fields and their overlap</text>
 <text class="muted" x="1068" y="51" font-size="16" text-anchor="end" font-family="'JetBrains Mono', 'SF Mono', Menlo, Consolas, monospace">2026-12-18</text>
-<text class="muted" x="32" y="94" font-size="18" text-anchor="start">Of 46,454 entries across 14 fields, 15,195 (32.7%) belong to more than one field.</text>
+<text class="muted" x="32" y="94" font-size="18" text-anchor="start">Of 46,485 entries across 14 fields, 15,104 (32.5%) belong to more than one field.</text>
 <path class="axis" d="M32 119L1068 119" fill="none" stroke="currentColor" stroke-width="1.3"/>
 <text class="accent" x="32" y="157" font-size="18" text-anchor="start" font-family="'JetBrains Mono', 'SF Mono', Menlo, Consolas, monospace" font-weight="600">A</text>
 <text class="ink" x="61" y="157" font-size="20" text-anchor="start" font-weight="600">Entries by field</text>
@@ -24,118 +24,118 @@
 <text class="muted" x="481" y="191" font-size="14" text-anchor="middle">20,000</text>
 <text class="muted" x="32" y="228" font-size="14" text-anchor="start" font-family="'JetBrains Mono', 'SF Mono', Menlo, Consolas, monospace">01</text>
 <text class="ink" x="66" y="229" font-size="16.5" text-anchor="start">Infrastructure &amp; lists</text>
-<rect class="bar" x="299" y="217" width="133.31" height="12"><title>Research Infrastructure, Teaching &amp; General</title></rect>
-<text class="ink" x="555" y="229" font-size="17" text-anchor="end" font-weight="600">14,650</text>
-<text class="muted" x="644" y="229" font-size="16" text-anchor="end">31.5%</text>
+<rect class="bar" x="299" y="217" width="132.91" height="12"><title>Research Infrastructure, Teaching &amp; General</title></rect>
+<text class="ink" x="555" y="229" font-size="17" text-anchor="end" font-weight="600">14,606</text>
+<text class="muted" x="644" y="229" font-size="16" text-anchor="end">31.4%</text>
 <text class="muted" x="690" y="191" font-size="14" text-anchor="middle" font-family="'JetBrains Mono', 'SF Mono', Menlo, Consolas, monospace">01</text>
 <path class="axis" d="M682 215L698 231" fill="none" stroke="currentColor" stroke-width="1.4"/>
-<rect class="heat5" x="705" y="210" width="26.00" height="26"><title>Infrastructure &amp; lists × Methods &amp; CSS · 6,104</title></rect>
-<rect class="heat5" x="733" y="210" width="26.00" height="26"><title>Infrastructure &amp; lists × Archives &amp; heritage · 1,041</title></rect>
-<rect class="heat5" x="761" y="210" width="26.00" height="26"><title>Infrastructure &amp; lists × Policy, law &amp; government · 709</title></rect>
-<rect class="heat5" x="789" y="210" width="26.00" height="26"><title>Infrastructure &amp; lists × Texts &amp; editions · 1,276</title></rect>
-<rect class="heat5" x="817" y="210" width="26.00" height="26"><title>Infrastructure &amp; lists × Political text · 634</title></rect>
-<rect class="heat5" x="845" y="210" width="26.00" height="26"><title>Infrastructure &amp; lists × Elections &amp; voting · 1,057</title></rect>
-<rect class="heat5" x="873" y="210" width="26.00" height="26"><title>Infrastructure &amp; lists × Legislatures &amp; parties · 979</title></rect>
-<rect class="heat5" x="901" y="210" width="26.00" height="26"><title>Infrastructure &amp; lists × Quantitative history · 1,042</title></rect>
+<rect class="heat5" x="705" y="210" width="26.00" height="26"><title>Infrastructure &amp; lists × Methods &amp; CSS · 6,085</title></rect>
+<rect class="heat5" x="733" y="210" width="26.00" height="26"><title>Infrastructure &amp; lists × Archives &amp; heritage · 1,023</title></rect>
+<rect class="heat5" x="761" y="210" width="26.00" height="26"><title>Infrastructure &amp; lists × Policy, law &amp; government · 705</title></rect>
+<rect class="heat5" x="789" y="210" width="26.00" height="26"><title>Infrastructure &amp; lists × Texts &amp; editions · 1,269</title></rect>
+<rect class="heat5" x="817" y="210" width="26.00" height="26"><title>Infrastructure &amp; lists × Political text · 625</title></rect>
+<rect class="heat5" x="845" y="210" width="26.00" height="26"><title>Infrastructure &amp; lists × Elections &amp; voting · 1,050</title></rect>
+<rect class="heat5" x="873" y="210" width="26.00" height="26"><title>Infrastructure &amp; lists × Legislatures &amp; parties · 965</title></rect>
+<rect class="heat5" x="901" y="210" width="26.00" height="26"><title>Infrastructure &amp; lists × Quantitative history · 1,038</title></rect>
 <rect class="heat5" x="929" y="210" width="26.00" height="26"><title>Infrastructure &amp; lists × Spatial history · 964</title></rect>
-<rect class="heat4" x="957" y="210" width="26.00" height="26"><title>Infrastructure &amp; lists × Conflict &amp; IR · 456</title></rect>
-<rect class="heat4" x="985" y="210" width="26.00" height="26"><title>Infrastructure &amp; lists × Public opinion · 467</title></rect>
-<rect class="heat5" x="1013" y="210" width="26.00" height="26"><title>Infrastructure &amp; lists × Comparative governance · 641</title></rect>
-<rect class="heat3" x="1041" y="210" width="26.00" height="26"><title>Infrastructure &amp; lists × Networks &amp; prosopography · 219</title></rect>
+<rect class="heat4" x="957" y="210" width="26.00" height="26"><title>Infrastructure &amp; lists × Conflict &amp; IR · 454</title></rect>
+<rect class="heat4" x="985" y="210" width="26.00" height="26"><title>Infrastructure &amp; lists × Public opinion · 468</title></rect>
+<rect class="heat5" x="1013" y="210" width="26.00" height="26"><title>Infrastructure &amp; lists × Comparative governance · 639</title></rect>
+<rect class="heat3" x="1041" y="210" width="26.00" height="26"><title>Infrastructure &amp; lists × Networks &amp; prosopography · 220</title></rect>
 <text class="muted" x="32" y="256" font-size="14" text-anchor="start" font-family="'JetBrains Mono', 'SF Mono', Menlo, Consolas, monospace">02</text>
 <text class="ink" x="66" y="257" font-size="16.5" text-anchor="start">Methods &amp; CSS</text>
-<rect class="bar" x="299" y="245" width="70.12" height="12"><title>Political Methodology &amp; Computational Social Science</title></rect>
-<text class="ink" x="555" y="257" font-size="17" text-anchor="end" font-weight="600">7,706</text>
-<text class="muted" x="644" y="257" font-size="16" text-anchor="end">16.6%</text>
+<rect class="bar" x="299" y="245" width="70.00" height="12"><title>Political Methodology &amp; Computational Social Science</title></rect>
+<text class="ink" x="555" y="257" font-size="17" text-anchor="end" font-weight="600">7,692</text>
+<text class="muted" x="644" y="257" font-size="16" text-anchor="end">16.5%</text>
 <text class="muted" x="718" y="191" font-size="14" text-anchor="middle" font-family="'JetBrains Mono', 'SF Mono', Menlo, Consolas, monospace">02</text>
-<rect class="heat5" x="677" y="238" width="26.00" height="26"><title>Methods &amp; CSS × Infrastructure &amp; lists · 6,104</title></rect>
+<rect class="heat5" x="677" y="238" width="26.00" height="26"><title>Methods &amp; CSS × Infrastructure &amp; lists · 6,085</title></rect>
 <path class="axis" d="M710 243L726 259" fill="none" stroke="currentColor" stroke-width="1.4"/>
-<rect class="heat3" x="733" y="238" width="26.00" height="26"><title>Methods &amp; CSS × Archives &amp; heritage · 110</title></rect>
+<rect class="heat3" x="733" y="238" width="26.00" height="26"><title>Methods &amp; CSS × Archives &amp; heritage · 108</title></rect>
 <rect class="heat4" x="761" y="238" width="26.00" height="26"><title>Methods &amp; CSS × Policy, law &amp; government · 289</title></rect>
 <rect class="heat3" x="789" y="238" width="26.00" height="26"><title>Methods &amp; CSS × Texts &amp; editions · 112</title></rect>
-<rect class="heat3" x="817" y="238" width="26.00" height="26"><title>Methods &amp; CSS × Political text · 203</title></rect>
-<rect class="heat4" x="845" y="238" width="26.00" height="26"><title>Methods &amp; CSS × Elections &amp; voting · 438</title></rect>
-<rect class="heat4" x="873" y="238" width="26.00" height="26"><title>Methods &amp; CSS × Legislatures &amp; parties · 419</title></rect>
-<rect class="heat5" x="901" y="238" width="26.00" height="26"><title>Methods &amp; CSS × Quantitative history · 822</title></rect>
+<rect class="heat3" x="817" y="238" width="26.00" height="26"><title>Methods &amp; CSS × Political text · 200</title></rect>
+<rect class="heat4" x="845" y="238" width="26.00" height="26"><title>Methods &amp; CSS × Elections &amp; voting · 434</title></rect>
+<rect class="heat4" x="873" y="238" width="26.00" height="26"><title>Methods &amp; CSS × Legislatures &amp; parties · 415</title></rect>
+<rect class="heat5" x="901" y="238" width="26.00" height="26"><title>Methods &amp; CSS × Quantitative history · 821</title></rect>
 <rect class="heat5" x="929" y="238" width="26.00" height="26"><title>Methods &amp; CSS × Spatial history · 555</title></rect>
-<rect class="heat4" x="957" y="238" width="26.00" height="26"><title>Methods &amp; CSS × Conflict &amp; IR · 341</title></rect>
+<rect class="heat4" x="957" y="238" width="26.00" height="26"><title>Methods &amp; CSS × Conflict &amp; IR · 339</title></rect>
 <rect class="heat4" x="985" y="238" width="26.00" height="26"><title>Methods &amp; CSS × Public opinion · 384</title></rect>
 <rect class="heat4" x="1013" y="238" width="26.00" height="26"><title>Methods &amp; CSS × Comparative governance · 309</title></rect>
 <rect class="heat2" x="1041" y="238" width="26.00" height="26"><title>Methods &amp; CSS × Networks &amp; prosopography · 51</title></rect>
 <text class="muted" x="32" y="284" font-size="14" text-anchor="start" font-family="'JetBrains Mono', 'SF Mono', Menlo, Consolas, monospace">03</text>
 <text class="ink" x="66" y="285" font-size="16.5" text-anchor="start">Archives &amp; heritage</text>
-<rect class="bar" x="299" y="273" width="68.93" height="12"><title>Archives, Libraries &amp; Cultural Heritage</title></rect>
-<text class="ink" x="555" y="285" font-size="17" text-anchor="end" font-weight="600">7,575</text>
+<rect class="bar" x="299" y="273" width="68.94" height="12"><title>Archives, Libraries &amp; Cultural Heritage</title></rect>
+<text class="ink" x="555" y="285" font-size="17" text-anchor="end" font-weight="600">7,576</text>
 <text class="muted" x="644" y="285" font-size="16" text-anchor="end">16.3%</text>
 <text class="muted" x="746" y="191" font-size="14" text-anchor="middle" font-family="'JetBrains Mono', 'SF Mono', Menlo, Consolas, monospace">03</text>
-<rect class="heat5" x="677" y="266" width="26.00" height="26"><title>Archives &amp; heritage × Infrastructure &amp; lists · 1,041</title></rect>
-<rect class="heat3" x="705" y="266" width="26.00" height="26"><title>Archives &amp; heritage × Methods &amp; CSS · 110</title></rect>
+<rect class="heat5" x="677" y="266" width="26.00" height="26"><title>Archives &amp; heritage × Infrastructure &amp; lists · 1,023</title></rect>
+<rect class="heat3" x="705" y="266" width="26.00" height="26"><title>Archives &amp; heritage × Methods &amp; CSS · 108</title></rect>
 <path class="axis" d="M738 271L754 287" fill="none" stroke="currentColor" stroke-width="1.4"/>
-<rect class="heat2" x="761" y="266" width="26.00" height="26"><title>Archives &amp; heritage × Policy, law &amp; government · 75</title></rect>
-<rect class="heat4" x="789" y="266" width="26.00" height="26"><title>Archives &amp; heritage × Texts &amp; editions · 291</title></rect>
+<rect class="heat2" x="761" y="266" width="26.00" height="26"><title>Archives &amp; heritage × Policy, law &amp; government · 76</title></rect>
+<rect class="heat4" x="789" y="266" width="26.00" height="26"><title>Archives &amp; heritage × Texts &amp; editions · 290</title></rect>
 <rect class="heat2" x="817" y="266" width="26.00" height="26"><title>Archives &amp; heritage × Political text · 42</title></rect>
 <rect class="heat1" x="845" y="266" width="26.00" height="26"><title>Archives &amp; heritage × Elections &amp; voting · 8</title></rect>
-<rect class="heat2" x="873" y="266" width="26.00" height="26"><title>Archives &amp; heritage × Legislatures &amp; parties · 73</title></rect>
-<rect class="heat2" x="901" y="266" width="26.00" height="26"><title>Archives &amp; heritage × Quantitative history · 58</title></rect>
-<rect class="heat3" x="929" y="266" width="26.00" height="26"><title>Archives &amp; heritage × Spatial history · 189</title></rect>
+<rect class="heat2" x="873" y="266" width="26.00" height="26"><title>Archives &amp; heritage × Legislatures &amp; parties · 72</title></rect>
+<rect class="heat2" x="901" y="266" width="26.00" height="26"><title>Archives &amp; heritage × Quantitative history · 57</title></rect>
+<rect class="heat3" x="929" y="266" width="26.00" height="26"><title>Archives &amp; heritage × Spatial history · 186</title></rect>
 <rect class="heat1" x="957" y="266" width="26.00" height="26"><title>Archives &amp; heritage × Conflict &amp; IR · 23</title></rect>
 <rect class="heat1" x="985" y="266" width="26.00" height="26"><title>Archives &amp; heritage × Public opinion · 8</title></rect>
 <rect class="heat1" x="1013" y="266" width="26.00" height="26"><title>Archives &amp; heritage × Comparative governance · 12</title></rect>
 <rect class="heat2" x="1041" y="266" width="26.00" height="26"><title>Archives &amp; heritage × Networks &amp; prosopography · 97</title></rect>
 <text class="muted" x="32" y="312" font-size="14" text-anchor="start" font-family="'JetBrains Mono', 'SF Mono', Menlo, Consolas, monospace">04</text>
 <text class="ink" x="66" y="313" font-size="16.5" text-anchor="start">Policy, law &amp; government</text>
-<rect class="bar" x="299" y="301" width="56.30" height="12"><title>Public Policy, Law &amp; Government</title></rect>
-<text class="ink" x="555" y="313" font-size="17" text-anchor="end" font-weight="600">6,187</text>
+<rect class="bar" x="299" y="301" width="56.26" height="12"><title>Public Policy, Law &amp; Government</title></rect>
+<text class="ink" x="555" y="313" font-size="17" text-anchor="end" font-weight="600">6,182</text>
 <text class="muted" x="644" y="313" font-size="16" text-anchor="end">13.3%</text>
 <text class="muted" x="774" y="191" font-size="14" text-anchor="middle" font-family="'JetBrains Mono', 'SF Mono', Menlo, Consolas, monospace">04</text>
-<rect class="heat5" x="677" y="294" width="26.00" height="26"><title>Policy, law &amp; government × Infrastructure &amp; lists · 709</title></rect>
+<rect class="heat5" x="677" y="294" width="26.00" height="26"><title>Policy, law &amp; government × Infrastructure &amp; lists · 705</title></rect>
 <rect class="heat4" x="705" y="294" width="26.00" height="26"><title>Policy, law &amp; government × Methods &amp; CSS · 289</title></rect>
-<rect class="heat2" x="733" y="294" width="26.00" height="26"><title>Policy, law &amp; government × Archives &amp; heritage · 75</title></rect>
+<rect class="heat2" x="733" y="294" width="26.00" height="26"><title>Policy, law &amp; government × Archives &amp; heritage · 76</title></rect>
 <path class="axis" d="M766 299L782 315" fill="none" stroke="currentColor" stroke-width="1.4"/>
 <rect class="heat2" x="789" y="294" width="26.00" height="26"><title>Policy, law &amp; government × Texts &amp; editions · 84</title></rect>
 <rect class="heat3" x="817" y="294" width="26.00" height="26"><title>Policy, law &amp; government × Political text · 111</title></rect>
-<rect class="heat4" x="845" y="294" width="26.00" height="26"><title>Policy, law &amp; government × Elections &amp; voting · 270</title></rect>
-<rect class="heat5" x="873" y="294" width="26.00" height="26"><title>Policy, law &amp; government × Legislatures &amp; parties · 841</title></rect>
+<rect class="heat4" x="845" y="294" width="26.00" height="26"><title>Policy, law &amp; government × Elections &amp; voting · 266</title></rect>
+<rect class="heat5" x="873" y="294" width="26.00" height="26"><title>Policy, law &amp; government × Legislatures &amp; parties · 825</title></rect>
 <rect class="heat2" x="901" y="294" width="26.00" height="26"><title>Policy, law &amp; government × Quantitative history · 58</title></rect>
 <rect class="heat1" x="929" y="294" width="26.00" height="26"><title>Policy, law &amp; government × Spatial history · 10</title></rect>
-<rect class="heat2" x="957" y="294" width="26.00" height="26"><title>Policy, law &amp; government × Conflict &amp; IR · 76</title></rect>
+<rect class="heat2" x="957" y="294" width="26.00" height="26"><title>Policy, law &amp; government × Conflict &amp; IR · 75</title></rect>
 <rect class="heat1" x="985" y="294" width="26.00" height="26"><title>Policy, law &amp; government × Public opinion · 20</title></rect>
-<rect class="heat4" x="1013" y="294" width="26.00" height="26"><title>Policy, law &amp; government × Comparative governance · 258</title></rect>
+<rect class="heat4" x="1013" y="294" width="26.00" height="26"><title>Policy, law &amp; government × Comparative governance · 257</title></rect>
 <rect class="heat2" x="1041" y="294" width="26.00" height="26"><title>Policy, law &amp; government × Networks &amp; prosopography · 37</title></rect>
 <text class="muted" x="32" y="340" font-size="14" text-anchor="start" font-family="'JetBrains Mono', 'SF Mono', Menlo, Consolas, monospace">05</text>
 <text class="ink" x="66" y="341" font-size="16.5" text-anchor="start">Texts &amp; editions</text>
-<rect class="bar" x="299" y="329" width="49.60" height="12"><title>Digital Texts &amp; Scholarly Editions</title></rect>
-<text class="ink" x="555" y="341" font-size="17" text-anchor="end" font-weight="600">5,451</text>
+<rect class="bar" x="299" y="329" width="49.59" height="12"><title>Digital Texts &amp; Scholarly Editions</title></rect>
+<text class="ink" x="555" y="341" font-size="17" text-anchor="end" font-weight="600">5,449</text>
 <text class="muted" x="644" y="341" font-size="16" text-anchor="end">11.7%</text>
 <text class="muted" x="802" y="191" font-size="14" text-anchor="middle" font-family="'JetBrains Mono', 'SF Mono', Menlo, Consolas, monospace">05</text>
-<rect class="heat5" x="677" y="322" width="26.00" height="26"><title>Texts &amp; editions × Infrastructure &amp; lists · 1,276</title></rect>
+<rect class="heat5" x="677" y="322" width="26.00" height="26"><title>Texts &amp; editions × Infrastructure &amp; lists · 1,269</title></rect>
 <rect class="heat3" x="705" y="322" width="26.00" height="26"><title>Texts &amp; editions × Methods &amp; CSS · 112</title></rect>
-<rect class="heat4" x="733" y="322" width="26.00" height="26"><title>Texts &amp; editions × Archives &amp; heritage · 291</title></rect>
+<rect class="heat4" x="733" y="322" width="26.00" height="26"><title>Texts &amp; editions × Archives &amp; heritage · 290</title></rect>
 <rect class="heat2" x="761" y="322" width="26.00" height="26"><title>Texts &amp; editions × Policy, law &amp; government · 84</title></rect>
 <path class="axis" d="M794 327L810 343" fill="none" stroke="currentColor" stroke-width="1.4"/>
 <rect class="heat3" x="817" y="322" width="26.00" height="26"><title>Texts &amp; editions × Political text · 113</title></rect>
 <rect class="heat1" x="845" y="322" width="26.00" height="26"><title>Texts &amp; editions × Elections &amp; voting · 12</title></rect>
-<rect class="heat2" x="873" y="322" width="26.00" height="26"><title>Texts &amp; editions × Legislatures &amp; parties · 52</title></rect>
-<rect class="heat2" x="901" y="322" width="26.00" height="26"><title>Texts &amp; editions × Quantitative history · 80</title></rect>
+<rect class="heat2" x="873" y="322" width="26.00" height="26"><title>Texts &amp; editions × Legislatures &amp; parties · 50</title></rect>
+<rect class="heat2" x="901" y="322" width="26.00" height="26"><title>Texts &amp; editions × Quantitative history · 79</title></rect>
 <rect class="heat2" x="929" y="322" width="26.00" height="26"><title>Texts &amp; editions × Spatial history · 78</title></rect>
-<rect class="heat2" x="957" y="322" width="26.00" height="26"><title>Texts &amp; editions × Conflict &amp; IR · 27</title></rect>
+<rect class="heat2" x="957" y="322" width="26.00" height="26"><title>Texts &amp; editions × Conflict &amp; IR · 28</title></rect>
 <rect class="heat1" x="985" y="322" width="26.00" height="26"><title>Texts &amp; editions × Public opinion · 7</title></rect>
 <rect class="heat1" x="1013" y="322" width="26.00" height="26"><title>Texts &amp; editions × Comparative governance · 9</title></rect>
 <rect class="heat2" x="1041" y="322" width="26.00" height="26"><title>Texts &amp; editions × Networks &amp; prosopography · 49</title></rect>
 <text class="muted" x="32" y="368" font-size="14" text-anchor="start" font-family="'JetBrains Mono', 'SF Mono', Menlo, Consolas, monospace">06</text>
 <text class="ink" x="66" y="369" font-size="16.5" text-anchor="start">Political text</text>
-<rect class="bar" x="299" y="357" width="43.90" height="12"><title>Political Text &amp; Discourse Analysis</title></rect>
-<text class="ink" x="555" y="369" font-size="17" text-anchor="end" font-weight="600">4,824</text>
+<rect class="bar" x="299" y="357" width="43.83" height="12"><title>Political Text &amp; Discourse Analysis</title></rect>
+<text class="ink" x="555" y="369" font-size="17" text-anchor="end" font-weight="600">4,817</text>
 <text class="muted" x="644" y="369" font-size="16" text-anchor="end">10.4%</text>
 <text class="muted" x="830" y="191" font-size="14" text-anchor="middle" font-family="'JetBrains Mono', 'SF Mono', Menlo, Consolas, monospace">06</text>
-<rect class="heat5" x="677" y="350" width="26.00" height="26"><title>Political text × Infrastructure &amp; lists · 634</title></rect>
-<rect class="heat3" x="705" y="350" width="26.00" height="26"><title>Political text × Methods &amp; CSS · 203</title></rect>
+<rect class="heat5" x="677" y="350" width="26.00" height="26"><title>Political text × Infrastructure &amp; lists · 625</title></rect>
+<rect class="heat3" x="705" y="350" width="26.00" height="26"><title>Political text × Methods &amp; CSS · 200</title></rect>
 <rect class="heat2" x="733" y="350" width="26.00" height="26"><title>Political text × Archives &amp; heritage · 42</title></rect>
 <rect class="heat3" x="761" y="350" width="26.00" height="26"><title>Political text × Policy, law &amp; government · 111</title></rect>
 <rect class="heat3" x="789" y="350" width="26.00" height="26"><title>Political text × Texts &amp; editions · 113</title></rect>
 <path class="axis" d="M822 355L838 371" fill="none" stroke="currentColor" stroke-width="1.4"/>
 <rect class="heat2" x="845" y="350" width="26.00" height="26"><title>Political text × Elections &amp; voting · 42</title></rect>
-<rect class="heat3" x="873" y="350" width="26.00" height="26"><title>Political text × Legislatures &amp; parties · 171</title></rect>
+<rect class="heat3" x="873" y="350" width="26.00" height="26"><title>Political text × Legislatures &amp; parties · 168</title></rect>
 <rect class="heat1" x="901" y="350" width="26.00" height="26"><title>Political text × Quantitative history · 14</title></rect>
 <rect class="heat1" x="929" y="350" width="26.00" height="26"><title>Political text × Spatial history · 9</title></rect>
 <rect class="heat2" x="957" y="350" width="26.00" height="26"><title>Political text × Conflict &amp; IR · 63</title></rect>
@@ -144,79 +144,79 @@
 <rect class="heat2" x="1041" y="350" width="26.00" height="26"><title>Political text × Networks &amp; prosopography · 49</title></rect>
 <text class="muted" x="32" y="396" font-size="14" text-anchor="start" font-family="'JetBrains Mono', 'SF Mono', Menlo, Consolas, monospace">07</text>
 <text class="ink" x="66" y="397" font-size="16.5" text-anchor="start">Elections &amp; voting</text>
-<rect class="bar" x="299" y="385" width="38.24" height="12"><title>Elections &amp; Voting</title></rect>
-<text class="ink" x="555" y="397" font-size="17" text-anchor="end" font-weight="600">4,202</text>
+<rect class="bar" x="299" y="385" width="38.18" height="12"><title>Elections &amp; Voting</title></rect>
+<text class="ink" x="555" y="397" font-size="17" text-anchor="end" font-weight="600">4,196</text>
 <text class="muted" x="644" y="397" font-size="16" text-anchor="end">9.0%</text>
 <text class="muted" x="858" y="191" font-size="14" text-anchor="middle" font-family="'JetBrains Mono', 'SF Mono', Menlo, Consolas, monospace">07</text>
-<rect class="heat5" x="677" y="378" width="26.00" height="26"><title>Elections &amp; voting × Infrastructure &amp; lists · 1,057</title></rect>
-<rect class="heat4" x="705" y="378" width="26.00" height="26"><title>Elections &amp; voting × Methods &amp; CSS · 438</title></rect>
+<rect class="heat5" x="677" y="378" width="26.00" height="26"><title>Elections &amp; voting × Infrastructure &amp; lists · 1,050</title></rect>
+<rect class="heat4" x="705" y="378" width="26.00" height="26"><title>Elections &amp; voting × Methods &amp; CSS · 434</title></rect>
 <rect class="heat1" x="733" y="378" width="26.00" height="26"><title>Elections &amp; voting × Archives &amp; heritage · 8</title></rect>
-<rect class="heat4" x="761" y="378" width="26.00" height="26"><title>Elections &amp; voting × Policy, law &amp; government · 270</title></rect>
+<rect class="heat4" x="761" y="378" width="26.00" height="26"><title>Elections &amp; voting × Policy, law &amp; government · 266</title></rect>
 <rect class="heat1" x="789" y="378" width="26.00" height="26"><title>Elections &amp; voting × Texts &amp; editions · 12</title></rect>
 <rect class="heat2" x="817" y="378" width="26.00" height="26"><title>Elections &amp; voting × Political text · 42</title></rect>
 <path class="axis" d="M850 383L866 399" fill="none" stroke="currentColor" stroke-width="1.4"/>
-<rect class="heat3" x="873" y="378" width="26.00" height="26"><title>Elections &amp; voting × Legislatures &amp; parties · 236</title></rect>
+<rect class="heat3" x="873" y="378" width="26.00" height="26"><title>Elections &amp; voting × Legislatures &amp; parties · 234</title></rect>
 <rect class="heat2" x="901" y="378" width="26.00" height="26"><title>Elections &amp; voting × Quantitative history · 57</title></rect>
 <rect class="heat1" x="929" y="378" width="26.00" height="26"><title>Elections &amp; voting × Spatial history · 6</title></rect>
 <rect class="heat1" x="957" y="378" width="26.00" height="26"><title>Elections &amp; voting × Conflict &amp; IR · 11</title></rect>
-<rect class="heat2" x="985" y="378" width="26.00" height="26"><title>Elections &amp; voting × Public opinion · 40</title></rect>
-<rect class="heat4" x="1013" y="378" width="26.00" height="26"><title>Elections &amp; voting × Comparative governance · 263</title></rect>
+<rect class="heat2" x="985" y="378" width="26.00" height="26"><title>Elections &amp; voting × Public opinion · 43</title></rect>
+<rect class="heat4" x="1013" y="378" width="26.00" height="26"><title>Elections &amp; voting × Comparative governance · 260</title></rect>
 <rect class="heat1" x="1041" y="378" width="26.00" height="26"><title>Elections &amp; voting × Networks &amp; prosopography · 2</title></rect>
 <text class="muted" x="32" y="424" font-size="14" text-anchor="start" font-family="'JetBrains Mono', 'SF Mono', Menlo, Consolas, monospace">08</text>
 <text class="ink" x="66" y="425" font-size="16.5" text-anchor="start">Legislatures &amp; parties</text>
-<rect class="bar" x="299" y="413" width="33.31" height="12"><title>Legislatures, Parties &amp; Political Elites</title></rect>
-<text class="ink" x="555" y="425" font-size="17" text-anchor="end" font-weight="600">3,660</text>
+<rect class="bar" x="299" y="413" width="33.29" height="12"><title>Legislatures, Parties &amp; Political Elites</title></rect>
+<text class="ink" x="555" y="425" font-size="17" text-anchor="end" font-weight="600">3,658</text>
 <text class="muted" x="644" y="425" font-size="16" text-anchor="end">7.9%</text>
 <text class="muted" x="886" y="191" font-size="14" text-anchor="middle" font-family="'JetBrains Mono', 'SF Mono', Menlo, Consolas, monospace">08</text>
-<rect class="heat5" x="677" y="406" width="26.00" height="26"><title>Legislatures &amp; parties × Infrastructure &amp; lists · 979</title></rect>
-<rect class="heat4" x="705" y="406" width="26.00" height="26"><title>Legislatures &amp; parties × Methods &amp; CSS · 419</title></rect>
-<rect class="heat2" x="733" y="406" width="26.00" height="26"><title>Legislatures &amp; parties × Archives &amp; heritage · 73</title></rect>
-<rect class="heat5" x="761" y="406" width="26.00" height="26"><title>Legislatures &amp; parties × Policy, law &amp; government · 841</title></rect>
-<rect class="heat2" x="789" y="406" width="26.00" height="26"><title>Legislatures &amp; parties × Texts &amp; editions · 52</title></rect>
-<rect class="heat3" x="817" y="406" width="26.00" height="26"><title>Legislatures &amp; parties × Political text · 171</title></rect>
-<rect class="heat3" x="845" y="406" width="26.00" height="26"><title>Legislatures &amp; parties × Elections &amp; voting · 236</title></rect>
+<rect class="heat5" x="677" y="406" width="26.00" height="26"><title>Legislatures &amp; parties × Infrastructure &amp; lists · 965</title></rect>
+<rect class="heat4" x="705" y="406" width="26.00" height="26"><title>Legislatures &amp; parties × Methods &amp; CSS · 415</title></rect>
+<rect class="heat2" x="733" y="406" width="26.00" height="26"><title>Legislatures &amp; parties × Archives &amp; heritage · 72</title></rect>
+<rect class="heat5" x="761" y="406" width="26.00" height="26"><title>Legislatures &amp; parties × Policy, law &amp; government · 825</title></rect>
+<rect class="heat2" x="789" y="406" width="26.00" height="26"><title>Legislatures &amp; parties × Texts &amp; editions · 50</title></rect>
+<rect class="heat3" x="817" y="406" width="26.00" height="26"><title>Legislatures &amp; parties × Political text · 168</title></rect>
+<rect class="heat3" x="845" y="406" width="26.00" height="26"><title>Legislatures &amp; parties × Elections &amp; voting · 234</title></rect>
 <path class="axis" d="M878 411L894 427" fill="none" stroke="currentColor" stroke-width="1.4"/>
-<rect class="heat1" x="901" y="406" width="26.00" height="26"><title>Legislatures &amp; parties × Quantitative history · 19</title></rect>
+<rect class="heat1" x="901" y="406" width="26.00" height="26"><title>Legislatures &amp; parties × Quantitative history · 18</title></rect>
 <rect class="heat1" x="929" y="406" width="26.00" height="26"><title>Legislatures &amp; parties × Spatial history · 15</title></rect>
 <rect class="heat2" x="957" y="406" width="26.00" height="26"><title>Legislatures &amp; parties × Conflict &amp; IR · 33</title></rect>
-<rect class="heat2" x="985" y="406" width="26.00" height="26"><title>Legislatures &amp; parties × Public opinion · 27</title></rect>
+<rect class="heat2" x="985" y="406" width="26.00" height="26"><title>Legislatures &amp; parties × Public opinion · 29</title></rect>
 <rect class="heat2" x="1013" y="406" width="26.00" height="26"><title>Legislatures &amp; parties × Comparative governance · 97</title></rect>
 <rect class="heat2" x="1041" y="406" width="26.00" height="26"><title>Legislatures &amp; parties × Networks &amp; prosopography · 30</title></rect>
 <text class="muted" x="32" y="452" font-size="14" text-anchor="start" font-family="'JetBrains Mono', 'SF Mono', Menlo, Consolas, monospace">09</text>
 <text class="ink" x="66" y="453" font-size="16.5" text-anchor="start">Quantitative history</text>
-<rect class="bar" x="299" y="441" width="31.23" height="12"><title>Historical Demography, Economy &amp; Quantitative History</title></rect>
-<text class="ink" x="555" y="453" font-size="17" text-anchor="end" font-weight="600">3,432</text>
+<rect class="bar" x="299" y="441" width="31.22" height="12"><title>Historical Demography, Economy &amp; Quantitative History</title></rect>
+<text class="ink" x="555" y="453" font-size="17" text-anchor="end" font-weight="600">3,431</text>
 <text class="muted" x="644" y="453" font-size="16" text-anchor="end">7.4%</text>
 <text class="muted" x="914" y="191" font-size="14" text-anchor="middle" font-family="'JetBrains Mono', 'SF Mono', Menlo, Consolas, monospace">09</text>
-<rect class="heat5" x="677" y="434" width="26.00" height="26"><title>Quantitative history × Infrastructure &amp; lists · 1,042</title></rect>
-<rect class="heat5" x="705" y="434" width="26.00" height="26"><title>Quantitative history × Methods &amp; CSS · 822</title></rect>
-<rect class="heat2" x="733" y="434" width="26.00" height="26"><title>Quantitative history × Archives &amp; heritage · 58</title></rect>
+<rect class="heat5" x="677" y="434" width="26.00" height="26"><title>Quantitative history × Infrastructure &amp; lists · 1,038</title></rect>
+<rect class="heat5" x="705" y="434" width="26.00" height="26"><title>Quantitative history × Methods &amp; CSS · 821</title></rect>
+<rect class="heat2" x="733" y="434" width="26.00" height="26"><title>Quantitative history × Archives &amp; heritage · 57</title></rect>
 <rect class="heat2" x="761" y="434" width="26.00" height="26"><title>Quantitative history × Policy, law &amp; government · 58</title></rect>
-<rect class="heat2" x="789" y="434" width="26.00" height="26"><title>Quantitative history × Texts &amp; editions · 80</title></rect>
+<rect class="heat2" x="789" y="434" width="26.00" height="26"><title>Quantitative history × Texts &amp; editions · 79</title></rect>
 <rect class="heat1" x="817" y="434" width="26.00" height="26"><title>Quantitative history × Political text · 14</title></rect>
 <rect class="heat2" x="845" y="434" width="26.00" height="26"><title>Quantitative history × Elections &amp; voting · 57</title></rect>
-<rect class="heat1" x="873" y="434" width="26.00" height="26"><title>Quantitative history × Legislatures &amp; parties · 19</title></rect>
+<rect class="heat1" x="873" y="434" width="26.00" height="26"><title>Quantitative history × Legislatures &amp; parties · 18</title></rect>
 <path class="axis" d="M906 439L922 455" fill="none" stroke="currentColor" stroke-width="1.4"/>
-<rect class="heat3" x="929" y="434" width="26.00" height="26"><title>Quantitative history × Spatial history · 100</title></rect>
+<rect class="heat3" x="929" y="434" width="26.00" height="26"><title>Quantitative history × Spatial history · 101</title></rect>
 <rect class="heat1" x="957" y="434" width="26.00" height="26"><title>Quantitative history × Conflict &amp; IR · 16</title></rect>
 <rect class="heat1" x="985" y="434" width="26.00" height="26"><title>Quantitative history × Public opinion · 22</title></rect>
 <rect class="heat1" x="1013" y="434" width="26.00" height="26"><title>Quantitative history × Comparative governance · 10</title></rect>
-<rect class="heat1" x="1041" y="434" width="26.00" height="26"><title>Quantitative history × Networks &amp; prosopography · 18</title></rect>
+<rect class="heat1" x="1041" y="434" width="26.00" height="26"><title>Quantitative history × Networks &amp; prosopography · 19</title></rect>
 <text class="muted" x="32" y="480" font-size="14" text-anchor="start" font-family="'JetBrains Mono', 'SF Mono', Menlo, Consolas, monospace">10</text>
 <text class="ink" x="66" y="481" font-size="16.5" text-anchor="start">Spatial history</text>
-<rect class="bar" x="299" y="469" width="26.10" height="12"><title>Historical GIS &amp; Spatial History</title></rect>
-<text class="ink" x="555" y="481" font-size="17" text-anchor="end" font-weight="600">2,868</text>
+<rect class="bar" x="299" y="469" width="26.09" height="12"><title>Historical GIS &amp; Spatial History</title></rect>
+<text class="ink" x="555" y="481" font-size="17" text-anchor="end" font-weight="600">2,867</text>
 <text class="muted" x="644" y="481" font-size="16" text-anchor="end">6.2%</text>
 <text class="muted" x="942" y="191" font-size="14" text-anchor="middle" font-family="'JetBrains Mono', 'SF Mono', Menlo, Consolas, monospace">10</text>
 <rect class="heat5" x="677" y="462" width="26.00" height="26"><title>Spatial history × Infrastructure &amp; lists · 964</title></rect>
 <rect class="heat5" x="705" y="462" width="26.00" height="26"><title>Spatial history × Methods &amp; CSS · 555</title></rect>
-<rect class="heat3" x="733" y="462" width="26.00" height="26"><title>Spatial history × Archives &amp; heritage · 189</title></rect>
+<rect class="heat3" x="733" y="462" width="26.00" height="26"><title>Spatial history × Archives &amp; heritage · 186</title></rect>
 <rect class="heat1" x="761" y="462" width="26.00" height="26"><title>Spatial history × Policy, law &amp; government · 10</title></rect>
 <rect class="heat2" x="789" y="462" width="26.00" height="26"><title>Spatial history × Texts &amp; editions · 78</title></rect>
 <rect class="heat1" x="817" y="462" width="26.00" height="26"><title>Spatial history × Political text · 9</title></rect>
 <rect class="heat1" x="845" y="462" width="26.00" height="26"><title>Spatial history × Elections &amp; voting · 6</title></rect>
 <rect class="heat1" x="873" y="462" width="26.00" height="26"><title>Spatial history × Legislatures &amp; parties · 15</title></rect>
-<rect class="heat3" x="901" y="462" width="26.00" height="26"><title>Spatial history × Quantitative history · 100</title></rect>
+<rect class="heat3" x="901" y="462" width="26.00" height="26"><title>Spatial history × Quantitative history · 101</title></rect>
 <path class="axis" d="M934 467L950 483" fill="none" stroke="currentColor" stroke-width="1.4"/>
 <rect class="heat1" x="957" y="462" width="26.00" height="26"><title>Spatial history × Conflict &amp; IR · 18</title></rect>
 <rect class="heat1" x="985" y="462" width="26.00" height="26"><title>Spatial history × Public opinion · 12</title></rect>
@@ -228,11 +228,11 @@
 <text class="ink" x="555" y="509" font-size="17" text-anchor="end" font-weight="600">1,971</text>
 <text class="muted" x="644" y="509" font-size="16" text-anchor="end">4.2%</text>
 <text class="muted" x="970" y="191" font-size="14" text-anchor="middle" font-family="'JetBrains Mono', 'SF Mono', Menlo, Consolas, monospace">11</text>
-<rect class="heat4" x="677" y="490" width="26.00" height="26"><title>Conflict &amp; IR × Infrastructure &amp; lists · 456</title></rect>
-<rect class="heat4" x="705" y="490" width="26.00" height="26"><title>Conflict &amp; IR × Methods &amp; CSS · 341</title></rect>
+<rect class="heat4" x="677" y="490" width="26.00" height="26"><title>Conflict &amp; IR × Infrastructure &amp; lists · 454</title></rect>
+<rect class="heat4" x="705" y="490" width="26.00" height="26"><title>Conflict &amp; IR × Methods &amp; CSS · 339</title></rect>
 <rect class="heat1" x="733" y="490" width="26.00" height="26"><title>Conflict &amp; IR × Archives &amp; heritage · 23</title></rect>
-<rect class="heat2" x="761" y="490" width="26.00" height="26"><title>Conflict &amp; IR × Policy, law &amp; government · 76</title></rect>
-<rect class="heat2" x="789" y="490" width="26.00" height="26"><title>Conflict &amp; IR × Texts &amp; editions · 27</title></rect>
+<rect class="heat2" x="761" y="490" width="26.00" height="26"><title>Conflict &amp; IR × Policy, law &amp; government · 75</title></rect>
+<rect class="heat2" x="789" y="490" width="26.00" height="26"><title>Conflict &amp; IR × Texts &amp; editions · 28</title></rect>
 <rect class="heat2" x="817" y="490" width="26.00" height="26"><title>Conflict &amp; IR × Political text · 63</title></rect>
 <rect class="heat1" x="845" y="490" width="26.00" height="26"><title>Conflict &amp; IR × Elections &amp; voting · 11</title></rect>
 <rect class="heat2" x="873" y="490" width="26.00" height="26"><title>Conflict &amp; IR × Legislatures &amp; parties · 33</title></rect>
@@ -244,18 +244,18 @@
 <rect class="heat1" x="1041" y="490" width="26.00" height="26"><title>Conflict &amp; IR × Networks &amp; prosopography · 17</title></rect>
 <text class="muted" x="32" y="536" font-size="14" text-anchor="start" font-family="'JetBrains Mono', 'SF Mono', Menlo, Consolas, monospace">12</text>
 <text class="ink" x="66" y="537" font-size="16.5" text-anchor="start">Public opinion</text>
-<rect class="bar" x="299" y="525" width="15.26" height="12"><title>Public Opinion &amp; Survey Research</title></rect>
-<text class="ink" x="555" y="537" font-size="17" text-anchor="end" font-weight="600">1,677</text>
+<rect class="bar" x="299" y="525" width="15.29" height="12"><title>Public Opinion &amp; Survey Research</title></rect>
+<text class="ink" x="555" y="537" font-size="17" text-anchor="end" font-weight="600">1,680</text>
 <text class="muted" x="644" y="537" font-size="16" text-anchor="end">3.6%</text>
 <text class="muted" x="998" y="191" font-size="14" text-anchor="middle" font-family="'JetBrains Mono', 'SF Mono', Menlo, Consolas, monospace">12</text>
-<rect class="heat4" x="677" y="518" width="26.00" height="26"><title>Public opinion × Infrastructure &amp; lists · 467</title></rect>
+<rect class="heat4" x="677" y="518" width="26.00" height="26"><title>Public opinion × Infrastructure &amp; lists · 468</title></rect>
 <rect class="heat4" x="705" y="518" width="26.00" height="26"><title>Public opinion × Methods &amp; CSS · 384</title></rect>
 <rect class="heat1" x="733" y="518" width="26.00" height="26"><title>Public opinion × Archives &amp; heritage · 8</title></rect>
 <rect class="heat1" x="761" y="518" width="26.00" height="26"><title>Public opinion × Policy, law &amp; government · 20</title></rect>
 <rect class="heat1" x="789" y="518" width="26.00" height="26"><title>Public opinion × Texts &amp; editions · 7</title></rect>
 <rect class="heat2" x="817" y="518" width="26.00" height="26"><title>Public opinion × Political text · 45</title></rect>
-<rect class="heat2" x="845" y="518" width="26.00" height="26"><title>Public opinion × Elections &amp; voting · 40</title></rect>
-<rect class="heat2" x="873" y="518" width="26.00" height="26"><title>Public opinion × Legislatures &amp; parties · 27</title></rect>
+<rect class="heat2" x="845" y="518" width="26.00" height="26"><title>Public opinion × Elections &amp; voting · 43</title></rect>
+<rect class="heat2" x="873" y="518" width="26.00" height="26"><title>Public opinion × Legislatures &amp; parties · 29</title></rect>
 <rect class="heat1" x="901" y="518" width="26.00" height="26"><title>Public opinion × Quantitative history · 22</title></rect>
 <rect class="heat1" x="929" y="518" width="26.00" height="26"><title>Public opinion × Spatial history · 12</title></rect>
 <rect class="heat1" x="957" y="518" width="26.00" height="26"><title>Public opinion × Conflict &amp; IR · 10</title></rect>
@@ -264,17 +264,17 @@
 <rect class="heat1" x="1041" y="518" width="26.00" height="26"><title>Public opinion × Networks &amp; prosopography · 4</title></rect>
 <text class="muted" x="32" y="564" font-size="14" text-anchor="start" font-family="'JetBrains Mono', 'SF Mono', Menlo, Consolas, monospace">13</text>
 <text class="ink" x="66" y="565" font-size="16.5" text-anchor="start">Comparative governance</text>
-<rect class="bar" x="299" y="553" width="13.16" height="12"><title>Comparative Politics, Democracy &amp; Governance</title></rect>
-<text class="ink" x="555" y="565" font-size="17" text-anchor="end" font-weight="600">1,446</text>
+<rect class="bar" x="299" y="553" width="13.13" height="12"><title>Comparative Politics, Democracy &amp; Governance</title></rect>
+<text class="ink" x="555" y="565" font-size="17" text-anchor="end" font-weight="600">1,443</text>
 <text class="muted" x="644" y="565" font-size="16" text-anchor="end">3.1%</text>
 <text class="muted" x="1026" y="191" font-size="14" text-anchor="middle" font-family="'JetBrains Mono', 'SF Mono', Menlo, Consolas, monospace">13</text>
-<rect class="heat5" x="677" y="546" width="26.00" height="26"><title>Comparative governance × Infrastructure &amp; lists · 641</title></rect>
+<rect class="heat5" x="677" y="546" width="26.00" height="26"><title>Comparative governance × Infrastructure &amp; lists · 639</title></rect>
 <rect class="heat4" x="705" y="546" width="26.00" height="26"><title>Comparative governance × Methods &amp; CSS · 309</title></rect>
 <rect class="heat1" x="733" y="546" width="26.00" height="26"><title>Comparative governance × Archives &amp; heritage · 12</title></rect>
-<rect class="heat4" x="761" y="546" width="26.00" height="26"><title>Comparative governance × Policy, law &amp; government · 258</title></rect>
+<rect class="heat4" x="761" y="546" width="26.00" height="26"><title>Comparative governance × Policy, law &amp; government · 257</title></rect>
 <rect class="heat1" x="789" y="546" width="26.00" height="26"><title>Comparative governance × Texts &amp; editions · 9</title></rect>
 <rect class="heat2" x="817" y="546" width="26.00" height="26"><title>Comparative governance × Political text · 31</title></rect>
-<rect class="heat4" x="845" y="546" width="26.00" height="26"><title>Comparative governance × Elections &amp; voting · 263</title></rect>
+<rect class="heat4" x="845" y="546" width="26.00" height="26"><title>Comparative governance × Elections &amp; voting · 260</title></rect>
 <rect class="heat2" x="873" y="546" width="26.00" height="26"><title>Comparative governance × Legislatures &amp; parties · 97</title></rect>
 <rect class="heat1" x="901" y="546" width="26.00" height="26"><title>Comparative governance × Quantitative history · 10</title></rect>
 <rect class="heat1" x="929" y="546" width="26.00" height="26"><title>Comparative governance × Spatial history · 4</title></rect>
@@ -284,11 +284,11 @@
 <rect class="heat1" x="1041" y="546" width="26.00" height="26"><title>Comparative governance × Networks &amp; prosopography · 3</title></rect>
 <text class="muted" x="32" y="592" font-size="14" text-anchor="start" font-family="'JetBrains Mono', 'SF Mono', Menlo, Consolas, monospace">14</text>
 <text class="ink" x="66" y="593" font-size="16.5" text-anchor="start">Networks &amp; prosopography</text>
-<rect class="bar" x="299" y="581" width="4.98" height="12"><title>Prosopography, Networks &amp; Linked Historical Data</title></rect>
-<text class="ink" x="555" y="593" font-size="17" text-anchor="end" font-weight="600">547</text>
+<rect class="bar" x="299" y="581" width="4.99" height="12"><title>Prosopography, Networks &amp; Linked Historical Data</title></rect>
+<text class="ink" x="555" y="593" font-size="17" text-anchor="end" font-weight="600">548</text>
 <text class="muted" x="644" y="593" font-size="16" text-anchor="end">1.2%</text>
 <text class="muted" x="1054" y="191" font-size="14" text-anchor="middle" font-family="'JetBrains Mono', 'SF Mono', Menlo, Consolas, monospace">14</text>
-<rect class="heat3" x="677" y="574" width="26.00" height="26"><title>Networks &amp; prosopography × Infrastructure &amp; lists · 219</title></rect>
+<rect class="heat3" x="677" y="574" width="26.00" height="26"><title>Networks &amp; prosopography × Infrastructure &amp; lists · 220</title></rect>
 <rect class="heat2" x="705" y="574" width="26.00" height="26"><title>Networks &amp; prosopography × Methods &amp; CSS · 51</title></rect>
 <rect class="heat2" x="733" y="574" width="26.00" height="26"><title>Networks &amp; prosopography × Archives &amp; heritage · 97</title></rect>
 <rect class="heat2" x="761" y="574" width="26.00" height="26"><title>Networks &amp; prosopography × Policy, law &amp; government · 37</title></rect>
@@ -296,7 +296,7 @@
 <rect class="heat2" x="817" y="574" width="26.00" height="26"><title>Networks &amp; prosopography × Political text · 49</title></rect>
 <rect class="heat1" x="845" y="574" width="26.00" height="26"><title>Networks &amp; prosopography × Elections &amp; voting · 2</title></rect>
 <rect class="heat2" x="873" y="574" width="26.00" height="26"><title>Networks &amp; prosopography × Legislatures &amp; parties · 30</title></rect>
-<rect class="heat1" x="901" y="574" width="26.00" height="26"><title>Networks &amp; prosopography × Quantitative history · 18</title></rect>
+<rect class="heat1" x="901" y="574" width="26.00" height="26"><title>Networks &amp; prosopography × Quantitative history · 19</title></rect>
 <rect class="heat2" x="929" y="574" width="26.00" height="26"><title>Networks &amp; prosopography × Spatial history · 44</title></rect>
 <rect class="heat1" x="957" y="574" width="26.00" height="26"><title>Networks &amp; prosopography × Conflict &amp; IR · 17</title></rect>
 <rect class="heat1" x="985" y="574" width="26.00" height="26"><title>Networks &amp; prosopography × Public opinion · 4</title></rect>
@@ -314,5 +314,5 @@
 <text class="muted" x="474" y="651" font-size="15" text-anchor="start">250–499</text>
 <rect class="heat5" x="560" y="637" width="16.00" height="16"></rect>
 <text class="muted" x="583" y="651" font-size="15" text-anchor="start">≥500</text>
-<text class="accent" x="676" y="651" font-size="16" text-anchor="start" font-weight="600">Largest overlap · 01 × 02 · 6,104 entries</text>
+<text class="accent" x="676" y="651" font-size="16" text-anchor="start" font-weight="600">Largest overlap · 01 × 02 · 6,085 entries</text>
 </svg>
