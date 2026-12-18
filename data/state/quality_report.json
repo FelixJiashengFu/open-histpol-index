@@ -1,0 +1,276 @@
+{
+  "generated_at": "2026-12-18T09:00:49Z",
+  "mode": "full",
+  "reclassified": true,
+  "total_repos": 52727,
+  "github_count": 41167,
+  "non_github_count": 11560,
+  "github_before_reclassify": 43858,
+  "github_purged_count": 725,
+  "carried_over_non_github": 0,
+  "carried_over_purged": 0,
+  "filtered_out_count": 7052,
+  "top_reject_reasons": {
+    "non_github_no_domain_evidence": 3984,
+    "owner_flood": 1966,
+    "no_domain_evidence": 604,
+    "trap:game": 92,
+    "insufficient_evidence": 62,
+    "trap:zip archive": 34,
+    "trap:generic_ml": 17,
+    "journal_not_software": 14,
+    "trap:third-party": 13,
+    "trap:7z": 11,
+    "trap:decompress": 11,
+    "trap:distributed_systems": 11,
+    "trap:git history": 10,
+    "trap:archive format": 9,
+    "trap:leader election": 9,
+    "trap:chatbot": 8,
+    "trap:price history": 8,
+    "trap:unzip": 8,
+    "trap:tar archive": 7,
+    "trap:backtesting": 6,
+    "trap:redux": 6,
+    "trap:historical stock": 5,
+    "trap:seo": 5,
+    "trap:archive extractor": 4,
+    "trap:archive manager": 4
+  },
+  "top_dropped_github_samples": [
+    {
+      "full_name": "hackerkid/Mind-Expanding-Books",
+      "stars": 14693,
+      "reason": "no_domain_evidence"
+    },
+    {
+      "full_name": "domlysz/BlenderGIS",
+      "stars": 9883,
+      "reason": "no_domain_evidence"
+    },
+    {
+      "full_name": "adbar/trafilatura",
+      "stars": 7350,
+      "reason": "no_domain_evidence"
+    },
+    {
+      "full_name": "RipMeApp/ripme",
+      "stars": 4161,
+      "reason": "no_domain_evidence"
+    },
+    {
+      "full_name": "JasonKessler/scattertext",
+      "stars": 2352,
+      "reason": "no_domain_evidence"
+    },
+    {
+      "full_name": "tractorjuice/arc-kit",
+      "stars": 2299,
+      "reason": "no_domain_evidence"
+    },
+    {
+      "full_name": "Projects-Developer/50-Final-Year-Projects-with-Source-Code",
+      "stars": 1238,
+      "reason": "no_domain_evidence"
+    },
+    {
+      "full_name": "apache/ofbiz-framework",
+      "stars": 1186,
+      "reason": "no_domain_evidence"
+    },
+    {
+      "full_name": "MobilityData/gbfs",
+      "stars": 934,
+      "reason": "no_domain_evidence"
+    },
+    {
+      "full_name": "t-davidson/hate-speech-and-offensive-language",
+      "stars": 848,
+      "reason": "no_domain_evidence"
+    },
+    {
+      "full_name": "cernopendata/opendata.cern.ch",
+      "stars": 836,
+      "reason": "no_domain_evidence"
+    },
+    {
+      "full_name": "AIScientists-Dev/WorldSeed",
+      "stars": 832,
+      "reason": "no_domain_evidence"
+    },
+    {
+      "full_name": "krishkumar/BlockParty",
+      "stars": 795,
+      "reason": "no_domain_evidence"
+    },
+    {
+      "full_name": "hyperquest-hq/hyperbase",
+      "stars": 652,
+      "reason": "no_domain_evidence"
+    },
+    {
+      "full_name": "BobLd/DocumentLayoutAnalysis",
+      "stars": 636,
+      "reason": "no_domain_evidence"
+    },
+    {
+      "full_name": "seyedehsanhadi/sloptrim",
+      "stars": 454,
+      "reason": "no_domain_evidence"
+    },
+    {
+      "full_name": "hellohaptik/chatbot_ner",
+      "stars": 336,
+      "reason": "trap:chatbot"
+    },
+    {
+      "full_name": "bitextor/bitextor",
+      "stars": 301,
+      "reason": "no_domain_evidence"
+    },
+    {
+      "full_name": "mailgun/holster",
+      "stars": 297,
+      "reason": "no_domain_evidence"
+    },
+    {
+      "full_name": "CityOfBoston/boston.gov-d7",
+      "stars": 284,
+      "reason": "no_domain_evidence"
+    },
+    {
+      "full_name": "jhdewitt/sltk",
+      "stars": 277,
+      "reason": "no_domain_evidence"
+    },
+    {
+      "full_name": "GeiserX/Telegram-Archive",
+      "stars": 271,
+      "reason": "no_domain_evidence"
+    },
+    {
+      "full_name": "PKHarsimran/website-downloader",
+      "stars": 254,
+      "reason": "no_domain_evidence"
+    },
+    {
+      "full_name": "LLAMATOR-Core/llamator",
+      "stars": 231,
+      "reason": "no_domain_evidence"
+    },
+    {
+      "full_name": "CHNragdoll/anki-pipeline",
+      "stars": 210,
+      "reason": "no_domain_evidence"
+    },
+    {
+      "full_name": "felipelobomotta-blip/book-genesis-studio",
+      "stars": 184,
+      "reason": "no_domain_evidence"
+    },
+    {
+      "full_name": "Vladimir-Human/humanizer-ru",
+      "stars": 182,
+      "reason": "no_domain_evidence"
+    },
+    {
+      "full_name": "ibrahimsn98/PhoneNumberKit",
+      "stars": 171,
+      "reason": "no_domain_evidence"
+    },
+    {
+      "full_name": "ChinmayShringi/MicroFish-En",
+      "stars": 154,
+      "reason": "no_domain_evidence"
+    },
+    {
+      "full_name": "frankodoom/CountryData.Net",
+      "stars": 133,
+      "reason": "no_domain_evidence"
+    }
+  ],
+  "hygiene": {
+    "unspecified_license_count": 30326,
+    "unspecified_license_pct": 57.52,
+    "other_language_count": 14806,
+    "other_language_pct": 28.08,
+    "malformed_homepage_count": 0,
+    "case_duplicate_licenses": 0,
+    "case_duplicate_languages": 0,
+    "unique_full_names": 52727
+  },
+  "platforms": {
+    "github": 41167,
+    "gitlab": 36,
+    "cran": 200,
+    "packages": 1194,
+    "stata": 150,
+    "registries": 1907,
+    "dataverse": 5943,
+    "zenodo": 535,
+    "huggingface": 625,
+    "journals": 476,
+    "lessons": 296,
+    "sourceforge": 163,
+    "academic-web": 35
+  },
+  "domains": {
+    "texts-editions": 5709,
+    "archives-heritage": 8927,
+    "spatial-history": 2954,
+    "quantitative-history": 3917,
+    "networks-prosopography": 597,
+    "political-text": 4921,
+    "elections-voting": 4287,
+    "legislatures-parties": 3974,
+    "public-opinion": 1733,
+    "conflict-ir": 1996,
+    "comparative-governance": 1807,
+    "policy-law-government": 7115,
+    "methods-css": 7855,
+    "infrastructure-education": 16950
+  },
+  "thinnest_subcategories": [
+    {
+      "id": "historical-networks",
+      "count": 5
+    },
+    {
+      "id": "political-nlp-models",
+      "count": 38
+    },
+    {
+      "id": "chronology-calendars",
+      "count": 46
+    },
+    {
+      "id": "correspondence",
+      "count": 53
+    },
+    {
+      "id": "measurement-scaling",
+      "count": 74
+    },
+    {
+      "id": "prosopography",
+      "count": 109
+    },
+    {
+      "id": "spatiotemporal-viz",
+      "count": 137
+    },
+    {
+      "id": "governance-indicators",
+      "count": 151
+    },
+    {
+      "id": "economic-history",
+      "count": 177
+    },
+    {
+      "id": "survey-experiments",
+      "count": 179
+    }
+  ],
+  "repos_json_bytes": 17250861
+}
