@@ -105,6 +105,18 @@ jobs:
           # Re-render README & methodology numbers from the fresh catalog
           python scripts/render_docs.py
 
+      - name: Push crawl snapshot for calibration (only when verification fails)
+        if: failure() && github.event_name != 'push' && inputs.crawl_mode != 'build-only'
+        run: |
+          git config user.name "openhistpolindex-bot"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git checkout -B crawl-snapshot
+          mkdir -p snapshot-cache
+          find .cache -maxdepth 1 -name "*.json" -size -50M -exec cp {} snapshot-cache/ \;
+          git add -f public/data data/state snapshot-cache
+          git commit -m "chore(data): crawl snapshot that failed verification [skip ci]" || true
+          git push -f origin crawl-snapshot
+
       - name: Commit and push updated catalog data
         if: github.event_name != 'push' && inputs.crawl_mode != 'build-only'
         run: |

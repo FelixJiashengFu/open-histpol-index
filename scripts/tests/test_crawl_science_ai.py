@@ -49,6 +49,12 @@ class ProgrammingHistorianTests(unittest.TestCase):
 
 
 class StataTests(unittest.TestCase):
+    def test_bocode_listing_uppercase_markup(self):
+        html = ('<LI class="list-group-item downfree"><A HREF="/c/boc/bocode/s458010.html">'
+                'RDROBUST: Stata module for regression discontinuity estimation</A></LI>')
+        recs = csa.parse_bocode_listing(html)
+        self.assertEqual([r["id"] for r in recs], ["ssc:s458010"])
+
     def test_bocode_listing_keeps_domain_commands(self):
         html = (
             '<li><a href="/c/boc/bocode/s458000.html">RDROBUST: Stata module for regression discontinuity estimation</a></li>'

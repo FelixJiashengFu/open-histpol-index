@@ -401,7 +401,10 @@ def crawl_runiverse(mode: str) -> list[dict[str, Any]]:
 # 6. Stata SSC archive (RePEc bocode)
 # ---------------------------------------------------------------------------
 
-_BOC_ITEM_RE = re.compile(r'<a href="/c/boc/bocode/(s\d+)\.html">(.*?)</a>', re.S)
+_BOC_ITEM_RE = re.compile(
+    r'<a\s[^>]*?href=["\']?(?:https?://ideas\.repec\.org)?/c/boc/bocode/(s\d+)\.html["\']?[^>]*>(.*?)</a>',
+    re.S | re.I,
+)
 STATA_DOMAIN_RE = re.compile(
     r"\b(?:politic\w*|election\w*|electoral|vot(?:e|es|er|ers|ing)|ballot\w*|parliament\w*|legislat\w*|"
     r"part(?:y|ies)|democra\w*|regime\w*|conflict\w*|war|wars|dyad\w*|international relations|alliance\w*|"
@@ -718,11 +721,11 @@ def crawl_openalex(mode: str) -> list[dict[str, Any]]:
         if not sid:
             print(f"  [openalex] no exact source for '{jname}'", flush=True)
             continue
-        cursor = "*"
-        for _ in range(max_pages):
+        for page in range(1, max_pages + 1):
+            # Plain page numbers: cursor paging past the first page answered 401 without an API key.
             url = (
                 f"https://api.openalex.org/works?filter=primary_location.source.id:{sid}"
-                f"&per_page=200&sort=publication_date:desc&cursor={urllib.parse.quote(cursor)}{extra}"
+                f"&per_page=200&sort=publication_date:desc&page={page}{extra}"
             )
             try:
                 d = http_get_json(url, min_interval=1.0, timeout=90)
@@ -761,8 +764,7 @@ def crawl_openalex(mode: str) -> list[dict[str, Any]]:
                     created_at=str(w.get("publication_date") or w.get("publication_year") or ""),
                     is_peer_reviewed=True,
                 )
-            cursor = ((d or {}).get("meta") or {}).get("next_cursor") or ""
-            if not cursor or len(results) < 200:
+            if len(results) < 200:
                 break
         print(f"  [openalex] after {jname}: {len(out)} papers", flush=True)
     return list(out.values())

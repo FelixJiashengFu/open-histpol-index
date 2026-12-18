@@ -84,6 +84,8 @@ def extract_tool_name(title: str) -> str:
 
 
 def _paper_title(full_name: str) -> str:
+    if full_name.startswith("journal:"):  # crawler ids look like "journal:<paper title>"
+        return full_name[len("journal:"):]
     return full_name.split("/", 1)[1] if "/" in full_name else full_name
 
 

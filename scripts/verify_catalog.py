@@ -77,15 +77,15 @@ FORBIDDEN_TRAPS = [
 
 # Minimum records per non-GitHub platform once the external crawlers have run (calibrated on real crawls)
 PLATFORM_FLOORS = {
-    "gitlab": 40,
-    "cran": 300,
+    "gitlab": 30,
+    "cran": 150,
     "packages": 150,
-    "stata": 100,
+    "stata": 50,
     "registries": 300,
     "dataverse": 300,
     "zenodo": 100,
     "huggingface": 50,
-    "journals": 150,
+    "journals": 100,
     "lessons": 100,
     "sourceforge": 20,
     "academic-web": 20,

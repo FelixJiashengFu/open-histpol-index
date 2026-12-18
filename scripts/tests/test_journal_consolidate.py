@@ -60,6 +60,14 @@ class TestJournalConsolidate(unittest.TestCase):
         self.assertEqual(st["collapsed_duplicates"], 1)
         self.assertEqual(st["dropped_non_software"], 1)
 
+    def test_journal_prefixed_ids_are_not_one_tool(self):
+        recs = [paper("journal:The Old Bailey Voices Corpus: spoken English 1720-1913", 10),
+                paper("journal:Parliamentary Debates Dataset: Hansard 1803-2005", 8),
+                paper("journal:Digitised Newspapers: a corpus of colonial press", 5)]
+        out, st = consolidate_journal_records(recs)
+        self.assertEqual(len(out), 3)
+        self.assertEqual(st["collapsed_duplicates"], 0)
+
 
 if __name__ == "__main__":
     unittest.main()
