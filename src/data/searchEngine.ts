@@ -111,6 +111,18 @@ interface ParsedQuery {
   excludeArchivedOp: boolean;
 }
 
+const NON_LATIN1_RE = /[^\u0000-\u00ff]/;
+
+// A variant that contains another variant of the same group can never match on its own
+// ("elections" always contains "election"), so drop it to save a full haystack scan per row.
+// The typed term stays first because relevance boosting reads termGroups[g][0].
+function pruneVariants(variants: string[]): string[] {
+  const uniq = Array.from(new Set(variants));
+  const kept = uniq.filter((v, i) => !uniq.some((o, j) => j !== i && o.length < v.length && v.includes(o)));
+  const head = uniq[0];
+  return kept.includes(head) ? [head, ...kept.filter((v) => v !== head)] : [head, ...kept];
+}
+
 function parseSearchQuery(rawQ: string, catalog: LoadedCatalog): ParsedQuery {
   const parsed: ParsedQuery = {
     termGroups: [],
@@ -193,7 +205,7 @@ function parseSearchQuery(rawQ: string, catalog: LoadedCatalog): ParsedQuery {
     }
 
     const syns = SYNONYM_MAP.get(tok);
-    parsed.termGroups.push(syns ? [tok, ...syns] : [tok]);
+    parsed.termGroups.push(syns ? pruneVariants([tok, ...syns]) : [tok]);
   }
 
   return parsed;
@@ -253,6 +265,37 @@ export function filterAndSortRepos(catalog: LoadedCatalog, filters: FilterState)
   const termGroupCount = pq.termGroups.length;
   const negCount = pq.negTerms.length;
   const hasStarOp = pq.starsMin >= 0 || pq.starsMax < Infinity;
+  const facets = catalog.searchFacets;
+  const anyVariantIn = (label: string, variants: string[]) => {
+    if (!label) return false;
+    for (let v = 0; v < variants.length; v++) if (label.includes(variants[v])) return true;
+    return false;
+  };
+  // Each group is matched against the shared labels once, so rows only need bitmask tests for them.
+  const matchGroups = pq.termGroups.map((variants) => {
+    let domBits = 0;
+    facets.domains.forEach((label, i) => {
+      if (anyVariantIn(label, variants)) domBits |= 1 << i;
+    });
+    let srcBitsHit = 0;
+    facets.sources.forEach((label, i) => {
+      if (anyVariantIn(label, variants)) srcBitsHit |= 1 << i;
+    });
+    const subHit = facets.subs.map((label) => anyVariantIn(label, variants));
+    const platHit = facets.platforms.map((label) => anyVariantIn(label, variants));
+    const langHit = new Map<string, boolean>();
+    return {
+      variants,
+      latin: variants.filter((v) => !NON_LATIN1_RE.test(v)),
+      wide: variants.filter((v) => NON_LATIN1_RE.test(v)),
+      domBits,
+      srcBits: srcBitsHit,
+      subHit,
+      anySub: subHit.some(Boolean),
+      platHit,
+      langHit,
+    };
+  });
 
   for (let i = 0; i < list.length; i++) {
     const r = list[i];
@@ -318,6 +361,61 @@ export function filterAndSortRepos(catalog: LoadedCatalog, filters: FilterState)
     if (filters.freshness === '180d' && r.pushedDays > 180) continue;
     if (filters.freshness === '365d' && r.pushedDays > 365) continue;
 
+
+    // Multi-term keyword + bilingual synonym match. Latin-1 variants scan the one-byte haystack
+    // (plus the short CJK haystack, for mixed-script fields); CJK variants scan only the CJK one.
+    if (termGroupCount > 0) {
+      const latinHay = r.searchTextLatin;
+      const wideHay = r.searchTextWide;
+      let matchedAll = true;
+      for (let g = 0; g < termGroupCount; g++) {
+        const grp = matchGroups[g];
+        let matchedGroup =
+          (r.searchDomMask & grp.domBits) !== 0 ||
+          (r.srcMask & grp.srcBits) !== 0 ||
+          grp.platHit[r.platformIdx] === true;
+        if (!matchedGroup && grp.anySub) {
+          for (let k = 0; k < r.subIdxs.length; k++) {
+            if (grp.subHit[r.subIdxs[k]]) {
+              matchedGroup = true;
+              break;
+            }
+          }
+        }
+        if (!matchedGroup && r.langLower) {
+          let lh = grp.langHit.get(r.langLower);
+          if (lh === undefined) {
+            lh = anyVariantIn(r.langLower, grp.variants);
+            grp.langHit.set(r.langLower, lh);
+          }
+          matchedGroup = lh;
+        }
+        if (!matchedGroup && wideHay) {
+          for (let v = 0; v < grp.wide.length; v++) {
+            if (wideHay.includes(grp.wide[v])) {
+              matchedGroup = true;
+              break;
+            }
+          }
+        }
+        if (!matchedGroup) {
+          for (let v = 0; v < grp.latin.length; v++) {
+            const term = grp.latin[v];
+            if (latinHay.includes(term) || (wideHay !== '' && wideHay.includes(term))) {
+              matchedGroup = true;
+              break;
+            }
+          }
+        }
+        if (!matchedGroup) {
+          matchedAll = false;
+          break;
+        }
+      }
+      if (!matchedAll) continue;
+    }
+
+    // Exclusions run after the positive match, so they only touch rows that are still candidates.
     if (negCount > 0) {
       let hitNeg = false;
       for (let n = 0; n < negCount; n++) {
@@ -332,27 +430,6 @@ export function filterAndSortRepos(catalog: LoadedCatalog, filters: FilterState)
         }
       }
       if (hitNeg) continue;
-    }
-
-    // Multi-term keyword + bilingual synonym match across pre-joined searchAllLower haystack
-    if (termGroupCount > 0) {
-      const hay = r.searchAllLower;
-      let matchedAll = true;
-      for (let g = 0; g < termGroupCount; g++) {
-        const variants = pq.termGroups[g];
-        let matchedGroup = false;
-        for (let v = 0; v < variants.length; v++) {
-          if (hay.includes(variants[v])) {
-            matchedGroup = true;
-            break;
-          }
-        }
-        if (!matchedGroup) {
-          matchedAll = false;
-          break;
-        }
-      }
-      if (!matchedAll) continue;
     }
 
     out.push(r);

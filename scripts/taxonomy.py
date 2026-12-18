@@ -435,6 +435,8 @@ STRICT_DOMAIN_TOPICS = {
 }
 
 AMBIGUOUS_TOPICS = {
+    # Calibrated after the first full crawl: these also tag finance, VPN, security and app repos.
+    "geopolitics", "historical-data", "wayback-machine", "country-codes", "civic-tech", "fact-checking", "factchecking", "archival", "family-history", "digital-library",
     "history", "historical", "archive", "archiving", "ocr", "maps", "map", "timeline", "timelines", "gis",
     "network-analysis", "nlp", "text-analysis", "text-mining", "topic-modeling", "topic-models", "sentiment-analysis",
     "ner", "named-entity-recognition", "linked-data", "linked-open-data", "knowledge-graph", "wikidata", "rdf",
@@ -462,6 +464,10 @@ MEGA_NON_DOMAIN_ORGS = {
 }
 
 HARD_BLOCKED_REPOS = {
+    "trasta298/keifu", "zandy700/ultimater", "mbk-dev/okama", "qcadoo/mes", "chengqing198-lang/paper-ai-detector",
+    "aperivue/medsci-skills", "npm:spdx-correct", "npm:spdx-expression-parse", "npm:geocodio-library-node",
+    "npm:@zukhruf/election", "nuget:musoq.datasources.archives", "hf:trentmkelly/polymarket_historical_data",
+    "hunkim/deep_architecture_genealogy", "syedrazackimran/countrycodepicker",
     "etcd-io/etcd", "etcd-io/raft", "hashicorp/raft", "hashicorp/consul", "hashicorp/vault",
     "remix-run/history", "reactjs/react-router", "reduxjs/redux", "pmndrs/zustand", "statelyai/xstate",
     "bc-security/empire", "empireproject/empire", "powershellempire/powershellempire",
@@ -475,6 +481,7 @@ HARD_BLOCKED_REPOS = {
 }
 
 TRAP_KEYWORDS = [
+    "spdx", "s&p 500", "investment portfolio", "prediction markets", "manufacturing execution", "zarf",
     # Distributed systems & security homonyms
     "leader election", "raft consensus", "raft protocol", "paxos", "consensus algorithm", "consensus protocol",
     "byzantine fault", "byzantine-fault", "byzantine generals", "bft consensus", "zookeeper", "etcd",
@@ -644,7 +651,7 @@ STRONG_TRAPS = {
 
 # Distributed-systems vocabulary that turns "election", "vote" and "byzantine" into computing terms
 DISTSYS_RE = re.compile(
-    r"\b(leader election|raft|paxos|consensus (?:algorithm|protocol|module)|byzantine (?:fault|generals|agreement)|"
+    r"\b(leader election|leader-citizen|elects? a leader|unicast discovery|raft|paxos|consensus (?:algorithm|protocol|module)|byzantine (?:fault|generals|agreement)|"
     r"bft|zookeeper|etcd|distributed (?:lock|consensus|systems?|database|key-value)|gossip protocol|quorum|"
     r"replicated log|state machine replication)\b",
     re.IGNORECASE,
@@ -735,7 +742,12 @@ def score_relevance(
         return False, -50, "fork"
 
     desc = (repo.get("description") or "").strip()
-    topics = {t.lower() for t in (repo.get("topics") or [])}
+    # arXiv channel stores its search query ("arxiv-cs-cl and (abs:historical ...)") as a topic: not evidence
+    raw_topics = [t for t in (repo.get("topics") or []) if not str(t).lower().startswith("arxiv-")]
+    arxiv_query_topics = {str(t).lower() for t in (repo.get("topics") or []) if str(t).lower().startswith("arxiv-")}
+    topics = {t.lower() for t in raw_topics}
+    if arxiv_query_topics:
+        repo = {**repo, "topics": raw_topics}
     stars = int(repo.get("stars") or 0)
     downloads = int(repo.get("downloads") or 0)
     has_release = bool(repo.get("release_tag"))
@@ -749,6 +761,10 @@ def score_relevance(
     head_hits = {m.lower() for m in STRONG_DOMAIN_TERMS_RE.findall(head_text)}
     strict_topic_hits = topics & STRICT_DOMAIN_TOPICS
     in_vertical = bool(norm_signals & DOMAIN_VERTICALS)
+    # SSH Open Marketplace also lists general tools (speech recognition, diagram editors, databases):
+    # for GitHub repos it raises the score but is not domain evidence by itself.
+    if platform == "github" and in_vertical and not (norm_signals & (DOMAIN_VERTICALS - {"sshoc"})):
+        in_vertical = False
 
     # Homonym traps unless counterbalanced by strong domain evidence
     if trap_hits and len(unique_hits) < 2 and not strict_topic_hits and not in_vertical:
@@ -810,14 +826,16 @@ def score_relevance(
     score += min(45, len(unique_hits) * 15)
 
     has_trusted_vertical = in_vertical
-    preprint_topics = {t for t in topics if t in _ARXIV_TOPIC_TO_SUB}
+    preprint_topics = {t for t in (topics | arxiv_query_topics) if t in _ARXIV_TOPIC_TO_SUB}
     if preprint_topics and unique_hits and owner not in MEGA_NON_DOMAIN_ORGS:
         has_trusted_vertical = True
         score += 10
     if _url_host(str(repo.get("url") or "")) in TRUSTED_DOMAIN_HOSTS and not trap_hits:
         has_trusted_vertical = True
         score += 25
-    has_clean_org = is_trusted_org and bool(desc) and not trap_hits
+    # Institution accounts also hold admin scripts, slides and profiles: a clean org repo with no
+    # domain words needs some outside traction.
+    has_clean_org = is_trusted_org and bool(desc) and not trap_hits and (bool(unique_hits or strict_topic_hits) or stars >= 5)
 
     # Reject generic awesome lists lacking explicit domain evidence
     if (
@@ -1359,3 +1377,7 @@ def days_since(iso_ts: str | None, now: datetime | None = None) -> int:
 # Back-compat aliases for callers written against the biology port
 score_biology_relevance = score_relevance
 MEGA_NON_BIO_ORGS = MEGA_NON_DOMAIN_ORGS
+
+
+# Calibrated after the first full crawl: broad topics that pulled in finance, VPN, security and app repos.
+STRICT_DOMAIN_TOPICS -= {"geopolitics", "historical-data", "wayback-machine", "country-codes", "civic-tech", "fact-checking", "factchecking", "archival", "family-history", "digital-library"}

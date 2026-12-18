@@ -8,6 +8,8 @@ import type {
   WeeklyChangelog,
 } from '../types/catalog';
 
+const NON_LATIN1_RE = /[^\u0000-\u00ff]/;
+
 export interface LoadedCatalog {
   meta: CatalogMeta;
   repos: RepoRecord[];
@@ -21,6 +23,14 @@ export interface LoadedCatalog {
   platformIdxById: Record<string, number>;
   subIdxById: Record<string, number>;
   sourceIdxById: Record<string, number>;
+  /** Lower-cased labels matched once per query; rows refer to them by index / bitmask. */
+  searchFacets: {
+    domains: string[];
+    subs: string[];
+    platforms: string[];
+    /** Indexed like meta.sources; '' for generic discovery channels that are not searchable. */
+    sources: string[];
+  };
 }
 
 interface RawReposJson {
@@ -86,6 +96,16 @@ export function hydrateCatalog(
   const platformSearchStrings = platforms.map((p) =>
     `${p.id} ${p.name_zh} ${p.name_en}`.toLowerCase()
   );
+
+  // Text haystacks are split by script: V8 scans one-byte (Latin-1) strings much faster than
+  // two-byte ones, and one CJK character makes a whole concatenation two-byte. Domain, subfield,
+  // platform, source and language labels are not copied into every row; the search engine matches
+  // a query against each label once and then tests the row's bitmasks (see searchFacets).
+  const pushByScript = (latin: string[], wide: string[], s: string) => {
+    if (!s) return;
+    if (NON_LATIN1_RE.test(s)) wide.push(s);
+    else latin.push(s);
+  };
 
   // Pre-build mask -> lowercase metadata caches for ultra-fast hydration
   const domMetaCache = new Map<number, string>();
@@ -202,6 +222,16 @@ export function hydrateCatalog(
     }
     const searchAllLower = `${fullNameLower} ${descLower} ${topicsLower} ${searchMetaLower}`;
 
+    const latinParts: string[] = [];
+    const wideParts: string[] = [];
+    pushByScript(latinParts, wideParts, fullNameLower);
+    pushByScript(latinParts, wideParts, descLower);
+    pushByScript(latinParts, wideParts, topicsLower);
+    if (curatedZh) pushByScript(latinParts, wideParts, curatedZh.toLowerCase());
+    const searchTextLatin = latinParts.join(' ');
+    const searchTextWide = wideParts.join(' ');
+    const searchDomMask = domMask !== 0 ? domMask : 1 << primaryDomIdx;
+
     return {
       id: idx,
       fullName,
@@ -234,6 +264,9 @@ export function hydrateCatalog(
       topicsLower,
       searchMetaLower,
       searchAllLower,
+      searchTextLatin,
+      searchTextWide,
+      searchDomMask,
       homepage,
       releaseTag,
       starsDelta,
@@ -262,6 +295,12 @@ export function hydrateCatalog(
     platformIdxById,
     subIdxById,
     sourceIdxById,
+    searchFacets: {
+      domains: domainSearchStrings,
+      subs: subSearchStrings,
+      platforms: platformSearchStrings,
+      sources: meta.sources.map((src) => (GENERIC_SOURCES.has(src.toLowerCase()) ? '' : src.toLowerCase())),
+    },
   };
 }
 

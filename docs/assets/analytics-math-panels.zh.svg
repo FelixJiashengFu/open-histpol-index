@@ -1,13 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 798" role="img" lang="zh" aria-labelledby="title desc" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Segoe UI', sans-serif" fill="currentColor">
 <title id="title">星标分布、发现渠道与评分模型</title>
-<desc id="desc">在 0 个 GitHub 仓库中，星标数排名前 1% 的仓库占全部星标的 0.0%。</desc>
+<desc id="desc">在 34,883 个 GitHub 仓库中，星标数排名前 1% 的仓库占全部星标的 68.6%。</desc>
 <style>.paper{color:#fcfcfa}.ink{color:#182731}.muted{color:#536472}.axis{color:#70818c}.rule{color:#bcc7cb}.grid{color:#dee4e5}.bar{color:#405f73}.accent{color:#006d6b}.heat1{color:#e1edeb}.heat2{color:#bad9d4}.heat3{color:#80b9b1}.heat4{color:#3d9188}.heat5{color:#005c5b}@media (prefers-color-scheme:dark){.paper{color:#10151b}.ink{color:#eef2f4}.muted{color:#a7b5c1}.axis{color:#8899a8}.rule{color:#394651}.grid{color:#28333e}.bar{color:#91afc3}.accent{color:#6ed2bf}.heat1{color:#20333c}.heat2{color:#2c5057}.heat3{color:#3b797a}.heat4{color:#57a69d}.heat5{color:#90e1cd}}text{font-variant-numeric:tabular-nums}</style>
 <rect class="paper" x="0" y="0" width="1100.00" height="798"></rect>
 <text class="accent" x="32" y="53" font-size="24" text-anchor="start" font-family="Georgia, 'Times New Roman', 'Songti SC', 'Noto Serif CJK SC', SimSun, serif" font-weight="600">图 3</text>
 <path class="rule" d="M116 28L116 57" fill="none" stroke="currentColor" stroke-width="1.4"/>
 <text class="ink" x="139" y="55" font-size="34" text-anchor="start" font-family="Georgia, 'Times New Roman', 'Songti SC', 'Noto Serif CJK SC', SimSun, serif" font-weight="600">星标分布、发现渠道与评分模型</text>
-<text class="muted" x="1068" y="51" font-size="16" text-anchor="end" font-family="'JetBrains Mono', 'SF Mono', Menlo, Consolas, monospace">2026-12-17</text>
-<text class="muted" x="32" y="94" font-size="18" text-anchor="start">在 0 个 GitHub 仓库中，星标数排名前 1% 的仓库占全部星标的 0.0%。</text>
+<text class="muted" x="1068" y="51" font-size="16" text-anchor="end" font-family="'JetBrains Mono', 'SF Mono', Menlo, Consolas, monospace">2026-12-18</text>
+<text class="muted" x="32" y="94" font-size="18" text-anchor="start">在 34,883 个 GitHub 仓库中，星标数排名前 1% 的仓库占全部星标的 68.6%。</text>
 <path class="axis" d="M32 119L1068 119" fill="none" stroke="currentColor" stroke-width="1.3"/>
 <text class="accent" x="32" y="159" font-size="18" text-anchor="start" font-family="'JetBrains Mono', 'SF Mono', Menlo, Consolas, monospace" font-weight="600">A</text>
 <text class="ink" x="61" y="159" font-size="20" text-anchor="start" font-weight="600">GitHub 星标的洛伦兹曲线</text>
@@ -17,7 +17,7 @@
 <path class="rule" d="M32 469L1068 469" fill="none" stroke="currentColor" stroke-width="1"/>
 <path class="rule" d="M550 492L550 773" fill="none" stroke="currentColor" stroke-width="1"/>
 <text class="muted" x="32" y="189" font-size="16" text-anchor="start">星标累计占比</text>
-<text class="accent" x="521" y="189" font-size="16" text-anchor="end" font-weight="600">Gini = 0.0000</text>
+<text class="accent" x="521" y="189" font-size="16" text-anchor="end" font-weight="600">Gini = 0.9466</text>
 <path class="axis" d="M92 386L498 386" fill="none" stroke="currentColor" stroke-width="1"/>
 <text class="muted" x="81" y="391" font-size="14.5" text-anchor="end">0%</text>
 <path class="grid" d="M92 342.5L498 342.5" fill="none" stroke="currentColor" stroke-width="1"/>
@@ -40,33 +40,34 @@
 <text class="muted" x="498" y="410" font-size="14.5" text-anchor="middle">100%</text>
 <path class="axis" d="M92 386L498 212" fill="none" stroke="currentColor" stroke-width="1.5" stroke-dasharray="6 5"/>
 <text class="muted" x="123" y="275" font-size="15" text-anchor="start">均等分布</text>
+<path class="accent" d="M92.000 386.000L284.915 386.000L344.692 384.687L376.071 383.308L394.670 382.083L407.286 380.974L418.111 379.786L426.491 378.681L433.218 377.647L438.805 376.665L443.495 375.738L447.057 374.955L450.222 374.191L452.981 373.463L455.308 372.799L457.473 372.133L459.336 371.519L461.279 370.836L462.885 370.237L464.108 369.753L465.527 369.161L466.668 368.660L467.634 368.214L468.670 367.714L469.555 367.267L470.521 366.757L471.324 366.316L472.045 365.904L472.837 365.435L473.535 365.005L474.094 364.649L474.745 364.220L475.386 363.784L475.874 363.441L476.491 362.993L477.015 362.602L477.574 362.173L477.923 361.897L478.412 361.499L478.807 361.169L479.215 360.820L479.552 360.523L479.855 360.251L480.123 360.004L480.577 359.575L480.891 359.272L481.193 358.972L481.403 358.761L481.694 358.460L482.008 358.129L482.311 357.803L482.637 357.445L482.881 357.172L483.102 356.919L483.440 356.526L483.544 356.402L483.731 356.177L483.998 355.848L484.150 355.658L484.336 355.421L484.499 355.210L484.627 355.041L484.790 354.823L485.011 354.521L485.197 354.264L485.418 353.953L485.628 353.654L485.733 353.502L485.861 353.313L486.024 353.070L486.198 352.806L486.349 352.573L486.466 352.391L486.617 352.152L486.757 351.928L486.862 351.758L486.990 351.547L487.083 351.391L487.257 351.096L487.362 350.917L487.444 350.775L487.537 350.612L487.618 350.467L487.734 350.257L487.781 350.172L487.863 350.022L488.084 349.609L488.200 349.389L488.258 349.278L488.363 349.076L488.479 348.848L488.584 348.641L488.654 348.501L488.689 348.431L488.735 348.336L488.794 348.215L488.852 348.094L488.933 347.922L488.980 347.823L489.038 347.698L489.120 347.519L489.189 347.364L489.213 347.312L489.224 347.285L489.329 347.046L489.399 346.885L489.480 346.695L489.504 346.641L489.515 346.613L489.597 346.418L489.713 346.137L489.795 345.938L489.864 345.766L489.981 345.477L489.992 345.448L490.062 345.272L490.167 345.005L490.225 344.855L490.272 344.735L490.307 344.643L490.377 344.459L490.435 344.305L490.458 344.242L490.481 344.179L490.516 344.084L490.574 343.925L490.609 343.828L490.702 343.568L490.726 343.503L490.772 343.371L490.830 343.205L490.877 343.071L490.924 342.936L490.958 342.834L491.005 342.697L491.098 342.421L491.133 342.316L491.145 342.281L491.203 342.105L491.238 341.998L491.261 341.927L491.343 341.674L491.377 341.565L491.436 341.383L491.482 341.235L491.505 341.161L491.529 341.087L491.564 340.974L491.575 340.936L491.599 340.860L491.645 340.706L491.703 340.513L491.750 340.358L491.796 340.201L491.820 340.123L491.855 340.004L491.901 339.844L491.936 339.724L491.959 339.643L491.994 339.521L492.018 339.439L492.064 339.275L492.087 339.192L492.122 339.067L492.181 338.857L492.227 338.689L492.250 338.604L492.262 338.561L492.343 338.260L492.402 338.044L492.425 337.957L492.495 337.695L492.541 337.519L492.611 337.252L492.669 337.029L492.704 336.894L492.774 336.621L492.797 336.529L492.844 336.343L492.867 336.249L492.891 336.155L492.914 336.060L492.925 336.012L492.960 335.868L492.995 335.723L493.065 335.431L493.100 335.285L493.123 335.187L493.147 335.088L493.158 335.038L493.205 334.839L493.240 334.689L493.251 334.638L493.263 334.588L493.286 334.486L493.310 334.384L493.321 334.332L493.344 334.229L493.403 333.969L493.426 333.865L493.461 333.708L493.507 333.497L493.531 333.391L493.554 333.285L493.566 333.231L493.577 333.177L493.612 333.012L493.624 332.956L493.635 332.901L493.647 332.844L493.659 332.788L493.670 332.731L493.694 332.617L493.717 332.503L493.729 332.445L493.740 332.387L493.775 332.213L493.810 332.038L493.822 331.980L493.833 331.921L493.845 331.862L493.891 331.625L493.903 331.565L493.926 331.446L493.950 331.325L493.973 331.204L493.996 331.083L494.019 330.960L494.066 330.715L494.078 330.653L494.089 330.591L494.113 330.466L494.136 330.340L494.148 330.276L494.159 330.212L494.171 330.147L494.206 329.951L494.217 329.886L494.241 329.754L494.252 329.688L494.264 329.622L494.287 329.489L494.299 329.423L494.322 329.289L494.345 329.153L494.357 329.085L494.369 329.016L494.392 328.878L494.404 328.809L494.415 328.739L494.427 328.670L494.450 328.530L494.462 328.459L494.508 328.173L494.543 327.956L494.555 327.884L494.567 327.811L494.578 327.738L494.601 327.591L494.613 327.518L494.648 327.296L494.671 327.148L494.683 327.073L494.718 326.848L494.729 326.772L494.753 326.621L494.788 326.392L494.811 326.237L494.823 326.158L494.857 325.920L494.869 325.840L494.881 325.760L494.892 325.680L494.904 325.599L494.927 325.435L494.939 325.353L494.962 325.185L494.974 325.099L494.986 325.012L494.997 324.925L495.009 324.838L495.020 324.750L495.032 324.661L495.044 324.572L495.055 324.483L495.067 324.393L495.079 324.303L495.090 324.212L495.114 324.030L495.137 323.846L495.148 323.753L495.160 323.659L495.172 323.563L495.183 323.467L495.230 323.079L495.253 322.884L495.265 322.786L495.276 322.688L495.300 322.489L495.311 322.390L495.323 322.290L495.335 322.190L495.370 321.885L495.381 321.783L495.393 321.680L495.405 321.577L495.416 321.473L495.439 321.266L495.463 321.057L495.474 320.952L495.486 320.846L495.498 320.740L495.521 320.527L495.533 320.419L495.544 320.311L495.556 320.203L495.567 320.094L495.579 319.985L495.591 319.876L495.614 319.657L495.626 319.547L495.649 319.324L495.661 319.211L495.695 318.874L495.707 318.760L495.730 318.533L495.742 318.418L495.754 318.302L495.765 318.185L495.777 318.069L495.789 317.952L495.800 317.834L495.812 317.715L495.824 317.596L495.835 317.476L495.847 317.355L495.882 316.992L495.893 316.869L495.905 316.745L495.928 316.496L495.940 316.372L495.952 316.246L495.963 316.119L495.975 315.992L495.986 315.862L496.010 315.600L496.021 315.468L496.033 315.336L496.045 315.203L496.068 314.935L496.080 314.800L496.091 314.664L496.103 314.528L496.114 314.390L496.138 314.113L496.149 313.974L496.161 313.833L496.173 313.691L496.184 313.548L496.196 313.405L496.208 313.262L496.219 313.117L496.231 312.973L496.243 312.828L496.254 312.682L496.266 312.535L496.277 312.388L496.289 312.240L496.312 311.943L496.324 311.794L496.336 311.643L496.347 311.490L496.359 311.335L496.371 311.179L496.382 311.020L496.394 310.860L496.405 310.699L496.429 310.377L496.440 310.215L496.452 310.051L496.464 309.887L496.487 309.555L496.499 309.387L496.522 309.050L496.533 308.881L496.557 308.542L496.568 308.373L496.580 308.200L496.592 308.026L496.603 307.851L496.615 307.675L496.627 307.499L496.638 307.319L496.650 307.138L496.662 306.956L496.673 306.772L496.685 306.587L496.696 306.403L496.708 306.214L496.720 306.024L496.731 305.832L496.743 305.640L496.766 305.248L496.778 305.050L496.790 304.851L496.801 304.647L496.813 304.441L496.824 304.236L496.836 304.029L496.848 303.822L496.859 303.614L496.871 303.406L496.883 303.194L496.894 302.979L496.906 302.762L496.918 302.544L496.929 302.321L496.941 302.096L496.952 301.869L496.964 301.639L496.976 301.405L496.987 301.169L496.999 300.932L497.011 300.694L497.022 300.455L497.034 300.216L497.046 299.971L497.057 299.726L497.069 299.477L497.081 299.227L497.092 298.966L497.104 298.705L497.115 298.438L497.127 298.165L497.139 297.887L497.150 297.608L497.162 297.329L497.174 297.040L497.185 296.750L497.197 296.451L497.209 296.152L497.220 295.845L497.243 295.227L497.255 294.916L497.267 294.600L497.278 294.279L497.290 293.956L497.302 293.632L497.313 293.305L497.325 292.975L497.337 292.641L497.348 292.295L497.360 291.947L497.371 291.591L497.383 291.223L497.395 290.853L497.406 290.481L497.418 290.104L497.430 289.717L497.441 289.321L497.453 288.921L497.465 288.518L497.476 288.101L497.488 287.682L497.500 287.260L497.511 286.824L497.523 286.383L497.534 285.941L497.546 285.492L497.558 285.035L497.569 284.556L497.581 284.064L497.593 283.567L497.604 283.066L497.616 282.564L497.628 282.056L497.639 281.533L497.651 281.003L497.662 280.441L497.674 279.862L497.686 279.226L497.697 278.573L497.709 277.894L497.721 277.201L497.732 276.452L497.744 275.680L497.756 274.883L497.767 274.083L497.779 273.255L497.790 272.425L497.802 271.566L497.814 270.659L497.825 269.682L497.837 268.683L497.849 267.618L497.860 266.432L497.872 265.109L497.884 263.670L497.895 261.949L497.907 260.151L497.919 257.382L497.930 254.590L497.942 251.462L497.953 248.034L497.965 243.886L497.977 239.406L497.988 231.932L498.000 212.000" fill="none" stroke="currentColor" stroke-width="3"/>
 <text class="muted" x="294" y="443" font-size="16" text-anchor="middle">按星标从少到多排列的仓库累计占比</text>
 <path class="rule" d="M739 181.5L739 381.5" fill="none" stroke="currentColor" stroke-width="1"/>
-<text class="ink" x="576" y="199" font-size="16" text-anchor="start">种子项目</text>
+<text class="ink" x="576" y="199" font-size="16" text-anchor="start">GitHub 主题</text>
 <rect class="bar" x="739" y="189" width="237.00" height="10"></rect>
-<text class="ink" x="1068" y="199" font-size="16" text-anchor="end" font-weight="600">30</text>
-<text class="ink" x="576" y="224" font-size="16" text-anchor="start">academic</text>
-<rect class="bar" x="739" y="214" width="181.70" height="10"></rect>
-<text class="ink" x="1068" y="224" font-size="16" text-anchor="end" font-weight="600">23</text>
-<text class="ink" x="576" y="249" font-size="16" text-anchor="start">SourceForge</text>
-<rect class="bar" x="739" y="239" width="31.60" height="10"></rect>
-<text class="ink" x="1068" y="249" font-size="16" text-anchor="end" font-weight="600">4</text>
-<text class="ink" x="576" y="274" font-size="16" text-anchor="start">GitLab</text>
-<rect class="bar" x="739" y="264" width="23.70" height="10"></rect>
-<text class="ink" x="1068" y="274" font-size="16" text-anchor="end" font-weight="600">3</text>
-<text class="ink" x="576" y="299" font-size="16" text-anchor="start">arXiv</text>
-<rect class="bar" x="739" y="289" width="0.00" height="10"></rect>
-<text class="ink" x="1068" y="299" font-size="16" text-anchor="end" font-weight="600">0</text>
-<text class="ink" x="576" y="324" font-size="16" text-anchor="start">Awesome lists</text>
-<rect class="bar" x="739" y="314" width="0.00" height="10"></rect>
-<text class="ink" x="1068" y="324" font-size="16" text-anchor="end" font-weight="600">0</text>
-<text class="ink" x="576" y="349" font-size="16" text-anchor="start">Bioconda</text>
-<rect class="bar" x="739" y="339" width="0.00" height="10"></rect>
-<text class="ink" x="1068" y="349" font-size="16" text-anchor="end" font-weight="600">0</text>
-<text class="ink" x="576" y="374" font-size="16" text-anchor="start">Bioconductor</text>
-<rect class="bar" x="739" y="364" width="0.00" height="10"></rect>
-<text class="ink" x="1068" y="374" font-size="16" text-anchor="end" font-weight="600">0</text>
-<text class="muted" x="576" y="416" font-size="16" text-anchor="start">30 条记录（100.0%）由多个渠道发现。</text>
+<text class="ink" x="1068" y="199" font-size="16" text-anchor="end" font-weight="600">25,192</text>
+<text class="ink" x="576" y="224" font-size="16" text-anchor="start">README 检索</text>
+<rect class="bar" x="739" y="214" width="71.69" height="10"></rect>
+<text class="ink" x="1068" y="224" font-size="16" text-anchor="end" font-weight="600">7,620</text>
+<text class="ink" x="576" y="249" font-size="16" text-anchor="start">Dataverse</text>
+<rect class="bar" x="739" y="239" width="56.04" height="10"></rect>
+<text class="ink" x="1068" y="249" font-size="16" text-anchor="end" font-weight="600">5,957</text>
+<text class="ink" x="576" y="274" font-size="16" text-anchor="start">组织与课题组</text>
+<rect class="bar" x="739" y="264" width="35.09" height="10"></rect>
+<text class="ink" x="1068" y="274" font-size="16" text-anchor="end" font-weight="600">3,730</text>
+<text class="ink" x="576" y="299" font-size="16" text-anchor="start">SSH Open Marketplace</text>
+<rect class="bar" x="739" y="289" width="18.96" height="10"></rect>
+<text class="ink" x="1068" y="299" font-size="16" text-anchor="end" font-weight="600">2,015</text>
+<text class="ink" x="576" y="324" font-size="16" text-anchor="start">PyPI</text>
+<rect class="bar" x="739" y="314" width="11.94" height="10"></rect>
+<text class="ink" x="1068" y="324" font-size="16" text-anchor="end" font-weight="600">1,269</text>
+<text class="ink" x="576" y="349" font-size="16" text-anchor="start">npm</text>
+<rect class="bar" x="739" y="339" width="10.51" height="10"></rect>
+<text class="ink" x="1068" y="349" font-size="16" text-anchor="end" font-weight="600">1,117</text>
+<text class="ink" x="576" y="374" font-size="16" text-anchor="start">Zenodo</text>
+<rect class="bar" x="739" y="364" width="8.23" height="10"></rect>
+<text class="ink" x="1068" y="374" font-size="16" text-anchor="end" font-weight="600">875</text>
+<text class="muted" x="576" y="416" font-size="16" text-anchor="start">3,527 条记录（7.6%）由多个渠道发现。</text>
 <text class="muted" x="576" y="442" font-size="16" text-anchor="start">各渠道分别计数，同一条记录可计入多行。</text>
 <text class="accent" x="32" y="511" font-size="18" text-anchor="start" font-family="'JetBrains Mono', 'SF Mono', Menlo, Consolas, monospace" font-weight="600">C</text>
 <text class="ink" x="61" y="511" font-size="20" text-anchor="start" font-weight="600">影响力得分</text>

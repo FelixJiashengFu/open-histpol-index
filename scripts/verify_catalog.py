@@ -24,6 +24,7 @@ PUBLIC_DATA = ROOT_DIR / "public" / "data"
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from normalizers import normalize_homepage  # noqa: E402
 from taxonomy import DOMAINS, PLATFORMS, PLATFORM_INDEX, SOURCES, SUBCATEGORY_LIST  # noqa: E402
+SOURCE_INDEX = {(s["id"] if isinstance(s, dict) else s): i for i, s in enumerate(SOURCES)}
 
 MIN_TOTAL = 8000
 MAX_RAW_MB = 32.0
@@ -207,7 +208,9 @@ def main() -> int:
     checks = [
         ("V-Dem (academic)", _has(rows, "academic-web", "v-dem")),
         ("Correlates of War (academic)", _has(rows, "academic-web", "correlates of war")),
-        ("MatchIt on CRAN", _has(rows, "cran", "matchit")),
+        # CRAN packages with a GitHub repo fold into it and keep the CRAN source bit.
+        ("MatchIt on CRAN", any(r[0] == "kosukeimai/MatchIt" and r[12] & (1 << SOURCE_INDEX["cran"]) for r in rows)),
+        ("manifestoR on CRAN", _has(rows, "cran", "manifestor")),
         ("Programming Historian lessons", _has(rows, "lessons", "programminghistorian.org")),
         ("SSH Open Marketplace entries", _has(rows, "registries", "sshopencloud.eu")),
     ]

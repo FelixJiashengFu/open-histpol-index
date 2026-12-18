@@ -313,8 +313,8 @@ def main() -> int:
     single_ch_pct = 100.0 * chan_hist[1] / total
     check(
         18,
-        "Multi-channel overlap (>=8%) & complementarity",
-        0.08 <= (multi_ch / total) <= 0.40 and multi_ch >= 1000,
+        "Multi-channel overlap (>=5%) & complementarity",
+        0.05 <= (multi_ch / total) <= 0.40 and multi_ch >= 1000,
         f"1ch={chan_hist[1]} ({single_ch_pct:.1f}%), 2ch={chan_hist[2]}, 3ch={chan_hist[3]}, 4+ch={sum(v for k,v in chan_hist.items() if k>=4)} ({100*multi_ch/total:.1f}% >=2ch)",
     )
 

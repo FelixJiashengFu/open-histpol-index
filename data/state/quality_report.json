@@ -1,0 +1,276 @@
+{
+  "generated_at": "2026-12-18T09:18:02Z",
+  "mode": "full",
+  "reclassified": true,
+  "total_repos": 46454,
+  "github_count": 34883,
+  "non_github_count": 11571,
+  "github_before_reclassify": 41167,
+  "github_purged_count": 6284,
+  "carried_over_non_github": 0,
+  "carried_over_purged": 0,
+  "filtered_out_count": 10785,
+  "top_reject_reasons": {
+    "no_domain_evidence": 6056,
+    "non_github_no_domain_evidence": 4100,
+    "trap:game": 94,
+    "trap:forex": 40,
+    "trap:zip archive": 34,
+    "trap:generic_ml": 21,
+    "trap:chatbot": 18,
+    "trap:seo": 16,
+    "trap:chrome extension": 15,
+    "hard_blocked": 14,
+    "journal_not_software": 14,
+    "trap:distributed_systems": 13,
+    "trap:7z": 11,
+    "trap:browser extension": 11,
+    "trap:decompress": 11,
+    "trap:git history": 11,
+    "trap:prediction markets": 11,
+    "trap:spring boot": 11,
+    "awesome_off_domain": 10,
+    "trap:price history": 10,
+    "trap:archive format": 9,
+    "trap:bitcoin": 9,
+    "trap:leader election": 9,
+    "trap:third-party": 9,
+    "trap:unzip": 9
+  },
+  "top_dropped_github_samples": [
+    {
+      "full_name": "openai/whisper",
+      "stars": 115021,
+      "reason": "no_domain_evidence"
+    },
+    {
+      "full_name": "koala73/worldmonitor",
+      "stars": 95483,
+      "reason": "weak_domain_evidence"
+    },
+    {
+      "full_name": "questdb/questdb",
+      "stars": 17608,
+      "reason": "no_domain_evidence"
+    },
+    {
+      "full_name": "flairNLP/flair",
+      "stars": 14402,
+      "reason": "no_domain_evidence"
+    },
+    {
+      "full_name": "jgraph/drawio",
+      "stars": 9950,
+      "reason": "no_domain_evidence"
+    },
+    {
+      "full_name": "bookorbit/bookorbit",
+      "stars": 8322,
+      "reason": "no_domain_evidence"
+    },
+    {
+      "full_name": "SakanaAI/AI-Scientist-v2",
+      "stars": 7647,
+      "reason": "no_domain_evidence"
+    },
+    {
+      "full_name": "awesome-vpn/awesome-vpn",
+      "stars": 7195,
+      "reason": "trap:trojan"
+    },
+    {
+      "full_name": "grobidOrg/grobid",
+      "stars": 5274,
+      "reason": "no_domain_evidence"
+    },
+    {
+      "full_name": "lc/gau",
+      "stars": 5221,
+      "reason": "weak_domain_evidence"
+    },
+    {
+      "full_name": "timelinize/timelinize",
+      "stars": 3728,
+      "reason": "weak_domain_evidence"
+    },
+    {
+      "full_name": "InternLM/InternLM-XComposer",
+      "stars": 2921,
+      "reason": "no_domain_evidence"
+    },
+    {
+      "full_name": "binance/binance-public-data",
+      "stars": 2611,
+      "reason": "no_domain_evidence"
+    },
+    {
+      "full_name": "john-kurkowski/tldextract",
+      "stars": 2034,
+      "reason": "no_domain_evidence"
+    },
+    {
+      "full_name": "br-g/openf1",
+      "stars": 1939,
+      "reason": "no_domain_evidence"
+    },
+    {
+      "full_name": "alvarobartt/investpy",
+      "stars": 1873,
+      "reason": "no_domain_evidence"
+    },
+    {
+      "full_name": "pemistahl/lingua-py",
+      "stars": 1827,
+      "reason": "no_domain_evidence"
+    },
+    {
+      "full_name": "dessant/web-archives",
+      "stars": 1621,
+      "reason": "trap:browser extension"
+    },
+    {
+      "full_name": "SmileyChris/django-countries",
+      "stars": 1528,
+      "reason": "no_domain_evidence"
+    },
+    {
+      "full_name": "hbb20/CountryCodePickerProject",
+      "stars": 1517,
+      "reason": "no_domain_evidence"
+    },
+    {
+      "full_name": "InternScience/SageAgent",
+      "stars": 1477,
+      "reason": "no_domain_evidence"
+    },
+    {
+      "full_name": "annexare/Countries",
+      "stars": 1332,
+      "reason": "no_domain_evidence"
+    },
+    {
+      "full_name": "hunkim/deep_architecture_genealogy",
+      "stars": 1222,
+      "reason": "hard_blocked"
+    },
+    {
+      "full_name": "AI45Lab/AgentDoG",
+      "stars": 1101,
+      "reason": "no_domain_evidence"
+    },
+    {
+      "full_name": "zenodo/zenodo",
+      "stars": 1047,
+      "reason": "no_domain_evidence"
+    },
+    {
+      "full_name": "qcadoo/mes",
+      "stars": 960,
+      "reason": "hard_blocked"
+    },
+    {
+      "full_name": "micmacIGN/micmac",
+      "stars": 943,
+      "reason": "no_domain_evidence"
+    },
+    {
+      "full_name": "zygmuntz/goodbooks-10k",
+      "stars": 910,
+      "reason": "no_domain_evidence"
+    },
+    {
+      "full_name": "OpenBMB/ProAgent",
+      "stars": 864,
+      "reason": "no_domain_evidence"
+    },
+    {
+      "full_name": "trasta298/keifu",
+      "stars": 825,
+      "reason": "hard_blocked"
+    }
+  ],
+  "hygiene": {
+    "unspecified_license_count": 26857,
+    "unspecified_license_pct": 57.81,
+    "other_language_count": 13713,
+    "other_language_pct": 29.52,
+    "malformed_homepage_count": 0,
+    "case_duplicate_licenses": 0,
+    "case_duplicate_languages": 0,
+    "unique_full_names": 46454
+  },
+  "platforms": {
+    "github": 34883,
+    "gitlab": 36,
+    "cran": 198,
+    "packages": 1145,
+    "stata": 150,
+    "registries": 1973,
+    "dataverse": 5944,
+    "zenodo": 534,
+    "huggingface": 621,
+    "journals": 476,
+    "lessons": 296,
+    "sourceforge": 163,
+    "academic-web": 35
+  },
+  "domains": {
+    "texts-editions": 5451,
+    "archives-heritage": 7575,
+    "spatial-history": 2868,
+    "quantitative-history": 3432,
+    "networks-prosopography": 547,
+    "political-text": 4824,
+    "elections-voting": 4202,
+    "legislatures-parties": 3660,
+    "public-opinion": 1677,
+    "conflict-ir": 1971,
+    "comparative-governance": 1446,
+    "policy-law-government": 6187,
+    "methods-css": 7706,
+    "infrastructure-education": 14650
+  },
+  "thinnest_subcategories": [
+    {
+      "id": "historical-networks",
+      "count": 5
+    },
+    {
+      "id": "political-nlp-models",
+      "count": 38
+    },
+    {
+      "id": "chronology-calendars",
+      "count": 47
+    },
+    {
+      "id": "correspondence",
+      "count": 51
+    },
+    {
+      "id": "measurement-scaling",
+      "count": 53
+    },
+    {
+      "id": "country-panels",
+      "count": 83
+    },
+    {
+      "id": "prosopography",
+      "count": 109
+    },
+    {
+      "id": "spatiotemporal-viz",
+      "count": 127
+    },
+    {
+      "id": "governance-indicators",
+      "count": 151
+    },
+    {
+      "id": "economic-history",
+      "count": 175
+    }
+  ],
+  "repos_json_bytes": 15920927
+}
