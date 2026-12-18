@@ -10,6 +10,25 @@ import type {
 
 const NON_LATIN1_RE = /[^\u0000-\u00ff]/;
 
+/** Row separator inside a search corpus; Latin-1, so a Latin-1 corpus stays one-byte. */
+export const CORPUS_SEP = '\u0001';
+
+export interface SearchCorpus {
+  text: string;
+  starts: Int32Array;
+}
+
+function buildCorpus(texts: string[]): SearchCorpus {
+  const starts = new Int32Array(texts.length + 1);
+  let off = 0;
+  for (let i = 0; i < texts.length; i++) {
+    starts[i] = off;
+    off += (texts[i] || '').length + 1;
+  }
+  starts[texts.length] = off;
+  return { text: texts.join(CORPUS_SEP), starts };
+}
+
 export interface LoadedCatalog {
   meta: CatalogMeta;
   repos: RepoRecord[];
@@ -23,6 +42,11 @@ export interface LoadedCatalog {
   platformIdxById: Record<string, number>;
   subIdxById: Record<string, number>;
   sourceIdxById: Record<string, number>;
+  /**
+   * Row text (name, description, topics, curated Chinese text) concatenated per script, so a
+   * query scans one long string instead of 40k+ short ones. Row i spans starts[i]..starts[i+1]-1.
+   */
+  searchCorpus: { latin: SearchCorpus; wide: SearchCorpus };
   /** Lower-cased labels matched once per query; rows refer to them by index / bitmask. */
   searchFacets: {
     domains: string[];
@@ -147,6 +171,8 @@ export function hydrateCatalog(
     return joined;
   };
 
+  const latinTexts: string[] = new Array(raw.rows.length);
+  const wideTexts: string[] = new Array(raw.rows.length);
   const repos: RepoRecord[] = raw.rows.map((row, idx) => {
     const fullName = String(row[0] || '');
     const desc = String(row[1] || '');
@@ -228,8 +254,8 @@ export function hydrateCatalog(
     pushByScript(latinParts, wideParts, descLower);
     pushByScript(latinParts, wideParts, topicsLower);
     if (curatedZh) pushByScript(latinParts, wideParts, curatedZh.toLowerCase());
-    const searchTextLatin = latinParts.join(' ');
-    const searchTextWide = wideParts.join(' ');
+    latinTexts[idx] = latinParts.join(' ');
+    wideTexts[idx] = wideParts.join(' ');
     const searchDomMask = domMask !== 0 ? domMask : 1 << primaryDomIdx;
 
     return {
@@ -264,8 +290,6 @@ export function hydrateCatalog(
       topicsLower,
       searchMetaLower,
       searchAllLower,
-      searchTextLatin,
-      searchTextWide,
       searchDomMask,
       homepage,
       releaseTag,
@@ -279,6 +303,11 @@ export function hydrateCatalog(
       installCmd,
     };
   });
+
+  const searchCorpus = {
+    latin: buildCorpus(latinTexts),
+    wide: buildCorpus(wideTexts),
+  };
 
   const repoByNameLower = new Map<string, RepoRecord>();
   for (const r of repos) repoByNameLower.set(r.fullNameLower, r);
@@ -301,6 +330,7 @@ export function hydrateCatalog(
       platforms: platformSearchStrings,
       sources: meta.sources.map((src) => (GENERIC_SOURCES.has(src.toLowerCase()) ? '' : src.toLowerCase())),
     },
+    searchCorpus,
   };
 }
 

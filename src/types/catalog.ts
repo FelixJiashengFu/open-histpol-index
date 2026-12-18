@@ -99,10 +99,6 @@ export interface RepoRecord {
   topicsLower: string;
   searchMetaLower: string;
   searchAllLower: string;
-  /** Name, description, topics and curated Chinese text that are pure Latin-1 (fast one-byte scan). */
-  searchTextLatin: string;
-  /** The same fields when they hold CJK or other non-Latin-1 text. */
-  searchTextWide: string;
   /** Domain bitmask used for label search (falls back to the primary domain). */
   searchDomMask: number;
   homepage: string;

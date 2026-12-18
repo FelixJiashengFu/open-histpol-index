@@ -1,5 +1,5 @@
 import type { FilterState, RepoRecord } from '../types/catalog';
-import type { LoadedCatalog } from './loadCatalog';
+import type { LoadedCatalog, SearchCorpus } from './loadCatalog';
 
 const SYSTEMS_LANGS = new Set(['rust', 'julia', 'c++', 'c', 'zig', 'fortran']);
 
@@ -112,6 +112,56 @@ interface ParsedQuery {
 }
 
 const NON_LATIN1_RE = /[^\u0000-\u00ff]/;
+
+const escapeRegExp = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+/** Marks rows whose corpus slice contains any of `variants`, using one alternation pass. */
+function markCorpusHits(corpus: SearchCorpus, variants: string[], hit: Uint8Array) {
+  if (variants.length === 0 || corpus.text.length === 0) return;
+  const re = new RegExp(variants.map(escapeRegExp).join('|'), 'g');
+  const { text, starts } = corpus;
+  const last = starts.length - 2;
+  let m: RegExpExecArray | null;
+  while ((m = re.exec(text)) !== null) {
+    // Binary search the row that owns this match, then jump to the next row.
+    let lo = 0;
+    let hi = last;
+    const pos = m.index;
+    while (lo < hi) {
+      const mid = (lo + hi + 1) >> 1;
+      if (starts[mid] <= pos) lo = mid;
+      else hi = mid - 1;
+    }
+    hit[lo] = 1;
+    re.lastIndex = starts[lo + 1];
+  }
+}
+
+// Recent text-match results per catalog, so refining a query does not rescan the corpus.
+const textHitCache = new WeakMap<LoadedCatalog, Map<string, Uint8Array>>();
+const TEXT_HIT_CACHE_MAX = 48;
+
+function textHitsFor(catalog: LoadedCatalog, variants: string[]): Uint8Array {
+  let cache = textHitCache.get(catalog);
+  if (!cache) {
+    cache = new Map();
+    textHitCache.set(catalog, cache);
+  }
+  const key = variants.join('\u0000');
+  const cached = cache.get(key);
+  if (cached) return cached;
+  const hit = new Uint8Array(catalog.repos.length);
+  // Latin-1 variants scan the one-byte corpus; every variant also scans the (short) CJK corpus,
+  // which holds mixed-script fields such as Chinese descriptions with English names.
+  markCorpusHits(catalog.searchCorpus.latin, variants.filter((v) => !NON_LATIN1_RE.test(v)), hit);
+  markCorpusHits(catalog.searchCorpus.wide, variants, hit);
+  if (cache.size >= TEXT_HIT_CACHE_MAX) {
+    const oldest = cache.keys().next().value;
+    if (oldest !== undefined) cache.delete(oldest);
+  }
+  cache.set(key, hit);
+  return hit;
+}
 
 // A variant that contains another variant of the same group can never match on its own
 // ("elections" always contains "election"), so drop it to save a full haystack scan per row.
@@ -287,7 +337,8 @@ export function filterAndSortRepos(catalog: LoadedCatalog, filters: FilterState)
     return {
       variants,
       latin: variants.filter((v) => !NON_LATIN1_RE.test(v)),
-      wide: variants.filter((v) => NON_LATIN1_RE.test(v)),
+      // A one- or two-letter Latin variant ("r", "ai") matches nearly every row.
+      tiny: variants.some((v) => v.length <= 2 && !NON_LATIN1_RE.test(v)),
       domBits,
       srcBits: srcBitsHit,
       subHit,
@@ -296,6 +347,72 @@ export function filterAndSortRepos(catalog: LoadedCatalog, filters: FilterState)
       langHit,
     };
   });
+
+  type MatchGroup = (typeof matchGroups)[number];
+  const labelMatch = (r: RepoRecord, grp: MatchGroup): boolean => {
+    if ((r.searchDomMask & grp.domBits) !== 0 || (r.srcMask & grp.srcBits) !== 0 || grp.platHit[r.platformIdx]) {
+      return true;
+    }
+    if (grp.anySub) {
+      for (let k = 0; k < r.subIdxs.length; k++) if (grp.subHit[r.subIdxs[k]]) return true;
+    }
+    if (r.langLower) {
+      let lh = grp.langHit.get(r.langLower);
+      if (lh === undefined) {
+        lh = anyVariantIn(r.langLower, grp.variants);
+        grp.langHit.set(r.langLower, lh);
+      }
+      if (lh) return true;
+    }
+    return false;
+  };
+  const corpus = catalog.searchCorpus;
+  const rowTextMatch = (id: number, grp: MatchGroup): boolean => {
+    const ls = corpus.latin.starts;
+    const latinRow = corpus.latin.text.slice(ls[id], ls[id + 1] - 1);
+    for (let v = 0; v < grp.latin.length; v++) if (latinRow.includes(grp.latin[v])) return true;
+    const ws = corpus.wide.starts;
+    if (ws[id + 1] - 1 > ws[id]) {
+      const wideRow = corpus.wide.text.slice(ws[id], ws[id + 1] - 1);
+      for (let v = 0; v < grp.variants.length; v++) if (wideRow.includes(grp.variants[v])) return true;
+    }
+    return false;
+  };
+
+  // Rows matching every term group. Groups without tiny terms go first because they narrow the
+  // candidates most; once few candidates remain, they are checked one by one instead of
+  // scanning the whole corpus again (a one-letter term like "r" would match nearly every row).
+  let termOk: Uint8Array | null = null;
+  if (termGroupCount > 0) {
+    const n = list.length;
+    let cand: Int32Array | null = null;
+    const order = matchGroups.filter((g) => !g.tiny).concat(matchGroups.filter((g) => g.tiny));
+    for (const grp of order) {
+      const next: number[] = [];
+      // Very short terms match almost every row, so a corpus pass would visit every row anyway.
+      if (!grp.tiny && (cand === null || cand.length > n / 8)) {
+        const hit = textHitsFor(catalog, grp.variants);
+        if (cand === null) {
+          for (let i = 0; i < n; i++) if (hit[i] === 1 || labelMatch(list[i], grp)) next.push(i);
+        } else {
+          for (let k = 0; k < cand.length; k++) {
+            const i = cand[k];
+            if (hit[i] === 1 || labelMatch(list[i], grp)) next.push(i);
+          }
+        }
+      } else {
+        const total = cand === null ? n : cand.length;
+        for (let k = 0; k < total; k++) {
+          const i = cand === null ? k : cand[k];
+          if (labelMatch(list[i], grp) || rowTextMatch(i, grp)) next.push(i);
+        }
+      }
+      cand = Int32Array.from(next);
+      if (cand.length === 0) break;
+    }
+    termOk = new Uint8Array(n);
+    if (cand) for (let k = 0; k < cand.length; k++) termOk[cand[k]] = 1;
+  }
 
   for (let i = 0; i < list.length; i++) {
     const r = list[i];
@@ -362,58 +479,8 @@ export function filterAndSortRepos(catalog: LoadedCatalog, filters: FilterState)
     if (filters.freshness === '365d' && r.pushedDays > 365) continue;
 
 
-    // Multi-term keyword + bilingual synonym match. Latin-1 variants scan the one-byte haystack
-    // (plus the short CJK haystack, for mixed-script fields); CJK variants scan only the CJK one.
-    if (termGroupCount > 0) {
-      const latinHay = r.searchTextLatin;
-      const wideHay = r.searchTextWide;
-      let matchedAll = true;
-      for (let g = 0; g < termGroupCount; g++) {
-        const grp = matchGroups[g];
-        let matchedGroup =
-          (r.searchDomMask & grp.domBits) !== 0 ||
-          (r.srcMask & grp.srcBits) !== 0 ||
-          grp.platHit[r.platformIdx] === true;
-        if (!matchedGroup && grp.anySub) {
-          for (let k = 0; k < r.subIdxs.length; k++) {
-            if (grp.subHit[r.subIdxs[k]]) {
-              matchedGroup = true;
-              break;
-            }
-          }
-        }
-        if (!matchedGroup && r.langLower) {
-          let lh = grp.langHit.get(r.langLower);
-          if (lh === undefined) {
-            lh = anyVariantIn(r.langLower, grp.variants);
-            grp.langHit.set(r.langLower, lh);
-          }
-          matchedGroup = lh;
-        }
-        if (!matchedGroup && wideHay) {
-          for (let v = 0; v < grp.wide.length; v++) {
-            if (wideHay.includes(grp.wide[v])) {
-              matchedGroup = true;
-              break;
-            }
-          }
-        }
-        if (!matchedGroup) {
-          for (let v = 0; v < grp.latin.length; v++) {
-            const term = grp.latin[v];
-            if (latinHay.includes(term) || (wideHay !== '' && wideHay.includes(term))) {
-              matchedGroup = true;
-              break;
-            }
-          }
-        }
-        if (!matchedGroup) {
-          matchedAll = false;
-          break;
-        }
-      }
-      if (!matchedAll) continue;
-    }
+    // Multi-term keyword + bilingual synonym match (precomputed above).
+    if (termOk !== null && termOk[r.id] !== 1) continue;
 
     // Exclusions run after the positive match, so they only touch rows that are still candidates.
     if (negCount > 0) {
