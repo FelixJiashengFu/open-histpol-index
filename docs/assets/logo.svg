@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="OpenHistPolIndex">
+  <title>OpenHistPolIndex</title>
+  <desc>Four tiles: a Roman numeral for history, a section sign for law and constitutions, a pilcrow for texts and archives, and a check mark for votes and elections.</desc>
+  <style>
+    .ohp-sym { font-family: Georgia, "Times New Roman", serif; font-weight: 700; fill: #101323 }
+    .ohp-tag { font-family: "Geist Mono", ui-monospace, Menlo, Consolas, monospace; font-weight: 600; fill: #101323; opacity: .72 }
+    @media (max-width: 63px) {
+      .ohp-tag { display: none }
+    }
+    @media (max-width: 20px) {
+      .ohp-sym { display: none }
+    }
+  </style>
+  <path fill="#ffd054" d="M34 0H81Q96 0 96 15V87Q96 96 87 96H15Q0 96 0 81V34Q0 0 34 0Z"/>
+  <path fill="#60bdff" d="M119 0H166Q200 0 200 34V81Q200 96 185 96H113Q104 96 104 87V15Q104 0 119 0Z"/>
+  <path fill="#c197ff" d="M15 104H87Q96 104 96 113V185Q96 200 81 200H34Q0 200 0 166V119Q0 104 15 104Z"/>
+  <path fill="#42df99" d="M113 104H185Q200 104 200 119V166Q200 200 166 200H119Q104 200 104 185V113Q104 104 113 104Z"/>
+  <g class="ohp-tag" font-size="13">
+    <text x="12" y="22">AD</text>
+    <text x="114" y="22">LEX</text>
+    <text x="12" y="125">TXT</text>
+    <text x="114" y="125">VOTE</text>
+  </g>
+  <g class="ohp-sym" text-anchor="middle">
+    <text x="48" y="76" font-size="60">Ⅰ</text>
+    <text x="152" y="76" font-size="60">§</text>
+    <text x="48" y="180" font-size="60">¶</text>
+    <text x="152" y="180" font-size="60">✓</text>
+  </g>
+</svg>

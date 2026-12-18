@@ -1,0 +1,1062 @@
+[
+  {
+    "id": "academic:correlates of war",
+    "full_name": "academic:Correlates of War",
+    "platform": "academic-web",
+    "source": "academic",
+    "url": "https://correlatesofwar.org/",
+    "github_url": "",
+    "description": "Datasets on interstate wars, militarized disputes, alliances and national capabilities since 1816",
+    "stars": 0,
+    "forks": 0,
+    "downloads": 0,
+    "language": "",
+    "license": "",
+    "topics": [
+      "correlates-of-war",
+      "dataset"
+    ],
+    "homepage": "https://correlatesofwar.org/",
+    "release_tag": "",
+    "created_at": "",
+    "pushed_at": "",
+    "install_cmd": "",
+    "is_peer_reviewed": false,
+    "domains": [
+      "conflict-ir"
+    ],
+    "subcategories": [
+      "interstate-relations"
+    ]
+  },
+  {
+    "id": "academic:ucdp uppsala conflict data program",
+    "full_name": "academic:UCDP Uppsala Conflict Data Program",
+    "platform": "academic-web",
+    "source": "academic",
+    "url": "https://ucdp.uu.se/",
+    "github_url": "",
+    "description": "Data on organized violence, armed conflicts and georeferenced conflict events",
+    "stars": 0,
+    "forks": 0,
+    "downloads": 0,
+    "language": "",
+    "license": "",
+    "topics": [
+      "ucdp",
+      "armed-conflict",
+      "dataset"
+    ],
+    "homepage": "https://ucdp.uu.se/",
+    "release_tag": "",
+    "created_at": "",
+    "pushed_at": "",
+    "install_cmd": "",
+    "is_peer_reviewed": false,
+    "domains": [
+      "conflict-ir"
+    ],
+    "subcategories": [
+      "conflict-events"
+    ]
+  },
+  {
+    "id": "academic:polity project",
+    "full_name": "academic:Polity Project",
+    "platform": "academic-web",
+    "source": "academic",
+    "url": "https://www.systemicpeace.org/polityproject.html",
+    "github_url": "",
+    "description": "Polity regime authority characteristics and transitions dataset",
+    "stars": 0,
+    "forks": 0,
+    "downloads": 0,
+    "language": "",
+    "license": "",
+    "topics": [
+      "polity",
+      "regime-types",
+      "dataset"
+    ],
+    "homepage": "https://www.systemicpeace.org/polityproject.html",
+    "release_tag": "",
+    "created_at": "",
+    "pushed_at": "",
+    "install_cmd": "",
+    "is_peer_reviewed": false,
+    "domains": [
+      "comparative-governance"
+    ],
+    "subcategories": [
+      "democracy-indices"
+    ]
+  },
+  {
+    "id": "academic:comparative constitutions project",
+    "full_name": "academic:Comparative Constitutions Project",
+    "platform": "academic-web",
+    "source": "academic",
+    "url": "https://comparativeconstitutionsproject.org/",
+    "github_url": "",
+    "description": "Coded characteristics of national constitutions since 1789",
+    "stars": 0,
+    "forks": 0,
+    "downloads": 0,
+    "language": "",
+    "license": "",
+    "topics": [
+      "constitutions",
+      "dataset"
+    ],
+    "homepage": "https://comparativeconstitutionsproject.org/",
+    "release_tag": "",
+    "created_at": "",
+    "pushed_at": "",
+    "install_cmd": "",
+    "is_peer_reviewed": false,
+    "domains": [
+      "comparative-governance"
+    ],
+    "subcategories": [
+      "constitutions-institutions"
+    ]
+  },
+  {
+    "id": "academic:constitute",
+    "full_name": "academic:Constitute",
+    "platform": "academic-web",
+    "source": "academic",
+    "url": "https://www.constituteproject.org/",
+    "github_url": "",
+    "description": "Searchable full texts of the world's constitutions",
+    "stars": 0,
+    "forks": 0,
+    "downloads": 0,
+    "language": "",
+    "license": "",
+    "topics": [
+      "constitutions",
+      "full-text"
+    ],
+    "homepage": "https://www.constituteproject.org/",
+    "release_tag": "",
+    "created_at": "",
+    "pushed_at": "",
+    "install_cmd": "",
+    "is_peer_reviewed": false,
+    "domains": [
+      "comparative-governance"
+    ],
+    "subcategories": [
+      "constitutions-institutions"
+    ]
+  },
+  {
+    "id": "academic:parlgov",
+    "full_name": "academic:ParlGov",
+    "platform": "academic-web",
+    "source": "academic",
+    "url": "https://www.parlgov.org/",
+    "github_url": "",
+    "description": "Database of parties, elections and cabinets in EU and OECD democracies",
+    "stars": 0,
+    "forks": 0,
+    "downloads": 0,
+    "language": "",
+    "license": "",
+    "topics": [
+      "parlgov",
+      "political-parties",
+      "dataset"
+    ],
+    "homepage": "https://www.parlgov.org/",
+    "release_tag": "",
+    "created_at": "",
+    "pushed_at": "",
+    "install_cmd": "",
+    "is_peer_reviewed": false,
+    "domains": [
+      "legislatures-parties"
+    ],
+    "subcategories": [
+      "parties-manifestos"
+    ]
+  },
+  {
+    "id": "academic:manifesto project",
+    "full_name": "academic:Manifesto Project",
+    "platform": "academic-web",
+    "source": "academic",
+    "url": "https://manifesto-project.wzb.eu/",
+    "github_url": "",
+    "description": "Content-analysed election programmes of political parties",
+    "stars": 0,
+    "forks": 0,
+    "downloads": 0,
+    "language": "",
+    "license": "",
+    "topics": [
+      "manifesto-project",
+      "party-manifestos",
+      "dataset"
+    ],
+    "homepage": "https://manifesto-project.wzb.eu/",
+    "release_tag": "",
+    "created_at": "",
+    "pushed_at": "",
+    "install_cmd": "",
+    "is_peer_reviewed": false,
+    "domains": [
+      "legislatures-parties"
+    ],
+    "subcategories": [
+      "parties-manifestos"
+    ]
+  },
+  {
+    "id": "academic:chapel hill expert survey",
+    "full_name": "academic:Chapel Hill Expert Survey",
+    "platform": "academic-web",
+    "source": "academic",
+    "url": "https://www.chesdata.eu/",
+    "github_url": "",
+    "description": "Expert survey estimates of party positions in Europe",
+    "stars": 0,
+    "forks": 0,
+    "downloads": 0,
+    "language": "",
+    "license": "",
+    "topics": [
+      "party-positions",
+      "expert-survey",
+      "dataset"
+    ],
+    "homepage": "https://www.chesdata.eu/",
+    "release_tag": "",
+    "created_at": "",
+    "pushed_at": "",
+    "install_cmd": "",
+    "is_peer_reviewed": false,
+    "domains": [
+      "legislatures-parties"
+    ],
+    "subcategories": [
+      "parties-manifestos"
+    ]
+  },
+  {
+    "id": "academic:voteview",
+    "full_name": "academic:Voteview",
+    "platform": "academic-web",
+    "source": "academic",
+    "url": "https://voteview.com/",
+    "github_url": "",
+    "description": "US congressional roll-call votes and NOMINATE ideal point estimates",
+    "stars": 0,
+    "forks": 0,
+    "downloads": 0,
+    "language": "",
+    "license": "",
+    "topics": [
+      "voteview",
+      "roll-call",
+      "nominate"
+    ],
+    "homepage": "https://voteview.com/",
+    "release_tag": "",
+    "created_at": "",
+    "pushed_at": "",
+    "install_cmd": "",
+    "is_peer_reviewed": false,
+    "domains": [
+      "legislatures-parties"
+    ],
+    "subcategories": [
+      "roll-call-ideal-points"
+    ]
+  },
+  {
+    "id": "academic:v-dem varieties of democracy",
+    "full_name": "academic:V-Dem Varieties of Democracy",
+    "platform": "academic-web",
+    "source": "academic",
+    "url": "https://www.v-dem.net/",
+    "github_url": "",
+    "description": "Multidimensional democracy indicators for countries since 1789",
+    "stars": 0,
+    "forks": 0,
+    "downloads": 0,
+    "language": "",
+    "license": "",
+    "topics": [
+      "v-dem",
+      "democracy",
+      "dataset"
+    ],
+    "homepage": "https://www.v-dem.net/",
+    "release_tag": "",
+    "created_at": "",
+    "pushed_at": "",
+    "install_cmd": "",
+    "is_peer_reviewed": false,
+    "domains": [
+      "comparative-governance"
+    ],
+    "subcategories": [
+      "democracy-indices"
+    ]
+  },
+  {
+    "id": "academic:quality of government institute datasets",
+    "full_name": "academic:Quality of Government Institute datasets",
+    "platform": "academic-web",
+    "source": "academic",
+    "url": "https://www.gu.se/en/quality-government",
+    "github_url": "",
+    "description": "Compiled cross-national datasets on governance and institutions",
+    "stars": 0,
+    "forks": 0,
+    "downloads": 0,
+    "language": "",
+    "license": "",
+    "topics": [
+      "quality-of-government",
+      "dataset"
+    ],
+    "homepage": "https://www.gu.se/en/quality-government",
+    "release_tag": "",
+    "created_at": "",
+    "pushed_at": "",
+    "install_cmd": "",
+    "is_peer_reviewed": false,
+    "domains": [
+      "comparative-governance"
+    ],
+    "subcategories": [
+      "governance-indicators"
+    ]
+  },
+  {
+    "id": "academic:acled",
+    "full_name": "academic:ACLED",
+    "platform": "academic-web",
+    "source": "academic",
+    "url": "https://acleddata.com/",
+    "github_url": "",
+    "description": "Disaggregated data on political violence and protest events",
+    "stars": 0,
+    "forks": 0,
+    "downloads": 0,
+    "language": "",
+    "license": "",
+    "topics": [
+      "acled",
+      "protest-events",
+      "dataset"
+    ],
+    "homepage": "https://acleddata.com/",
+    "release_tag": "",
+    "created_at": "",
+    "pushed_at": "",
+    "install_cmd": "",
+    "is_peer_reviewed": false,
+    "domains": [
+      "conflict-ir"
+    ],
+    "subcategories": [
+      "conflict-events"
+    ]
+  },
+  {
+    "id": "academic:gdelt project",
+    "full_name": "academic:GDELT Project",
+    "platform": "academic-web",
+    "source": "academic",
+    "url": "https://www.gdeltproject.org/",
+    "github_url": "",
+    "description": "Machine-coded global event and news data",
+    "stars": 0,
+    "forks": 0,
+    "downloads": 0,
+    "language": "",
+    "license": "",
+    "topics": [
+      "gdelt",
+      "event-data"
+    ],
+    "homepage": "https://www.gdeltproject.org/",
+    "release_tag": "",
+    "created_at": "",
+    "pushed_at": "",
+    "install_cmd": "",
+    "is_peer_reviewed": false,
+    "domains": [
+      "conflict-ir"
+    ],
+    "subcategories": [
+      "event-coding-forecasting"
+    ]
+  },
+  {
+    "id": "academic:european social survey",
+    "full_name": "academic:European Social Survey",
+    "platform": "academic-web",
+    "source": "academic",
+    "url": "https://www.europeansocialsurvey.org/",
+    "github_url": "",
+    "description": "Cross-national survey of attitudes and behaviour in Europe",
+    "stars": 0,
+    "forks": 0,
+    "downloads": 0,
+    "language": "",
+    "license": "",
+    "topics": [
+      "european-social-survey",
+      "survey-data"
+    ],
+    "homepage": "https://www.europeansocialsurvey.org/",
+    "release_tag": "",
+    "created_at": "",
+    "pushed_at": "",
+    "install_cmd": "",
+    "is_peer_reviewed": false,
+    "domains": [
+      "public-opinion"
+    ],
+    "subcategories": [
+      "survey-datasets"
+    ]
+  },
+  {
+    "id": "academic:world values survey",
+    "full_name": "academic:World Values Survey",
+    "platform": "academic-web",
+    "source": "academic",
+    "url": "https://www.worldvaluessurvey.org/",
+    "github_url": "",
+    "description": "Survey of values and beliefs across many countries",
+    "stars": 0,
+    "forks": 0,
+    "downloads": 0,
+    "language": "",
+    "license": "",
+    "topics": [
+      "world-values-survey",
+      "survey-data"
+    ],
+    "homepage": "https://www.worldvaluessurvey.org/",
+    "release_tag": "",
+    "created_at": "",
+    "pushed_at": "",
+    "install_cmd": "",
+    "is_peer_reviewed": false,
+    "domains": [
+      "public-opinion"
+    ],
+    "subcategories": [
+      "survey-datasets"
+    ]
+  },
+  {
+    "id": "academic:american national election studies",
+    "full_name": "academic:American National Election Studies",
+    "platform": "academic-web",
+    "source": "academic",
+    "url": "https://electionstudies.org/",
+    "github_url": "",
+    "description": "Survey data on US voting and public opinion",
+    "stars": 0,
+    "forks": 0,
+    "downloads": 0,
+    "language": "",
+    "license": "",
+    "topics": [
+      "anes",
+      "survey-data"
+    ],
+    "homepage": "https://electionstudies.org/",
+    "release_tag": "",
+    "created_at": "",
+    "pushed_at": "",
+    "install_cmd": "",
+    "is_peer_reviewed": false,
+    "domains": [
+      "public-opinion"
+    ],
+    "subcategories": [
+      "survey-datasets"
+    ]
+  },
+  {
+    "id": "academic:comparative study of electoral systems",
+    "full_name": "academic:Comparative Study of Electoral Systems",
+    "platform": "academic-web",
+    "source": "academic",
+    "url": "https://cses.org/",
+    "github_url": "",
+    "description": "Cross-national post-election survey modules",
+    "stars": 0,
+    "forks": 0,
+    "downloads": 0,
+    "language": "",
+    "license": "",
+    "topics": [
+      "cses",
+      "electoral-systems",
+      "survey-data"
+    ],
+    "homepage": "https://cses.org/",
+    "release_tag": "",
+    "created_at": "",
+    "pushed_at": "",
+    "install_cmd": "",
+    "is_peer_reviewed": false,
+    "domains": [
+      "elections-voting"
+    ],
+    "subcategories": [
+      "electoral-systems"
+    ]
+  },
+  {
+    "id": "academic:afrobarometer",
+    "full_name": "academic:Afrobarometer",
+    "platform": "academic-web",
+    "source": "academic",
+    "url": "https://www.afrobarometer.org/",
+    "github_url": "",
+    "description": "Public attitude surveys across African countries",
+    "stars": 0,
+    "forks": 0,
+    "downloads": 0,
+    "language": "",
+    "license": "",
+    "topics": [
+      "afrobarometer",
+      "survey-data"
+    ],
+    "homepage": "https://www.afrobarometer.org/",
+    "release_tag": "",
+    "created_at": "",
+    "pushed_at": "",
+    "install_cmd": "",
+    "is_peer_reviewed": false,
+    "domains": [
+      "public-opinion"
+    ],
+    "subcategories": [
+      "survey-datasets"
+    ]
+  },
+  {
+    "id": "academic:latinobarómetro",
+    "full_name": "academic:Latinobarómetro",
+    "platform": "academic-web",
+    "source": "academic",
+    "url": "https://www.latinobarometro.org/",
+    "github_url": "",
+    "description": "Annual public opinion survey in Latin America",
+    "stars": 0,
+    "forks": 0,
+    "downloads": 0,
+    "language": "",
+    "license": "",
+    "topics": [
+      "latinobarometro",
+      "survey-data"
+    ],
+    "homepage": "https://www.latinobarometro.org/",
+    "release_tag": "",
+    "created_at": "",
+    "pushed_at": "",
+    "install_cmd": "",
+    "is_peer_reviewed": false,
+    "domains": [
+      "public-opinion"
+    ],
+    "subcategories": [
+      "survey-datasets"
+    ]
+  },
+  {
+    "id": "academic:mit election data and science lab",
+    "full_name": "academic:MIT Election Data and Science Lab",
+    "platform": "academic-web",
+    "source": "academic",
+    "url": "https://electionlab.mit.edu/",
+    "github_url": "",
+    "description": "US election returns and election administration data",
+    "stars": 0,
+    "forks": 0,
+    "downloads": 0,
+    "language": "",
+    "license": "",
+    "topics": [
+      "election-results",
+      "dataset"
+    ],
+    "homepage": "https://electionlab.mit.edu/",
+    "release_tag": "",
+    "created_at": "",
+    "pushed_at": "",
+    "install_cmd": "",
+    "is_peer_reviewed": false,
+    "domains": [
+      "elections-voting"
+    ],
+    "subcategories": [
+      "election-results"
+    ]
+  },
+  {
+    "id": "academic:ipums",
+    "full_name": "academic:IPUMS",
+    "platform": "academic-web",
+    "source": "academic",
+    "url": "https://www.ipums.org/",
+    "github_url": "",
+    "description": "Harmonized census and survey microdata across time and countries",
+    "stars": 0,
+    "forks": 0,
+    "downloads": 0,
+    "language": "",
+    "license": "",
+    "topics": [
+      "ipums",
+      "census-data"
+    ],
+    "homepage": "https://www.ipums.org/",
+    "release_tag": "",
+    "created_at": "",
+    "pushed_at": "",
+    "install_cmd": "",
+    "is_peer_reviewed": false,
+    "domains": [
+      "quantitative-history"
+    ],
+    "subcategories": [
+      "census-demography"
+    ]
+  },
+  {
+    "id": "academic:clio infra",
+    "full_name": "academic:Clio Infra",
+    "platform": "academic-web",
+    "source": "academic",
+    "url": "https://clio-infra.eu/",
+    "github_url": "",
+    "description": "Long-run historical indicators of economic and social development",
+    "stars": 0,
+    "forks": 0,
+    "downloads": 0,
+    "language": "",
+    "license": "",
+    "topics": [
+      "clio-infra",
+      "economic-history"
+    ],
+    "homepage": "https://clio-infra.eu/",
+    "release_tag": "",
+    "created_at": "",
+    "pushed_at": "",
+    "install_cmd": "",
+    "is_peer_reviewed": false,
+    "domains": [
+      "quantitative-history"
+    ],
+    "subcategories": [
+      "cliometrics-macrohistory"
+    ]
+  },
+  {
+    "id": "academic:maddison project database",
+    "full_name": "academic:Maddison Project Database",
+    "platform": "academic-web",
+    "source": "academic",
+    "url": "https://www.rug.nl/ggdc/historicaldevelopment/maddison/",
+    "github_url": "",
+    "description": "Long-run estimates of GDP and population by country",
+    "stars": 0,
+    "forks": 0,
+    "downloads": 0,
+    "language": "",
+    "license": "",
+    "topics": [
+      "maddison",
+      "economic-history",
+      "dataset"
+    ],
+    "homepage": "https://www.rug.nl/ggdc/historicaldevelopment/maddison/",
+    "release_tag": "",
+    "created_at": "",
+    "pushed_at": "",
+    "install_cmd": "",
+    "is_peer_reviewed": false,
+    "domains": [
+      "quantitative-history"
+    ],
+    "subcategories": [
+      "economic-history"
+    ]
+  },
+  {
+    "id": "academic:seshat global history databank",
+    "full_name": "academic:Seshat Global History Databank",
+    "platform": "academic-web",
+    "source": "academic",
+    "url": "https://seshatdatabank.info/",
+    "github_url": "",
+    "description": "Coded data on past societies for comparative history",
+    "stars": 0,
+    "forks": 0,
+    "downloads": 0,
+    "language": "",
+    "license": "",
+    "topics": [
+      "seshat",
+      "cliodynamics"
+    ],
+    "homepage": "https://seshatdatabank.info/",
+    "release_tag": "",
+    "created_at": "",
+    "pushed_at": "",
+    "install_cmd": "",
+    "is_peer_reviewed": false,
+    "domains": [
+      "quantitative-history"
+    ],
+    "subcategories": [
+      "cliometrics-macrohistory"
+    ]
+  },
+  {
+    "id": "academic:pleiades",
+    "full_name": "academic:Pleiades",
+    "platform": "academic-web",
+    "source": "academic",
+    "url": "https://pleiades.stoa.org/",
+    "github_url": "",
+    "description": "Community gazetteer of ancient places",
+    "stars": 0,
+    "forks": 0,
+    "downloads": 0,
+    "language": "",
+    "license": "",
+    "topics": [
+      "pleiades",
+      "gazetteer"
+    ],
+    "homepage": "https://pleiades.stoa.org/",
+    "release_tag": "",
+    "created_at": "",
+    "pushed_at": "",
+    "install_cmd": "",
+    "is_peer_reviewed": false,
+    "domains": [
+      "spatial-history"
+    ],
+    "subcategories": [
+      "gazetteers-placenames"
+    ]
+  },
+  {
+    "id": "academic:world historical gazetteer",
+    "full_name": "academic:World Historical Gazetteer",
+    "platform": "academic-web",
+    "source": "academic",
+    "url": "https://whgazetteer.org/",
+    "github_url": "",
+    "description": "Linked gazetteer of historical place names",
+    "stars": 0,
+    "forks": 0,
+    "downloads": 0,
+    "language": "",
+    "license": "",
+    "topics": [
+      "gazetteer",
+      "linked-places"
+    ],
+    "homepage": "https://whgazetteer.org/",
+    "release_tag": "",
+    "created_at": "",
+    "pushed_at": "",
+    "install_cmd": "",
+    "is_peer_reviewed": false,
+    "domains": [
+      "spatial-history"
+    ],
+    "subcategories": [
+      "gazetteers-placenames"
+    ]
+  },
+  {
+    "id": "academic:slavevoyages",
+    "full_name": "academic:SlaveVoyages",
+    "platform": "academic-web",
+    "source": "academic",
+    "url": "https://www.slavevoyages.org/",
+    "github_url": "",
+    "description": "Databases of transatlantic and intra-American slave trade voyages",
+    "stars": 0,
+    "forks": 0,
+    "downloads": 0,
+    "language": "",
+    "license": "",
+    "topics": [
+      "slave-trade",
+      "dataset"
+    ],
+    "homepage": "https://www.slavevoyages.org/",
+    "release_tag": "",
+    "created_at": "",
+    "pushed_at": "",
+    "install_cmd": "",
+    "is_peer_reviewed": false,
+    "domains": [
+      "quantitative-history"
+    ],
+    "subcategories": [
+      "census-demography"
+    ]
+  },
+  {
+    "id": "academic:old bailey online",
+    "full_name": "academic:Old Bailey Online",
+    "platform": "academic-web",
+    "source": "academic",
+    "url": "https://www.oldbaileyonline.org/",
+    "github_url": "",
+    "description": "Searchable proceedings of London's Central Criminal Court, 1674 to 1913",
+    "stars": 0,
+    "forks": 0,
+    "downloads": 0,
+    "language": "",
+    "license": "",
+    "topics": [
+      "old-bailey",
+      "historical-records"
+    ],
+    "homepage": "https://www.oldbaileyonline.org/",
+    "release_tag": "",
+    "created_at": "",
+    "pushed_at": "",
+    "install_cmd": "",
+    "is_peer_reviewed": false,
+    "domains": [
+      "texts-editions"
+    ],
+    "subcategories": [
+      "historical-corpora"
+    ]
+  },
+  {
+    "id": "academic:chronicling america",
+    "full_name": "academic:Chronicling America",
+    "platform": "academic-web",
+    "source": "academic",
+    "url": "https://chroniclingamerica.loc.gov/",
+    "github_url": "",
+    "description": "Digitized historic US newspapers with an open API",
+    "stars": 0,
+    "forks": 0,
+    "downloads": 0,
+    "language": "",
+    "license": "",
+    "topics": [
+      "chronicling-america",
+      "historical-newspapers"
+    ],
+    "homepage": "https://chroniclingamerica.loc.gov/",
+    "release_tag": "",
+    "created_at": "",
+    "pushed_at": "",
+    "install_cmd": "",
+    "is_peer_reviewed": false,
+    "domains": [
+      "archives-heritage"
+    ],
+    "subcategories": [
+      "glam-apis-newspapers"
+    ]
+  },
+  {
+    "id": "academic:perseus digital library",
+    "full_name": "academic:Perseus Digital Library",
+    "platform": "academic-web",
+    "source": "academic",
+    "url": "https://www.perseus.tufts.edu/",
+    "github_url": "",
+    "description": "Digital library of Greek and Latin texts with reading tools",
+    "stars": 0,
+    "forks": 0,
+    "downloads": 0,
+    "language": "",
+    "license": "",
+    "topics": [
+      "perseus",
+      "classics"
+    ],
+    "homepage": "https://www.perseus.tufts.edu/",
+    "release_tag": "",
+    "created_at": "",
+    "pushed_at": "",
+    "install_cmd": "",
+    "is_peer_reviewed": false,
+    "domains": [
+      "texts-editions"
+    ],
+    "subcategories": [
+      "historical-corpora"
+    ]
+  },
+  {
+    "id": "academic:china biographical database (cbdb)",
+    "full_name": "academic:China Biographical Database (CBDB)",
+    "platform": "academic-web",
+    "source": "academic",
+    "url": "https://projects.iq.harvard.edu/cbdb",
+    "github_url": "",
+    "description": "Relational database of biographical data on historical Chinese figures",
+    "stars": 0,
+    "forks": 0,
+    "downloads": 0,
+    "language": "",
+    "license": "",
+    "topics": [
+      "cbdb",
+      "prosopography"
+    ],
+    "homepage": "https://projects.iq.harvard.edu/cbdb",
+    "release_tag": "",
+    "created_at": "",
+    "pushed_at": "",
+    "install_cmd": "",
+    "is_peer_reviewed": false,
+    "domains": [
+      "networks-prosopography"
+    ],
+    "subcategories": [
+      "prosopography"
+    ]
+  },
+  {
+    "id": "academic:china historical gis (chgis)",
+    "full_name": "academic:China Historical GIS (CHGIS)",
+    "platform": "academic-web",
+    "source": "academic",
+    "url": "https://chgis.fas.harvard.edu/",
+    "github_url": "",
+    "description": "Historical administrative units and places of China",
+    "stars": 0,
+    "forks": 0,
+    "downloads": 0,
+    "language": "",
+    "license": "",
+    "topics": [
+      "chgis",
+      "historical-gis"
+    ],
+    "homepage": "https://chgis.fas.harvard.edu/",
+    "release_tag": "",
+    "created_at": "",
+    "pushed_at": "",
+    "install_cmd": "",
+    "is_peer_reviewed": false,
+    "domains": [
+      "spatial-history"
+    ],
+    "subcategories": [
+      "historical-boundaries"
+    ]
+  },
+  {
+    "id": "academic:papyri.info",
+    "full_name": "academic:Papyri.info",
+    "platform": "academic-web",
+    "source": "academic",
+    "url": "https://papyri.info/",
+    "github_url": "",
+    "description": "Editions, translations and metadata of ancient papyri",
+    "stars": 0,
+    "forks": 0,
+    "downloads": 0,
+    "language": "",
+    "license": "",
+    "topics": [
+      "papyrology",
+      "epigraphy"
+    ],
+    "homepage": "https://papyri.info/",
+    "release_tag": "",
+    "created_at": "",
+    "pushed_at": "",
+    "install_cmd": "",
+    "is_peer_reviewed": false,
+    "domains": [
+      "texts-editions"
+    ],
+    "subcategories": [
+      "manuscripts-epigraphy"
+    ]
+  },
+  {
+    "id": "academic:comparative agendas project",
+    "full_name": "academic:Comparative Agendas Project",
+    "platform": "academic-web",
+    "source": "academic",
+    "url": "https://www.comparativeagendas.net/",
+    "github_url": "",
+    "description": "Policy topic coding of government agendas across countries",
+    "stars": 0,
+    "forks": 0,
+    "downloads": 0,
+    "language": "",
+    "license": "",
+    "topics": [
+      "policy-agendas",
+      "dataset"
+    ],
+    "homepage": "https://www.comparativeagendas.net/",
+    "release_tag": "",
+    "created_at": "",
+    "pushed_at": "",
+    "install_cmd": "",
+    "is_peer_reviewed": false,
+    "domains": [
+      "policy-law-government"
+    ],
+    "subcategories": [
+      "policy-agendas"
+    ]
+  },
+  {
+    "id": "academic:internet archive wayback machine",
+    "full_name": "academic:Internet Archive Wayback Machine",
+    "platform": "academic-web",
+    "source": "academic",
+    "url": "https://web.archive.org/",
+    "github_url": "",
+    "description": "Public archive of web pages captured since 1996",
+    "stars": 0,
+    "forks": 0,
+    "downloads": 0,
+    "language": "",
+    "license": "",
+    "topics": [
+      "wayback-machine",
+      "web-archive"
+    ],
+    "homepage": "https://web.archive.org/",
+    "release_tag": "",
+    "created_at": "",
+    "pushed_at": "",
+    "install_cmd": "",
+    "is_peer_reviewed": false,
+    "domains": [
+      "archives-heritage"
+    ],
+    "subcategories": [
+      "web-archiving"
+    ]
+  }
+]

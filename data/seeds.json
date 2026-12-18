@@ -1,0 +1,2108 @@
+[
+  {
+    "repo": "TEIC/TEI",
+    "domains": [
+      "texts-editions"
+    ],
+    "subcategories": [
+      "scholarly-editions"
+    ],
+    "note": "Source of the TEI Guidelines and schemas for encoding texts"
+  },
+  {
+    "repo": "TEIC/Stylesheets",
+    "domains": [
+      "texts-editions"
+    ],
+    "subcategories": [
+      "scholarly-editions"
+    ],
+    "note": "XSLT stylesheets converting TEI XML to and from other formats"
+  },
+  {
+    "repo": "TEIC/CETEIcean",
+    "domains": [
+      "texts-editions"
+    ],
+    "subcategories": [
+      "scholarly-editions"
+    ],
+    "note": "Display TEI XML in the browser as custom HTML elements"
+  },
+  {
+    "repo": "interedition/collatex",
+    "domains": [
+      "texts-editions"
+    ],
+    "subcategories": [
+      "scholarly-editions"
+    ],
+    "note": "Software for collating textual witnesses"
+  },
+  {
+    "repo": "evt-project/evt-viewer",
+    "domains": [
+      "texts-editions"
+    ],
+    "subcategories": [
+      "scholarly-editions"
+    ],
+    "note": "EVT, a viewer for TEI-encoded digital editions"
+  },
+  {
+    "repo": "tesseract-ocr/tesseract",
+    "domains": [
+      "texts-editions"
+    ],
+    "subcategories": [
+      "ocr-htr"
+    ],
+    "note": "Open-source OCR engine widely used for digitized documents"
+  },
+  {
+    "repo": "mittagessen/kraken",
+    "domains": [
+      "texts-editions"
+    ],
+    "subcategories": [
+      "ocr-htr"
+    ],
+    "note": "OCR and handwritten text recognition system for historical scripts"
+  },
+  {
+    "repo": "OCR-D/core",
+    "domains": [
+      "texts-editions"
+    ],
+    "subcategories": [
+      "ocr-htr"
+    ],
+    "note": "Core library of the OCR-D framework for historical prints"
+  },
+  {
+    "repo": "OCR-D/ocrd_all",
+    "domains": [
+      "texts-editions"
+    ],
+    "subcategories": [
+      "ocr-htr"
+    ],
+    "note": "All OCR-D processors packaged together"
+  },
+  {
+    "repo": "Calamari-OCR/calamari",
+    "domains": [
+      "texts-editions"
+    ],
+    "subcategories": [
+      "ocr-htr"
+    ],
+    "note": "Line-based OCR engine with deep learning"
+  },
+  {
+    "repo": "OCR4all/OCR4all",
+    "domains": [
+      "texts-editions"
+    ],
+    "subcategories": [
+      "ocr-htr"
+    ],
+    "note": "Workflow tool to OCR early printed books"
+  },
+  {
+    "repo": "PRImA-Research-Lab/PAGE-XML",
+    "domains": [
+      "texts-editions"
+    ],
+    "subcategories": [
+      "ocr-htr"
+    ],
+    "note": "PAGE XML format for page layout and text"
+  },
+  {
+    "repo": "altoxml/schema",
+    "domains": [
+      "texts-editions"
+    ],
+    "subcategories": [
+      "ocr-htr"
+    ],
+    "note": "ALTO XML schema for OCR output"
+  },
+  {
+    "repo": "cltk/cltk",
+    "domains": [
+      "texts-editions"
+    ],
+    "subcategories": [
+      "historical-nlp"
+    ],
+    "note": "Natural language processing for pre-modern languages"
+  },
+  {
+    "repo": "PerseusDL/treebank_data",
+    "domains": [
+      "texts-editions"
+    ],
+    "subcategories": [
+      "historical-nlp"
+    ],
+    "note": "Ancient Greek and Latin dependency treebanks"
+  },
+  {
+    "repo": "ufal/udpipe",
+    "domains": [
+      "texts-editions"
+    ],
+    "subcategories": [
+      "historical-nlp"
+    ],
+    "note": "Tokenizer, tagger and parser for Universal Dependencies treebanks"
+  },
+  {
+    "repo": "hipe-eval/HIPE-scorer",
+    "domains": [
+      "texts-editions"
+    ],
+    "subcategories": [
+      "historical-nlp"
+    ],
+    "note": "Scorer for named-entity recognition on historical documents"
+  },
+  {
+    "repo": "computationalstylistics/stylo",
+    "domains": [
+      "texts-editions"
+    ],
+    "subcategories": [
+      "text-reuse-stylometry"
+    ],
+    "note": "R package for stylometric analysis and authorship attribution"
+  },
+  {
+    "repo": "dasmiq/passim",
+    "domains": [
+      "texts-editions"
+    ],
+    "subcategories": [
+      "text-reuse-stylometry"
+    ],
+    "note": "Text reuse detection at scale"
+  },
+  {
+    "repo": "PerseusDL/canonical-greekLit",
+    "domains": [
+      "texts-editions"
+    ],
+    "subcategories": [
+      "historical-corpora"
+    ],
+    "note": "Canonical Greek literature in TEI XML"
+  },
+  {
+    "repo": "PerseusDL/canonical-latinLit",
+    "domains": [
+      "texts-editions"
+    ],
+    "subcategories": [
+      "historical-corpora"
+    ],
+    "note": "Canonical Latin literature in TEI XML"
+  },
+  {
+    "repo": "OpenGreekAndLatin/First1KGreek",
+    "domains": [
+      "texts-editions"
+    ],
+    "subcategories": [
+      "historical-corpora"
+    ],
+    "note": "First thousand years of Greek in TEI"
+  },
+  {
+    "repo": "OpenITI/RELEASE",
+    "domains": [
+      "texts-editions"
+    ],
+    "subcategories": [
+      "historical-corpora"
+    ],
+    "note": "Open Islamicate Texts Initiative corpus release"
+  },
+  {
+    "repo": "kanripo/KR-Catalog",
+    "domains": [
+      "texts-editions"
+    ],
+    "subcategories": [
+      "historical-corpora"
+    ],
+    "note": "Catalog of the Kanseki Repository of premodern Chinese texts"
+  },
+  {
+    "repo": "cbeta-org/xml-p5",
+    "domains": [
+      "texts-editions"
+    ],
+    "subcategories": [
+      "historical-corpora"
+    ],
+    "note": "CBETA Chinese Buddhist canon in TEI P5 XML"
+  },
+  {
+    "repo": "Living-with-machines/DeezyMatch",
+    "domains": [
+      "texts-editions"
+    ],
+    "subcategories": [
+      "historical-nlp"
+    ],
+    "note": "Fuzzy string matching for noisy historical text and toponyms"
+  },
+  {
+    "repo": "impresso/impresso-pycommons",
+    "domains": [
+      "texts-editions"
+    ],
+    "subcategories": [
+      "historical-corpora"
+    ],
+    "note": "Shared Python utilities of the impresso historical newspaper project"
+  },
+  {
+    "repo": "dhlab-epfl/dhSegment",
+    "domains": [
+      "texts-editions"
+    ],
+    "subcategories": [
+      "ocr-htr"
+    ],
+    "note": "Generic deep-learning document segmentation for historical documents"
+  },
+  {
+    "repo": "ProjectMirador/mirador",
+    "domains": [
+      "archives-heritage"
+    ],
+    "subcategories": [
+      "iiif-imaging"
+    ],
+    "note": "Mirador, a IIIF image viewer for comparing objects"
+  },
+  {
+    "repo": "UniversalViewer/universalviewer",
+    "domains": [
+      "archives-heritage"
+    ],
+    "subcategories": [
+      "iiif-imaging"
+    ],
+    "note": "Universal Viewer for IIIF manifests"
+  },
+  {
+    "repo": "openseadragon/openseadragon",
+    "domains": [
+      "archives-heritage"
+    ],
+    "subcategories": [
+      "iiif-imaging"
+    ],
+    "note": "Deep-zoom image viewer used for high-resolution collections"
+  },
+  {
+    "repo": "cantaloupe-project/cantaloupe",
+    "domains": [
+      "archives-heritage"
+    ],
+    "subcategories": [
+      "iiif-imaging"
+    ],
+    "note": "IIIF image server"
+  },
+  {
+    "repo": "loris-imageserver/loris",
+    "domains": [
+      "archives-heritage"
+    ],
+    "subcategories": [
+      "iiif-imaging"
+    ],
+    "note": "IIIF image API server in Python"
+  },
+  {
+    "repo": "IIIF/api",
+    "domains": [
+      "archives-heritage"
+    ],
+    "subcategories": [
+      "iiif-imaging"
+    ],
+    "note": "IIIF API specifications"
+  },
+  {
+    "repo": "omeka/omeka-s",
+    "domains": [
+      "archives-heritage"
+    ],
+    "subcategories": [
+      "collections-platforms"
+    ],
+    "note": "Omeka S web publishing platform for collections"
+  },
+  {
+    "repo": "omeka/Omeka",
+    "domains": [
+      "archives-heritage"
+    ],
+    "subcategories": [
+      "collections-platforms"
+    ],
+    "note": "Omeka Classic collections and exhibits platform"
+  },
+  {
+    "repo": "collectiveaccess/providence",
+    "domains": [
+      "archives-heritage"
+    ],
+    "subcategories": [
+      "collections-platforms"
+    ],
+    "note": "CollectiveAccess cataloguing for museums and archives"
+  },
+  {
+    "repo": "samvera/hyrax",
+    "domains": [
+      "archives-heritage"
+    ],
+    "subcategories": [
+      "collections-platforms"
+    ],
+    "note": "Hyrax repository front end from the Samvera community"
+  },
+  {
+    "repo": "projectblacklight/blacklight",
+    "domains": [
+      "archives-heritage"
+    ],
+    "subcategories": [
+      "collections-platforms"
+    ],
+    "note": "Blacklight discovery interface for library and archive collections"
+  },
+  {
+    "repo": "projectblacklight/spotlight",
+    "domains": [
+      "archives-heritage"
+    ],
+    "subcategories": [
+      "collections-platforms"
+    ],
+    "note": "Spotlight exhibits built on Blacklight"
+  },
+  {
+    "repo": "archivesspace/archivesspace",
+    "domains": [
+      "archives-heritage"
+    ],
+    "subcategories": [
+      "archival-metadata"
+    ],
+    "note": "ArchivesSpace archives information management"
+  },
+  {
+    "repo": "artefactual/atom",
+    "domains": [
+      "archives-heritage"
+    ],
+    "subcategories": [
+      "archival-metadata"
+    ],
+    "note": "AtoM archival description system"
+  },
+  {
+    "repo": "artefactual/archivematica",
+    "domains": [
+      "archives-heritage"
+    ],
+    "subcategories": [
+      "digital-preservation"
+    ],
+    "note": "Archivematica digital preservation system"
+  },
+  {
+    "repo": "LibraryOfCongress/bagit-python",
+    "domains": [
+      "archives-heritage"
+    ],
+    "subcategories": [
+      "digital-preservation"
+    ],
+    "note": "BagIt packaging library in Python"
+  },
+  {
+    "repo": "openpreserve/fido",
+    "domains": [
+      "archives-heritage"
+    ],
+    "subcategories": [
+      "digital-preservation"
+    ],
+    "note": "Format identification for digital preservation"
+  },
+  {
+    "repo": "digital-preservation/droid",
+    "domains": [
+      "archives-heritage"
+    ],
+    "subcategories": [
+      "digital-preservation"
+    ],
+    "note": "DROID file format identification tool"
+  },
+  {
+    "repo": "richardlehane/siegfried",
+    "domains": [
+      "archives-heritage"
+    ],
+    "subcategories": [
+      "digital-preservation"
+    ],
+    "note": "Signature-based file format identification"
+  },
+  {
+    "repo": "internetarchive/heritrix3",
+    "domains": [
+      "archives-heritage"
+    ],
+    "subcategories": [
+      "web-archiving"
+    ],
+    "note": "Heritrix web crawler for archiving"
+  },
+  {
+    "repo": "webrecorder/pywb",
+    "domains": [
+      "archives-heritage"
+    ],
+    "subcategories": [
+      "web-archiving"
+    ],
+    "note": "Python wayback machine for replaying web archives"
+  },
+  {
+    "repo": "webrecorder/archiveweb.page",
+    "domains": [
+      "archives-heritage"
+    ],
+    "subcategories": [
+      "web-archiving"
+    ],
+    "note": "Browser extension for creating web archives"
+  },
+  {
+    "repo": "webrecorder/browsertrix-crawler",
+    "domains": [
+      "archives-heritage"
+    ],
+    "subcategories": [
+      "web-archiving"
+    ],
+    "note": "Browser-based high-fidelity web crawler"
+  },
+  {
+    "repo": "webrecorder/warcio",
+    "domains": [
+      "archives-heritage"
+    ],
+    "subcategories": [
+      "web-archiving"
+    ],
+    "note": "Streaming WARC reader and writer"
+  },
+  {
+    "repo": "iipc/openwayback",
+    "domains": [
+      "archives-heritage"
+    ],
+    "subcategories": [
+      "web-archiving"
+    ],
+    "note": "OpenWayback web archive replay"
+  },
+  {
+    "repo": "iipc/jwarc",
+    "domains": [
+      "archives-heritage"
+    ],
+    "subcategories": [
+      "web-archiving"
+    ],
+    "note": "Java library for WARC files"
+  },
+  {
+    "repo": "ArchiveBox/ArchiveBox",
+    "domains": [
+      "archives-heritage"
+    ],
+    "subcategories": [
+      "web-archiving"
+    ],
+    "note": "Self-hosted web archiving tool"
+  },
+  {
+    "repo": "edgi-govdata-archiving/web-monitoring",
+    "domains": [
+      "archives-heritage"
+    ],
+    "subcategories": [
+      "web-archiving"
+    ],
+    "note": "Monitoring changes to government websites"
+  },
+  {
+    "repo": "LibraryOfCongress/chronam",
+    "domains": [
+      "archives-heritage"
+    ],
+    "subcategories": [
+      "glam-apis-newspapers"
+    ],
+    "note": "Software behind Chronicling America historic newspapers"
+  },
+  {
+    "repo": "dpla/ingestion3",
+    "domains": [
+      "archives-heritage"
+    ],
+    "subcategories": [
+      "glam-apis-newspapers"
+    ],
+    "note": "DPLA metadata aggregation pipeline"
+  },
+  {
+    "repo": "metmuseum/openaccess",
+    "domains": [
+      "archives-heritage"
+    ],
+    "subcategories": [
+      "glam-apis-newspapers"
+    ],
+    "note": "Metropolitan Museum open access collection data"
+  },
+  {
+    "repo": "cooperhewitt/collection",
+    "domains": [
+      "archives-heritage"
+    ],
+    "subcategories": [
+      "glam-apis-newspapers"
+    ],
+    "note": "Cooper Hewitt collection metadata"
+  },
+  {
+    "repo": "MuseumofModernArt/collection",
+    "domains": [
+      "archives-heritage"
+    ],
+    "subcategories": [
+      "glam-apis-newspapers"
+    ],
+    "note": "MoMA collection data"
+  },
+  {
+    "repo": "tategallery/collection",
+    "domains": [
+      "archives-heritage"
+    ],
+    "subcategories": [
+      "glam-apis-newspapers"
+    ],
+    "note": "Tate collection metadata"
+  },
+  {
+    "repo": "Smithsonian/OpenAccess",
+    "domains": [
+      "archives-heritage"
+    ],
+    "subcategories": [
+      "glam-apis-newspapers"
+    ],
+    "note": "Smithsonian open access metadata"
+  },
+  {
+    "repo": "europeana/metis-framework",
+    "domains": [
+      "archives-heritage"
+    ],
+    "subcategories": [
+      "glam-apis-newspapers"
+    ],
+    "note": "Europeana metadata ingestion framework"
+  },
+  {
+    "repo": "allmaps/allmaps",
+    "domains": [
+      "spatial-history"
+    ],
+    "subcategories": [
+      "historical-maps"
+    ],
+    "note": "Allmaps: georeference IIIF maps in the browser"
+  },
+  {
+    "repo": "nypl-spacetime/map-vectorizer",
+    "domains": [
+      "spatial-history"
+    ],
+    "subcategories": [
+      "historical-maps"
+    ],
+    "note": "Extract building footprints from historical maps"
+  },
+  {
+    "repo": "pelagios/recogito2",
+    "domains": [
+      "spatial-history"
+    ],
+    "subcategories": [
+      "gazetteers-placenames"
+    ],
+    "note": "Semantic annotation of place names in texts and maps"
+  },
+  {
+    "repo": "isawnyu/pleiades-gazetteer",
+    "domains": [
+      "spatial-history"
+    ],
+    "subcategories": [
+      "gazetteers-placenames"
+    ],
+    "note": "Pleiades gazetteer of ancient places"
+  },
+  {
+    "repo": "LinkedPasts/linked-places-format",
+    "domains": [
+      "spatial-history"
+    ],
+    "subcategories": [
+      "gazetteers-placenames"
+    ],
+    "note": "Linked Places format for historical gazetteer data"
+  },
+  {
+    "repo": "Living-with-machines/T-Res",
+    "domains": [
+      "spatial-history"
+    ],
+    "subcategories": [
+      "gazetteers-placenames"
+    ],
+    "note": "Toponym resolution for historical texts"
+  },
+  {
+    "repo": "aourednik/historical-basemaps",
+    "domains": [
+      "spatial-history"
+    ],
+    "subcategories": [
+      "historical-boundaries"
+    ],
+    "note": "Historical world boundaries as GeoJSON"
+  },
+  {
+    "repo": "ropensci/USAboundaries",
+    "domains": [
+      "spatial-history"
+    ],
+    "subcategories": [
+      "historical-boundaries"
+    ],
+    "note": "Historical and contemporary US boundaries in R"
+  },
+  {
+    "repo": "ipums/ipumsr",
+    "domains": [
+      "quantitative-history"
+    ],
+    "subcategories": [
+      "census-demography"
+    ],
+    "note": "R interface to IPUMS census and survey extracts"
+  },
+  {
+    "repo": "gramps-project/gramps",
+    "domains": [
+      "quantitative-history"
+    ],
+    "subcategories": [
+      "genealogy-records"
+    ],
+    "note": "Gramps genealogy research software"
+  },
+  {
+    "repo": "fisharebest/webtrees",
+    "domains": [
+      "quantitative-history"
+    ],
+    "subcategories": [
+      "genealogy-records"
+    ],
+    "note": "webtrees online genealogy"
+  },
+  {
+    "repo": "FamilySearch/gedcomx",
+    "domains": [
+      "quantitative-history"
+    ],
+    "subcategories": [
+      "genealogy-records"
+    ],
+    "note": "GEDCOM X genealogical data model"
+  },
+  {
+    "repo": "fitnr/convertdate",
+    "domains": [
+      "quantitative-history"
+    ],
+    "subcategories": [
+      "chronology-calendars"
+    ],
+    "note": "Python calendar conversion library"
+  },
+  {
+    "repo": "periodo/periodo-client",
+    "domains": [
+      "quantitative-history"
+    ],
+    "subcategories": [
+      "chronology-calendars"
+    ],
+    "note": "PeriodO gazetteer of historical period definitions"
+  },
+  {
+    "repo": "pelagios/pelagios-cookbook",
+    "domains": [
+      "networks-prosopography"
+    ],
+    "subcategories": [
+      "knowledge-graphs"
+    ],
+    "note": "Recipes for linking historical places data"
+  },
+  {
+    "repo": "linked-art/linked.art",
+    "domains": [
+      "networks-prosopography"
+    ],
+    "subcategories": [
+      "knowledge-graphs"
+    ],
+    "note": "Linked Art data model for cultural heritage"
+  },
+  {
+    "repo": "gephi/gephi",
+    "domains": [
+      "networks-prosopography"
+    ],
+    "subcategories": [
+      "historical-networks"
+    ],
+    "note": "Gephi network visualization platform"
+  },
+  {
+    "repo": "nodegoat/nodegoat",
+    "domains": [
+      "networks-prosopography"
+    ],
+    "subcategories": [
+      "prosopography"
+    ],
+    "note": "nodegoat research environment for relational data"
+  },
+  {
+    "repo": "quanteda/quanteda",
+    "domains": [
+      "political-text"
+    ],
+    "subcategories": [
+      "text-as-data"
+    ],
+    "note": "quanteda: quantitative analysis of textual data in R"
+  },
+  {
+    "repo": "quanteda/quanteda.textmodels",
+    "domains": [
+      "political-text"
+    ],
+    "subcategories": [
+      "text-as-data"
+    ],
+    "note": "Scaling models such as Wordfish and Wordscores"
+  },
+  {
+    "repo": "bstewart/stm",
+    "domains": [
+      "political-text"
+    ],
+    "subcategories": [
+      "text-as-data"
+    ],
+    "note": "Structural topic model in R"
+  },
+  {
+    "repo": "PolMine/polmineR",
+    "domains": [
+      "political-text"
+    ],
+    "subcategories": [
+      "parliamentary-speech"
+    ],
+    "note": "Analysis of parliamentary and political corpora in R"
+  },
+  {
+    "repo": "mysociety/parlparse",
+    "domains": [
+      "political-text"
+    ],
+    "subcategories": [
+      "parliamentary-speech"
+    ],
+    "note": "Parser for UK parliamentary Hansard"
+  },
+  {
+    "repo": "openaustralia/openaustralia-parser",
+    "domains": [
+      "political-text"
+    ],
+    "subcategories": [
+      "parliamentary-speech"
+    ],
+    "note": "Parser for Australian parliamentary debates"
+  },
+  {
+    "repo": "unitedstates/congressional-record",
+    "domains": [
+      "political-text"
+    ],
+    "subcategories": [
+      "parliamentary-speech"
+    ],
+    "note": "Parser for the US Congressional Record"
+  },
+  {
+    "repo": "several27/FakeNewsCorpus",
+    "domains": [
+      "political-text"
+    ],
+    "subcategories": [
+      "misinformation-factcheck"
+    ],
+    "note": "Large corpus for fake news research"
+  },
+  {
+    "repo": "KaiDMML/FakeNewsNet",
+    "domains": [
+      "political-text"
+    ],
+    "subcategories": [
+      "misinformation-factcheck"
+    ],
+    "note": "FakeNewsNet data repository for misinformation research"
+  },
+  {
+    "repo": "openelections/openelections-core",
+    "domains": [
+      "elections-voting"
+    ],
+    "subcategories": [
+      "election-results"
+    ],
+    "note": "Core code of the OpenElections results project"
+  },
+  {
+    "repo": "openelections/openelections-data-ca",
+    "domains": [
+      "elections-voting"
+    ],
+    "subcategories": [
+      "election-results"
+    ],
+    "note": "Certified election results for California"
+  },
+  {
+    "repo": "alex/nyt-2020-election-scraper",
+    "domains": [
+      "elections-voting"
+    ],
+    "subcategories": [
+      "election-results"
+    ],
+    "note": "Scraper tracking 2020 US vote counts"
+  },
+  {
+    "repo": "fivethirtyeight/data",
+    "domains": [
+      "elections-voting"
+    ],
+    "subcategories": [
+      "forecasting-polls"
+    ],
+    "note": "Data and code behind FiveThirtyEight articles"
+  },
+  {
+    "repo": "TheEconomist/us-potus-model",
+    "domains": [
+      "elections-voting"
+    ],
+    "subcategories": [
+      "forecasting-polls"
+    ],
+    "note": "The Economist US presidential election model"
+  },
+  {
+    "repo": "pollsposition/models",
+    "domains": [
+      "elections-voting"
+    ],
+    "subcategories": [
+      "forecasting-polls"
+    ],
+    "note": "Election forecasting models"
+  },
+  {
+    "repo": "votingworks/vxsuite",
+    "domains": [
+      "elections-voting"
+    ],
+    "subcategories": [
+      "election-administration"
+    ],
+    "note": "VotingWorks open-source voting system"
+  },
+  {
+    "repo": "votingworks/arlo",
+    "domains": [
+      "elections-voting"
+    ],
+    "subcategories": [
+      "election-administration"
+    ],
+    "note": "Arlo risk-limiting audit software"
+  },
+  {
+    "repo": "ron-rivest/2017-bayes-audit",
+    "domains": [
+      "elections-voting"
+    ],
+    "subcategories": [
+      "election-administration"
+    ],
+    "note": "Bayesian post-election audit tools"
+  },
+  {
+    "repo": "mggg/GerryChain",
+    "domains": [
+      "elections-voting"
+    ],
+    "subcategories": [
+      "redistricting"
+    ],
+    "note": "GerryChain Markov chain sampling of districting plans"
+  },
+  {
+    "repo": "mggg/maup",
+    "domains": [
+      "elections-voting"
+    ],
+    "subcategories": [
+      "redistricting"
+    ],
+    "note": "Geospatial tools for redistricting data"
+  },
+  {
+    "repo": "PlanScore/PlanScore",
+    "domains": [
+      "elections-voting"
+    ],
+    "subcategories": [
+      "redistricting"
+    ],
+    "note": "PlanScore partisan metrics for district plans"
+  },
+  {
+    "repo": "districtr/districtr",
+    "domains": [
+      "elections-voting"
+    ],
+    "subcategories": [
+      "redistricting"
+    ],
+    "note": "Districtr web app for drawing districts"
+  },
+  {
+    "repo": "alarm-redist/redist",
+    "domains": [
+      "elections-voting"
+    ],
+    "subcategories": [
+      "redistricting"
+    ],
+    "note": "redist: simulation methods for redistricting in R"
+  },
+  {
+    "repo": "mggg/VoteKit",
+    "domains": [
+      "elections-voting"
+    ],
+    "subcategories": [
+      "electoral-systems"
+    ],
+    "note": "VoteKit for ranked-choice voting simulations"
+  },
+  {
+    "repo": "unitedstates/congress-legislators",
+    "domains": [
+      "legislatures-parties"
+    ],
+    "subcategories": [
+      "political-elites"
+    ],
+    "note": "Members of the US Congress, 1789 to present"
+  },
+  {
+    "repo": "unitedstates/congress",
+    "domains": [
+      "legislatures-parties"
+    ],
+    "subcategories": [
+      "legislative-data"
+    ],
+    "note": "Scrapers for US bills, votes and amendments"
+  },
+  {
+    "repo": "openstates/openstates-scrapers",
+    "domains": [
+      "legislatures-parties"
+    ],
+    "subcategories": [
+      "legislative-data"
+    ],
+    "note": "Scrapers for US state legislatures"
+  },
+  {
+    "repo": "openstates/people",
+    "domains": [
+      "legislatures-parties"
+    ],
+    "subcategories": [
+      "political-elites"
+    ],
+    "note": "US state legislators data"
+  },
+  {
+    "repo": "everypolitician/everypolitician-data",
+    "domains": [
+      "legislatures-parties"
+    ],
+    "subcategories": [
+      "political-elites"
+    ],
+    "note": "Data on politicians from many legislatures"
+  },
+  {
+    "repo": "voteview/Rvoteview",
+    "domains": [
+      "legislatures-parties"
+    ],
+    "subcategories": [
+      "roll-call-ideal-points"
+    ],
+    "note": "R access to Voteview roll-call data"
+  },
+  {
+    "repo": "cran/pscl",
+    "domains": [
+      "legislatures-parties"
+    ],
+    "subcategories": [
+      "roll-call-ideal-points"
+    ],
+    "note": "pscl: ideal point estimation for roll-call data"
+  },
+  {
+    "repo": "kosukeimai/emIRT",
+    "domains": [
+      "legislatures-parties"
+    ],
+    "subcategories": [
+      "roll-call-ideal-points"
+    ],
+    "note": "Fast EM estimation of ideal points"
+  },
+  {
+    "repo": "freelawproject/courtlistener",
+    "domains": [
+      "legislatures-parties"
+    ],
+    "subcategories": [
+      "courts-judicial"
+    ],
+    "note": "CourtListener legal opinions and oral arguments"
+  },
+  {
+    "repo": "freelawproject/juriscraper",
+    "domains": [
+      "legislatures-parties"
+    ],
+    "subcategories": [
+      "courts-judicial"
+    ],
+    "note": "Scrapers for court websites"
+  },
+  {
+    "repo": "freelawproject/eyecite",
+    "domains": [
+      "legislatures-parties"
+    ],
+    "subcategories": [
+      "courts-judicial"
+    ],
+    "note": "Citation extraction for legal texts"
+  },
+  {
+    "repo": "harvard-lil/capstone",
+    "domains": [
+      "legislatures-parties"
+    ],
+    "subcategories": [
+      "courts-judicial"
+    ],
+    "note": "Caselaw Access Project platform"
+  },
+  {
+    "repo": "mysociety/theyworkforyou",
+    "domains": [
+      "legislatures-parties"
+    ],
+    "subcategories": [
+      "legislative-data"
+    ],
+    "note": "TheyWorkForYou parliamentary monitoring site"
+  },
+  {
+    "repo": "regardscitoyens/nosdeputes.fr",
+    "domains": [
+      "legislatures-parties"
+    ],
+    "subcategories": [
+      "legislative-data"
+    ],
+    "note": "Monitoring of the French National Assembly"
+  },
+  {
+    "repo": "leeper/cregg",
+    "domains": [
+      "public-opinion"
+    ],
+    "subcategories": [
+      "survey-experiments"
+    ],
+    "note": "Conjoint analysis estimates in R"
+  },
+  {
+    "repo": "pewresearch/pewmethods",
+    "domains": [
+      "public-opinion"
+    ],
+    "subcategories": [
+      "survey-weighting-mrp"
+    ],
+    "note": "Pew Research Center survey weighting tools"
+  },
+  {
+    "repo": "pewresearch/pewanalytics",
+    "domains": [
+      "public-opinion"
+    ],
+    "subcategories": [
+      "survey-weighting-mrp"
+    ],
+    "note": "Pew Research Center analysis utilities"
+  },
+  {
+    "repo": "gergness/srvyr",
+    "domains": [
+      "public-opinion"
+    ],
+    "subcategories": [
+      "survey-weighting-mrp"
+    ],
+    "note": "dplyr-style survey statistics"
+  },
+  {
+    "repo": "bschneidr/svrep",
+    "domains": [
+      "public-opinion"
+    ],
+    "subcategories": [
+      "survey-weighting-mrp"
+    ],
+    "note": "Replicate weights for survey analysis"
+  },
+  {
+    "repo": "LimeSurvey/LimeSurvey",
+    "domains": [
+      "public-opinion"
+    ],
+    "subcategories": [
+      "survey-platforms"
+    ],
+    "note": "LimeSurvey open-source survey platform"
+  },
+  {
+    "repo": "kobotoolbox/kpi",
+    "domains": [
+      "public-opinion"
+    ],
+    "subcategories": [
+      "survey-platforms"
+    ],
+    "note": "KoboToolbox data collection platform"
+  },
+  {
+    "repo": "getodk/central",
+    "domains": [
+      "public-opinion"
+    ],
+    "subcategories": [
+      "survey-platforms"
+    ],
+    "note": "ODK Central data collection server"
+  },
+  {
+    "repo": "ropensci/qualtRics",
+    "domains": [
+      "public-opinion"
+    ],
+    "subcategories": [
+      "survey-platforms"
+    ],
+    "note": "R client for the Qualtrics survey API"
+  },
+  {
+    "repo": "jamesmartherus/anesr",
+    "domains": [
+      "public-opinion"
+    ],
+    "subcategories": [
+      "survey-datasets"
+    ],
+    "note": "ANES survey data in R"
+  },
+  {
+    "repo": "ropensci/essurvey",
+    "domains": [
+      "public-opinion"
+    ],
+    "subcategories": [
+      "survey-datasets"
+    ],
+    "note": "Download European Social Survey data in R"
+  },
+  {
+    "repo": "philchalmers/mirt",
+    "domains": [
+      "public-opinion"
+    ],
+    "subcategories": [
+      "measurement-scaling"
+    ],
+    "note": "Multidimensional item response theory"
+  },
+  {
+    "repo": "openeventdata/phoenix_pipeline",
+    "domains": [
+      "conflict-ir"
+    ],
+    "subcategories": [
+      "event-coding-forecasting"
+    ],
+    "note": "Phoenix political event data pipeline"
+  },
+  {
+    "repo": "openeventdata/petrarch2",
+    "domains": [
+      "conflict-ir"
+    ],
+    "subcategories": [
+      "event-coding-forecasting"
+    ],
+    "note": "PETRARCH2 political event coder"
+  },
+  {
+    "repo": "openeventdata/mordecai",
+    "domains": [
+      "conflict-ir"
+    ],
+    "subcategories": [
+      "event-coding-forecasting"
+    ],
+    "note": "Full-text geoparsing for event data"
+  },
+  {
+    "repo": "gdelt/gdelt.github.io",
+    "domains": [
+      "conflict-ir"
+    ],
+    "subcategories": [
+      "event-coding-forecasting"
+    ],
+    "note": "GDELT project documentation and examples"
+  },
+  {
+    "repo": "prio-data/views_pipeline",
+    "domains": [
+      "conflict-ir"
+    ],
+    "subcategories": [
+      "event-coding-forecasting"
+    ],
+    "note": "ViEWS conflict early-warning pipeline"
+  },
+  {
+    "repo": "vincentarelbundock/countrycode",
+    "domains": [
+      "conflict-ir"
+    ],
+    "subcategories": [
+      "interstate-relations"
+    ],
+    "note": "Convert country names and codes"
+  },
+  {
+    "repo": "andybega/states",
+    "domains": [
+      "conflict-ir"
+    ],
+    "subcategories": [
+      "interstate-relations"
+    ],
+    "note": "Lists of independent states over time"
+  },
+  {
+    "repo": "svmiller/peacesciencer",
+    "domains": [
+      "conflict-ir"
+    ],
+    "subcategories": [
+      "interstate-relations"
+    ],
+    "note": "peacesciencer: data for peace science research"
+  },
+  {
+    "repo": "andybega/icews",
+    "domains": [
+      "conflict-ir"
+    ],
+    "subcategories": [
+      "event-coding-forecasting"
+    ],
+    "note": "Access ICEWS event data in R"
+  },
+  {
+    "repo": "erikgahner/PolData",
+    "domains": [
+      "comparative-governance"
+    ],
+    "subcategories": [
+      "country-panels"
+    ],
+    "note": "Catalogue of political science datasets"
+  },
+  {
+    "repo": "vdeminstitute/vdemdata",
+    "domains": [
+      "comparative-governance"
+    ],
+    "subcategories": [
+      "democracy-indices"
+    ],
+    "note": "R access to V-Dem democracy data"
+  },
+  {
+    "repo": "xmarquez/democracyData",
+    "domains": [
+      "comparative-governance"
+    ],
+    "subcategories": [
+      "democracy-indices"
+    ],
+    "note": "Access many democracy measures in R"
+  },
+  {
+    "repo": "xmarquez/QuickUDS",
+    "domains": [
+      "comparative-governance"
+    ],
+    "subcategories": [
+      "democracy-indices"
+    ],
+    "note": "Unified democracy scores in R"
+  },
+  {
+    "repo": "rOpenGov/rqog",
+    "domains": [
+      "comparative-governance"
+    ],
+    "subcategories": [
+      "governance-indicators"
+    ],
+    "note": "Quality of Government data in R"
+  },
+  {
+    "repo": "rOpenGov/eurostat",
+    "domains": [
+      "comparative-governance"
+    ],
+    "subcategories": [
+      "country-panels"
+    ],
+    "note": "Eurostat data in R"
+  },
+  {
+    "repo": "vincentarelbundock/WDI",
+    "domains": [
+      "comparative-governance"
+    ],
+    "subcategories": [
+      "country-panels"
+    ],
+    "note": "World Bank development indicators in R"
+  },
+  {
+    "repo": "ckan/ckan",
+    "domains": [
+      "policy-law-government"
+    ],
+    "subcategories": [
+      "open-government-data"
+    ],
+    "note": "CKAN open data portal software"
+  },
+  {
+    "repo": "datagovuk/ckanext-dgu",
+    "domains": [
+      "policy-law-government"
+    ],
+    "subcategories": [
+      "open-government-data"
+    ],
+    "note": "data.gov.uk CKAN extensions"
+  },
+  {
+    "repo": "GSA/data.gov",
+    "domains": [
+      "policy-law-government"
+    ],
+    "subcategories": [
+      "open-government-data"
+    ],
+    "note": "Code behind Data.gov"
+  },
+  {
+    "repo": "open-contracting/standard",
+    "domains": [
+      "policy-law-government"
+    ],
+    "subcategories": [
+      "public-finance"
+    ],
+    "note": "Open Contracting Data Standard"
+  },
+  {
+    "repo": "openspending/openspending",
+    "domains": [
+      "policy-law-government"
+    ],
+    "subcategories": [
+      "public-finance"
+    ],
+    "note": "OpenSpending platform for public finance data"
+  },
+  {
+    "repo": "fecgov/openFEC",
+    "domains": [
+      "policy-law-government"
+    ],
+    "subcategories": [
+      "money-in-politics"
+    ],
+    "note": "Federal Election Commission API"
+  },
+  {
+    "repo": "fecgov/fecfile-web-api",
+    "domains": [
+      "policy-law-government"
+    ],
+    "subcategories": [
+      "money-in-politics"
+    ],
+    "note": "FEC filing software API"
+  },
+  {
+    "repo": "esonderegger/fecfile",
+    "domains": [
+      "policy-law-government"
+    ],
+    "subcategories": [
+      "money-in-politics"
+    ],
+    "note": "Parse FEC campaign finance filings"
+  },
+  {
+    "repo": "decidim/decidim",
+    "domains": [
+      "policy-law-government"
+    ],
+    "subcategories": [
+      "civic-participation"
+    ],
+    "note": "Decidim participatory democracy platform"
+  },
+  {
+    "repo": "consuldemocracy/consuldemocracy",
+    "domains": [
+      "policy-law-government"
+    ],
+    "subcategories": [
+      "civic-participation"
+    ],
+    "note": "CONSUL citizen participation platform"
+  },
+  {
+    "repo": "mysociety/alaveteli",
+    "domains": [
+      "policy-law-government"
+    ],
+    "subcategories": [
+      "open-government-data"
+    ],
+    "note": "Alaveteli freedom of information platform"
+  },
+  {
+    "repo": "mysociety/fixmystreet",
+    "domains": [
+      "policy-law-government"
+    ],
+    "subcategories": [
+      "civic-participation"
+    ],
+    "note": "FixMyStreet problem reporting"
+  },
+  {
+    "repo": "codeforamerica/ohana-api",
+    "domains": [
+      "policy-law-government"
+    ],
+    "subcategories": [
+      "civic-participation"
+    ],
+    "note": "API for community resource directories"
+  },
+  {
+    "repo": "usgpo/bill-status",
+    "domains": [
+      "policy-law-government"
+    ],
+    "subcategories": [
+      "law-legal-text"
+    ],
+    "note": "US bill status bulk data documentation"
+  },
+  {
+    "repo": "usgpo/api",
+    "domains": [
+      "policy-law-government"
+    ],
+    "subcategories": [
+      "law-legal-text"
+    ],
+    "note": "GovInfo API documentation"
+  },
+  {
+    "repo": "laws-africa/cobalt",
+    "domains": [
+      "policy-law-government"
+    ],
+    "subcategories": [
+      "law-legal-text"
+    ],
+    "note": "Akoma Ntoso library in Python"
+  },
+  {
+    "repo": "openlegaldata/oldp",
+    "domains": [
+      "policy-law-government"
+    ],
+    "subcategories": [
+      "law-legal-text"
+    ],
+    "note": "Open Legal Data platform"
+  },
+  {
+    "repo": "jessesadler/debkeepr",
+    "domains": [
+      "quantitative-history"
+    ],
+    "subcategories": [
+      "economic-history"
+    ],
+    "note": "Analyze historical double-entry bookkeeping in R"
+  },
+  {
+    "repo": "kosukeimai/MatchIt",
+    "domains": [
+      "methods-css"
+    ],
+    "subcategories": [
+      "causal-inference"
+    ],
+    "note": "MatchIt: matching methods for causal inference"
+  },
+  {
+    "repo": "ngreifer/WeightIt",
+    "domains": [
+      "methods-css"
+    ],
+    "subcategories": [
+      "causal-inference"
+    ],
+    "note": "Weighting for covariate balance"
+  },
+  {
+    "repo": "bcallaway11/did",
+    "domains": [
+      "methods-css"
+    ],
+    "subcategories": [
+      "causal-inference"
+    ],
+    "note": "Difference-in-differences with multiple periods"
+  },
+  {
+    "repo": "synth-inference/synthdid",
+    "domains": [
+      "methods-css"
+    ],
+    "subcategories": [
+      "causal-inference"
+    ],
+    "note": "Synthetic difference-in-differences"
+  },
+  {
+    "repo": "rdpackages/rdrobust",
+    "domains": [
+      "methods-css"
+    ],
+    "subcategories": [
+      "causal-inference"
+    ],
+    "note": "Robust regression discontinuity inference"
+  },
+  {
+    "repo": "IQSS/Zelig",
+    "domains": [
+      "methods-css"
+    ],
+    "subcategories": [
+      "statistical-models"
+    ],
+    "note": "Zelig unified statistical modelling interface"
+  },
+  {
+    "repo": "IQSS/Amelia",
+    "domains": [
+      "methods-css"
+    ],
+    "subcategories": [
+      "statistical-models"
+    ],
+    "note": "Amelia multiple imputation"
+  },
+  {
+    "repo": "vincentarelbundock/modelsummary",
+    "domains": [
+      "methods-css"
+    ],
+    "subcategories": [
+      "statistical-models"
+    ],
+    "note": "Regression tables and summaries in R"
+  },
+  {
+    "repo": "vincentarelbundock/marginaleffects",
+    "domains": [
+      "methods-css"
+    ],
+    "subcategories": [
+      "statistical-models"
+    ],
+    "note": "Predictions, comparisons and marginal effects"
+  },
+  {
+    "repo": "lrberge/fixest",
+    "domains": [
+      "methods-css"
+    ],
+    "subcategories": [
+      "statistical-models"
+    ],
+    "note": "Fast fixed-effects estimation"
+  },
+  {
+    "repo": "DeclareDesign/DeclareDesign",
+    "domains": [
+      "methods-css"
+    ],
+    "subcategories": [
+      "replication-reproducibility"
+    ],
+    "note": "Declare and diagnose research designs"
+  },
+  {
+    "repo": "DeclareDesign/estimatr",
+    "domains": [
+      "methods-css"
+    ],
+    "subcategories": [
+      "statistical-models"
+    ],
+    "note": "Fast estimators for design-based inference"
+  },
+  {
+    "repo": "NetLogo/NetLogo",
+    "domains": [
+      "methods-css"
+    ],
+    "subcategories": [
+      "agent-based-simulation"
+    ],
+    "note": "NetLogo multi-agent modeling environment"
+  },
+  {
+    "repo": "statnet/ergm",
+    "domains": [
+      "methods-css"
+    ],
+    "subcategories": [
+      "social-network-analysis"
+    ],
+    "note": "Exponential random graph models"
+  },
+  {
+    "repo": "IQSS/dataverse",
+    "domains": [
+      "infrastructure-education"
+    ],
+    "subcategories": [
+      "data-repositories"
+    ],
+    "note": "Dataverse research data repository software"
+  },
+  {
+    "repo": "cessda/cessda.cdc.versions",
+    "domains": [
+      "infrastructure-education"
+    ],
+    "subcategories": [
+      "data-repositories"
+    ],
+    "note": "CESSDA data catalogue"
+  },
+  {
+    "repo": "recogito/recogito-js",
+    "domains": [
+      "infrastructure-education"
+    ],
+    "subcategories": [
+      "annotation-curation"
+    ],
+    "note": "Text annotation library from the Recogito project"
+  },
+  {
+    "repo": "doccano/doccano",
+    "domains": [
+      "infrastructure-education"
+    ],
+    "subcategories": [
+      "annotation-curation"
+    ],
+    "note": "Open-source text annotation tool"
+  },
+  {
+    "repo": "programminghistorian/jekyll",
+    "domains": [
+      "infrastructure-education"
+    ],
+    "subcategories": [
+      "tutorials-courses"
+    ],
+    "note": "Source of the Programming Historian website"
+  },
+  {
+    "repo": "dh-tech/awesome-digital-humanities",
+    "domains": [
+      "infrastructure-education"
+    ],
+    "subcategories": [
+      "awesome-directories"
+    ],
+    "note": "Curated list of digital humanities software"
+  },
+  {
+    "repo": "gesiscss/awesome-computational-social-science",
+    "domains": [
+      "infrastructure-education"
+    ],
+    "subcategories": [
+      "awesome-directories"
+    ],
+    "note": "Curated computational social science resources"
+  },
+  {
+    "repo": "iipc/awesome-web-archiving",
+    "domains": [
+      "infrastructure-education"
+    ],
+    "subcategories": [
+      "awesome-directories"
+    ],
+    "note": "Curated web archiving resources"
+  },
+  {
+    "repo": "IIIF/awesome-iiif",
+    "domains": [
+      "infrastructure-education"
+    ],
+    "subcategories": [
+      "awesome-directories"
+    ],
+    "note": "Curated IIIF resources"
+  },
+  {
+    "repo": "maehr/awesome-digital-history",
+    "domains": [
+      "infrastructure-education"
+    ],
+    "subcategories": [
+      "awesome-directories"
+    ],
+    "note": "Curated digital history resources"
+  },
+  {
+    "repo": "OpenRefine/OpenRefine",
+    "domains": [
+      "infrastructure-education"
+    ],
+    "subcategories": [
+      "annotation-curation"
+    ],
+    "note": "OpenRefine for cleaning messy data"
+  },
+  {
+    "repo": "zotero/zotero",
+    "domains": [
+      "infrastructure-education"
+    ],
+    "subcategories": [
+      "general-research"
+    ],
+    "note": "Zotero reference manager"
+  },
+  {
+    "repo": "ropensci/tesseract",
+    "domains": [
+      "texts-editions"
+    ],
+    "subcategories": [
+      "ocr-htr"
+    ],
+    "note": "R bindings to the Tesseract OCR engine"
+  },
+  {
+    "repo": "dhlab-epfl/dhSegment-torch",
+    "domains": [
+      "texts-editions"
+    ],
+    "subcategories": [
+      "ocr-htr"
+    ],
+    "note": "PyTorch version of dhSegment"
+  },
+  {
+    "repo": "Transkribus/TranskribusPyClient",
+    "domains": [
+      "texts-editions"
+    ],
+    "subcategories": [
+      "ocr-htr"
+    ],
+    "note": "Python client for the Transkribus platform"
+  },
+  {
+    "repo": "Living-with-machines/alto2txt",
+    "domains": [
+      "texts-editions"
+    ],
+    "subcategories": [
+      "ocr-htr"
+    ],
+    "note": "Convert ALTO XML newspapers to plain text"
+  },
+  {
+    "repo": "NUKnightLab/TimelineJS3",
+    "domains": [
+      "spatial-history"
+    ],
+    "subcategories": [
+      "spatiotemporal-viz"
+    ],
+    "note": "Storytelling timeline built in JavaScript"
+  },
+  {
+    "repo": "NUKnightLab/StoryMapJS",
+    "domains": [
+      "spatial-history"
+    ],
+    "subcategories": [
+      "spatiotemporal-viz"
+    ],
+    "note": "Maps that tell stories, slide by slide"
+  },
+  {
+    "repo": "ropensci/c14bazAAR",
+    "domains": [
+      "spatial-history"
+    ],
+    "subcategories": [
+      "archaeology"
+    ],
+    "note": "Download and prepare radiocarbon dates from source databases"
+  },
+  {
+    "repo": "ahb108/rcarbon",
+    "domains": [
+      "spatial-history"
+    ],
+    "subcategories": [
+      "archaeology"
+    ],
+    "note": "Calibrate and analyse radiocarbon dates"
+  },
+  {
+    "repo": "ISAAKiel/mortAAR",
+    "domains": [
+      "spatial-history"
+    ],
+    "subcategories": [
+      "archaeology"
+    ],
+    "note": "Analysis of archaeological mortality data"
+  },
+  {
+    "repo": "correspSearch/csLink",
+    "domains": [
+      "networks-prosopography"
+    ],
+    "subcategories": [
+      "correspondence"
+    ],
+    "note": "Widget linking letters through the correspSearch API"
+  },
+  {
+    "repo": "mediacloud/api-client",
+    "domains": [
+      "political-text"
+    ],
+    "subcategories": [
+      "political-communication"
+    ],
+    "note": "Client for the Media Cloud online news archive"
+  },
+  {
+    "repo": "eventdata/ConfliBERT",
+    "domains": [
+      "political-text",
+      "conflict-ir"
+    ],
+    "subcategories": [
+      "political-nlp-models",
+      "event-coding-forecasting"
+    ],
+    "note": "Pre-trained language model for political conflict and violence"
+  },
+  {
+    "repo": "MPEDS/mpeds",
+    "domains": [
+      "conflict-ir"
+    ],
+    "subcategories": [
+      "protest-movements"
+    ],
+    "note": "Machine-learning protest event data system"
+  },
+  {
+    "repo": "sjankin/UnitedNations",
+    "domains": [
+      "conflict-ir",
+      "political-text"
+    ],
+    "subcategories": [
+      "diplomacy-treaties",
+      "parliamentary-speech"
+    ],
+    "note": "United Nations General Debate corpus"
+  },
+  {
+    "repo": "expectedparrot/edsl",
+    "domains": [
+      "methods-css",
+      "public-opinion"
+    ],
+    "subcategories": [
+      "ai-for-social-science",
+      "survey-experiments"
+    ],
+    "note": "Design and run AI-powered surveys and experiments"
+  },
+  {
+    "repo": "socialfoundations/folktexts",
+    "domains": [
+      "methods-css"
+    ],
+    "subcategories": [
+      "ai-for-social-science"
+    ],
+    "note": "Evaluate LLM calibration and accuracy on real survey data"
+  },
+  {
+    "repo": "benmarwick/rrtools",
+    "domains": [
+      "methods-css"
+    ],
+    "subcategories": [
+      "replication-reproducibility"
+    ],
+    "note": "Tools for writing reproducible research compendia in R"
+  },
+  {
+    "repo": "IQSS/dataverse-client-r",
+    "domains": [
+      "infrastructure-education"
+    ],
+    "subcategories": [
+      "data-repositories"
+    ],
+    "note": "R client for Dataverse repositories"
+  }
+]

@@ -1,0 +1,317 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 696" role="img" lang="en" aria-labelledby="title desc" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Segoe UI', sans-serif" fill="currentColor">
+<title id="title">Biology fields and their overlap</title>
+<desc id="desc">Of 30 entries across 14 fields, 0 (0.0%) belong to more than one field.</desc>
+<style>.paper{color:#fcfcfa}.ink{color:#182731}.muted{color:#536472}.axis{color:#70818c}.rule{color:#bcc7cb}.grid{color:#dee4e5}.bar{color:#405f73}.accent{color:#006d6b}.heat1{color:#e1edeb}.heat2{color:#bad9d4}.heat3{color:#80b9b1}.heat4{color:#3d9188}.heat5{color:#005c5b}@media (prefers-color-scheme:dark){.paper{color:#10151b}.ink{color:#eef2f4}.muted{color:#a7b5c1}.axis{color:#8899a8}.rule{color:#394651}.grid{color:#28333e}.bar{color:#91afc3}.accent{color:#6ed2bf}.heat1{color:#20333c}.heat2{color:#2c5057}.heat3{color:#3b797a}.heat4{color:#57a69d}.heat5{color:#90e1cd}}text{font-variant-numeric:tabular-nums}</style>
+<rect class="paper" x="0" y="0" width="1100.00" height="696"></rect>
+<text class="accent" x="32" y="53" font-size="24" text-anchor="start" font-family="Georgia, 'Times New Roman', 'Songti SC', 'Noto Serif CJK SC', SimSun, serif" font-weight="600">Fig. 1</text>
+<path class="rule" d="M116 28L116 57" fill="none" stroke="currentColor" stroke-width="1.4"/>
+<text class="ink" x="139" y="55" font-size="34" text-anchor="start" font-family="Georgia, 'Times New Roman', 'Songti SC', 'Noto Serif CJK SC', SimSun, serif" font-weight="600">Biology fields and their overlap</text>
+<text class="muted" x="1068" y="51" font-size="16" text-anchor="end" font-family="'JetBrains Mono', 'SF Mono', Menlo, Consolas, monospace">2026-12-17</text>
+<text class="muted" x="32" y="94" font-size="18" text-anchor="start">Of 30 entries across 14 fields, 0 (0.0%) belong to more than one field.</text>
+<path class="axis" d="M32 119L1068 119" fill="none" stroke="currentColor" stroke-width="1.3"/>
+<text class="accent" x="32" y="157" font-size="18" text-anchor="start" font-family="'JetBrains Mono', 'SF Mono', Menlo, Consolas, monospace" font-weight="600">A</text>
+<text class="ink" x="61" y="157" font-size="20" text-anchor="start" font-weight="600">Entries by field</text>
+<text class="accent" x="676" y="157" font-size="18" text-anchor="start" font-family="'JetBrains Mono', 'SF Mono', Menlo, Consolas, monospace" font-weight="600">B</text>
+<text class="ink" x="705" y="157" font-size="20" text-anchor="start" font-weight="600">Entries shared by two fields</text>
+<text class="muted" x="32" y="191" font-size="15" text-anchor="start">Field</text>
+<text class="muted" x="555" y="191" font-size="15" text-anchor="end">Count</text>
+<text class="muted" x="644" y="191" font-size="15" text-anchor="end">Share</text>
+<path class="rule" d="M299 209L299 601" fill="none" stroke="currentColor" stroke-width="1"/>
+<text class="muted" x="299" y="191" font-size="14" text-anchor="middle">0</text>
+<path class="grid" d="M390 209L390 601" fill="none" stroke="currentColor" stroke-width="1"/>
+<text class="muted" x="390" y="191" font-size="14" text-anchor="middle">4</text>
+<path class="grid" d="M481 209L481 601" fill="none" stroke="currentColor" stroke-width="1"/>
+<text class="muted" x="481" y="191" font-size="14" text-anchor="middle">8</text>
+<text class="muted" x="32" y="228" font-size="14" text-anchor="start" font-family="'JetBrains Mono', 'SF Mono', Menlo, Consolas, monospace">01</text>
+<text class="ink" x="66" y="229" font-size="16.5" text-anchor="start">Structural biology</text>
+<rect class="bar" x="299" y="217" width="182.00" height="12"><title>Structural Biology</title></rect>
+<text class="ink" x="555" y="229" font-size="17" text-anchor="end" font-weight="600">8</text>
+<text class="muted" x="644" y="229" font-size="16" text-anchor="end">26.7%</text>
+<text class="muted" x="690" y="191" font-size="14" text-anchor="middle" font-family="'JetBrains Mono', 'SF Mono', Menlo, Consolas, monospace">01</text>
+<path class="axis" d="M682 215L698 231" fill="none" stroke="currentColor" stroke-width="1.4"/>
+<rect class="paper" x="705" y="210" width="26.00" height="26"><title>Structural biology × Genomics &amp; sequence · 0</title></rect>
+<rect class="paper" x="733" y="210" width="26.00" height="26"><title>Structural biology × Evolution &amp; phylogenetics · 0</title></rect>
+<rect class="paper" x="761" y="210" width="26.00" height="26"><title>Structural biology × Imaging &amp; neuroscience · 0</title></rect>
+<rect class="paper" x="789" y="210" width="26.00" height="26"><title>Structural biology × Transcriptomics &amp; regulation · 0</title></rect>
+<rect class="paper" x="817" y="210" width="26.00" height="26"><title>Structural biology × Ecology &amp; biodiversity · 0</title></rect>
+<rect class="paper" x="845" y="210" width="26.00" height="26"><title>Structural biology × Biomedical &amp; genetics · 0</title></rect>
+<rect class="paper" x="873" y="210" width="26.00" height="26"><title>Structural biology × Microbiome &amp; metagenomics · 0</title></rect>
+<rect class="paper" x="901" y="210" width="26.00" height="26"><title>Structural biology × Proteomics &amp; metabolomics · 0</title></rect>
+<rect class="paper" x="929" y="210" width="26.00" height="26"><title>Structural biology × Infrastructure &amp; workflows · 0</title></rect>
+<rect class="paper" x="957" y="210" width="26.00" height="26"><title>Structural biology × Education &amp; lists · 0</title></rect>
+<rect class="paper" x="985" y="210" width="26.00" height="26"><title>Structural biology × ML &amp; AI for biology · 0</title></rect>
+<rect class="paper" x="1013" y="210" width="26.00" height="26"><title>Structural biology × Single-cell &amp; spatial · 0</title></rect>
+<rect class="paper" x="1041" y="210" width="26.00" height="26"><title>Structural biology × Systems &amp; synthetic bio · 0</title></rect>
+<text class="muted" x="32" y="256" font-size="14" text-anchor="start" font-family="'JetBrains Mono', 'SF Mono', Menlo, Consolas, monospace">02</text>
+<text class="ink" x="66" y="257" font-size="16.5" text-anchor="start">Genomics &amp; sequence</text>
+<rect class="bar" x="299" y="245" width="159.25" height="12"><title>Genomics &amp; Sequence Analysis</title></rect>
+<text class="ink" x="555" y="257" font-size="17" text-anchor="end" font-weight="600">7</text>
+<text class="muted" x="644" y="257" font-size="16" text-anchor="end">23.3%</text>
+<text class="muted" x="718" y="191" font-size="14" text-anchor="middle" font-family="'JetBrains Mono', 'SF Mono', Menlo, Consolas, monospace">02</text>
+<rect class="paper" x="677" y="238" width="26.00" height="26"><title>Genomics &amp; sequence × Structural biology · 0</title></rect>
+<path class="axis" d="M710 243L726 259" fill="none" stroke="currentColor" stroke-width="1.4"/>
+<rect class="paper" x="733" y="238" width="26.00" height="26"><title>Genomics &amp; sequence × Evolution &amp; phylogenetics · 0</title></rect>
+<rect class="paper" x="761" y="238" width="26.00" height="26"><title>Genomics &amp; sequence × Imaging &amp; neuroscience · 0</title></rect>
+<rect class="paper" x="789" y="238" width="26.00" height="26"><title>Genomics &amp; sequence × Transcriptomics &amp; regulation · 0</title></rect>
+<rect class="paper" x="817" y="238" width="26.00" height="26"><title>Genomics &amp; sequence × Ecology &amp; biodiversity · 0</title></rect>
+<rect class="paper" x="845" y="238" width="26.00" height="26"><title>Genomics &amp; sequence × Biomedical &amp; genetics · 0</title></rect>
+<rect class="paper" x="873" y="238" width="26.00" height="26"><title>Genomics &amp; sequence × Microbiome &amp; metagenomics · 0</title></rect>
+<rect class="paper" x="901" y="238" width="26.00" height="26"><title>Genomics &amp; sequence × Proteomics &amp; metabolomics · 0</title></rect>
+<rect class="paper" x="929" y="238" width="26.00" height="26"><title>Genomics &amp; sequence × Infrastructure &amp; workflows · 0</title></rect>
+<rect class="paper" x="957" y="238" width="26.00" height="26"><title>Genomics &amp; sequence × Education &amp; lists · 0</title></rect>
+<rect class="paper" x="985" y="238" width="26.00" height="26"><title>Genomics &amp; sequence × ML &amp; AI for biology · 0</title></rect>
+<rect class="paper" x="1013" y="238" width="26.00" height="26"><title>Genomics &amp; sequence × Single-cell &amp; spatial · 0</title></rect>
+<rect class="paper" x="1041" y="238" width="26.00" height="26"><title>Genomics &amp; sequence × Systems &amp; synthetic bio · 0</title></rect>
+<text class="muted" x="32" y="284" font-size="14" text-anchor="start" font-family="'JetBrains Mono', 'SF Mono', Menlo, Consolas, monospace">03</text>
+<text class="ink" x="66" y="285" font-size="16.5" text-anchor="start">Evolution &amp; phylogenetics</text>
+<rect class="bar" x="299" y="273" width="91.00" height="12"><title>Evolution &amp; Phylogenetics</title></rect>
+<text class="ink" x="555" y="285" font-size="17" text-anchor="end" font-weight="600">4</text>
+<text class="muted" x="644" y="285" font-size="16" text-anchor="end">13.3%</text>
+<text class="muted" x="746" y="191" font-size="14" text-anchor="middle" font-family="'JetBrains Mono', 'SF Mono', Menlo, Consolas, monospace">03</text>
+<rect class="paper" x="677" y="266" width="26.00" height="26"><title>Evolution &amp; phylogenetics × Structural biology · 0</title></rect>
+<rect class="paper" x="705" y="266" width="26.00" height="26"><title>Evolution &amp; phylogenetics × Genomics &amp; sequence · 0</title></rect>
+<path class="axis" d="M738 271L754 287" fill="none" stroke="currentColor" stroke-width="1.4"/>
+<rect class="paper" x="761" y="266" width="26.00" height="26"><title>Evolution &amp; phylogenetics × Imaging &amp; neuroscience · 0</title></rect>
+<rect class="paper" x="789" y="266" width="26.00" height="26"><title>Evolution &amp; phylogenetics × Transcriptomics &amp; regulation · 0</title></rect>
+<rect class="paper" x="817" y="266" width="26.00" height="26"><title>Evolution &amp; phylogenetics × Ecology &amp; biodiversity · 0</title></rect>
+<rect class="paper" x="845" y="266" width="26.00" height="26"><title>Evolution &amp; phylogenetics × Biomedical &amp; genetics · 0</title></rect>
+<rect class="paper" x="873" y="266" width="26.00" height="26"><title>Evolution &amp; phylogenetics × Microbiome &amp; metagenomics · 0</title></rect>
+<rect class="paper" x="901" y="266" width="26.00" height="26"><title>Evolution &amp; phylogenetics × Proteomics &amp; metabolomics · 0</title></rect>
+<rect class="paper" x="929" y="266" width="26.00" height="26"><title>Evolution &amp; phylogenetics × Infrastructure &amp; workflows · 0</title></rect>
+<rect class="paper" x="957" y="266" width="26.00" height="26"><title>Evolution &amp; phylogenetics × Education &amp; lists · 0</title></rect>
+<rect class="paper" x="985" y="266" width="26.00" height="26"><title>Evolution &amp; phylogenetics × ML &amp; AI for biology · 0</title></rect>
+<rect class="paper" x="1013" y="266" width="26.00" height="26"><title>Evolution &amp; phylogenetics × Single-cell &amp; spatial · 0</title></rect>
+<rect class="paper" x="1041" y="266" width="26.00" height="26"><title>Evolution &amp; phylogenetics × Systems &amp; synthetic bio · 0</title></rect>
+<text class="muted" x="32" y="312" font-size="14" text-anchor="start" font-family="'JetBrains Mono', 'SF Mono', Menlo, Consolas, monospace">04</text>
+<text class="ink" x="66" y="313" font-size="16.5" text-anchor="start">Imaging &amp; neuroscience</text>
+<rect class="bar" x="299" y="301" width="68.25" height="12"><title>Bioimaging &amp; Neuroscience</title></rect>
+<text class="ink" x="555" y="313" font-size="17" text-anchor="end" font-weight="600">3</text>
+<text class="muted" x="644" y="313" font-size="16" text-anchor="end">10.0%</text>
+<text class="muted" x="774" y="191" font-size="14" text-anchor="middle" font-family="'JetBrains Mono', 'SF Mono', Menlo, Consolas, monospace">04</text>
+<rect class="paper" x="677" y="294" width="26.00" height="26"><title>Imaging &amp; neuroscience × Structural biology · 0</title></rect>
+<rect class="paper" x="705" y="294" width="26.00" height="26"><title>Imaging &amp; neuroscience × Genomics &amp; sequence · 0</title></rect>
+<rect class="paper" x="733" y="294" width="26.00" height="26"><title>Imaging &amp; neuroscience × Evolution &amp; phylogenetics · 0</title></rect>
+<path class="axis" d="M766 299L782 315" fill="none" stroke="currentColor" stroke-width="1.4"/>
+<rect class="paper" x="789" y="294" width="26.00" height="26"><title>Imaging &amp; neuroscience × Transcriptomics &amp; regulation · 0</title></rect>
+<rect class="paper" x="817" y="294" width="26.00" height="26"><title>Imaging &amp; neuroscience × Ecology &amp; biodiversity · 0</title></rect>
+<rect class="paper" x="845" y="294" width="26.00" height="26"><title>Imaging &amp; neuroscience × Biomedical &amp; genetics · 0</title></rect>
+<rect class="paper" x="873" y="294" width="26.00" height="26"><title>Imaging &amp; neuroscience × Microbiome &amp; metagenomics · 0</title></rect>
+<rect class="paper" x="901" y="294" width="26.00" height="26"><title>Imaging &amp; neuroscience × Proteomics &amp; metabolomics · 0</title></rect>
+<rect class="paper" x="929" y="294" width="26.00" height="26"><title>Imaging &amp; neuroscience × Infrastructure &amp; workflows · 0</title></rect>
+<rect class="paper" x="957" y="294" width="26.00" height="26"><title>Imaging &amp; neuroscience × Education &amp; lists · 0</title></rect>
+<rect class="paper" x="985" y="294" width="26.00" height="26"><title>Imaging &amp; neuroscience × ML &amp; AI for biology · 0</title></rect>
+<rect class="paper" x="1013" y="294" width="26.00" height="26"><title>Imaging &amp; neuroscience × Single-cell &amp; spatial · 0</title></rect>
+<rect class="paper" x="1041" y="294" width="26.00" height="26"><title>Imaging &amp; neuroscience × Systems &amp; synthetic bio · 0</title></rect>
+<text class="muted" x="32" y="340" font-size="14" text-anchor="start" font-family="'JetBrains Mono', 'SF Mono', Menlo, Consolas, monospace">05</text>
+<text class="ink" x="66" y="341" font-size="16.5" text-anchor="start">Transcriptomics &amp; regulation</text>
+<rect class="bar" x="299" y="329" width="68.25" height="12"><title>Transcriptomics &amp; Gene Regulation</title></rect>
+<text class="ink" x="555" y="341" font-size="17" text-anchor="end" font-weight="600">3</text>
+<text class="muted" x="644" y="341" font-size="16" text-anchor="end">10.0%</text>
+<text class="muted" x="802" y="191" font-size="14" text-anchor="middle" font-family="'JetBrains Mono', 'SF Mono', Menlo, Consolas, monospace">05</text>
+<rect class="paper" x="677" y="322" width="26.00" height="26"><title>Transcriptomics &amp; regulation × Structural biology · 0</title></rect>
+<rect class="paper" x="705" y="322" width="26.00" height="26"><title>Transcriptomics &amp; regulation × Genomics &amp; sequence · 0</title></rect>
+<rect class="paper" x="733" y="322" width="26.00" height="26"><title>Transcriptomics &amp; regulation × Evolution &amp; phylogenetics · 0</title></rect>
+<rect class="paper" x="761" y="322" width="26.00" height="26"><title>Transcriptomics &amp; regulation × Imaging &amp; neuroscience · 0</title></rect>
+<path class="axis" d="M794 327L810 343" fill="none" stroke="currentColor" stroke-width="1.4"/>
+<rect class="paper" x="817" y="322" width="26.00" height="26"><title>Transcriptomics &amp; regulation × Ecology &amp; biodiversity · 0</title></rect>
+<rect class="paper" x="845" y="322" width="26.00" height="26"><title>Transcriptomics &amp; regulation × Biomedical &amp; genetics · 0</title></rect>
+<rect class="paper" x="873" y="322" width="26.00" height="26"><title>Transcriptomics &amp; regulation × Microbiome &amp; metagenomics · 0</title></rect>
+<rect class="paper" x="901" y="322" width="26.00" height="26"><title>Transcriptomics &amp; regulation × Proteomics &amp; metabolomics · 0</title></rect>
+<rect class="paper" x="929" y="322" width="26.00" height="26"><title>Transcriptomics &amp; regulation × Infrastructure &amp; workflows · 0</title></rect>
+<rect class="paper" x="957" y="322" width="26.00" height="26"><title>Transcriptomics &amp; regulation × Education &amp; lists · 0</title></rect>
+<rect class="paper" x="985" y="322" width="26.00" height="26"><title>Transcriptomics &amp; regulation × ML &amp; AI for biology · 0</title></rect>
+<rect class="paper" x="1013" y="322" width="26.00" height="26"><title>Transcriptomics &amp; regulation × Single-cell &amp; spatial · 0</title></rect>
+<rect class="paper" x="1041" y="322" width="26.00" height="26"><title>Transcriptomics &amp; regulation × Systems &amp; synthetic bio · 0</title></rect>
+<text class="muted" x="32" y="368" font-size="14" text-anchor="start" font-family="'JetBrains Mono', 'SF Mono', Menlo, Consolas, monospace">06</text>
+<text class="ink" x="66" y="369" font-size="16.5" text-anchor="start">Ecology &amp; biodiversity</text>
+<rect class="bar" x="299" y="357" width="45.50" height="12"><title>Ecology &amp; Biodiversity</title></rect>
+<text class="ink" x="555" y="369" font-size="17" text-anchor="end" font-weight="600">2</text>
+<text class="muted" x="644" y="369" font-size="16" text-anchor="end">6.7%</text>
+<text class="muted" x="830" y="191" font-size="14" text-anchor="middle" font-family="'JetBrains Mono', 'SF Mono', Menlo, Consolas, monospace">06</text>
+<rect class="paper" x="677" y="350" width="26.00" height="26"><title>Ecology &amp; biodiversity × Structural biology · 0</title></rect>
+<rect class="paper" x="705" y="350" width="26.00" height="26"><title>Ecology &amp; biodiversity × Genomics &amp; sequence · 0</title></rect>
+<rect class="paper" x="733" y="350" width="26.00" height="26"><title>Ecology &amp; biodiversity × Evolution &amp; phylogenetics · 0</title></rect>
+<rect class="paper" x="761" y="350" width="26.00" height="26"><title>Ecology &amp; biodiversity × Imaging &amp; neuroscience · 0</title></rect>
+<rect class="paper" x="789" y="350" width="26.00" height="26"><title>Ecology &amp; biodiversity × Transcriptomics &amp; regulation · 0</title></rect>
+<path class="axis" d="M822 355L838 371" fill="none" stroke="currentColor" stroke-width="1.4"/>
+<rect class="paper" x="845" y="350" width="26.00" height="26"><title>Ecology &amp; biodiversity × Biomedical &amp; genetics · 0</title></rect>
+<rect class="paper" x="873" y="350" width="26.00" height="26"><title>Ecology &amp; biodiversity × Microbiome &amp; metagenomics · 0</title></rect>
+<rect class="paper" x="901" y="350" width="26.00" height="26"><title>Ecology &amp; biodiversity × Proteomics &amp; metabolomics · 0</title></rect>
+<rect class="paper" x="929" y="350" width="26.00" height="26"><title>Ecology &amp; biodiversity × Infrastructure &amp; workflows · 0</title></rect>
+<rect class="paper" x="957" y="350" width="26.00" height="26"><title>Ecology &amp; biodiversity × Education &amp; lists · 0</title></rect>
+<rect class="paper" x="985" y="350" width="26.00" height="26"><title>Ecology &amp; biodiversity × ML &amp; AI for biology · 0</title></rect>
+<rect class="paper" x="1013" y="350" width="26.00" height="26"><title>Ecology &amp; biodiversity × Single-cell &amp; spatial · 0</title></rect>
+<rect class="paper" x="1041" y="350" width="26.00" height="26"><title>Ecology &amp; biodiversity × Systems &amp; synthetic bio · 0</title></rect>
+<text class="muted" x="32" y="396" font-size="14" text-anchor="start" font-family="'JetBrains Mono', 'SF Mono', Menlo, Consolas, monospace">07</text>
+<text class="ink" x="66" y="397" font-size="16.5" text-anchor="start">Biomedical &amp; genetics</text>
+<rect class="bar" x="299" y="385" width="22.75" height="12"><title>Biomedical Genetics &amp; Health</title></rect>
+<text class="ink" x="555" y="397" font-size="17" text-anchor="end" font-weight="600">1</text>
+<text class="muted" x="644" y="397" font-size="16" text-anchor="end">3.3%</text>
+<text class="muted" x="858" y="191" font-size="14" text-anchor="middle" font-family="'JetBrains Mono', 'SF Mono', Menlo, Consolas, monospace">07</text>
+<rect class="paper" x="677" y="378" width="26.00" height="26"><title>Biomedical &amp; genetics × Structural biology · 0</title></rect>
+<rect class="paper" x="705" y="378" width="26.00" height="26"><title>Biomedical &amp; genetics × Genomics &amp; sequence · 0</title></rect>
+<rect class="paper" x="733" y="378" width="26.00" height="26"><title>Biomedical &amp; genetics × Evolution &amp; phylogenetics · 0</title></rect>
+<rect class="paper" x="761" y="378" width="26.00" height="26"><title>Biomedical &amp; genetics × Imaging &amp; neuroscience · 0</title></rect>
+<rect class="paper" x="789" y="378" width="26.00" height="26"><title>Biomedical &amp; genetics × Transcriptomics &amp; regulation · 0</title></rect>
+<rect class="paper" x="817" y="378" width="26.00" height="26"><title>Biomedical &amp; genetics × Ecology &amp; biodiversity · 0</title></rect>
+<path class="axis" d="M850 383L866 399" fill="none" stroke="currentColor" stroke-width="1.4"/>
+<rect class="paper" x="873" y="378" width="26.00" height="26"><title>Biomedical &amp; genetics × Microbiome &amp; metagenomics · 0</title></rect>
+<rect class="paper" x="901" y="378" width="26.00" height="26"><title>Biomedical &amp; genetics × Proteomics &amp; metabolomics · 0</title></rect>
+<rect class="paper" x="929" y="378" width="26.00" height="26"><title>Biomedical &amp; genetics × Infrastructure &amp; workflows · 0</title></rect>
+<rect class="paper" x="957" y="378" width="26.00" height="26"><title>Biomedical &amp; genetics × Education &amp; lists · 0</title></rect>
+<rect class="paper" x="985" y="378" width="26.00" height="26"><title>Biomedical &amp; genetics × ML &amp; AI for biology · 0</title></rect>
+<rect class="paper" x="1013" y="378" width="26.00" height="26"><title>Biomedical &amp; genetics × Single-cell &amp; spatial · 0</title></rect>
+<rect class="paper" x="1041" y="378" width="26.00" height="26"><title>Biomedical &amp; genetics × Systems &amp; synthetic bio · 0</title></rect>
+<text class="muted" x="32" y="424" font-size="14" text-anchor="start" font-family="'JetBrains Mono', 'SF Mono', Menlo, Consolas, monospace">08</text>
+<text class="ink" x="66" y="425" font-size="16.5" text-anchor="start">Microbiome &amp; metagenomics</text>
+<rect class="bar" x="299" y="413" width="22.75" height="12"><title>Microbiome &amp; Metagenomics</title></rect>
+<text class="ink" x="555" y="425" font-size="17" text-anchor="end" font-weight="600">1</text>
+<text class="muted" x="644" y="425" font-size="16" text-anchor="end">3.3%</text>
+<text class="muted" x="886" y="191" font-size="14" text-anchor="middle" font-family="'JetBrains Mono', 'SF Mono', Menlo, Consolas, monospace">08</text>
+<rect class="paper" x="677" y="406" width="26.00" height="26"><title>Microbiome &amp; metagenomics × Structural biology · 0</title></rect>
+<rect class="paper" x="705" y="406" width="26.00" height="26"><title>Microbiome &amp; metagenomics × Genomics &amp; sequence · 0</title></rect>
+<rect class="paper" x="733" y="406" width="26.00" height="26"><title>Microbiome &amp; metagenomics × Evolution &amp; phylogenetics · 0</title></rect>
+<rect class="paper" x="761" y="406" width="26.00" height="26"><title>Microbiome &amp; metagenomics × Imaging &amp; neuroscience · 0</title></rect>
+<rect class="paper" x="789" y="406" width="26.00" height="26"><title>Microbiome &amp; metagenomics × Transcriptomics &amp; regulation · 0</title></rect>
+<rect class="paper" x="817" y="406" width="26.00" height="26"><title>Microbiome &amp; metagenomics × Ecology &amp; biodiversity · 0</title></rect>
+<rect class="paper" x="845" y="406" width="26.00" height="26"><title>Microbiome &amp; metagenomics × Biomedical &amp; genetics · 0</title></rect>
+<path class="axis" d="M878 411L894 427" fill="none" stroke="currentColor" stroke-width="1.4"/>
+<rect class="paper" x="901" y="406" width="26.00" height="26"><title>Microbiome &amp; metagenomics × Proteomics &amp; metabolomics · 0</title></rect>
+<rect class="paper" x="929" y="406" width="26.00" height="26"><title>Microbiome &amp; metagenomics × Infrastructure &amp; workflows · 0</title></rect>
+<rect class="paper" x="957" y="406" width="26.00" height="26"><title>Microbiome &amp; metagenomics × Education &amp; lists · 0</title></rect>
+<rect class="paper" x="985" y="406" width="26.00" height="26"><title>Microbiome &amp; metagenomics × ML &amp; AI for biology · 0</title></rect>
+<rect class="paper" x="1013" y="406" width="26.00" height="26"><title>Microbiome &amp; metagenomics × Single-cell &amp; spatial · 0</title></rect>
+<rect class="paper" x="1041" y="406" width="26.00" height="26"><title>Microbiome &amp; metagenomics × Systems &amp; synthetic bio · 0</title></rect>
+<text class="muted" x="32" y="452" font-size="14" text-anchor="start" font-family="'JetBrains Mono', 'SF Mono', Menlo, Consolas, monospace">09</text>
+<text class="ink" x="66" y="453" font-size="16.5" text-anchor="start">Proteomics &amp; metabolomics</text>
+<rect class="bar" x="299" y="441" width="22.75" height="12"><title>Proteomics &amp; Metabolomics</title></rect>
+<text class="ink" x="555" y="453" font-size="17" text-anchor="end" font-weight="600">1</text>
+<text class="muted" x="644" y="453" font-size="16" text-anchor="end">3.3%</text>
+<text class="muted" x="914" y="191" font-size="14" text-anchor="middle" font-family="'JetBrains Mono', 'SF Mono', Menlo, Consolas, monospace">09</text>
+<rect class="paper" x="677" y="434" width="26.00" height="26"><title>Proteomics &amp; metabolomics × Structural biology · 0</title></rect>
+<rect class="paper" x="705" y="434" width="26.00" height="26"><title>Proteomics &amp; metabolomics × Genomics &amp; sequence · 0</title></rect>
+<rect class="paper" x="733" y="434" width="26.00" height="26"><title>Proteomics &amp; metabolomics × Evolution &amp; phylogenetics · 0</title></rect>
+<rect class="paper" x="761" y="434" width="26.00" height="26"><title>Proteomics &amp; metabolomics × Imaging &amp; neuroscience · 0</title></rect>
+<rect class="paper" x="789" y="434" width="26.00" height="26"><title>Proteomics &amp; metabolomics × Transcriptomics &amp; regulation · 0</title></rect>
+<rect class="paper" x="817" y="434" width="26.00" height="26"><title>Proteomics &amp; metabolomics × Ecology &amp; biodiversity · 0</title></rect>
+<rect class="paper" x="845" y="434" width="26.00" height="26"><title>Proteomics &amp; metabolomics × Biomedical &amp; genetics · 0</title></rect>
+<rect class="paper" x="873" y="434" width="26.00" height="26"><title>Proteomics &amp; metabolomics × Microbiome &amp; metagenomics · 0</title></rect>
+<path class="axis" d="M906 439L922 455" fill="none" stroke="currentColor" stroke-width="1.4"/>
+<rect class="paper" x="929" y="434" width="26.00" height="26"><title>Proteomics &amp; metabolomics × Infrastructure &amp; workflows · 0</title></rect>
+<rect class="paper" x="957" y="434" width="26.00" height="26"><title>Proteomics &amp; metabolomics × Education &amp; lists · 0</title></rect>
+<rect class="paper" x="985" y="434" width="26.00" height="26"><title>Proteomics &amp; metabolomics × ML &amp; AI for biology · 0</title></rect>
+<rect class="paper" x="1013" y="434" width="26.00" height="26"><title>Proteomics &amp; metabolomics × Single-cell &amp; spatial · 0</title></rect>
+<rect class="paper" x="1041" y="434" width="26.00" height="26"><title>Proteomics &amp; metabolomics × Systems &amp; synthetic bio · 0</title></rect>
+<text class="muted" x="32" y="480" font-size="14" text-anchor="start" font-family="'JetBrains Mono', 'SF Mono', Menlo, Consolas, monospace">10</text>
+<text class="ink" x="66" y="481" font-size="16.5" text-anchor="start">Infrastructure &amp; workflows</text>
+<rect class="bar" x="299" y="469" width="0.00" height="12"><title>Bioinformatics Infrastructure</title></rect>
+<text class="ink" x="555" y="481" font-size="17" text-anchor="end" font-weight="600">0</text>
+<text class="muted" x="644" y="481" font-size="16" text-anchor="end">0.0%</text>
+<text class="muted" x="942" y="191" font-size="14" text-anchor="middle" font-family="'JetBrains Mono', 'SF Mono', Menlo, Consolas, monospace">10</text>
+<rect class="paper" x="677" y="462" width="26.00" height="26"><title>Infrastructure &amp; workflows × Structural biology · 0</title></rect>
+<rect class="paper" x="705" y="462" width="26.00" height="26"><title>Infrastructure &amp; workflows × Genomics &amp; sequence · 0</title></rect>
+<rect class="paper" x="733" y="462" width="26.00" height="26"><title>Infrastructure &amp; workflows × Evolution &amp; phylogenetics · 0</title></rect>
+<rect class="paper" x="761" y="462" width="26.00" height="26"><title>Infrastructure &amp; workflows × Imaging &amp; neuroscience · 0</title></rect>
+<rect class="paper" x="789" y="462" width="26.00" height="26"><title>Infrastructure &amp; workflows × Transcriptomics &amp; regulation · 0</title></rect>
+<rect class="paper" x="817" y="462" width="26.00" height="26"><title>Infrastructure &amp; workflows × Ecology &amp; biodiversity · 0</title></rect>
+<rect class="paper" x="845" y="462" width="26.00" height="26"><title>Infrastructure &amp; workflows × Biomedical &amp; genetics · 0</title></rect>
+<rect class="paper" x="873" y="462" width="26.00" height="26"><title>Infrastructure &amp; workflows × Microbiome &amp; metagenomics · 0</title></rect>
+<rect class="paper" x="901" y="462" width="26.00" height="26"><title>Infrastructure &amp; workflows × Proteomics &amp; metabolomics · 0</title></rect>
+<path class="axis" d="M934 467L950 483" fill="none" stroke="currentColor" stroke-width="1.4"/>
+<rect class="paper" x="957" y="462" width="26.00" height="26"><title>Infrastructure &amp; workflows × Education &amp; lists · 0</title></rect>
+<rect class="paper" x="985" y="462" width="26.00" height="26"><title>Infrastructure &amp; workflows × ML &amp; AI for biology · 0</title></rect>
+<rect class="paper" x="1013" y="462" width="26.00" height="26"><title>Infrastructure &amp; workflows × Single-cell &amp; spatial · 0</title></rect>
+<rect class="paper" x="1041" y="462" width="26.00" height="26"><title>Infrastructure &amp; workflows × Systems &amp; synthetic bio · 0</title></rect>
+<text class="muted" x="32" y="508" font-size="14" text-anchor="start" font-family="'JetBrains Mono', 'SF Mono', Menlo, Consolas, monospace">11</text>
+<text class="ink" x="66" y="509" font-size="16.5" text-anchor="start">Education &amp; lists</text>
+<rect class="bar" x="299" y="497" width="0.00" height="12"><title>General, Education &amp; Lab Tools</title></rect>
+<text class="ink" x="555" y="509" font-size="17" text-anchor="end" font-weight="600">0</text>
+<text class="muted" x="644" y="509" font-size="16" text-anchor="end">0.0%</text>
+<text class="muted" x="970" y="191" font-size="14" text-anchor="middle" font-family="'JetBrains Mono', 'SF Mono', Menlo, Consolas, monospace">11</text>
+<rect class="paper" x="677" y="490" width="26.00" height="26"><title>Education &amp; lists × Structural biology · 0</title></rect>
+<rect class="paper" x="705" y="490" width="26.00" height="26"><title>Education &amp; lists × Genomics &amp; sequence · 0</title></rect>
+<rect class="paper" x="733" y="490" width="26.00" height="26"><title>Education &amp; lists × Evolution &amp; phylogenetics · 0</title></rect>
+<rect class="paper" x="761" y="490" width="26.00" height="26"><title>Education &amp; lists × Imaging &amp; neuroscience · 0</title></rect>
+<rect class="paper" x="789" y="490" width="26.00" height="26"><title>Education &amp; lists × Transcriptomics &amp; regulation · 0</title></rect>
+<rect class="paper" x="817" y="490" width="26.00" height="26"><title>Education &amp; lists × Ecology &amp; biodiversity · 0</title></rect>
+<rect class="paper" x="845" y="490" width="26.00" height="26"><title>Education &amp; lists × Biomedical &amp; genetics · 0</title></rect>
+<rect class="paper" x="873" y="490" width="26.00" height="26"><title>Education &amp; lists × Microbiome &amp; metagenomics · 0</title></rect>
+<rect class="paper" x="901" y="490" width="26.00" height="26"><title>Education &amp; lists × Proteomics &amp; metabolomics · 0</title></rect>
+<rect class="paper" x="929" y="490" width="26.00" height="26"><title>Education &amp; lists × Infrastructure &amp; workflows · 0</title></rect>
+<path class="axis" d="M962 495L978 511" fill="none" stroke="currentColor" stroke-width="1.4"/>
+<rect class="paper" x="985" y="490" width="26.00" height="26"><title>Education &amp; lists × ML &amp; AI for biology · 0</title></rect>
+<rect class="paper" x="1013" y="490" width="26.00" height="26"><title>Education &amp; lists × Single-cell &amp; spatial · 0</title></rect>
+<rect class="paper" x="1041" y="490" width="26.00" height="26"><title>Education &amp; lists × Systems &amp; synthetic bio · 0</title></rect>
+<text class="muted" x="32" y="536" font-size="14" text-anchor="start" font-family="'JetBrains Mono', 'SF Mono', Menlo, Consolas, monospace">12</text>
+<text class="ink" x="66" y="537" font-size="16.5" text-anchor="start">ML &amp; AI for biology</text>
+<rect class="bar" x="299" y="525" width="0.00" height="12"><title>AI &amp; Machine Learning for Biology</title></rect>
+<text class="ink" x="555" y="537" font-size="17" text-anchor="end" font-weight="600">0</text>
+<text class="muted" x="644" y="537" font-size="16" text-anchor="end">0.0%</text>
+<text class="muted" x="998" y="191" font-size="14" text-anchor="middle" font-family="'JetBrains Mono', 'SF Mono', Menlo, Consolas, monospace">12</text>
+<rect class="paper" x="677" y="518" width="26.00" height="26"><title>ML &amp; AI for biology × Structural biology · 0</title></rect>
+<rect class="paper" x="705" y="518" width="26.00" height="26"><title>ML &amp; AI for biology × Genomics &amp; sequence · 0</title></rect>
+<rect class="paper" x="733" y="518" width="26.00" height="26"><title>ML &amp; AI for biology × Evolution &amp; phylogenetics · 0</title></rect>
+<rect class="paper" x="761" y="518" width="26.00" height="26"><title>ML &amp; AI for biology × Imaging &amp; neuroscience · 0</title></rect>
+<rect class="paper" x="789" y="518" width="26.00" height="26"><title>ML &amp; AI for biology × Transcriptomics &amp; regulation · 0</title></rect>
+<rect class="paper" x="817" y="518" width="26.00" height="26"><title>ML &amp; AI for biology × Ecology &amp; biodiversity · 0</title></rect>
+<rect class="paper" x="845" y="518" width="26.00" height="26"><title>ML &amp; AI for biology × Biomedical &amp; genetics · 0</title></rect>
+<rect class="paper" x="873" y="518" width="26.00" height="26"><title>ML &amp; AI for biology × Microbiome &amp; metagenomics · 0</title></rect>
+<rect class="paper" x="901" y="518" width="26.00" height="26"><title>ML &amp; AI for biology × Proteomics &amp; metabolomics · 0</title></rect>
+<rect class="paper" x="929" y="518" width="26.00" height="26"><title>ML &amp; AI for biology × Infrastructure &amp; workflows · 0</title></rect>
+<rect class="paper" x="957" y="518" width="26.00" height="26"><title>ML &amp; AI for biology × Education &amp; lists · 0</title></rect>
+<path class="axis" d="M990 523L1006 539" fill="none" stroke="currentColor" stroke-width="1.4"/>
+<rect class="paper" x="1013" y="518" width="26.00" height="26"><title>ML &amp; AI for biology × Single-cell &amp; spatial · 0</title></rect>
+<rect class="paper" x="1041" y="518" width="26.00" height="26"><title>ML &amp; AI for biology × Systems &amp; synthetic bio · 0</title></rect>
+<text class="muted" x="32" y="564" font-size="14" text-anchor="start" font-family="'JetBrains Mono', 'SF Mono', Menlo, Consolas, monospace">13</text>
+<text class="ink" x="66" y="565" font-size="16.5" text-anchor="start">Single-cell &amp; spatial</text>
+<rect class="bar" x="299" y="553" width="0.00" height="12"><title>Single-Cell &amp; Spatial Omics</title></rect>
+<text class="ink" x="555" y="565" font-size="17" text-anchor="end" font-weight="600">0</text>
+<text class="muted" x="644" y="565" font-size="16" text-anchor="end">0.0%</text>
+<text class="muted" x="1026" y="191" font-size="14" text-anchor="middle" font-family="'JetBrains Mono', 'SF Mono', Menlo, Consolas, monospace">13</text>
+<rect class="paper" x="677" y="546" width="26.00" height="26"><title>Single-cell &amp; spatial × Structural biology · 0</title></rect>
+<rect class="paper" x="705" y="546" width="26.00" height="26"><title>Single-cell &amp; spatial × Genomics &amp; sequence · 0</title></rect>
+<rect class="paper" x="733" y="546" width="26.00" height="26"><title>Single-cell &amp; spatial × Evolution &amp; phylogenetics · 0</title></rect>
+<rect class="paper" x="761" y="546" width="26.00" height="26"><title>Single-cell &amp; spatial × Imaging &amp; neuroscience · 0</title></rect>
+<rect class="paper" x="789" y="546" width="26.00" height="26"><title>Single-cell &amp; spatial × Transcriptomics &amp; regulation · 0</title></rect>
+<rect class="paper" x="817" y="546" width="26.00" height="26"><title>Single-cell &amp; spatial × Ecology &amp; biodiversity · 0</title></rect>
+<rect class="paper" x="845" y="546" width="26.00" height="26"><title>Single-cell &amp; spatial × Biomedical &amp; genetics · 0</title></rect>
+<rect class="paper" x="873" y="546" width="26.00" height="26"><title>Single-cell &amp; spatial × Microbiome &amp; metagenomics · 0</title></rect>
+<rect class="paper" x="901" y="546" width="26.00" height="26"><title>Single-cell &amp; spatial × Proteomics &amp; metabolomics · 0</title></rect>
+<rect class="paper" x="929" y="546" width="26.00" height="26"><title>Single-cell &amp; spatial × Infrastructure &amp; workflows · 0</title></rect>
+<rect class="paper" x="957" y="546" width="26.00" height="26"><title>Single-cell &amp; spatial × Education &amp; lists · 0</title></rect>
+<rect class="paper" x="985" y="546" width="26.00" height="26"><title>Single-cell &amp; spatial × ML &amp; AI for biology · 0</title></rect>
+<path class="axis" d="M1018 551L1034 567" fill="none" stroke="currentColor" stroke-width="1.4"/>
+<rect class="paper" x="1041" y="546" width="26.00" height="26"><title>Single-cell &amp; spatial × Systems &amp; synthetic bio · 0</title></rect>
+<text class="muted" x="32" y="592" font-size="14" text-anchor="start" font-family="'JetBrains Mono', 'SF Mono', Menlo, Consolas, monospace">14</text>
+<text class="ink" x="66" y="593" font-size="16.5" text-anchor="start">Systems &amp; synthetic bio</text>
+<rect class="bar" x="299" y="581" width="0.00" height="12"><title>Systems &amp; Synthetic Biology</title></rect>
+<text class="ink" x="555" y="593" font-size="17" text-anchor="end" font-weight="600">0</text>
+<text class="muted" x="644" y="593" font-size="16" text-anchor="end">0.0%</text>
+<text class="muted" x="1054" y="191" font-size="14" text-anchor="middle" font-family="'JetBrains Mono', 'SF Mono', Menlo, Consolas, monospace">14</text>
+<rect class="paper" x="677" y="574" width="26.00" height="26"><title>Systems &amp; synthetic bio × Structural biology · 0</title></rect>
+<rect class="paper" x="705" y="574" width="26.00" height="26"><title>Systems &amp; synthetic bio × Genomics &amp; sequence · 0</title></rect>
+<rect class="paper" x="733" y="574" width="26.00" height="26"><title>Systems &amp; synthetic bio × Evolution &amp; phylogenetics · 0</title></rect>
+<rect class="paper" x="761" y="574" width="26.00" height="26"><title>Systems &amp; synthetic bio × Imaging &amp; neuroscience · 0</title></rect>
+<rect class="paper" x="789" y="574" width="26.00" height="26"><title>Systems &amp; synthetic bio × Transcriptomics &amp; regulation · 0</title></rect>
+<rect class="paper" x="817" y="574" width="26.00" height="26"><title>Systems &amp; synthetic bio × Ecology &amp; biodiversity · 0</title></rect>
+<rect class="paper" x="845" y="574" width="26.00" height="26"><title>Systems &amp; synthetic bio × Biomedical &amp; genetics · 0</title></rect>
+<rect class="paper" x="873" y="574" width="26.00" height="26"><title>Systems &amp; synthetic bio × Microbiome &amp; metagenomics · 0</title></rect>
+<rect class="paper" x="901" y="574" width="26.00" height="26"><title>Systems &amp; synthetic bio × Proteomics &amp; metabolomics · 0</title></rect>
+<rect class="paper" x="929" y="574" width="26.00" height="26"><title>Systems &amp; synthetic bio × Infrastructure &amp; workflows · 0</title></rect>
+<rect class="paper" x="957" y="574" width="26.00" height="26"><title>Systems &amp; synthetic bio × Education &amp; lists · 0</title></rect>
+<rect class="paper" x="985" y="574" width="26.00" height="26"><title>Systems &amp; synthetic bio × ML &amp; AI for biology · 0</title></rect>
+<rect class="paper" x="1013" y="574" width="26.00" height="26"><title>Systems &amp; synthetic bio × Single-cell &amp; spatial · 0</title></rect>
+<path class="axis" d="M1046 579L1062 595" fill="none" stroke="currentColor" stroke-width="1.4"/>
+<path class="rule" d="M32 620L1068 620" fill="none" stroke="currentColor" stroke-width="1"/>
+<text class="ink" x="32" y="651" font-size="16" text-anchor="start" font-weight="600">Shared entries</text>
+<rect class="heat1" x="178" y="637" width="16.00" height="16"></rect>
+<text class="muted" x="201" y="651" font-size="15" text-anchor="start">1–24</text>
+<rect class="heat2" x="255" y="637" width="16.00" height="16"></rect>
+<text class="muted" x="278" y="651" font-size="15" text-anchor="start">25–99</text>
+<rect class="heat3" x="345" y="637" width="16.00" height="16"></rect>
+<text class="muted" x="368" y="651" font-size="15" text-anchor="start">100–249</text>
+<rect class="heat4" x="451" y="637" width="16.00" height="16"></rect>
+<text class="muted" x="474" y="651" font-size="15" text-anchor="start">250–499</text>
+<rect class="heat5" x="560" y="637" width="16.00" height="16"></rect>
+<text class="muted" x="583" y="651" font-size="15" text-anchor="start">≥500</text>
+</svg>

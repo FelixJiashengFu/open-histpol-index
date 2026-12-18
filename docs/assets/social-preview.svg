@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 640" role="img" aria-label="OpenBioIndex">
+  <title>OpenBioIndex · Open-source biology software</title>
+  <rect width="1280" height="640" fill="#0b0c10"/>
+  <g font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Segoe UI', sans-serif">
+    <g transform="translate(686 46)" opacity="0.12"><rect width="128" height="128" rx="28" fill="#42df99"/><text x="64" y="80" text-anchor="middle" fill="#fff" font-size="44" font-weight="600">M</text></g>
+    <g transform="translate(826 46)" opacity="0.24"><rect width="128" height="128" rx="28" fill="#ff657c"/><text x="64" y="80" text-anchor="middle" fill="#fff" font-size="44" font-weight="600">K</text></g>
+    <g transform="translate(966 46)" opacity="0.24"><rect width="128" height="128" rx="28" fill="#60bdff"/><text x="64" y="80" text-anchor="middle" fill="#fff" font-size="44" font-weight="600">L</text></g>
+    <g transform="translate(1106 46)" opacity="0.12"><rect width="128" height="128" rx="28" fill="#c197ff"/><text x="64" y="80" text-anchor="middle" fill="#fff" font-size="44" font-weight="600">W</text></g>
+    <g transform="translate(686 186)" opacity="0.24"><rect width="128" height="128" rx="28" fill="#ffd054"/><text x="64" y="80" text-anchor="middle" fill="#fff" font-size="44" font-weight="600">S</text></g>
+    <g transform="translate(1106 186)" opacity="0.24"><rect width="128" height="128" rx="28" fill="#60bdff"/><text x="64" y="80" text-anchor="middle" fill="#fff" font-size="44" font-weight="600">R</text></g>
+    <g transform="translate(686 326)" opacity="0.24"><rect width="128" height="128" rx="28" fill="#c197ff"/><text x="64" y="80" text-anchor="middle" fill="#fff" font-size="44" font-weight="600">H</text></g>
+    <g transform="translate(1106 326)" opacity="0.24"><rect width="128" height="128" rx="28" fill="#ff657c"/><text x="64" y="80" text-anchor="middle" fill="#fff" font-size="44" font-weight="600">Y</text></g>
+    <g transform="translate(686 466)" opacity="0.12"><rect width="128" height="128" rx="28" fill="#60bdff"/><text x="64" y="80" text-anchor="middle" fill="#fff" font-size="44" font-weight="600">A</text></g>
+    <g transform="translate(826 466)" opacity="0.24"><rect width="128" height="128" rx="28" fill="#c197ff"/><text x="64" y="80" text-anchor="middle" fill="#fff" font-size="44" font-weight="600">C</text></g>
+    <g transform="translate(966 466)" opacity="0.24"><rect width="128" height="128" rx="28" fill="#ffd054"/><text x="64" y="80" text-anchor="middle" fill="#fff" font-size="44" font-weight="600">G</text></g>
+    <g transform="translate(1106 466)" opacity="0.12"><rect width="128" height="128" rx="28" fill="#42df99"/><text x="64" y="80" text-anchor="middle" fill="#fff" font-size="44" font-weight="600">U</text></g>
+<svg x="826" y="186" width="268" height="268" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="OpenBioIndex">
+  <title>OpenBioIndex</title>
+  <desc>Four nucleotide tiles: adenine A and guanine G (purines, Pu), cytosine C and thymine T (pyrimidines, Py).</desc>
+  <style>
+    .obi-sym { font-family: "Geist", "Inter", "Helvetica Neue", Arial, sans-serif; font-weight: 700; fill: #101323 }
+    .obi-tag { font-family: "Geist Mono", ui-monospace, Menlo, Consolas, monospace; font-weight: 600; fill: #101323; opacity: .72 }
+    @media (max-width: 63px) {
+      .obi-tag { display: none }
+    }
+    @media (max-width: 20px) {
+      .obi-sym { display: none }
+    }
+  </style>
+  <path fill="#42df99" d="M34 0H81Q96 0 96 15V87Q96 96 87 96H15Q0 96 0 81V34Q0 0 34 0Z"/>
+  <path fill="#60bdff" d="M119 0H166Q200 0 200 34V81Q200 96 185 96H113Q104 96 104 87V15Q104 0 119 0Z"/>
+  <path fill="#ffd054" d="M15 104H87Q96 104 96 113V185Q96 200 81 200H34Q0 200 0 166V119Q0 104 15 104Z"/>
+  <path fill="#ff657c" d="M113 104H185Q200 104 200 119V166Q200 200 166 200H119Q104 200 104 185V113Q104 104 113 104Z"/>
+  <g class="obi-tag" font-size="13">
+    <text x="12" y="22">Pu</text>
+    <text x="114" y="22">Py</text>
+    <text x="12" y="125">Pu</text>
+    <text x="114" y="125">Py</text>
+  </g>
+  <g class="obi-sym" text-anchor="middle">
+    <text x="48" y="74" font-size="62">A</text>
+    <text x="152" y="74" font-size="62">C</text>
+    <text x="48" y="178" font-size="62">G</text>
+    <text x="152" y="178" font-size="62">T</text>
+  </g>
+</svg>
+    <text x="70" y="157" fill="#64dfac" font-size="22" font-family="'JetBrains Mono', 'SF Mono', Menlo, Consolas, monospace">UPDATED WEEKLY  /  EN + ZH</text>
+    <text x="64" y="278" fill="#f8f9fc" font-size="82" letter-spacing="-2.6" font-weight="300">Open<tspan font-weight="700">BioIndex</tspan></text>
+    <text x="70" y="359" fill="#d8dae3" font-size="31">Search open-source biology tools</text>
+    <text x="70" y="404" fill="#d8dae3" font-size="31">from GitHub, Bioconductor &amp; 10 more.</text>
+    <text x="70" y="499" fill="#abb2c4" font-size="21" font-family="'JetBrains Mono', 'SF Mono', Menlo, Consolas, monospace">30 entries · 3 platforms · 14 fields</text>
+    <text x="70" y="540" fill="#abb2c4" font-size="17" font-family="'JetBrains Mono', 'SF Mono', Menlo, Consolas, monospace">felixjiashengfu.github.io/open-bio-index/ · 2026-12-17</text>
+  </g>
+</svg>

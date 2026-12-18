@@ -1,0 +1,474 @@
+import type { FilterState, RepoRecord } from '../types/catalog';
+import type { LoadedCatalog } from './loadCatalog';
+
+const SYSTEMS_LANGS = new Set(['rust', 'julia', 'c++', 'c', 'zig', 'fortran']);
+
+const SYNONYM_GROUPS: string[][] = [
+  ['digital humanities', 'digital-humanities', '数字人文'],
+  ['digital history', 'digital-history', '数字史学', '数字历史'],
+  ['tei', 'tei xml', 'text encoding initiative', '文本编码'],
+  ['scholarly edition', 'digital edition', '学术编辑', '数字版本', '数字校勘'],
+  ['ocr', 'optical character recognition', '光学字符识别', '文字识别'],
+  ['htr', 'handwritten text recognition', 'handwriting recognition', '手写识别', '手写体识别'],
+  ['manuscript', 'manuscripts', 'codex', '写本', '手稿'],
+  ['palaeography', 'paleography', '古文字学', '古文书学'],
+  ['epigraphy', 'inscriptions', '铭文', '碑刻'],
+  ['papyrology', 'papyri', '纸草'],
+  ['stylometry', 'authorship attribution', '文体计量', '作者归属'],
+  ['text reuse', 'intertextuality', '文本复用', '互文'],
+  ['named entity recognition', '命名实体'],
+  ['corpus', 'corpora', '语料库'],
+  ['iiif', '国际图像互操作框架'],
+  ['archives', 'archival', 'archive', '档案', '档案馆'],
+  ['digital preservation', 'preservation', '数字保存', '长期保存'],
+  ['web archiving', 'warc', '网页存档', '网络存档'],
+  ['museum', 'cultural heritage', 'glam', '博物馆', '文化遗产'],
+  ['newspapers', 'historical newspapers', '报纸', '历史报刊'],
+  ['library', 'libraries', '图书馆'],
+  ['historical maps', 'old maps', 'georeferencing', '历史地图', '古地图', '地理配准'],
+  ['gazetteer', 'place names', 'toponyms', '地名', '地名辞典'],
+  ['historical gis', 'hgis', '历史地理信息系统', '历史gis'],
+  ['archaeology', 'archaeological', 'radiocarbon', '考古', '考古学', '碳十四'],
+  ['timeline', 'chronology', '时间线', '年表', '编年'],
+  ['calendar conversion', 'calendars', '历法', '历法转换'],
+  ['census', 'population', '人口普查', '户口'],
+  ['demography', 'demographic', '人口学', '历史人口'],
+  ['genealogy', 'family history', 'gedcom', '家谱', '族谱', '谱牒'],
+  ['economic history', 'cliometrics', '经济史', '计量史学'],
+  ['prosopography', 'biographical database', '群体传记', '人物传记数据库'],
+  ['correspondence', 'letters', '书信', '通信'],
+  ['knowledge graph', 'linked data', 'linked open data', 'rdf', '知识图谱', '关联数据'],
+  ['network analysis', 'social network', '网络分析', '社会网络'],
+  ['text as data', 'text-as-data', 'quantitative text analysis', '文本即数据', '定量文本分析'],
+  ['topic model', 'topic modeling', 'lda', '主题模型'],
+  ['sentiment', 'sentiment analysis', '情感分析'],
+  ['parliament', 'parliamentary', 'hansard', 'legislature', '议会', '国会', '立法机构'],
+  ['speeches', 'debates', '演讲', '辩论'],
+  ['election', 'elections', 'electoral', '选举'],
+  ['voting', 'votes', 'ballot', '投票', '选票'],
+  ['polling', 'polls', 'forecasting', '民调', '选举预测'],
+  ['redistricting', 'gerrymandering', '选区划分', '杰利蝾螈', '不公正划分选区'],
+  ['ranked choice voting', 'rcv', 'instant runoff', '排序复选制'],
+  ['roll call', 'roll-call', 'ideal points', 'nominate', '唱名表决', '理想点'],
+  ['political parties', 'manifesto', 'manifestos', '政党', '政纲', '党纲'],
+  ['legislation', 'bills', 'legislative', '立法', '法案'],
+  ['courts', 'judicial', 'supreme court', 'case law', '法院', '司法', '判例'],
+  ['law', 'legal', '法律'],
+  ['constitution', 'constitutions', '宪法'],
+  ['public opinion', 'survey', 'surveys', '民意', '舆论', '问卷调查', '调查'],
+  ['mrp', 'multilevel regression and poststratification', 'survey weighting', '多层回归与后分层', '调查加权'],
+  ['conjoint', 'survey experiment', '联合分析', '调查实验'],
+  ['ideology', 'scaling', 'polarization', '意识形态', '极化'],
+  ['conflict', 'armed conflict', 'civil war', '冲突', '武装冲突', '战争', '内战'],
+  ['protest', 'protests', 'social movements', '抗议', '社会运动'],
+  ['event data', 'event coding', '事件数据', '事件编码'],
+  ['international relations', 'diplomacy', 'foreign policy', '国际关系', '外交'],
+  ['treaties', 'treaty', 'alliances', '条约', '同盟'],
+  ['democracy', 'democratization', 'regime', '民主', '民主化', '政体'],
+  ['governance', 'institutions', 'corruption', '治理', '制度', '腐败'],
+  ['country codes', 'country panel', '国家代码', '国别面板'],
+  ['public policy', 'policy agendas', '公共政策', '政策议程'],
+  ['open government', 'open data', 'civic tech', '开放政府', '开放数据', '公民科技'],
+  ['campaign finance', 'lobbying', 'money in politics', '竞选资金', '游说', '政治献金'],
+  ['budget', 'public finance', 'government spending', '财政', '公共财政', '政府支出'],
+  ['participatory', 'participation', 'deliberation', '公民参与', '参与式', '协商'],
+  ['misinformation', 'disinformation', 'fake news', 'fact-checking', '虚假信息', '假新闻', '事实核查'],
+  ['propaganda', 'political communication', 'media', '宣传', '政治传播', '媒体'],
+  ['causal inference', 'difference-in-differences', 'synthetic control', 'regression discontinuity', '因果推断', '双重差分', '合成控制', '断点回归'],
+  ['matching', 'propensity score', '匹配', '倾向得分'],
+  ['agent-based model', 'abm', 'simulation', '主体建模', '多主体仿真', '仿真'],
+  ['replication', 'reproducibility', '复现', '可重复性'],
+  ['computational social science', '计算社会科学'],
+  ['political science', 'politics', '政治学', '政治'],
+  ['history', 'historical', '历史', '史学'],
+  ['ancient', 'antiquity', 'classics', 'classical', '古代', '古典学'],
+  ['medieval', 'middle ages', '中世纪'],
+  ['latin', 'ancient greek', '拉丁语', '古希腊语'],
+  ['classical chinese', 'literary chinese', '古汉语', '文言文'],
+];
+
+const SYNONYM_MAP = new Map<string, string[]>();
+for (const group of SYNONYM_GROUPS) {
+  for (const term of group) {
+    const existing = SYNONYM_MAP.get(term) || [];
+    for (const peer of group) {
+      if (peer !== term && !existing.includes(peer)) existing.push(peer);
+    }
+    SYNONYM_MAP.set(term, existing);
+  }
+}
+
+interface ParsedQuery {
+  termGroups: string[][];
+  negTerms: string[];
+  opLang: string;
+  opLicense: string;
+  opPlatform: string;
+  opDomainBit: number;
+  opDomainImpossible: boolean;
+  starsMin: number;
+  starsMax: number;
+  excludeArchivedOp: boolean;
+}
+
+function parseSearchQuery(rawQ: string, catalog: LoadedCatalog): ParsedQuery {
+  const parsed: ParsedQuery = {
+    termGroups: [],
+    negTerms: [],
+    opLang: '',
+    opLicense: '',
+    opPlatform: '',
+    opDomainBit: 0,
+    opDomainImpossible: false,
+    starsMin: -1,
+    starsMax: Infinity,
+    excludeArchivedOp: false,
+  };
+  const trimmed = rawQ.trim();
+  if (!trimmed) return parsed;
+
+  const tokens: string[] = [];
+  const tokenRe = /"([^"]+)"|(\S+)/g;
+  let m: RegExpExecArray | null;
+  while ((m = tokenRe.exec(trimmed)) !== null) {
+    const val = (m[1] ?? m[2] ?? '').trim().toLowerCase();
+    if (val) tokens.push(val);
+  }
+
+  for (const tok of tokens) {
+    if (tok === '-archived' || tok === 'is:unarchived') {
+      parsed.excludeArchivedOp = true;
+      continue;
+    }
+    const colonIdx = tok.indexOf(':');
+    if (colonIdx > 0 && !tok.startsWith('-')) {
+      const op = tok.slice(0, colonIdx);
+      const val = tok.slice(colonIdx + 1);
+      if (val) {
+        if (op === 'lang' || op === 'language') {
+          parsed.opLang = val === 'cpp' ? 'c++' : val === 'js' ? 'javascript' : val === 'ts' ? 'typescript' : val;
+          continue;
+        }
+        if (op === 'license' || op === 'lic') {
+          parsed.opLicense = val;
+          continue;
+        }
+        if (op === 'platform' || op === 'plat') {
+          parsed.opPlatform = val;
+          continue;
+        }
+        if (op === 'domain' || op === 'dom') {
+          let domIdx = catalog.domainIdxById[val];
+          if (domIdx === undefined) {
+            const found = catalog.meta.domains.find(
+              (d) => d.id.includes(val) || d.name_en.toLowerCase().includes(val) || d.name_zh.toLowerCase().includes(val),
+            );
+            if (found) domIdx = catalog.domainIdxById[found.id];
+          }
+          if (domIdx !== undefined) {
+            parsed.opDomainBit = 1 << domIdx;
+          } else {
+            parsed.opDomainImpossible = true;
+          }
+          continue;
+        }
+        if (op === 'stars' || op === 'star') {
+          const sm = /^(>=|<=|>|<)?(\d+)$/.exec(val);
+          if (sm) {
+            const cmp = sm[1] || '>=';
+            const n = Number(sm[2]);
+            if (cmp === '>') parsed.starsMin = Math.max(parsed.starsMin, n + 1);
+            else if (cmp === '>=') parsed.starsMin = Math.max(parsed.starsMin, n);
+            else if (cmp === '<') parsed.starsMax = Math.min(parsed.starsMax, n - 1);
+            else if (cmp === '<=') parsed.starsMax = Math.min(parsed.starsMax, n);
+            continue;
+          }
+        }
+      }
+    }
+
+    if (tok.startsWith('-') && tok.length > 1) {
+      parsed.negTerms.push(tok.slice(1));
+      continue;
+    }
+
+    const syns = SYNONYM_MAP.get(tok);
+    parsed.termGroups.push(syns ? [tok, ...syns] : [tok]);
+  }
+
+  return parsed;
+}
+
+export const DEFAULT_FILTERS: FilterState = {
+  q: '',
+  domain: '',
+  sub: '',
+  platform: '',
+  preset: 'all',
+  lang: '',
+  stars: 'all',
+  freshness: 'all',
+  hideArchived: true,
+  source: '',
+  license: '',
+  sort: 'quality',
+  viewMode: 'list',
+  page: 1,
+  pageSize: 30,
+};
+
+export function filterAndSortRepos(catalog: LoadedCatalog, filters: FilterState): RepoRecord[] {
+  const pq = parseSearchQuery(filters.q, catalog);
+  if (pq.opDomainImpossible) return [];
+
+  const domIdx = filters.domain ? catalog.domainIdxById[filters.domain] : undefined;
+  const domBit = domIdx !== undefined ? 1 << domIdx : 0;
+
+  const subIdx = filters.sub ? catalog.subIdxById[filters.sub] : undefined;
+
+  let platIdx: number | undefined;
+  if (filters.platform) {
+    platIdx = catalog.platformIdxById[filters.platform];
+    if (platIdx === undefined) return [];
+  }
+
+  let opPlatIdx: number | undefined;
+  if (pq.opPlatform) {
+    opPlatIdx = catalog.platformIdxById[pq.opPlatform];
+    if (opPlatIdx === undefined) {
+      const matchedPlat = catalog.platforms.find((p) => p.id.includes(pq.opPlatform));
+      if (matchedPlat) opPlatIdx = catalog.platformIdxById[matchedPlat.id];
+      else return [];
+    }
+  }
+
+  const srcIdx = filters.source ? catalog.sourceIdxById[filters.source] : undefined;
+  const srcBit = srcIdx !== undefined ? 1 << srcIdx : 0;
+
+  const langFilter = filters.lang ? filters.lang.toLowerCase() : '';
+  const licFilter = filters.license ? filters.license.toLowerCase() : '';
+
+  const out: RepoRecord[] = [];
+  const list = catalog.repos;
+  const termGroupCount = pq.termGroups.length;
+  const negCount = pq.negTerms.length;
+  const hasStarOp = pq.starsMin >= 0 || pq.starsMax < Infinity;
+
+  for (let i = 0; i < list.length; i++) {
+    const r = list[i];
+
+    if ((filters.hideArchived || pq.excludeArchivedOp) && r.isArchived) continue;
+    if (domBit && (r.domMask & domBit) === 0) continue;
+    if (pq.opDomainBit && (r.domMask & pq.opDomainBit) === 0) continue;
+    if (subIdx !== undefined && !r.subIdxs.includes(subIdx)) continue;
+    if (platIdx !== undefined && r.platformIdx !== platIdx) continue;
+    if (opPlatIdx !== undefined && r.platformIdx !== opPlatIdx) continue;
+    if (srcBit && (r.srcMask & srcBit) === 0) continue;
+    if (langFilter && r.langLower !== langFilter) continue;
+    if (pq.opLang && (pq.opLang.length < 3 ? r.langLower !== pq.opLang : !r.langLower.includes(pq.opLang))) continue;
+    if (licFilter && r.licenseLower !== licFilter) continue;
+    if (pq.opLicense && r.licenseLower !== pq.opLicense && !r.licenseLower.includes(pq.opLicense)) continue;
+    // `stars` holds citations for papers: star filters only apply to repository stars / likes.
+    const sv = r.metric === 'citations' ? -1 : r.stars;
+    if (hasStarOp && (sv < 0 || sv < pq.starsMin || sv > pq.starsMax)) continue;
+
+    // Quick preset
+    switch (filters.preset) {
+      case 'beyond-github':
+        if (!r.isNonGithub) continue;
+        break;
+      case 'niche':
+        if (!r.isNicheGem) continue;
+        break;
+      case 'new':
+        if (!r.isNew) continue;
+        break;
+      case 'active90':
+        if (r.pushedDays > 90 || r.isArchived) continue;
+        break;
+      case 'joss':
+        if (!r.isJoss) continue;
+        break;
+      case 'systems':
+        if (!SYSTEMS_LANGS.has(r.langLower)) continue;
+        break;
+      case 'awesome':
+        if (!r.isAwesome) continue;
+        break;
+    }
+
+    // Star buckets
+    switch (filters.stars) {
+      case '500+':
+        if (sv < 500) continue;
+        break;
+      case '100-499':
+        if (sv < 100 || sv > 499) continue;
+        break;
+      case '20-99':
+        if (sv < 20 || sv > 99) continue;
+        break;
+      case '1-19':
+        if (sv < 1 || sv > 19) continue;
+        break;
+    }
+
+    // Freshness
+    if (filters.freshness === '30d' && r.pushedDays > 30) continue;
+    if (filters.freshness === '180d' && r.pushedDays > 180) continue;
+    if (filters.freshness === '365d' && r.pushedDays > 365) continue;
+
+    if (negCount > 0) {
+      let hitNeg = false;
+      for (let n = 0; n < negCount; n++) {
+        const neg = pq.negTerms[n];
+        if (
+          r.fullNameLower.includes(neg) ||
+          r.descLower.includes(neg) ||
+          r.topicsLower.includes(neg)
+        ) {
+          hitNeg = true;
+          break;
+        }
+      }
+      if (hitNeg) continue;
+    }
+
+    // Multi-term keyword + bilingual synonym match across pre-joined searchAllLower haystack
+    if (termGroupCount > 0) {
+      const hay = r.searchAllLower;
+      let matchedAll = true;
+      for (let g = 0; g < termGroupCount; g++) {
+        const variants = pq.termGroups[g];
+        let matchedGroup = false;
+        for (let v = 0; v < variants.length; v++) {
+          if (hay.includes(variants[v])) {
+            matchedGroup = true;
+            break;
+          }
+        }
+        if (!matchedGroup) {
+          matchedAll = false;
+          break;
+        }
+      }
+      if (!matchedAll) continue;
+    }
+
+    out.push(r);
+  }
+
+  // Sort
+  if (filters.sort === 'quality') {
+    if (termGroupCount === 0) {
+      // Already pre-sorted by quality desc
+      return out;
+    }
+    // Precompute relevance boost once per match (O(M)) for instant sorting on 20k+ catalogs
+    const primaryTerms = pq.termGroups.map((g) => g[0]);
+    const qJoined = primaryTerms.join(' ');
+    const slashQ = `/${qJoined}`;
+    const boost = new Uint8Array(list.length);
+    for (let i = 0; i < out.length; i++) {
+      const r = out[i];
+      let b = 0;
+      if (r.fullNameLower === qJoined || r.fullNameLower.endsWith(slashQ)) {
+        b += 60;
+      } else if (r.fullNameLower.includes(qJoined)) {
+        b += 40;
+      }
+      let nameHits = 0;
+      let directAll = true;
+      for (let t = 0; t < termGroupCount; t++) {
+        const primary = pq.termGroups[t][0];
+        if (r.fullNameLower.includes(primary)) {
+          nameHits++;
+        } else if (!r.descLower.includes(primary) && !r.topicsLower.includes(primary) && !r.langLower.includes(primary)) {
+          directAll = false;
+        }
+      }
+      b += nameHits > 3 ? 30 : nameHits * 10;
+      if (directAll) b += 15;
+      if (r.id >= 0 && r.id < boost.length) {
+        boost[r.id] = b;
+      }
+    }
+    out.sort((a, b) => {
+      const diff = boost[b.id] - boost[a.id];
+      if (diff !== 0) return diff;
+      return b.quality - a.quality || b.stars - a.stars;
+    });
+  } else if (filters.sort === 'stars') {
+    // Stars and citations are different units: rank repository stars/likes first, papers by citations after.
+    const starOf = (r: RepoRecord) => (r.metric === 'citations' ? -1 : r.stars);
+    out.sort((a, b) => starOf(b) - starOf(a) || b.quality - a.quality);
+  } else if (filters.sort === 'citations') {
+    const citeOf = (r: RepoRecord) => (r.metric === 'citations' ? r.stars : -1);
+    out.sort((a, b) => citeOf(b) - citeOf(a) || b.quality - a.quality);
+  } else if (filters.sort === 'pushed') {
+    out.sort((a, b) => a.pushedDays - b.pushedDays || b.stars - a.stars);
+  } else if (filters.sort === 'rising') {
+    out.sort((a, b) => b.starsDelta - a.starsDelta || a.pushedDays - b.pushedDays || b.stars - a.stars);
+  } else if (filters.sort === 'created') {
+    out.sort((a, b) => b.createdDate.localeCompare(a.createdDate) || b.stars - a.stars);
+  } else if (filters.sort === 'name') {
+    out.sort((a, b) => a.fullNameLower.localeCompare(b.fullNameLower));
+  }
+
+  return out;
+}
+
+export function findSimilarRepos(catalog: LoadedCatalog, target: RepoRecord, limit = 6): RepoRecord[] {
+  const targetSubSet = new Set(target.subIdxs);
+  const scored: { repo: RepoRecord; sim: number }[] = [];
+
+  for (const r of catalog.repos) {
+    if (r.id === target.id) continue;
+    let sim = 0;
+    if (r.primaryDomIdx === target.primaryDomIdx) sim += 3;
+    for (const s of r.subIdxs) {
+      if (targetSubSet.has(s)) sim += 4;
+    }
+    if (sim > 0) {
+      scored.push({ repo: r, sim: sim * 10 + Math.min(10, Math.log10(r.stars + 1) * 2) });
+    }
+  }
+
+  scored.sort((a, b) => b.sim - a.sim);
+  return scored.slice(0, limit).map((x) => x.repo);
+}
+
+/**
+ * CSV for spreadsheets. Descriptions and names are crawled third-party text, so a cell that starts
+ * with = + - @ (or a tab/CR) is prefixed with ' to stop Excel/Sheets from running it as a formula.
+ * A UTF-8 BOM makes Excel read Chinese and other non-ASCII text correctly.
+ */
+export function exportReposAsCsv(catalog: LoadedCatalog, repos: RepoRecord[]): string {
+  const esc = (raw: string) => {
+    const v = /^[=+\-@\t\r]/.test(raw) ? `'${raw}` : raw;
+    return `"${v.replace(/"/g, '""')}"`;
+  };
+  const lines = [
+    'full_name,platform,url,stars,forks,language,license,primary_domain,release_tag,install_cmd,pushed_days_ago,description',
+  ];
+  for (const r of repos) {
+    const dom = catalog.domainIdByIdx[r.primaryDomIdx] || '';
+    lines.push(
+      [
+        esc(r.fullName),
+        esc(r.platformId),
+        esc(r.url),
+        r.stars,
+        r.forks,
+        esc(r.language),
+        esc(r.license),
+        esc(dom),
+        esc(r.releaseTag),
+        esc(r.installCmd),
+        r.pushedDays,
+        esc(r.desc),
+      ].join(',')
+    );
+  }
+  return '\uFEFF' + lines.join('\r\n');
+}

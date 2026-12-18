@@ -1,0 +1,160 @@
+name: Weekly History & Politics Catalog Sync & Pages Deploy
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    # Every Monday at 03:00 UTC
+    - cron: '0 3 * * 1'
+  workflow_dispatch:
+    inputs:
+      crawl_mode:
+        description: 'Crawl mode (weekly incremental, full refresh, or build-only)'
+        required: false
+        default: 'weekly'
+        type: choice
+        options:
+          - weekly
+          - full
+          - build-only
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages-and-sync
+  cancel-in-progress: false
+
+jobs:
+  sync-and-build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    outputs:
+      pages_enabled: ${{ steps.pages.outputs.enabled }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+        with:
+          fetch-depth: 1
+
+      - name: Setup Python
+        if: github.event_name != 'push' && inputs.crawl_mode != 'build-only'
+        uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+
+      - name: Run multi-platform history & politics crawlers & merger
+        id: crawl
+        if: github.event_name != 'push' && inputs.crawl_mode != 'build-only'
+        env:
+          CRAWLER_TOKEN: ${{ secrets.CRAWLER_TOKEN || github.token }}
+          # Optional: raise anonymous API limits. Leave unset to run on anonymous budgets.
+          ZENODO_TOKEN: ${{ secrets.ZENODO_TOKEN }}
+          CRAWLER_USER_AGENT: ${{ vars.CRAWLER_USER_AGENT }}
+        run: |
+          MODE="${{ inputs.crawl_mode || 'weekly' }}"
+          mkdir -p .cache
+          if [ -f public/data/meta.json ] && [ -f public/data/repos.json ]; then
+            cp public/data/meta.json .cache/prev_public_meta.json
+            cp public/data/repos.json .cache/prev_public_repos.json
+          fi
+
+          # 1. Registries, data repositories & lessons: SSH Open Marketplace, RSD, Programming Historian,
+          #    CRAN, R-universe, Stata SSC, Dataverse, Zenodo, Hugging Face, OpenAlex data journals
+          python -u scripts/crawl_science_ai.py --mode "$MODE" || echo "::warning::crawl_science_ai.py exited non-zero; continuing with previous snapshot & remaining connectors"
+
+          # 2. Code forges: gitlab.com, Codeberg, institutional GitLabs (Huma-Num ...), SourceForge
+          python -u scripts/crawl_forges_pkgs.py --mode "$MODE" || echo "::warning::crawl_forges_pkgs.py exited non-zero; continuing with previous snapshot & remaining connectors"
+
+          # 3. Package ecosystems via ecosyste.ms: PyPI, CRAN, npm, crates.io
+          python -u scripts/crawl_ecosystems_ext.py --mode "$MODE" || echo "::warning::crawl_ecosystems_ext.py exited non-zero; continuing with previous snapshot & remaining connectors"
+
+          # 4. Core GitHub crawler (hard requirement). Runs after the external crawlers so the GitHub
+          #    repos they link to are hydrated as first-class records with their provenance bits.
+          python -u scripts/crawl_github.py --mode "$MODE"
+
+          # 5. Cross-platform merge & catalog build + circuit breaker
+          RECLASSIFY_FLAG=""
+          if [[ "$MODE" == "full" ]]; then
+            RECLASSIFY_FLAG="--reclassify"
+          fi
+          python -u scripts/merge_all_platforms.py --mode "$MODE" $RECLASSIFY_FLAG
+          python -c "import json,sys; from pathlib import Path; prev_p=Path('.cache/prev_public_repos.json'); curr_p=Path('public/data/repos.json'); prev_n=len(json.loads(prev_p.read_text()).get('rows',[])) if prev_p.exists() else 0; curr_n=len(json.loads(curr_p.read_text()).get('rows',[])); print(f'Circuit breaker check: prev={prev_n}, curr={curr_n}'); sys.exit(1 if prev_n and curr_n < int(prev_n*0.85) else 0)"
+
+      - name: Upload crawl diagnostics
+        if: always() && steps.crawl.outcome != 'skipped'
+        uses: actions/upload-artifact@v4
+        with:
+          name: crawl-diagnostics
+          path: |
+            .cache/*.json
+            data/state
+            public/data
+          retention-days: 14
+          if-no-files-found: ignore
+          include-hidden-files: true
+
+      - name: Verify catalog, refresh figures & docs
+        if: github.event_name != 'push' && inputs.crawl_mode != 'build-only'
+        run: |
+          python scripts/verify_catalog.py
+          python scripts/verify_methodology.py
+          python scripts/gen_visuals.py
+          # Re-render README & methodology numbers from the fresh catalog
+          python scripts/render_docs.py
+
+      - name: Commit and push updated catalog data
+        if: github.event_name != 'push' && inputs.crawl_mode != 'build-only'
+        run: |
+          git config user.name "openhistpolindex-bot"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          if [[ -n "$(git status --porcelain public/data data/state docs README.md README.zh-CN.md)" ]]; then
+            git add public/data data/state docs README.md README.zh-CN.md
+            git commit -m "chore(data): weekly multi-platform history & politics catalog sync [skip ci]"
+            git push origin HEAD:main
+          else
+            echo "No catalog changes detected."
+          fi
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install dependencies & build
+        run: |
+          npm ci
+          npm run build
+
+      - name: Check whether GitHub Pages is enabled
+        id: pages
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh api "repos/${{ github.repository }}/pages" --jq '.build_type' >/dev/null 2>&1; then
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::GitHub Pages is not enabled for this repository yet; skipping deploy. Enable it under Settings -> Pages -> Source: GitHub Actions."
+          fi
+
+      - name: Upload Pages artifact
+        if: steps.pages.outputs.enabled == 'true'
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: dist
+
+  deploy:
+    needs: sync-and-build
+    if: needs.sync-and-build.outputs.pages_enabled == 'true'
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

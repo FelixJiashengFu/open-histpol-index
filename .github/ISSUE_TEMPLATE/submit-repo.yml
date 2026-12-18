@@ -1,0 +1,64 @@
+name: Submit a Tool or Dataset
+description: Recommend an open tool, code repository or public dataset for history or political science from any of the 13 supported platforms (GitHub, GitLab/Codeberg/research forges, CRAN/R-universe, PyPI and other registries, Stata SSC, SSH Open Marketplace/RSD, Dataverse, Zenodo, Hugging Face, software and data papers, Programming Historian, SourceForge, project websites).
+title: "[Submit] <platform/name>"
+labels: ["submission", "enhancement"]
+body:
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Source Platform
+      options:
+        - GitHub (github.com/owner/repo)
+        - GitLab / Codeberg / Research Forge (gitlab.huma-num.fr, ...)
+        - CRAN / R-universe
+        - PyPI / npm / crates.io
+        - Stata SSC (RePEc)
+        - SSH Open Marketplace / Research Software Directory
+        - Dataverse (Harvard, Borealis, DataverseNL, AUSSDA ...)
+        - Zenodo / DataCite
+        - Hugging Face (Model / Dataset / Space)
+        - Software or Data Paper (JOSS, Journal of Open Humanities Data, Research Data Journal ...)
+        - Programming Historian Lesson
+        - SourceForge
+        - Project or Institute Website / Standalone Dataset
+    validations:
+      required: true
+  - type: input
+    id: repo
+    attributes:
+      label: Canonical URL or Repository Slug
+      description: "Example: quanteda/quanteda, https://gitlab.huma-num.fr/..., or https://cran.r-project.org/package=pscl"
+      placeholder: owner/repo or https://...
+    validations:
+      required: true
+  - type: dropdown
+    id: domain
+    attributes:
+      label: Primary Domain
+      options:
+        - Digital Texts & Scholarly Editions
+        - Archives, Libraries & Cultural Heritage
+        - Historical GIS & Spatial History
+        - Historical Demography, Economy & Quantitative History
+        - Prosopography, Networks & Linked Historical Data
+        - Political Text & Discourse Analysis
+        - Elections & Voting
+        - Legislatures, Parties & Political Elites
+        - Public Opinion & Survey Research
+        - Conflict, Security & International Relations
+        - Comparative Politics, Democracy & Governance
+        - Public Policy, Law & Government
+        - Political Methodology & Computational Social Science
+        - Research Infrastructure, Teaching & General
+    validations:
+      required: true
+  - type: input
+    id: zh_summary
+    attributes:
+      label: Optional Chinese Summary (中文简介，可选)
+      placeholder: 一句话概括该工具或数据的功能与适用场景（只描述功能，不表达立场）
+  - type: textarea
+    id: notes
+    attributes:
+      label: Additional Notes (Optional)
+      placeholder: Methods, data coverage (period, countries), formats, the paper it accompanies, or why it belongs in OpenHistPolIndex
