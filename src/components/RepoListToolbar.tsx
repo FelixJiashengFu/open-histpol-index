@@ -1,6 +1,6 @@
 import { Download, LayoutGrid, List, SlidersHorizontal, X } from 'lucide-react';
 import { GlassTabs } from '@/components/liquid-glass/glass-tabs';
-import type { LoadedCatalog } from '../data/loadCatalog';
+import type { CatalogShell } from '../data/loadCatalog';
 import { SOURCE_LABELS, t } from '../i18n/translations';
 import type { FilterState, Lang, QuickPreset, SortKey, ViewMode } from '../types/catalog';
 
@@ -8,8 +8,9 @@ interface RepoListToolbarProps {
   totalMatches: number;
   exportLimit: number;
   filters: FilterState;
-  catalog: LoadedCatalog;
+  catalog: CatalogShell;
   lang: Lang;
+  loading?: boolean;
   bilingualDesc: boolean;
   onToggleBilingualDesc: () => void;
   mobileFiltersOpen: boolean;
@@ -35,6 +36,7 @@ export function RepoListToolbar({
   filters,
   catalog,
   lang,
+  loading = false,
   bilingualDesc,
   onToggleBilingualDesc,
   mobileFiltersOpen,
@@ -106,11 +108,17 @@ export function RepoListToolbar({
           </button>
 
           <p aria-live="polite" className="text-[13px] sm:text-sm truncate" style={{ color: 'var(--text-muted)' }}>
-            {t(lang, 'matchingPrefix')}{' '}
-            <strong className="font-mono-num" style={{ color: 'var(--text-primary)' }}>
-              {totalMatches.toLocaleString()}
-            </strong>{' '}
-            {t(lang, 'reposUnit')}
+            {loading ? (
+              t(lang, 'loadingIndexToolbar')
+            ) : (
+              <>
+                {t(lang, 'matchingPrefix')}{' '}
+                <strong className="font-mono-num" style={{ color: 'var(--text-primary)' }}>
+                  {totalMatches.toLocaleString()}
+                </strong>{' '}
+                {t(lang, 'reposUnit')}
+              </>
+            )}
           </p>
         </div>
 
@@ -166,9 +174,10 @@ export function RepoListToolbar({
           <div className="hidden sm:flex items-center gap-1">
             <button
               type="button"
+              disabled={loading}
               onClick={onExportCsv}
               title={totalMatches > exportLimit ? t(lang, 'exportCapped') : undefined}
-              className="press inline-flex h-8 items-center gap-1.5 px-3 rounded-full border text-[13px] font-medium hover:bg-[var(--accent-primary-soft)] cursor-pointer"
+              className="press inline-flex h-8 items-center gap-1.5 px-3 rounded-full border text-[13px] font-medium hover:bg-[var(--accent-primary-soft)] cursor-pointer disabled:opacity-50 disabled:pointer-events-none"
               style={{ borderColor: 'var(--border-default)', color: 'var(--text-secondary)', backgroundColor: 'var(--bg-surface)' }}
             >
               <Download className="w-3.5 h-3.5" aria-hidden="true" />
@@ -176,9 +185,10 @@ export function RepoListToolbar({
             </button>
             <button
               type="button"
+              disabled={loading}
               onClick={onExportJson}
               title={totalMatches > exportLimit ? t(lang, 'exportCapped') : undefined}
-              className="press inline-flex h-8 items-center gap-1.5 px-3 rounded-full border text-[13px] font-medium hover:bg-[var(--accent-primary-soft)] cursor-pointer"
+              className="press inline-flex h-8 items-center gap-1.5 px-3 rounded-full border text-[13px] font-medium hover:bg-[var(--accent-primary-soft)] cursor-pointer disabled:opacity-50 disabled:pointer-events-none"
               style={{ borderColor: 'var(--border-default)', color: 'var(--text-secondary)', backgroundColor: 'var(--bg-surface)' }}
             >
               <Download className="w-3.5 h-3.5" aria-hidden="true" />
