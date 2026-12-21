@@ -25,6 +25,7 @@ from http_utils import DEFAULT_USER_AGENT, write_json_atomic  # noqa: E402
 from normalizers import normalize_homepage  # noqa: E402
 from normalizers import normalize_language as canon_language  # noqa: E402
 from normalizers import normalize_license as canon_license  # noqa: E402
+from normalizers import sanitize_install_cmd  # noqa: E402
 
 ROOT_DIR = Path(__file__).resolve().parents[1]
 CACHE_DIR = ROOT_DIR / ".cache"
@@ -197,7 +198,8 @@ def make_record(
     is_peer_reviewed: bool = False,
 ) -> dict[str, Any]:
     clean_topics = norm_topics(topics or [], limit=10)
-    lang = canon_language(language or "", platform=platform, url=url, topics=clean_topics, install_cmd=install_cmd)
+    clean_install_cmd = sanitize_install_cmd(install_cmd)
+    lang = canon_language(language or "", platform=platform, url=url, topics=clean_topics, install_cmd=clean_install_cmd)
     return {
         "id": str(rec_id).strip(),
         "full_name": str(full_name).strip(),
@@ -216,7 +218,7 @@ def make_record(
         "release_tag": str(release_tag or "").strip()[:32],
         "created_at": norm_date(created_at),
         "pushed_at": norm_date(pushed_at or created_at),
-        "install_cmd": str(install_cmd or "").strip()[:140],
+        "install_cmd": clean_install_cmd,
         "is_peer_reviewed": bool(is_peer_reviewed),
     }
 
