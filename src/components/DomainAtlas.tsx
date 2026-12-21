@@ -29,12 +29,12 @@ export function DomainAtlas({
       className="relative max-w-[1360px] w-full mx-auto px-4 sm:px-8 pt-6"
     >
       <p className="eyebrow mb-3">{t(lang, 'filterByDomain')}</p>
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-nowrap overflow-x-auto gap-2 pb-1.5 sm:pb-0 sm:flex-wrap sm:overflow-visible">
         <button
           type="button"
           aria-pressed={!selectedDomain}
           onClick={() => onSelectDomain('')}
-          className="press inline-flex items-center gap-2 h-9 px-3.5 rounded-full border text-left cursor-pointer"
+          className="press shrink-0 inline-flex items-center gap-2 h-9 px-3.5 rounded-full border text-left cursor-pointer"
           style={{
             backgroundColor: !selectedDomain ? 'var(--accent-primary)' : 'var(--bg-surface)',
             borderColor: !selectedDomain ? 'var(--accent-primary)' : 'var(--border-default)',
@@ -56,7 +56,7 @@ export function DomainAtlas({
               aria-pressed={active}
               onClick={() => onSelectDomain(active ? '' : dom.id)}
               title={lang === 'zh' ? dom.desc_zh : dom.desc_en}
-              className="press inline-flex items-center gap-2 h-9 px-3.5 rounded-full border text-left cursor-pointer max-w-full"
+              className="press shrink-0 inline-flex items-center gap-2 h-9 px-3.5 rounded-full border text-left cursor-pointer sm:max-w-full"
               style={{
                 backgroundColor: active ? 'var(--accent-primary)' : 'var(--bg-surface)',
                 borderColor: active ? 'var(--accent-primary)' : 'var(--border-default)',
@@ -65,7 +65,7 @@ export function DomainAtlas({
             >
               <span className="flex items-center gap-1.5 min-w-0">
                 <DomainIcon name={dom.icon} className="w-3.5 h-3.5 shrink-0" />
-                <span className="text-[13px] font-medium truncate">
+                <span className="text-[13px] font-medium whitespace-nowrap sm:truncate">
                   {lang === 'zh' ? dom.name_zh : dom.name_en}
                 </span>
               </span>
