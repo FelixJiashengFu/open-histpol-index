@@ -37,6 +37,7 @@ export function FilterSidebar({
   const [showAllLangs, setShowAllLangs] = useState(false);
   const [showAllChannels, setShowAllChannels] = useState(false);
   const mobileCloseRef = useRef<HTMLButtonElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (!mobileOpen) return;
@@ -46,7 +47,29 @@ export function FilterSidebar({
     mobileCloseRef.current?.focus();
 
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onCloseMobile();
+      if (e.key === 'Escape') {
+        onCloseMobile();
+        return;
+      }
+      if (e.key === 'Tab' && panelRef.current) {
+        const focusable = panelRef.current.querySelectorAll<HTMLElement>(
+          'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+        );
+        if (focusable.length === 0) return;
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        const active = document.activeElement as HTMLElement | null;
+        if (!active || !panelRef.current.contains(active)) {
+          e.preventDefault();
+          (e.shiftKey ? last : first).focus();
+        } else if (e.shiftKey && active === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && active === last) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
     };
     window.addEventListener('keydown', onKey);
     return () => {
@@ -461,6 +484,7 @@ export function FilterSidebar({
             aria-hidden="true"
           />
           <div
+            ref={panelRef}
             className="relative w-72 max-w-[85vw] h-full p-4 overflow-y-auto border-r z-10 rounded-r-3xl"
             style={{
               backgroundColor: 'var(--bg-surface)',

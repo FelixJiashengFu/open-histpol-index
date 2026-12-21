@@ -255,6 +255,7 @@ export function App() {
                     onToggleBilingualDesc={() => setBilingualDesc((v) => !v)}
                     mobileFiltersOpen={mobileFiltersOpen}
                     onUpdate={(patch, reset = true) => updateFilters(patch, reset)}
+                    onReset={resetFilters}
                     onOpenMobileFilters={() => setMobileFiltersOpen(true)}
                     onExportCsv={handleExportCsv}
                     onExportJson={handleExportJson}

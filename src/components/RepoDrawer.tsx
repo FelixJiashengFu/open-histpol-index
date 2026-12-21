@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowUpRight, Check, Copy, ExternalLink, GitFork, Star, Terminal, X } from 'lucide-react';
+import { AlertCircle, ArrowUpRight, Check, Copy, ExternalLink, GitFork, Star, Terminal, X } from 'lucide-react';
 import { MetricIcon, metricGlyph, metricLabel } from './MetricValue';
 import { getBilingualDescription } from '../data/bilingualDesc';
 import type { LoadedCatalog } from '../data/loadCatalog';
@@ -32,8 +32,17 @@ export function RepoDrawer({
 }: RepoDrawerProps) {
   const closeBtnRef = useRef<HTMLButtonElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
+  const copyTimerRef = useRef<number | null>(null);
   const [copiedCmd, setCopiedCmd] = useState<string | null>(null);
+  const [copyFailedCmd, setCopyFailedCmd] = useState<string | null>(null);
   const isOpen = repo !== null;
+
+  const clearCopyTimer = () => {
+    if (copyTimerRef.current !== null) {
+      window.clearTimeout(copyTimerRef.current);
+      copyTimerRef.current = null;
+    }
+  };
 
   useEffect(() => {
     if (!isOpen) return;
@@ -73,9 +82,13 @@ export function RepoDrawer({
 
   useEffect(() => {
     if (!repo) return;
+    clearCopyTimer();
     setCopiedCmd(null);
+    setCopyFailedCmd(null);
     panelRef.current?.scrollTo({ top: 0 });
   }, [repo?.id]);
+
+  useEffect(() => () => clearCopyTimer(), []);
 
   const similar = useMemo(() => (repo ? findSimilarRepos(catalog, repo, 6) : []), [catalog, repo]);
 
@@ -100,13 +113,23 @@ export function RepoDrawer({
   }
 
   const copy = async (text: string, kind: string) => {
+    clearCopyTimer();
     try {
+      if (!navigator.clipboard?.writeText) {
+        throw new Error('Clipboard API unavailable');
+      }
       await navigator.clipboard.writeText(text);
+      setCopyFailedCmd(null);
       setCopiedCmd(kind);
-      setTimeout(() => setCopiedCmd(null), 1500);
     } catch {
-      // ignore
+      setCopiedCmd(null);
+      setCopyFailedCmd(kind);
     }
+    copyTimerRef.current = window.setTimeout(() => {
+      setCopiedCmd(null);
+      setCopyFailedCmd(null);
+      copyTimerRef.current = null;
+    }, 1500);
   };
 
   const matchedDomains = catalog.meta.domains.filter((_, i) => (repo.domMask & (1 << i)) !== 0);
@@ -279,32 +302,44 @@ export function RepoDrawer({
             <h3 className="eyebrow">
               {repo.isNonGithub ? t(lang, 'installCommand') : t(lang, 'cloneRepo')}
             </h3>
-            {commands.map((item) => (
-              <div
-                key={item.kind}
-                className="flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl border text-xs font-mono-num"
-                style={{ backgroundColor: 'var(--bg-canvas)', borderColor: 'var(--border-default)' }}
-              >
-                <div className="flex items-center gap-2 min-w-0">
-                  <Terminal className="w-3.5 h-3.5 shrink-0" style={{ color: 'var(--text-muted)' }} aria-hidden="true" />
-                  <span className="truncate">{item.cmd}</span>
-                </div>
-                <button
-                  type="button"
-                  aria-label={`${t(lang, 'copy')}: ${item.cmd}`}
-                  onClick={() => copy(item.cmd, item.kind)}
-                  className="press shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-full border text-[11px] cursor-pointer hover:bg-[var(--accent-primary-soft)]"
-                  style={{ borderColor: 'var(--border-default)', color: 'var(--text-secondary)' }}
+            <span role="status" aria-live="polite" className="sr-only">
+              {copiedCmd ? t(lang, 'copied') : copyFailedCmd ? t(lang, 'copyFailed') : ''}
+            </span>
+            {commands.map((item) => {
+              const isCopied = copiedCmd === item.kind;
+              const isFailed = copyFailedCmd === item.kind;
+              return (
+                <div
+                  key={item.kind}
+                  className="flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl border text-xs font-mono-num"
+                  style={{ backgroundColor: 'var(--bg-canvas)', borderColor: 'var(--border-default)' }}
                 >
-                  {copiedCmd === item.kind ? (
-                    <Check className="w-3 h-3" aria-hidden="true" />
-                  ) : (
-                    <Copy className="w-3 h-3" aria-hidden="true" />
-                  )}
-                  <span>{copiedCmd === item.kind ? t(lang, 'copied') : t(lang, 'copy')}</span>
-                </button>
-              </div>
-            ))}
+                  <div className="flex items-center gap-2 min-w-0">
+                    <Terminal className="w-3.5 h-3.5 shrink-0" style={{ color: 'var(--text-muted)' }} aria-hidden="true" />
+                    <span className="truncate">{item.cmd}</span>
+                  </div>
+                  <button
+                    type="button"
+                    aria-label={`${t(lang, 'copy')}: ${item.cmd}`}
+                    onClick={() => copy(item.cmd, item.kind)}
+                    className="press shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-full border text-[11px] cursor-pointer hover:bg-[var(--accent-primary-soft)]"
+                    style={{
+                      borderColor: isFailed ? '#dc2626' : 'var(--border-default)',
+                      color: isFailed ? '#dc2626' : 'var(--text-secondary)',
+                    }}
+                  >
+                    {isCopied ? (
+                      <Check className="w-3 h-3" aria-hidden="true" />
+                    ) : isFailed ? (
+                      <AlertCircle className="w-3 h-3" aria-hidden="true" />
+                    ) : (
+                      <Copy className="w-3 h-3" aria-hidden="true" />
+                    )}
+                    <span>{isCopied ? t(lang, 'copied') : isFailed ? t(lang, 'copyFailed') : t(lang, 'copy')}</span>
+                  </button>
+                </div>
+              );
+            })}
           </div>
         )}
 
