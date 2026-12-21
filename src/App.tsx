@@ -357,6 +357,7 @@ export function App() {
             repo={inspectedRepo}
             catalog={catalog}
             lang={lang}
+            bilingualDesc={bilingualDesc}
             onClose={() => setInspectedRepo(null)}
             onInspect={setInspectedRepo}
             onSelectDomain={(domId) => {
