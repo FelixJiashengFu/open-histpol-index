@@ -220,14 +220,14 @@ export function RepoDrawer({
           {!repo.isNonGithub ? (
             <>
               <div className="min-w-0">
-                <div style={{ color: 'var(--text-muted)' }}>Stars</div>
+                <div style={{ color: 'var(--text-muted)' }}>{t(lang, 'starsLabel')}</div>
                 <div className="mt-0.5 font-semibold flex items-center gap-1">
                   <Star className="w-3.5 h-3.5 shrink-0" style={{ color: 'var(--accent-amber)' }} aria-hidden="true" />
                   {repo.stars.toLocaleString()}
                 </div>
               </div>
               <div className="min-w-0">
-                <div style={{ color: 'var(--text-muted)' }}>Forks</div>
+                <div style={{ color: 'var(--text-muted)' }}>{t(lang, 'forksLabel')}</div>
                 <div className="mt-0.5 font-semibold flex items-center gap-1">
                   <GitFork className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                   {repo.forks.toLocaleString()}
@@ -264,11 +264,11 @@ export function RepoDrawer({
             </>
           )}
           <div className="min-w-0">
-            <div style={{ color: 'var(--text-muted)' }}>Language</div>
+            <div style={{ color: 'var(--text-muted)' }}>{t(lang, 'languageLabel')}</div>
             <div className="mt-0.5 font-semibold truncate">{repo.language}</div>
           </div>
           <div className="min-w-0">
-            <div style={{ color: 'var(--text-muted)' }}>License</div>
+            <div style={{ color: 'var(--text-muted)' }}>{t(lang, 'licenseLabel')}</div>
             <div className="mt-0.5 font-semibold truncate">{repo.license || '—'}</div>
           </div>
         </div>
@@ -389,29 +389,33 @@ export function RepoDrawer({
               {t(lang, 'similarRepos')}
             </h3>
             <div className="space-y-2">
-              {similar.map((sim) => (
-                <button
-                  key={sim.fullName}
-                  type="button"
-                  onClick={() => onInspect(sim)}
-                  className="press w-full text-left p-3 rounded-xl border hover:border-[var(--border-strong)] cursor-pointer"
-                  style={{ backgroundColor: 'var(--bg-canvas)', borderColor: 'var(--border-default)' }}
-                >
-                  <div className="flex items-center justify-between gap-2 min-w-0">
-                    <span className="text-[13px] font-semibold truncate">
-                      <RepoName fullName={sim.fullName} query="" />
-                    </span>
-                    <span className="font-mono-num text-[11px] shrink-0" style={{ color: 'var(--text-muted)' }}>
-                      {!sim.isNonGithub || sim.stars > 0
-                        ? `${metricGlyph(sim.metric)} ${sim.stars.toLocaleString()} · ${sim.language}`
-                        : `${lang === 'zh' ? sim.platformNameZh : sim.platformNameEn} · ${sim.language}`}
-                    </span>
-                  </div>
-                  <p className="mt-1 text-xs line-clamp-1" style={{ color: 'var(--text-secondary)' }}>
-                    {sim.desc}
-                  </p>
-                </button>
-              ))}
+              {similar.map((sim) => {
+                const simBi = getBilingualDescription(sim, catalog, catalog.descZhMap);
+                const simDesc = lang === 'zh' ? simBi.zh || simBi.en : simBi.en || simBi.zh;
+                return (
+                  <button
+                    key={sim.fullName}
+                    type="button"
+                    onClick={() => onInspect(sim)}
+                    className="press w-full text-left p-3 rounded-xl border hover:border-[var(--border-strong)] cursor-pointer"
+                    style={{ backgroundColor: 'var(--bg-canvas)', borderColor: 'var(--border-default)' }}
+                  >
+                    <div className="flex items-center justify-between gap-2 min-w-0">
+                      <span className="text-[13px] font-semibold truncate">
+                        <RepoName fullName={sim.fullName} query="" />
+                      </span>
+                      <span className="font-mono-num text-[11px] shrink-0" style={{ color: 'var(--text-muted)' }}>
+                        {!sim.isNonGithub || sim.stars > 0
+                          ? `${metricGlyph(sim.metric)} ${sim.stars.toLocaleString()} · ${sim.language}`
+                          : `${lang === 'zh' ? sim.platformNameZh : sim.platformNameEn} · ${sim.language}`}
+                      </span>
+                    </div>
+                    <p className="mt-1 text-xs line-clamp-1" style={{ color: 'var(--text-secondary)' }}>
+                      {simDesc || t(lang, 'noDescription')}
+                    </p>
+                  </button>
+                );
+              })}
             </div>
           </div>
         )}

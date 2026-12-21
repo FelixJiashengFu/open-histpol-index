@@ -7,6 +7,20 @@ import { safeHttpUrl } from '../data/safeUrl';
 import { SOURCE_LABELS, t } from '../i18n/translations';
 import type { DigestEntry, Lang, WeeklyChangelog } from '../types/catalog';
 
+function getPlatformLabel(catalog: LoadedCatalog, platformId: string, lang: Lang): string {
+  const idx = catalog.platformIdxById[platformId];
+  const meta = idx !== undefined ? catalog.platforms[idx] : undefined;
+  if (!meta) return platformId;
+  return lang === 'zh' ? meta.name_zh || meta.name_en || platformId : meta.name_en || meta.name_zh || platformId;
+}
+
+function getSyncModeLabel(mode: string, lang: Lang): string {
+  const normalized = mode.trim().toLowerCase();
+  if (normalized === 'weekly') return t(lang, 'syncModeWeekly');
+  if (normalized === 'full') return t(lang, 'syncModeFull');
+  return mode;
+}
+
 interface WeeklyViewProps {
   changelog: WeeklyChangelog | null;
   catalog: LoadedCatalog;
@@ -69,7 +83,7 @@ function DigestColumn({
                   href={safeHttpUrl(item.url) || `https://github.com/${item.full_name}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  aria-label={`Open ${item.full_name}`}
+                  aria-label={t(lang, 'openItem', { name: item.full_name })}
                   className="shrink-0 p-0.5 rounded hover:opacity-75"
                   style={{ color: 'var(--text-muted)' }}
                 >
@@ -115,8 +129,8 @@ function DigestColumn({
                 style={{ color: 'var(--text-muted)' }}
               >
                 {item.platform && item.platform !== 'github' && (
-                  <span className="px-1 rounded border" style={{ borderColor: 'var(--border-default)' }}>
-                    {item.platform}
+                  <span className="px-1 rounded border max-w-full truncate" style={{ borderColor: 'var(--border-default)' }}>
+                    {getPlatformLabel(catalog, item.platform, lang)}
                   </span>
                 )}
                 {(!item.platform || item.platform === 'github' || item.stars > 0) && (
@@ -158,13 +172,16 @@ export function WeeklyView({ changelog, catalog, lang, bilingualDesc, onJumpToRe
     );
   }
 
+  const platformCount = catalog.platforms.filter((p) => p.count > 0).length || catalog.platforms.length;
+  const channelCount = catalog.meta.sources.length;
+
   return (
     <div className="relative max-w-[1360px] mx-auto px-4 sm:px-8 py-10 space-y-6">
       <div>
-        <p className="eyebrow">Weekly · {changelog.generated_at?.slice(0, 10)}</p>
+        <p className="eyebrow">{t(lang, 'weeklyEyebrow')} · {changelog.generated_at?.slice(0, 10)}</p>
         <h1 className="font-display mt-2 text-3xl sm:text-[2.75rem] leading-tight">{t(lang, 'weeklyTitle')}</h1>
         <p className="mt-1 text-sm" style={{ color: 'var(--text-secondary)' }}>
-          {t(lang, 'weeklySubtitle')}
+          {t(lang, 'weeklySubtitle', { platforms: platformCount, channels: channelCount })}
         </p>
       </div>
 
@@ -235,7 +252,7 @@ export function WeeklyView({ changelog, catalog, lang, bilingualDesc, onJumpToRe
                 {changelog.sync_history.map((h) => (
                   <tr key={h.date} className="border-b last:border-0" style={{ borderColor: 'var(--border-default)' }}>
                     <td className="py-2 pr-4 whitespace-nowrap">{h.date}</td>
-                    <td className="py-2 pr-4">{h.mode}</td>
+                    <td className="py-2 pr-4">{getSyncModeLabel(h.mode, lang)}</td>
                     <td className="py-2 pr-4">{h.total_repos.toLocaleString()}</td>
                     <td className="py-2 pr-4">{h.new_count.toLocaleString()}</td>
                     <td className="py-2">{h.rising_count.toLocaleString()}</td>
@@ -390,10 +407,13 @@ export function InsightsView({
   return (
     <div className="relative max-w-[1360px] mx-auto px-4 sm:px-8 py-10 space-y-6">
       <div>
-        <p className="eyebrow">Insights · {meta.generated_at?.slice(0, 10)}</p>
+        <p className="eyebrow">{t(lang, 'insightsEyebrow')} · {meta.generated_at?.slice(0, 10)}</p>
         <h1 className="font-display mt-2 text-3xl sm:text-[2.75rem] leading-tight">{t(lang, 'insightsTitle')}</h1>
         <p className="mt-1 text-sm" style={{ color: 'var(--text-secondary)' }}>
-          {t(lang, 'insightsSubtitle')}
+          {t(lang, 'insightsSubtitle', {
+            platforms: activePlatforms.length || platforms.length,
+            domains: meta.domains.length,
+          })}
         </p>
       </div>
 
@@ -449,7 +469,7 @@ export function InsightsView({
           className="rounded-3xl border p-5 sm:p-6 space-y-4 min-w-0 atlas-panel"
           style={{ backgroundColor: 'var(--bg-surface)', borderColor: 'var(--border-default)' }}
         >
-          <h2 className="text-sm font-semibold">{t(lang, 'domainDistTitle')}</h2>
+          <h2 className="text-sm font-semibold">{t(lang, 'domainDistTitle', { domains: meta.domains.length })}</h2>
           <div className="space-y-2">
             {meta.domains.map((d) => (
               <button

@@ -91,12 +91,12 @@ export function Hero({
     subs: subCount,
   });
 
-  const figures: { fig: string; value: string; label: string; onClick?: () => void }[] = [
-    { fig: 'Fig 0.1', value: meta.total_repos.toLocaleString(), label: t(lang, 'kpiTools') },
-    { fig: 'Fig 0.2', value: String(activePlatforms), label: t(lang, 'kpiPlatforms'), onClick: onSelectBeyondGithub },
-    { fig: 'Fig 0.3', value: `${meta.domains.length} · ${subCount}`, label: t(lang, 'kpiDomains') },
-    { fig: 'Fig 0.4', value: meta.niche_gems_count.toLocaleString(), label: t(lang, 'kpiGems'), onClick: onSelectNiche },
-    { fig: 'Fig 0.5', value: syncDate, label: t(lang, 'kpiSync') },
+  const figures: { id: string; fig: string; value: string; label: string; onClick?: () => void }[] = [
+    { id: '0.1', fig: t(lang, 'figLabel', { n: '0.1' }), value: meta.total_repos.toLocaleString(), label: t(lang, 'kpiTools') },
+    { id: '0.2', fig: t(lang, 'figLabel', { n: '0.2' }), value: String(activePlatforms), label: t(lang, 'kpiPlatforms'), onClick: onSelectBeyondGithub },
+    { id: '0.3', fig: t(lang, 'figLabel', { n: '0.3' }), value: `${meta.domains.length} · ${subCount}`, label: t(lang, 'kpiDomains') },
+    { id: '0.4', fig: t(lang, 'figLabel', { n: '0.4' }), value: meta.niche_gems_count.toLocaleString(), label: t(lang, 'kpiGems'), onClick: onSelectNiche },
+    { id: '0.5', fig: t(lang, 'figLabel', { n: '0.5' }), value: syncDate, label: t(lang, 'kpiSync') },
   ];
 
   return (
@@ -182,11 +182,11 @@ export function Hero({
               </>
             );
             return f.onClick ? (
-              <button key={f.fig} type="button" onClick={f.onClick} className="press group cursor-pointer rounded-2xl px-2 py-1 hover:bg-[var(--accent-primary-soft)]">
+              <button key={f.id} type="button" onClick={f.onClick} className="press group cursor-pointer rounded-2xl px-2 py-1 hover:bg-[var(--accent-primary-soft)]">
                 {body}
               </button>
             ) : (
-              <div key={f.fig} className="px-2 py-1">
+              <div key={f.id} className="px-2 py-1">
                 {body}
               </div>
             );
