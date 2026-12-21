@@ -406,15 +406,22 @@ export function FilterSidebar({
         </div>
         <p className="leading-relaxed">{t(lang, 'searchTipsBody')}</p>
         <div className="flex flex-wrap gap-1 font-mono-num text-[10px]">
-          {['lang:python', 'stars:>500', 'license:mit', 'platform:gitlab', '-archived', '选举 / election'].map((ex) => (
+          {[
+            { label: 'lang:python', query: 'lang:python' },
+            { label: 'stars:>500', query: 'stars:>500' },
+            { label: 'license:mit', query: 'license:mit' },
+            { label: 'platform:gitlab', query: 'platform:gitlab' },
+            { label: '-archived', query: '-archived' },
+            { label: '选举 / election', query: lang === 'zh' ? '选举' : 'election' },
+          ].map((ex) => (
             <button
-              key={ex}
+              key={ex.label}
               type="button"
-              onClick={() => onUpdate({ q: ex.includes('/') ? '核磁' : ex })}
+              onClick={() => onUpdate({ q: ex.query })}
               className="px-1.5 py-0.5 rounded border hover:bg-[var(--accent-primary-soft)] cursor-pointer"
               style={{ borderColor: 'var(--border-default)', color: 'var(--text-secondary)' }}
             >
-              {ex}
+              {ex.label}
             </button>
           ))}
         </div>
