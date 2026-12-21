@@ -7,10 +7,10 @@
 <h1>OpenHistPolIndex · 历史学与政治学开源图谱</h1>
 
 <p><b>每周自动更新的历史学与政治学开源工具、代码与公开数据全景图谱：数字文本与档案、历史地理信息、计量史学、人物志与网络、政治文本、选举、立法机构与政党、民意调查、冲突与国际关系、比较政治与治理、公共政策与法律、计算社会科学</b><br>
-46,485 条已核验条目 · 13 大平台 · 24 条发现通道 · 14 大领域 · 72 个子方向 · 中英双语检索（单次查询 &lt; 60 ms）</p>
+48,157 条已核验条目 · 13 大平台 · 24 条发现通道 · 14 大领域 · 72 个子方向 · 中英双语检索（单次查询 &lt; 60 ms）</p>
 
 <p>
-  <a href="https://felixjiashengfu.github.io/open-histpol-index/"><img alt="在线图谱 46,485 条目" src="https://img.shields.io/badge/%E5%9C%A8%E7%BA%BF%E5%9B%BE%E8%B0%B1-46%2C485%20%E6%9D%A1%E7%9B%AE-7c3aed?style=flat-square"></a>
+  <a href="https://felixjiashengfu.github.io/open-histpol-index/"><img alt="在线图谱 48,157 条目" src="https://img.shields.io/badge/%E5%9C%A8%E7%BA%BF%E5%9B%BE%E8%B0%B1-48%2C157%20%E6%9D%A1%E7%9B%AE-7c3aed?style=flat-square"></a>
   <a href="#生态全景13-大代码数据与科研平台"><img alt="平台与通道" src="https://img.shields.io/badge/%E8%A6%86%E7%9B%96%E5%B9%B3%E5%8F%B0-13%20%C2%B7%2024%20%E9%80%9A%E9%81%93-0f766e?style=flat-square"></a>
   <a href="#14-大领域"><img alt="领域与子方向" src="https://img.shields.io/badge/%E9%A2%86%E5%9F%9F-14%20%C2%B7%2072%20%E5%AD%90%E6%96%B9%E5%90%91-ea580c?style=flat-square"></a>
   <a href="docs/METHODOLOGY_AND_ARCHITECTURE.zh-CN.md"><img alt="20 项数理核验" src="https://img.shields.io/badge/%E6%95%B0%E7%90%86%E6%A0%B8%E9%AA%8C-20%20%E9%A1%B9-15803d?style=flat-square"></a>
@@ -33,7 +33,7 @@
 
 <img src="docs/assets/hero-preview.zh.svg" width="920" alt="各领域的收录量和领域交集。条形图列出 14 个领域的数量与占比，热图显示每对学科共有的条目数。">
 
-<sub>图 A 的占比以全库 46,485 条记录为分母，同一条记录可归入多个学科。图 B 的行列沿用图 A 的学科编号，斜线表示同一学科。</sub>
+<sub>图 A 的占比以全库 48,157 条记录为分母，同一条记录可归入多个学科。图 B 的行列沿用图 A 的学科编号，斜线表示同一学科。</sub>
 
 </div>
 
@@ -56,48 +56,48 @@
 
 <table>
   <tr>
-    <td align="center" width="25%"><h3>46,485</h3><sub>已核验工具与数据<br>34,910 个 GitHub · 11,575 个 GitHub 之外</sub></td>
+    <td align="center" width="25%"><h3>48,157</h3><sub>已核验工具与数据<br>36,507 个 GitHub · 11,650 个 GitHub 之外</sub></td>
     <td align="center" width="25%"><h3>13 × 24</h3><sub>有收录的平台<br>× 发现通道</sub></td>
-    <td align="center" width="25%"><h3>23,050</h3><sub>活跃小众宝藏（&lt;60★）<br>来自 G = 0.9466 的长尾</sub></td>
-    <td align="center" width="25%"><h3>&lt; 60 ms</h3><sub>CI 检索延迟门槛<br>15.19 MB 列式索引（1.66×）</sub></td>
+    <td align="center" width="25%"><h3>23,726</h3><sub>活跃小众宝藏（&lt;60★）<br>来自 G = 0.9497 的长尾</sub></td>
+    <td align="center" width="25%"><h3>&lt; 60 ms</h3><sub>CI 检索延迟门槛<br>15.64 MB 列式索引（1.66×）</sub></td>
   </tr>
 </table>
 
 | 你想做什么 | 入口 | 能得到什么 |
 |---|---|---|
-| **交互式浏览并筛选全部 46,485 条记录** | [**在线网页图谱**](https://felixjiashengfu.github.io/open-histpol-index/)（`src/`） | 支持 `lang:`、`license:`、`platform:`、`stars:>`、`-排除词`；中英同义词（如 选举 ↔ election）；14 大领域、13 个平台；洛伦兹曲线与可靠性分析；CSV/JSON 导出 |
-| **阅读 8 章数理与架构说明** | [`docs/METHODOLOGY_AND_ARCHITECTURE.zh-CN.md`](docs/METHODOLOGY_AND_ARCHITECTURE.zh-CN.md) | 从 24 位来源掩码、基尼系数 $`G=0.9466`$ 到 $`s^\star=2{,}153\star`$ 饱和点的推导，附 20 项核验 |
+| **交互式浏览并筛选全部 48,157 条记录** | [**在线网页图谱**](https://felixjiashengfu.github.io/open-histpol-index/)（`src/`） | 支持 `lang:`、`license:`、`platform:`、`stars:>`、`-排除词`；中英同义词（如 选举 ↔ election）；14 大领域、13 个平台；洛伦兹曲线与可靠性分析；CSV/JSON 导出 |
+| **阅读 8 章数理与架构说明** | [`docs/METHODOLOGY_AND_ARCHITECTURE.zh-CN.md`](docs/METHODOLOGY_AND_ARCHITECTURE.zh-CN.md) | 从 24 位来源掩码、基尼系数 $`G=0.9497`$ 到 $`s^\star=2{,}153\star`$ 饱和点的推导，附 20 项核验 |
 | **在代码中查询紧凑索引** | [`public/data/repos.json`](public/data/repos.json) · [`meta.json`](public/data/meta.json) | 21 列字典/位掩码结构（比键值 JSON 小 `1.66×`），外加 322 条 [`desc_zh.json`](public/data/desc_zh.json) 中文简介 |
 | **推荐遗漏的工具或数据，或本地同步** | [提交 Issue](https://github.com/FelixJiashengFu/open-histpol-index/issues/new?template=submit-repo.yml) · [`scripts/sync_refresh.py`](scripts/sync_refresh.py) | 接受来自 13 个代码平台或注册表的推荐，并支持批量刷新 |
 
 三项工程保证：
 
 1. **拒绝同名词误收**：历史与政治词汇常与无关软件撞名，如 shell、浏览器与 git 的 `history`、合并冲突（merge `conflict`）、Java `WAR` 包、Raft 的 `leader election`、`third-party` 依赖、`party` 聚会策划与 `court` 球场预订应用。每个候选都要经过 [`score_relevance`](scripts/taxonomy.py) 的负边界守卫；可信研究机构、CRAN 与 SSH Open Marketplace 优先。单元测试与目录门禁会检查这一点。
-2. **每个工具只出现一次**：当 CRAN、PyPI、Stata、SSH Open Marketplace、Dataverse、Zenodo 或期刊记录与其他记录共享 GitHub 仓库名、DOI 或专属主页时，`merge_all_platforms.py` 把它并入同一张卡片；同一工具的多篇论文合并为一张期刊卡片。来源位、规范化许可证、安装命令与同行评审标记一并保留。全部 46,485 条记录中 **`full_name` 重复数为零**。
-3. **数量守恒、输出确定**：平台、语言、许可证三种划分各自精确加总为 $`46{,}485`$；`scripts/gen_visuals.py` 每次运行都生成逐字节相同的 SVG 图。
+2. **每个工具只出现一次**：当 CRAN、PyPI、Stata、SSH Open Marketplace、Dataverse、Zenodo 或期刊记录与其他记录共享 GitHub 仓库名、DOI 或专属主页时，`merge_all_platforms.py` 把它并入同一张卡片；同一工具的多篇论文合并为一张期刊卡片。来源位、规范化许可证、安装命令与同行评审标记一并保留。全部 48,157 条记录中 **`full_name` 重复数为零**。
+3. **数量守恒、输出确定**：平台、语言、许可证三种划分各自精确加总为 $`48{,}157`$；`scripts/gen_visuals.py` 每次运行都生成逐字节相同的 SVG 图。
 
 ---
 
 ## 生态全景（13 大代码、数据与科研平台）
 
 <div align="center">
-<img src="docs/assets/ecosystem-panorama.zh.svg" width="920" alt="各平台收录量（对数刻度），以及最常见的十种语言和许可证标注。24.9% 的条目来自 GitHub 之外。">
+<img src="docs/assets/ecosystem-panorama.zh.svg" width="920" alt="各平台收录量（对数刻度），以及最常见的十种语言和许可证标注。24.2% 的条目来自 GitHub 之外。">
 </div>
 
 <!-- oci:sort-rows col=4 -->
 
 | # | 平台 ID | 集成来源与覆盖范围 | 工具数 | 占比 |
 |---:|---|---|---:|---:|
-| 0 | `github` | 310 个严格话题、59 条 README 查询、117 个研究机构与课题组、15 个 awesome 清单、JOSS、arXiv 代码链接、crates.io、npm、210 个人工种子 | **34,910** | 75.1% |
-| 1 | `dataverse` | Harvard Dataverse、Borealis、DataverseNL 与 AUSSDA 上的复现数据 | **5,944** | 12.8% |
-| 2 | `registries` | SSH Open Marketplace 的工具与工作流，以及 Research Software Directory | **1,973** | 4.2% |
-| 3 | `packages` | 经 ecosyste.ms 汇总的 PyPI、npm 与 crates.io | **1,149** | 2.5% |
-| 4 | `huggingface` | 手写识别、命名实体识别、历史语言与政治文本模型及数据集 | **620** | 1.3% |
-| 5 | `zenodo` | Zenodo 与 DataCite 上带 DOI 的软件与数据集 | **535** | 1.2% |
-| 6 | `journals` | 软件与数据论文：JOSS、Journal of Open Humanities Data、Research Data Journal for the Humanities and Social Sciences（经 OpenAlex） | **476** | 1.0% |
+| 0 | `github` | 310 个严格话题、59 条 README 查询、117 个研究机构与课题组、15 个 awesome 清单、JOSS、arXiv 代码链接、crates.io、npm、210 个人工种子 | **36,507** | 75.8% |
+| 1 | `dataverse` | Harvard Dataverse、Borealis、DataverseNL 与 AUSSDA 上的复现数据 | **5,943** | 12.3% |
+| 2 | `registries` | SSH Open Marketplace 的工具与工作流，以及 Research Software Directory | **1,974** | 4.1% |
+| 3 | `packages` | 经 ecosyste.ms 汇总的 PyPI、npm 与 crates.io | **1,179** | 2.4% |
+| 4 | `huggingface` | 手写识别、命名实体识别、历史语言与政治文本模型及数据集 | **662** | 1.4% |
+| 5 | `zenodo` | Zenodo 与 DataCite 上带 DOI 的软件与数据集 | **536** | 1.1% |
+| 6 | `journals` | 软件与数据论文：JOSS、Journal of Open Humanities Data、Research Data Journal for the Humanities and Social Sciences（经 OpenAlex） | **477** | 1.0% |
 | 7 | `lessons` | Programming Historian 四种语言的教程 | **296** | 0.6% |
-| 8 | `cran` | CRAN 中历史、政治学、调查与文本相关的任务视图与包，以及 R-universe | **198** | 0.4% |
-| 9 | `sourceforge` | `Gramps` 等经典发布与历史软件 | **163** | 0.4% |
+| 8 | `cran` | CRAN 中历史、政治学、调查与文本相关的任务视图与包，以及 R-universe | **199** | 0.4% |
+| 9 | `sourceforge` | `Gramps` 等经典发布与历史软件 | **163** | 0.3% |
 | 10 | `stata` | RePEc 索引的 Stata SSC 模块（`rdrobust`、`coefplot`、`reghdfe`） | **150** | 0.3% |
 | 11 | `gitlab` | GitLab.com、Codeberg 与 Huma-Num 等科研代码平台 | **36** | 0.1% |
 | 12 | `academic-web` | 项目与研究所网站（`V-Dem`、`Correlates of War`、`ParlGov`、`Manifesto Project`、`Voteview`、`IPUMS`、`Pleiades`、`CBDB`） | **35** | 0.1% |
@@ -108,26 +108,26 @@
 
 ## 14 大领域
 
-每条记录带有 14 位学科位掩码（`domMask`）以及指向 72 个子方向的索引列表（`subIdxs`）。全库 46,485 条记录共有 **66,116** 次领域归属，平均每条 **1.422** 个领域；香农熵 $`H = 3.457\text{ bits}`$，达到 $`\log_2 14`$ 的 **90.8%**：
+每条记录带有 14 位学科位掩码（`domMask`）以及指向 72 个子方向的索引列表（`subIdxs`）。全库 48,157 条记录共有 **68,277** 次领域归属，平均每条 **1.418** 个领域；香农熵 $`H = 3.460\text{ bits}`$，达到 $`\log_2 14`$ 的 **90.9%**：
 
 <!-- oci:sort-rows col=5 -->
 
 | # | 领域 ID | 中英文范围 | 子方向 | 收录条目 | 代表性项目 |
 |---:|---|---|---:|---:|---|
-| 1 | `infrastructure-education` | 研究基础设施、教学与综合 · Research Infrastructure, Teaching & General | 5 | **14,606** | `Dataverse`、`OpenRefine`、Programming Historian、awesome 清单 |
-| 2 | `methods-css` | 政治方法论与计算社会科学 · Political Methodology & Computational Social Science | 6 | **7,692** | `fixest`、`rdrobust`、`MatchIt`、`DeclareDesign`、`Mesa`、`rrtools` |
-| 3 | `archives-heritage` | 档案、图书馆与文化遗产 · Archives, Libraries & Cultural Heritage | 6 | **7,576** | `Mirador`、`Universal Viewer`、`Omeka S`、`AtoM`、`Archivematica`、`pywb` |
-| 4 | `policy-law-government` | 公共政策、法律与政府 · Public Policy, Law & Government | 6 | **6,182** | `eyecite`、Comparative Agendas、`courtlistener`、政府开放数据接口 |
-| 5 | `texts-editions` | 数字文本与学术编辑 · Digital Texts & Scholarly Editions | 6 | **5,449** | `TEI`、`kraken`、`eScriptorium`、`CollateX`、`Passim`、`CLTK` |
-| 6 | `political-text` | 政治文本与话语分析 · Political Text & Discourse Analysis | 5 | **4,817** | `quanteda`、`stm`、`ConfliBERT`、ParlSpeech、Media Cloud |
-| 7 | `elections-voting` | 选举与投票 · Elections & Voting | 5 | **4,196** | `GerryChain`、MEDSL 数据、`rcv`、`electionguard` |
-| 8 | `legislatures-parties` | 立法机构、政党与政治精英 · Legislatures, Parties & Political Elites | 5 | **3,658** | `wnominate`、`pscl`、Voteview、ParlGov、Manifesto Project |
-| 9 | `quantitative-history` | 历史人口、经济与计量史学 · Historical Demography, Economy & Quantitative History | 5 | **3,431** | `Gramps`、`ipumsr`、`convertdate`、Maddison 数据、Clio Infra |
-| 10 | `spatial-history` | 历史地理信息与空间史 · Historical GIS & Spatial History | 5 | **2,867** | `Allmaps`、`Recogito`、`TimelineJS`、`rcarbon`、`Linked Places` |
-| 11 | `conflict-ir` | 冲突、安全与国际关系 · Conflict, Security & International Relations | 5 | **1,971** | `peacesciencer`、UCDP、ACLED、Correlates of War、`MPEDS` |
-| 12 | `public-opinion` | 民意与调查研究 · Public Opinion & Survey Research | 5 | **1,680** | `survey`、`srvyr`、`pewmethods`、ANES、ESS、`edsl` |
-| 13 | `comparative-governance` | 比较政治、民主与治理 · Comparative Politics, Democracy & Governance | 4 | **1,443** | `vdemdata`、`democracyData`、Polity、Constitute |
-| 14 | `networks-prosopography` | 人物志、网络与历史关联数据 · Prosopography, Networks & Linked Historical Data | 4 | **548** | `Nodegoat`、`CBDB`、`csLink`、Wikidata 工具、`Palladio` |
+| 1 | `infrastructure-education` | 研究基础设施、教学与综合 · Research Infrastructure, Teaching & General | 5 | **14,923** | `Dataverse`、`OpenRefine`、Programming Historian、awesome 清单 |
+| 2 | `archives-heritage` | 档案、图书馆与文化遗产 · Archives, Libraries & Cultural Heritage | 6 | **8,027** | `Mirador`、`Universal Viewer`、`Omeka S`、`AtoM`、`Archivematica`、`pywb` |
+| 3 | `methods-css` | 政治方法论与计算社会科学 · Political Methodology & Computational Social Science | 6 | **7,795** | `fixest`、`rdrobust`、`MatchIt`、`DeclareDesign`、`Mesa`、`rrtools` |
+| 4 | `policy-law-government` | 公共政策、法律与政府 · Public Policy, Law & Government | 6 | **6,381** | `eyecite`、Comparative Agendas、`courtlistener`、政府开放数据接口 |
+| 5 | `texts-editions` | 数字文本与学术编辑 · Digital Texts & Scholarly Editions | 6 | **5,674** | `TEI`、`kraken`、`eScriptorium`、`CollateX`、`Passim`、`CLTK` |
+| 6 | `political-text` | 政治文本与话语分析 · Political Text & Discourse Analysis | 5 | **4,960** | `quanteda`、`stm`、`ConfliBERT`、ParlSpeech、Media Cloud |
+| 7 | `elections-voting` | 选举与投票 · Elections & Voting | 5 | **4,357** | `GerryChain`、MEDSL 数据、`rcv`、`electionguard` |
+| 8 | `legislatures-parties` | 立法机构、政党与政治精英 · Legislatures, Parties & Political Elites | 5 | **3,769** | `wnominate`、`pscl`、Voteview、ParlGov、Manifesto Project |
+| 9 | `quantitative-history` | 历史人口、经济与计量史学 · Historical Demography, Economy & Quantitative History | 5 | **3,622** | `Gramps`、`ipumsr`、`convertdate`、Maddison 数据、Clio Infra |
+| 10 | `spatial-history` | 历史地理信息与空间史 · Historical GIS & Spatial History | 5 | **2,978** | `Allmaps`、`Recogito`、`TimelineJS`、`rcarbon`、`Linked Places` |
+| 11 | `conflict-ir` | 冲突、安全与国际关系 · Conflict, Security & International Relations | 5 | **2,031** | `peacesciencer`、UCDP、ACLED、Correlates of War、`MPEDS` |
+| 12 | `public-opinion` | 民意与调查研究 · Public Opinion & Survey Research | 5 | **1,722** | `survey`、`srvyr`、`pewmethods`、ANES、ESS、`edsl` |
+| 13 | `comparative-governance` | 比较政治、民主与治理 · Comparative Politics, Democracy & Governance | 4 | **1,452** | `vdemdata`、`democracyData`、Polity、Constitute |
+| 14 | `networks-prosopography` | 人物志、网络与历史关联数据 · Prosopography, Networks & Linked Historical Data | 4 | **586** | `Nodegoat`、`CBDB`、`csLink`、Wikidata 工具、`Palladio` |
 
 <!-- /oci:sort-rows -->
 
@@ -138,7 +138,7 @@
 > **完整方法论**：[**`docs/METHODOLOGY_AND_ARCHITECTURE.zh-CN.md`**](docs/METHODOLOGY_AND_ARCHITECTURE.zh-CN.md)（[English](docs/METHODOLOGY_AND_ARCHITECTURE.md)）推导了全部排序公式、同名陷阱守卫、去重规则与前端检索复杂度上界，并由 [`scripts/verify_methodology.py`](scripts/verify_methodology.py) 的 **20 项自动核验**支撑。
 
 <div align="center">
-<img src="docs/assets/analytics-math-panels.zh.svg" width="920" alt="GitHub 星标集中度（基尼系数 0.9466）、来源数量、影响力与活跃度得分。前 1% 的 GitHub 仓库占全部星标的 68.6%。">
+<img src="docs/assets/analytics-math-panels.zh.svg" width="920" alt="GitHub 星标集中度（基尼系数 0.9497）、来源数量、影响力与活跃度得分。前 1% 的 GitHub 仓库占全部星标的 69.9%。">
 </div>
 
 ### 1. 归一化综合质量评分（`compute_quality_and_flags`）
@@ -159,13 +159,13 @@ GitHub 影响力在 $`s^{\star} = 10^{45/13.5} - 1 \approx 2{,}153.43`$ 星处�
 
 ### 2. 星标集中度（基尼系数 $`G`$）与小众宝藏识别
 
-把全部 $`N = 34{,}910`$ 个 GitHub 仓库按星标排序，基尼系数显示出极强的偏斜：
+把全部 $`N = 36{,}507`$ 个 GitHub 仓库按星标排序，基尼系数显示出极强的偏斜：
 
 ```math
-G = \frac{\sum_{i=1}^{N}(2i - N - 1)\,s_{(i)}}{N\sum_{i=1}^{N} s_{(i)}} = 0.9466 \qquad (\text{top }1\% = 68.6\%\text{ of stars},\;\; s < 60\text{ accounts for }96.7\%).
+G = \frac{\sum_{i=1}^{N}(2i - N - 1)\,s_{(i)}}{N\sum_{i=1}^{N} s_{(i)}} = 0.9497 \qquad (\text{top }1\% = 69.9\%\text{ of stars},\;\; s < 60\text{ accounts for }96.8\%).
 ```
 
-只按星标排序会埋没专业研究代码。OpenHistPolIndex 用下面的规则找出 **23,050 个活跃小众宝藏**（占全库 `49.6%`）：
+只按星标排序会埋没专业研究代码。OpenHistPolIndex 用下面的规则找出 **23,726 个活跃小众宝藏**（占全库 `49.3%`）：
 
 ```math
 \mathrm{IsNicheGem}(r) \iff \neg\mathrm{archived} \;\land\; s < 60 \;\land\; (\Delta t \le 365 \lor \mathrm{has\_release}) \;\land\; S_{\mathrm{rel}} \ge 35.
@@ -175,8 +175,8 @@ G = \frac{\sum_{i=1}^{N}(2i - N - 1)\,s_{(i)}}{N\sum_{i=1}^{N} s_{(i)}} = 0.9466
 
 每条记录带有 24 位来源掩码 $`\sigma_i`$：
 
-- **42,951 条（`92.4%`）** 只被一个通道发现（$`\operatorname{popcount}(\sigma_i)=1`$）。
-- **3,534 条（`7.6%`）** 被 2 至 6 个独立通道交叉确认：2 个通道 `2,997` 条、3 个通道 `412` 条、4 个及以上 `125` 条。
+- **44,358 条（`92.1%`）** 只被一个通道发现（$`\operatorname{popcount}(\sigma_i)=1`$）。
+- **3,799 条（`7.9%`）** 被 2 至 6 个独立通道交叉确认：2 个通道 `3,236` 条、3 个通道 `431` 条、4 个及以上 `132` 条。
 
 ---
 
@@ -194,7 +194,7 @@ G = \frac{\sum_{i=1}^{N}(2i - N - 1)\,s_{(i)}}{N\sum_{i=1}^{N} s_{(i)}} = 0.9466
 | [`scripts/merge_all_platforms.py`](scripts/merge_all_platforms.py) · [`normalizers.py`](scripts/normalizers.py) | 跨平台仓库名/DOI/主页去重，SPDX/语言/URL 规范化，生成 21 列 JSON |
 | [`scripts/verify_catalog.py`](scripts/verify_catalog.py) · [`verify_methodology.py`](scripts/verify_methodology.py) | 结构、规范度与基准门禁，以及 20 项数学、守恒与实证核验 |
 | [`scripts/gen_visuals.py`](scripts/gen_visuals.py) · [`render_docs.py`](scripts/render_docs.py) · [`check_math.mjs`](scripts/check_math.mjs) | 确定性中英文 SVG 图（`docs/assets/`）、从模板渲染 README、MathJax 与链接检查 |
-| [`data/`](data/) · [`public/data/`](public/data/) | 210 个 GitHub 种子、35 个非 GitHub 种子、310 个严格话题、`repos.json`（`15.19 MB`）、`meta.json`、`desc_zh.json`（`322` 条人工中文简介） |
+| [`data/`](data/) · [`public/data/`](public/data/) | 210 个 GitHub 种子、35 个非 GitHub 种子、310 个严格话题、`repos.json`（`15.64 MB`）、`meta.json`、`desc_zh.json`（`322` 条人工中文简介） |
 | [`src/`](src/) | React 19 + TypeScript + Tailwind v4 网页图谱（洞察视图、洛伦兹曲线与许可证分析、结构化与中英同义词检索）；WebGL2 玻璃控件来自 [Liquid Glass UI](https://github.com/bilalgursen/liquid-glass)（MIT，见 [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md)） |
 | [`.github/workflows/`](.github/workflows/) | [`ci.yml`](.github/workflows/ci.yml)（Python、MathJax、SVG 与 Vite 校验）和 [`weekly-sync.yml`](.github/workflows/weekly-sync.yml)（每周一 `03:00 UTC` 同步并部署 Pages） |
 

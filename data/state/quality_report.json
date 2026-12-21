@@ -1,276 +1,125 @@
 {
-  "generated_at": "2026-12-18T10:44:58Z",
-  "mode": "full",
-  "reclassified": true,
-  "total_repos": 46485,
-  "github_count": 34910,
-  "non_github_count": 11575,
-  "github_before_reclassify": 37625,
-  "github_purged_count": 790,
-  "carried_over_non_github": 0,
+  "generated_at": "2026-12-21T11:23:50Z",
+  "mode": "weekly",
+  "reclassified": false,
+  "total_repos": 48157,
+  "github_count": 36507,
+  "non_github_count": 11650,
+  "github_before_reclassify": 36980,
+  "github_purged_count": 0,
+  "carried_over_non_github": 3463,
   "carried_over_purged": 0,
-  "filtered_out_count": 7214,
+  "filtered_out_count": 2935,
   "top_reject_reasons": {
-    "non_github_no_domain_evidence": 4098,
-    "owner_flood": 1925,
-    "no_domain_evidence": 676,
-    "trap:game": 92,
-    "insufficient_evidence": 62,
-    "trap:zip archive": 34,
-    "trap:generic_ml": 17,
-    "journal_not_software": 14,
-    "trap:third-party": 13,
-    "trap:7z": 12,
-    "trap:decompress": 11,
-    "trap:distributed_systems": 11,
-    "trap:git history": 10,
-    "trap:archive format": 9,
-    "trap:leader election": 9,
-    "trap:chatbot": 8,
-    "trap:price history": 8,
-    "trap:unzip": 8,
-    "trap:tar archive": 7,
-    "hard_blocked": 6,
-    "trap:historical stock": 6,
-    "trap:prediction markets": 6,
-    "trap:redux": 6,
-    "trap:backtest": 5,
-    "trap:chrome extension": 5
+    "non_github_no_domain_evidence": 2308,
+    "owner_flood": 473,
+    "trap:game": 30,
+    "trap:zip archive": 15,
+    "trap:generic_ml": 10,
+    "trap:price history": 7,
+    "trap:backtesting": 5,
+    "hard_blocked": 4,
+    "journal_not_software": 4,
+    "trap:7z": 4,
+    "trap:ohlcv": 4,
+    "trap:backtest": 3,
+    "trap:chatbot": 3,
+    "trap:distributed_systems": 3,
+    "trap:git history": 3,
+    "trap:prediction markets": 3,
+    "trap:q-learning": 3,
+    "trap:archive format": 2,
+    "trap:chat history": 2,
+    "trap:conversation history": 2,
+    "trap:data governance": 2,
+    "trap:historical prices": 2,
+    "trap:historical stock": 2,
+    "trap:history api": 2,
+    "trap:html5 history": 2
   },
-  "top_dropped_github_samples": [
-    {
-      "full_name": "questdb/questdb",
-      "stars": 17608,
-      "reason": "no_domain_evidence"
-    },
-    {
-      "full_name": "hackerkid/Mind-Expanding-Books",
-      "stars": 14694,
-      "reason": "no_domain_evidence"
-    },
-    {
-      "full_name": "domlysz/BlenderGIS",
-      "stars": 9883,
-      "reason": "no_domain_evidence"
-    },
-    {
-      "full_name": "adbar/trafilatura",
-      "stars": 7350,
-      "reason": "no_domain_evidence"
-    },
-    {
-      "full_name": "JasonKessler/scattertext",
-      "stars": 2352,
-      "reason": "no_domain_evidence"
-    },
-    {
-      "full_name": "tractorjuice/arc-kit",
-      "stars": 2299,
-      "reason": "no_domain_evidence"
-    },
-    {
-      "full_name": "Projects-Developer/50-Final-Year-Projects-with-Source-Code",
-      "stars": 1238,
-      "reason": "no_domain_evidence"
-    },
-    {
-      "full_name": "apache/ofbiz-framework",
-      "stars": 1186,
-      "reason": "no_domain_evidence"
-    },
-    {
-      "full_name": "t-davidson/hate-speech-and-offensive-language",
-      "stars": 848,
-      "reason": "no_domain_evidence"
-    },
-    {
-      "full_name": "AIScientists-Dev/WorldSeed",
-      "stars": 832,
-      "reason": "no_domain_evidence"
-    },
-    {
-      "full_name": "krishkumar/BlockParty",
-      "stars": 795,
-      "reason": "no_domain_evidence"
-    },
-    {
-      "full_name": "hyperquest-hq/hyperbase",
-      "stars": 652,
-      "reason": "no_domain_evidence"
-    },
-    {
-      "full_name": "BobLd/DocumentLayoutAnalysis",
-      "stars": 636,
-      "reason": "no_domain_evidence"
-    },
-    {
-      "full_name": "seyedehsanhadi/sloptrim",
-      "stars": 454,
-      "reason": "no_domain_evidence"
-    },
-    {
-      "full_name": "hellohaptik/chatbot_ner",
-      "stars": 336,
-      "reason": "trap:chatbot"
-    },
-    {
-      "full_name": "bitextor/bitextor",
-      "stars": 301,
-      "reason": "no_domain_evidence"
-    },
-    {
-      "full_name": "mailgun/holster",
-      "stars": 297,
-      "reason": "no_domain_evidence"
-    },
-    {
-      "full_name": "jhdewitt/sltk",
-      "stars": 277,
-      "reason": "no_domain_evidence"
-    },
-    {
-      "full_name": "GeiserX/Telegram-Archive",
-      "stars": 271,
-      "reason": "no_domain_evidence"
-    },
-    {
-      "full_name": "PKHarsimran/website-downloader",
-      "stars": 254,
-      "reason": "no_domain_evidence"
-    },
-    {
-      "full_name": "LLAMATOR-Core/llamator",
-      "stars": 231,
-      "reason": "no_domain_evidence"
-    },
-    {
-      "full_name": "CHNragdoll/anki-pipeline",
-      "stars": 211,
-      "reason": "no_domain_evidence"
-    },
-    {
-      "full_name": "felipelobomotta-blip/book-genesis-studio",
-      "stars": 184,
-      "reason": "no_domain_evidence"
-    },
-    {
-      "full_name": "Vladimir-Human/humanizer-ru",
-      "stars": 182,
-      "reason": "no_domain_evidence"
-    },
-    {
-      "full_name": "ChinmayShringi/MicroFish-En",
-      "stars": 154,
-      "reason": "no_domain_evidence"
-    },
-    {
-      "full_name": "MilkMp/CIA-World-Factbooks-Archive-1990-2025",
-      "stars": 128,
-      "reason": "no_domain_evidence"
-    },
-    {
-      "full_name": "vitalik3-code/website-downloader",
-      "stars": 122,
-      "reason": "no_domain_evidence"
-    },
-    {
-      "full_name": "okesipoke/manuscript-phoneme-decipher",
-      "stars": 117,
-      "reason": "no_domain_evidence"
-    },
-    {
-      "full_name": "fabio-rovai/brain-in-the-fish",
-      "stars": 103,
-      "reason": "no_domain_evidence"
-    },
-    {
-      "full_name": "ondata/ckan-mcp-server",
-      "stars": 92,
-      "reason": "no_domain_evidence"
-    }
-  ],
+  "top_dropped_github_samples": [],
   "hygiene": {
-    "unspecified_license_count": 26871,
-    "unspecified_license_pct": 57.81,
-    "other_language_count": 13721,
-    "other_language_pct": 29.52,
+    "unspecified_license_count": 27782,
+    "unspecified_license_pct": 57.69,
+    "other_language_count": 13873,
+    "other_language_pct": 28.81,
     "malformed_homepage_count": 0,
     "case_duplicate_licenses": 0,
     "case_duplicate_languages": 0,
-    "unique_full_names": 46485
+    "unique_full_names": 48157
   },
   "platforms": {
-    "github": 34910,
+    "github": 36507,
     "gitlab": 36,
-    "cran": 198,
-    "packages": 1149,
+    "cran": 199,
+    "packages": 1179,
     "stata": 150,
-    "registries": 1973,
-    "dataverse": 5944,
-    "zenodo": 535,
-    "huggingface": 620,
-    "journals": 476,
+    "registries": 1974,
+    "dataverse": 5943,
+    "zenodo": 536,
+    "huggingface": 662,
+    "journals": 477,
     "lessons": 296,
     "sourceforge": 163,
     "academic-web": 35
   },
   "domains": {
-    "texts-editions": 5449,
-    "archives-heritage": 7576,
-    "spatial-history": 2867,
-    "quantitative-history": 3431,
-    "networks-prosopography": 548,
-    "political-text": 4817,
-    "elections-voting": 4196,
-    "legislatures-parties": 3658,
-    "public-opinion": 1680,
-    "conflict-ir": 1971,
-    "comparative-governance": 1443,
-    "policy-law-government": 6182,
-    "methods-css": 7692,
-    "infrastructure-education": 14606
+    "texts-editions": 5674,
+    "archives-heritage": 8027,
+    "spatial-history": 2978,
+    "quantitative-history": 3622,
+    "networks-prosopography": 586,
+    "political-text": 4960,
+    "elections-voting": 4357,
+    "legislatures-parties": 3769,
+    "public-opinion": 1722,
+    "conflict-ir": 2031,
+    "comparative-governance": 1452,
+    "policy-law-government": 6381,
+    "methods-css": 7795,
+    "infrastructure-education": 14923
   },
   "thinnest_subcategories": [
     {
       "id": "historical-networks",
-      "count": 5
+      "count": 6
     },
     {
       "id": "political-nlp-models",
-      "count": 38
+      "count": 39
     },
     {
       "id": "chronology-calendars",
-      "count": 46
+      "count": 49
     },
     {
       "id": "correspondence",
-      "count": 52
+      "count": 54
     },
     {
       "id": "measurement-scaling",
-      "count": 53
+      "count": 55
     },
     {
       "id": "country-panels",
-      "count": 83
+      "count": 84
     },
     {
       "id": "prosopography",
-      "count": 109
+      "count": 115
     },
     {
       "id": "spatiotemporal-viz",
-      "count": 127
+      "count": 153
     },
     {
       "id": "governance-indicators",
-      "count": 151
+      "count": 154
     },
     {
       "id": "economic-history",
-      "count": 175
+      "count": 180
     }
   ],
-  "repos_json_bytes": 15930088
+  "repos_json_bytes": 16400602
 }

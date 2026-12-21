@@ -44,10 +44,10 @@ Each verified record $`r_i \in \mathcal{C}`$ carries a 24-bit provenance mask $`
 c_i = \operatorname{popcount}(\sigma_i) \ge 1.
 ```
 
-The live catalog has **46,485** verified entries: **34,910** on GitHub and **11,575** elsewhere. The capture–recapture multiplicity $`c_i`$ measures how well the channels complement each other:
+The live catalog has **48,157** verified entries: **36,507** on GitHub and **11,650** elsewhere. The capture–recapture multiplicity $`c_i`$ measures how well the channels complement each other:
 
-- **42,951 entries (`92.4%`)** are found by a single channel ($`c_i = 1`$). Without that channel they would be missed. Examples are CRAN-only R packages, Stata modules, Dataverse replication archives and datasets that exist only on a project page.
-- **3,534 entries (`7.6%`)** are confirmed by two or more channels: 2,997 with $`c_i=2`$, 412 with $`c_i=3`$ and 125 with $`c_i \ge 4`$.
+- **44,358 entries (`92.1%`)** are found by a single channel ($`c_i = 1`$). Without that channel they would be missed. Examples are CRAN-only R packages, Stata modules, Dataverse replication archives and datasets that exist only on a project page.
+- **3,799 entries (`7.9%`)** are confirmed by two or more channels: 3,236 with $`c_i=2`$, 431 with $`c_i=3`$ and 132 with $`c_i \ge 4`$.
 
 The external crawlers also feed GitHub links back into the GitHub crawler (`channel_external_links`). A GitHub repository that is linked from the SSH Open Marketplace, CRAN, PyPI or Zenodo therefore keeps those provenance bits on its canonical card.
 
@@ -90,15 +90,15 @@ m_i^{\mathrm{dom}} = \sum_{d \in D_i} 2^d \neq 0,
 \bigl(m_i^{\mathrm{dom}} \mathbin{\&} 2^{d_i^\star}\bigr) \neq 0.
 ```
 
-Across all **46,485** entries and **72 subfields**, the domain assignments sum to $`\sum_{d} N_d = 66{,}116`$, or **1.422 domains per entry**. With the domain proportions $`p_d = N_d / \sum_{k} N_k`$, the Shannon entropy is:
+Across all **48,157** entries and **72 subfields**, the domain assignments sum to $`\sum_{d} N_d = 68{,}277`$, or **1.418 domains per entry**. With the domain proportions $`p_d = N_d / \sum_{k} N_k`$, the Shannon entropy is:
 
 ```math
-H(D) = -\sum_{d} p_d \log_2 p_d = 3.457\text{ bits}
+H(D) = -\sum_{d} p_d \log_2 p_d = 3.460\text{ bits}
 \qquad
-\left(\frac{H(D)}{\log_2 14} = 90.8\%\text{ of maximum uniformity}\right).
+\left(\frac{H(D)}{\log_2 14} = 90.9\%\text{ of maximum uniformity}\right).
 ```
 
-A normalized entropy of $`90.8\%`$ means coverage is balanced across the fields, from digital texts, archives and historical GIS through quantitative history and prosopography, political text, elections, legislatures, public opinion, conflict, comparative governance, policy and law, and methods to research infrastructure and teaching.
+A normalized entropy of $`90.9\%`$ means coverage is balanced across the fields, from digital texts, archives and historical GIS through quantitative history and prosopography, political text, elections, legislatures, public opinion, conflict, comparative governance, policy and law, and methods to research infrastructure and teaching.
 
 ---
 
@@ -140,19 +140,19 @@ R(365) = \frac{22}{e} \approx 8.093.
 - **Provenance $`P_{\mathrm{prov}} \in [0, 13]`$**: $`\min(13.0, S_{\mathrm{rel}} / 10.0)`$.
 - **Archive penalty**: `-18.0` points when `is_archived` is true. Check #4 verifies the exact value.
 
-Across all 46,485 records, the quality scores span $`[1.0, 99.3]`$ with median **34.4** and mean **33.68**.
+Across all 48,157 records, the quality scores span $`[1.0, 99.4]`$ with median **34.5** and mean **33.82**.
 
 ---
 
 ## 5. Long-tail star concentration (Lorenz curve, Gini coefficient) and niche gems
 
-Order the GitHub repositories by non-decreasing stars, $`s_{(1)} \le s_{(2)} \le \dots \le s_{(N)}`$ with $`N = 34{,}910`$. The Gini coefficient is then:
+Order the GitHub repositories by non-decreasing stars, $`s_{(1)} \le s_{(2)} \le \dots \le s_{(N)}`$ with $`N = 36{,}507`$. The Gini coefficient is then:
 
 ```math
-G = \frac{\sum_{i=1}^{N} (2i - N - 1)\,s_{(i)}}{N \sum_{i=1}^{N} s_{(i)}} = 0.9466.
+G = \frac{\sum_{i=1}^{N} (2i - N - 1)\,s_{(i)}}{N \sum_{i=1}^{N} s_{(i)}} = 0.9497.
 ```
 
-The distribution is extremely skewed ($`G = 0.9466`$). The **top 1% of repositories hold 68.6% of all stars**, while **96.7% of GitHub repositories have fewer than 60 stars**. This is why OpenHistPolIndex has a **niche gem** detector (`flags & 4`):
+The distribution is extremely skewed ($`G = 0.9497`$). The **top 1% of repositories hold 69.9% of all stars**, while **96.8% of GitHub repositories have fewer than 60 stars**. This is why OpenHistPolIndex has a **niche gem** detector (`flags & 4`):
 
 ```math
 \begin{aligned}
@@ -161,7 +161,7 @@ The distribution is extremely skewed ($`G = 0.9466`$). The **top 1% of repositor
 \end{aligned}
 ```
 
-A curated signal is a seed, a JOSS paper, a research-org membership, or an arXiv code link. For records outside GitHub, the activity window extends to $`\Delta t \le 540`$ days. CRAN, Stata, the software directories, Programming Historian, Dataverse and Zenodo count as active, the citation platform (journals) is excluded, and downloads must stay below $`d < 50{,}000`$. Across the live catalog, **23,050 entries (`49.6%`)** qualify as active niche gems.
+A curated signal is a seed, a JOSS paper, a research-org membership, or an arXiv code link. For records outside GitHub, the activity window extends to $`\Delta t \le 540`$ days. CRAN, Stata, the software directories, Programming Historian, Dataverse and Zenodo count as active, the citation platform (journals) is excluded, and downloads must stay below $`d < 50{,}000`$. Across the live catalog, **23,726 entries (`49.3%`)** qualify as active niche gems.
 
 ---
 
@@ -176,15 +176,15 @@ A curated signal is a seed, a JOSS paper, a research-org membership, or an arXiv
    - specific project homepages
    - `(platform, id)` pairs
 
-   [`normalizers.py`](../scripts/normalizers.py) also normalizes SPDX licenses (case-insensitive), language aliases and URLs. The catalog therefore has **zero duplicate `full_name` keys** across all $`46{,}485`$ records (check #15).
+   [`normalizers.py`](../scripts/normalizers.py) also normalizes SPDX licenses (case-insensitive), language aliases and URLs. The catalog therefore has **zero duplicate `full_name` keys** across all $`48{,}157`$ records (check #15).
 
 ---
 
 ## 7. Columnar bitmask encoding and client-side retrieval (`loadCatalog.ts`, `searchEngine.ts`)
 
-The browser filters all 46,485 entries instantly with no backend server. `public/data/repos.json` packs each record into a **21-element tuple**. Language (`langIdx`) and license (`licIdx`) are dictionary-encoded, and `flags`, `domMask` and `srcMask` are integer bitmasks. Measured on the live catalog:
+The browser filters all 48,157 entries instantly with no backend server. `public/data/repos.json` packs each record into a **21-element tuple**. Language (`langIdx`) and license (`licIdx`) are dictionary-encoded, and `flags`, `domMask` and `srcMask` are integer bitmasks. Measured on the live catalog:
 
-- Columnar `repos.json` is **`15.19 MB`**, compared with **`25.0 MB`** as keyed-object JSON. That is a **1.66× compression ratio** (**39.6% smaller**, about `5.1 MB` over gzip).
+- Columnar `repos.json` is **`15.64 MB`**, compared with **`25.8 MB`** as keyed-object JSON. That is a **1.66× compression ratio** (**39.7% smaller**, about `5.3 MB` over gzip).
 - Client hydration ([`hydrateCatalog`](../src/data/loadCatalog.ts)) does the following:
   - lower-cases strings once
   - packs each record's own text (name, description, topics, curated Chinese) into ~1,024-record chunks. Records with CJK or other wide characters get chunks of their own, so the rest stays one-byte in V8
@@ -218,7 +218,7 @@ Every Monday at `03:00 UTC`, [`.github/workflows/weekly-sync.yml`](../.github/wo
 | Multi-label bitmask | $`m_i^{\mathrm{dom}} \neq 0`$, $`(m_i^{\mathrm{dom}} \mathbin{\&} 2^{d_i^\star}) \neq 0`$ | [`taxonomy.py`](../scripts/taxonomy.py) | [`verify_methodology.py`](../scripts/verify_methodology.py) #9, #17 |
 | Impact saturation | $`I_{\mathrm{GH}} = \min(45, 13.5\log_{10}(s+1))`$ ($`s^\star = 2{,}153`$) | [`taxonomy.py`](../scripts/taxonomy.py) | [`verify_methodology.py`](../scripts/verify_methodology.py) #1, #3 |
 | Recency half-life | $`R(\Delta t) = 22 e^{-\Delta t/365}`$ ($`t_{1/2} = 253\text{ d}`$) | [`taxonomy.py`](../scripts/taxonomy.py) | [`verify_methodology.py`](../scripts/verify_methodology.py) #2, #4 |
-| Star Lorenz & Gini | $`G = \frac{\sum (2i-N-1)s_{(i)}}{N\sum s_{(i)}} = 0.9466`$ | [`InsightsView.tsx`](../src/components/InsightsView.tsx) | [`verify_methodology.py`](../scripts/verify_methodology.py) #11, #12 |
-| Partition conservation | Platforms = languages = licenses = $`46{,}485`$ | [`merge_all_platforms.py`](../scripts/merge_all_platforms.py) | [`verify_methodology.py`](../scripts/verify_methodology.py) #5–#7, #15 |
+| Star Lorenz & Gini | $`G = \frac{\sum (2i-N-1)s_{(i)}}{N\sum s_{(i)}} = 0.9497`$ | [`InsightsView.tsx`](../src/components/InsightsView.tsx) | [`verify_methodology.py`](../scripts/verify_methodology.py) #11, #12 |
+| Partition conservation | Platforms = languages = licenses = $`48{,}157`$ | [`merge_all_platforms.py`](../scripts/merge_all_platforms.py) | [`verify_methodology.py`](../scripts/verify_methodology.py) #5–#7, #15 |
 | Canonical dedup | `extract_github_slug` + DOI + normalized URL/homepage | [`normalizers.py`](../scripts/normalizers.py), [`merge_all_platforms.py`](../scripts/merge_all_platforms.py) | [`test_merge_dedup.py`](../scripts/tests/test_merge_dedup.py), #13 |
 | Columnar retrieval | 21-column tuple (`1.66×`), operators + bitmask filter (< 60 ms per query) | [`loadCatalog.ts`](../src/data/loadCatalog.ts), [`searchEngine.ts`](../src/data/searchEngine.ts) | [`verify_frontend.mjs`](../scripts/verify_frontend.mjs), #19 |
