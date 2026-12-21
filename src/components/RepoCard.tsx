@@ -1,6 +1,7 @@
 import { ArrowUpRight, GitFork, Sparkles } from 'lucide-react';
 import { getBilingualDescription } from '../data/bilingualDesc';
 import type { LoadedCatalog } from '../data/loadCatalog';
+import { getVisibleLanguage } from '../data/metadataDisplay';
 import { safeHttpUrl } from '../data/safeUrl';
 import { t } from '../i18n/translations';
 import type { Lang, RepoRecord } from '../types/catalog';
@@ -54,6 +55,7 @@ export function RepoCard({
   const showForks = !repo.isNonGithub || repo.forks > 0;
   const jossIdx = catalog.sourceIdxById['joss'];
   const hasJossSource = jossIdx !== undefined && (repo.srcMask & (1 << jossIdx)) !== 0;
+  const visibleLanguage = getVisibleLanguage(repo.language, repo.platformId);
 
   return (
     <article className="repo-card p-5 rounded-2xl border flex flex-col justify-between gap-3 min-w-0">
@@ -196,7 +198,7 @@ export function RepoCard({
             <span className="truncate">{repo.license || platformLabel}</span>
           )}
           <span className="truncate">
-            {[repo.language, dateText].filter(Boolean).join(' · ')}
+            {[visibleLanguage, dateText].filter(Boolean).join(' · ')}
           </span>
         </div>
       </div>

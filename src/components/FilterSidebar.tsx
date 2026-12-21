@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { RotateCcw, X } from 'lucide-react';
+import { LICENSE_FILTER_ANY, LICENSE_FILTER_UNSPECIFIED } from '../data/metadataDisplay';
 import { SOURCE_LABELS, t } from '../i18n/translations';
 import type {
   CatalogMeta,
@@ -88,7 +89,21 @@ export function FilterSidebar({
     { id: '365d', label: t(lang, 'fresh365') },
   ];
 
-  const visibleLangs = showAllLangs ? meta.languages.slice(0, 40) : meta.languages.slice(0, 12);
+  const namedLangs = meta.languages.filter((l) => l.name !== 'Other');
+  const otherLang = meta.languages.find((l) => l.name === 'Other');
+  const slicedNamedLangs = showAllLangs ? namedLangs.slice(0, 39) : namedLangs.slice(0, 11);
+  const visibleLangs = otherLang ? [...slicedNamedLangs, otherLang] : slicedNamedLangs;
+
+  const unspecifiedLic = meta.licenses.find((l) => l.name === LICENSE_FILTER_UNSPECIFIED);
+  const unspecifiedLicCount = unspecifiedLic?.count ?? 0;
+  const totalLicCount = meta.total_repos || meta.licenses.reduce((acc, l) => acc + l.count, 0);
+  const licensedTotalCount = Math.max(0, totalLicCount - unspecifiedLicCount);
+  const normalizedLicenseValue =
+    filters.license.toLowerCase() === LICENSE_FILTER_ANY
+      ? LICENSE_FILTER_ANY
+      : filters.license.toLowerCase() === 'unspecified'
+        ? LICENSE_FILTER_UNSPECIFIED
+        : filters.license;
 
   const content = (
     <div className="space-y-6 text-[13px]">
@@ -277,6 +292,7 @@ export function FilterSidebar({
           </button>
           {visibleLangs.map((l) => {
             const active = filters.lang.toLowerCase() === l.name.toLowerCase();
+            const displayLabel = l.name === 'Other' ? t(lang, 'otherNonCode') : l.name;
             return (
               <button
                 key={l.name}
@@ -290,7 +306,7 @@ export function FilterSidebar({
                   fontWeight: active ? 600 : 400,
                 }}
               >
-                <span className="truncate">{l.name}</span>
+                <span className="truncate">{displayLabel}</span>
                 <span className="font-mono-num text-[11px] shrink-0" style={{ color: 'var(--text-muted)' }}>
                   {l.count.toLocaleString()}
                 </span>
@@ -375,7 +391,7 @@ export function FilterSidebar({
         </h3>
         <select
           aria-label={t(lang, 'licenseFacet')}
-          value={filters.license}
+          value={normalizedLicenseValue}
           onChange={(e) => onUpdate({ license: e.target.value })}
           className="pill-select w-full px-3 py-2 rounded-full border text-[13px]"
           style={{
@@ -385,14 +401,24 @@ export function FilterSidebar({
           }}
         >
           <option value="">{t(lang, 'allLicenses')}</option>
+          {licensedTotalCount > 0 && (
+            <option value={LICENSE_FILTER_ANY}>
+              {t(lang, 'anyOpenSourceLicense')} ({licensedTotalCount.toLocaleString()})
+            </option>
+          )}
           {meta.licenses
-            .filter((l) => l.name !== 'Unspecified' && l.count >= 5)
+            .filter((l) => l.name !== LICENSE_FILTER_UNSPECIFIED && l.count >= 5)
             .slice(0, 20)
             .map((l) => (
               <option key={l.name} value={l.name}>
                 {l.name} ({l.count.toLocaleString()})
               </option>
             ))}
+          {unspecifiedLicCount > 0 && (
+            <option value={LICENSE_FILTER_UNSPECIFIED}>
+              {t(lang, 'unspecifiedLicense')} ({unspecifiedLicCount.toLocaleString()})
+            </option>
+          )}
         </select>
       </div>
 
