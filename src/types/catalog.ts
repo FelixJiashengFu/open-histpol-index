@@ -133,6 +133,7 @@ export interface SyncHistoryItem {
   date: string;
   mode: string;
   total_repos: number;
+  non_github_count?: number;
   new_count: number;
   rising_count: number;
 }
