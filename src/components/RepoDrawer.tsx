@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowUpRight, Check, Copy, ExternalLink, GitFork, Star, Terminal, X } from 'lucide-react';
+import { ArrowUpRight, Check, Copy, ExternalLink, GitFork, Link2, Star, Terminal, X } from 'lucide-react';
 import { MetricIcon, metricGlyph, metricLabel } from './MetricValue';
 import { getBilingualDescription } from '../data/bilingualDesc';
+import { buildEntryCitations, buildRepoPermalink } from '../data/citations';
 import type { LoadedCatalog } from '../data/loadCatalog';
 import { GlassButton } from '@/components/liquid-glass/glass-button';
 import { safeHttpUrl } from '../data/safeUrl';
@@ -32,6 +33,7 @@ export function RepoDrawer({
 }: RepoDrawerProps) {
   const closeBtnRef = useRef<HTMLButtonElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
+  const copyTimerRef = useRef<number | null>(null);
   const [copiedCmd, setCopiedCmd] = useState<string | null>(null);
   const isOpen = repo !== null;
 
@@ -73,11 +75,24 @@ export function RepoDrawer({
 
   useEffect(() => {
     if (!repo) return;
+    if (copyTimerRef.current !== null) {
+      window.clearTimeout(copyTimerRef.current);
+      copyTimerRef.current = null;
+    }
     setCopiedCmd(null);
     panelRef.current?.scrollTo({ top: 0 });
   }, [repo?.id]);
 
+  useEffect(() => {
+    return () => {
+      if (copyTimerRef.current !== null) {
+        window.clearTimeout(copyTimerRef.current);
+      }
+    };
+  }, []);
+
   const similar = useMemo(() => (repo ? findSimilarRepos(catalog, repo, 6) : []), [catalog, repo]);
+  const citations = useMemo(() => (repo ? buildEntryCitations(repo) : null), [repo]);
 
   if (!repo) return null;
 
@@ -103,11 +118,19 @@ export function RepoDrawer({
     try {
       await navigator.clipboard.writeText(text);
       setCopiedCmd(kind);
-      setTimeout(() => setCopiedCmd(null), 1500);
+      if (copyTimerRef.current !== null) {
+        window.clearTimeout(copyTimerRef.current);
+      }
+      copyTimerRef.current = window.setTimeout(() => {
+        setCopiedCmd(null);
+        copyTimerRef.current = null;
+      }, 1500);
     } catch {
       // ignore
     }
   };
+
+  const permalink = buildRepoPermalink(repo.fullName, window.location.origin, window.location.pathname);
 
   const matchedDomains = catalog.meta.domains.filter((_, i) => (repo.domMask & (1 << i)) !== 0);
   const matchedSources = catalog.meta.sources.filter((_, i) => (repo.srcMask & (1 << i)) !== 0);
@@ -198,6 +221,20 @@ export function RepoDrawer({
             </GlassButton>
           )}
 
+          <button
+            type="button"
+            onClick={() => copy(permalink, 'permalink')}
+            className="press inline-flex items-center gap-1.5 h-10 px-4 rounded-full text-[13px] font-semibold border cursor-pointer hover:bg-[var(--accent-primary-soft)]"
+            style={{ borderColor: 'var(--border-default)', color: 'var(--text-primary)', backgroundColor: 'var(--bg-surface)' }}
+          >
+            {copiedCmd === 'permalink' ? (
+              <Check className="w-3.5 h-3.5" aria-hidden="true" />
+            ) : (
+              <Link2 className="w-3.5 h-3.5" aria-hidden="true" />
+            )}
+            <span>{copiedCmd === 'permalink' ? t(lang, 'copied') : t(lang, 'copyLink')}</span>
+          </button>
+
           {showHomepage && (
             <a
               href={homepageHref}
@@ -272,6 +309,147 @@ export function RepoDrawer({
             <div className="mt-0.5 font-semibold truncate">{repo.license || '—'}</div>
           </div>
         </div>
+
+        {/* Cite this entry */}
+        {citations && (
+          <div className="space-y-2">
+            <h3 className="eyebrow uppercase tracking-wider">
+              {t(lang, 'citeThisEntry')}
+            </h3>
+            <div className="space-y-2">
+              <div
+                className="flex items-center justify-between gap-2.5 px-3 py-2 rounded-xl border"
+                style={{ backgroundColor: 'var(--bg-canvas)', borderColor: 'var(--border-default)' }}
+              >
+                <div className="flex items-center gap-2.5 min-w-0 flex-1">
+                  <span
+                    className="shrink-0 text-[11px] font-medium rounded-md px-1.5 py-0.5 border"
+                    style={{
+                      backgroundColor: 'var(--bg-surface)',
+                      borderColor: 'var(--border-default)',
+                      color: 'var(--text-muted)',
+                    }}
+                  >
+                    BibTeX
+                  </span>
+                  <code
+                    title={citations.bibtex}
+                    className="text-xs font-mono-num truncate"
+                    style={{ color: 'var(--text-secondary)' }}
+                  >
+                    {citations.bibtex}
+                  </code>
+                </div>
+                <button
+                  type="button"
+                  aria-label={t(lang, 'copyBibtex')}
+                  onClick={() => copy(citations.bibtex, 'bibtex')}
+                  className="press shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-full border text-[11px] font-medium cursor-pointer hover:bg-[var(--accent-primary-soft)]"
+                  style={{
+                    backgroundColor: 'var(--bg-surface)',
+                    borderColor: 'var(--border-default)',
+                    color: 'var(--text-secondary)',
+                  }}
+                >
+                  {copiedCmd === 'bibtex' ? (
+                    <Check className="w-3 h-3" aria-hidden="true" />
+                  ) : (
+                    <Copy className="w-3 h-3" aria-hidden="true" />
+                  )}
+                  <span>{copiedCmd === 'bibtex' ? t(lang, 'copied') : t(lang, 'copy')}</span>
+                </button>
+              </div>
+
+              <div
+                className="flex items-center justify-between gap-2.5 px-3 py-2 rounded-xl border"
+                style={{ backgroundColor: 'var(--bg-canvas)', borderColor: 'var(--border-default)' }}
+              >
+                <div className="flex items-center gap-2.5 min-w-0 flex-1">
+                  <span
+                    className="shrink-0 text-[11px] font-medium rounded-md px-1.5 py-0.5 border"
+                    style={{
+                      backgroundColor: 'var(--bg-surface)',
+                      borderColor: 'var(--border-default)',
+                      color: 'var(--text-muted)',
+                    }}
+                  >
+                    APA
+                  </span>
+                  <span
+                    title={citations.apa}
+                    className="text-xs truncate"
+                    style={{ color: 'var(--text-secondary)' }}
+                  >
+                    {citations.apa}
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  aria-label={t(lang, 'copyApa')}
+                  onClick={() => copy(citations.apa, 'apa')}
+                  className="press shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-full border text-[11px] font-medium cursor-pointer hover:bg-[var(--accent-primary-soft)]"
+                  style={{
+                    backgroundColor: 'var(--bg-surface)',
+                    borderColor: 'var(--border-default)',
+                    color: 'var(--text-secondary)',
+                  }}
+                >
+                  {copiedCmd === 'apa' ? (
+                    <Check className="w-3 h-3" aria-hidden="true" />
+                  ) : (
+                    <Copy className="w-3 h-3" aria-hidden="true" />
+                  )}
+                  <span>{copiedCmd === 'apa' ? t(lang, 'copied') : t(lang, 'copy')}</span>
+                </button>
+              </div>
+
+              {(citations.doi || citations.url) && (
+                <div
+                  className="flex items-center justify-between gap-2.5 px-3 py-2 rounded-xl border"
+                  style={{ backgroundColor: 'var(--bg-canvas)', borderColor: 'var(--border-default)' }}
+                >
+                  <div className="flex items-center gap-2.5 min-w-0 flex-1">
+                    <span
+                      className="shrink-0 text-[11px] font-medium rounded-md px-1.5 py-0.5 border"
+                      style={{
+                        backgroundColor: 'var(--bg-surface)',
+                        borderColor: 'var(--border-default)',
+                        color: 'var(--text-muted)',
+                      }}
+                    >
+                      {citations.doi ? 'DOI' : 'URL'}
+                    </span>
+                    <code
+                      title={citations.doi || citations.url}
+                      className="text-xs font-mono-num truncate"
+                      style={{ color: 'var(--text-secondary)' }}
+                    >
+                      {citations.doi || citations.url}
+                    </code>
+                  </div>
+                  <button
+                    type="button"
+                    aria-label={citations.doi ? t(lang, 'copyDoi') : t(lang, 'copyUrl')}
+                    onClick={() => copy(citations.doi || citations.url, 'ref')}
+                    className="press shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-full border text-[11px] font-medium cursor-pointer hover:bg-[var(--accent-primary-soft)]"
+                    style={{
+                      backgroundColor: 'var(--bg-surface)',
+                      borderColor: 'var(--border-default)',
+                      color: 'var(--text-secondary)',
+                    }}
+                  >
+                    {copiedCmd === 'ref' ? (
+                      <Check className="w-3 h-3" aria-hidden="true" />
+                    ) : (
+                      <Copy className="w-3 h-3" aria-hidden="true" />
+                    )}
+                    <span>{copiedCmd === 'ref' ? t(lang, 'copied') : t(lang, 'copy')}</span>
+                  </button>
+                </div>
+              )}
+            </div>
+          </div>
+        )}
 
         {/* Clone / Install Commands */}
         {commands.length > 0 && (

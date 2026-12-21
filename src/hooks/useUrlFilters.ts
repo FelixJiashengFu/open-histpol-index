@@ -32,13 +32,14 @@ function pickEnum<T extends string>(raw: string | null, allowed: Set<T>, fallbac
   return raw && allowed.has(raw as T) ? (raw as T) : fallback;
 }
 
-function readStateFromUrl(): { filters: FilterState; tab: ViewTab } {
+function readStateFromUrl(): { filters: FilterState; tab: ViewTab; repo: string } {
   const sp = new URLSearchParams(window.location.search);
   const rawPage = Number(sp.get('page'));
   const rawPs = Number(sp.get('ps'));
 
   return {
     tab: pickEnum(sp.get('tab'), VALID_TABS, 'catalog'),
+    repo: sp.get('repo') || '',
     filters: {
       q: sp.get('q') || '',
       domain: sp.get('domain') || '',
@@ -60,8 +61,10 @@ function readStateFromUrl(): { filters: FilterState; tab: ViewTab } {
 }
 
 export function useUrlFilters() {
-  const [urlState, setUrlState] = useState<{ filters: FilterState; tab: ViewTab }>(() => readStateFromUrl());
-  const { filters, tab } = urlState;
+  const [urlState, setUrlState] = useState<{ filters: FilterState; tab: ViewTab; repo: string }>(() =>
+    readStateFromUrl()
+  );
+  const { filters, tab, repo } = urlState;
 
   useEffect(() => {
     const onPopState = () => {
@@ -89,6 +92,7 @@ export function useUrlFilters() {
     if (filters.viewMode !== 'list') sp.set('view', filters.viewMode);
     if (filters.page > 1) sp.set('page', String(filters.page));
     if (filters.pageSize !== 30) sp.set('ps', String(filters.pageSize));
+    if (repo) sp.set('repo', repo);
 
     const qs = sp.toString();
     const nextUrl = `${window.location.pathname}${qs ? `?${qs}` : ''}${window.location.hash}`;
@@ -96,7 +100,7 @@ export function useUrlFilters() {
     if (nextUrl !== currentUrl) {
       window.history.replaceState(null, '', nextUrl);
     }
-  }, [filters, tab]);
+  }, [filters, tab, repo]);
 
   const updateFilters = useCallback((patch: Partial<FilterState>, resetPage = true) => {
     setUrlState((prev) => ({
@@ -113,9 +117,13 @@ export function useUrlFilters() {
     setUrlState((prev) => (prev.tab === nextTab ? prev : { ...prev, tab: nextTab }));
   }, []);
 
+  const setRepoParam = useCallback((nextRepo: string) => {
+    setUrlState((prev) => (prev.repo === nextRepo ? prev : { ...prev, repo: nextRepo }));
+  }, []);
+
   const resetFilters = useCallback(() => {
     setUrlState((prev) => ({ ...prev, filters: DEFAULT_FILTERS }));
   }, []);
 
-  return { filters, activeTab: tab, setActiveTab, updateFilters, resetFilters };
+  return { filters, activeTab: tab, repoParam: repo, setActiveTab, setRepoParam, updateFilters, resetFilters };
 }

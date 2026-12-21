@@ -593,7 +593,7 @@ export function exportReposAsCsv(catalog: LoadedCatalog, repos: RepoRecord[]): s
     return `"${v.replace(/"/g, '""')}"`;
   };
   const lines = [
-    'full_name,platform,url,stars,forks,language,license,primary_domain,release_tag,install_cmd,pushed_days_ago,description',
+    'full_name,platform,url,stars,metric,forks,language,license,primary_domain,release_tag,install_cmd,pushed_days_ago,description',
   ];
   for (const r of repos) {
     const dom = catalog.domainIdByIdx[r.primaryDomIdx] || '';
@@ -603,6 +603,7 @@ export function exportReposAsCsv(catalog: LoadedCatalog, repos: RepoRecord[]): s
         esc(r.platformId),
         esc(r.url),
         r.stars,
+        esc(r.metric),
         r.forks,
         esc(r.language),
         esc(r.license),

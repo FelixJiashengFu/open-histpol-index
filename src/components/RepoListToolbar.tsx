@@ -1,4 +1,4 @@
-import { Download, LayoutGrid, List, SlidersHorizontal, X } from 'lucide-react';
+import { Download, Info, LayoutGrid, List, SlidersHorizontal, X } from 'lucide-react';
 import { GlassTabs } from '@/components/liquid-glass/glass-tabs';
 import type { LoadedCatalog } from '../data/loadCatalog';
 import { SOURCE_LABELS, t } from '../i18n/translations';
@@ -89,6 +89,8 @@ export function RepoListToolbar({
   }
   if (filters.license) chips.push({ key: 'lic', label: filters.license, clear: () => onUpdate({ license: '' }) });
 
+  const isExportCapped = totalMatches > exportLimit;
+
   return (
     <div className="space-y-2.5 mb-4 min-w-0">
       <div className="flex flex-wrap items-center justify-between gap-2 py-1">
@@ -163,11 +165,11 @@ export function RepoListToolbar({
             ]}
           />
 
-          <div className="hidden sm:flex items-center gap-1">
+          <div className="flex items-center gap-1">
             <button
               type="button"
               onClick={onExportCsv}
-              title={totalMatches > exportLimit ? t(lang, 'exportCapped') : undefined}
+              aria-describedby={isExportCapped ? 'export-truncation-notice' : undefined}
               className="press inline-flex h-8 items-center gap-1.5 px-3 rounded-full border text-[13px] font-medium hover:bg-[var(--accent-primary-soft)] cursor-pointer"
               style={{ borderColor: 'var(--border-default)', color: 'var(--text-secondary)', backgroundColor: 'var(--bg-surface)' }}
             >
@@ -177,7 +179,7 @@ export function RepoListToolbar({
             <button
               type="button"
               onClick={onExportJson}
-              title={totalMatches > exportLimit ? t(lang, 'exportCapped') : undefined}
+              aria-describedby={isExportCapped ? 'export-truncation-notice' : undefined}
               className="press inline-flex h-8 items-center gap-1.5 px-3 rounded-full border text-[13px] font-medium hover:bg-[var(--accent-primary-soft)] cursor-pointer"
               style={{ borderColor: 'var(--border-default)', color: 'var(--text-secondary)', backgroundColor: 'var(--bg-surface)' }}
             >
@@ -187,6 +189,21 @@ export function RepoListToolbar({
           </div>
         </div>
       </div>
+
+      {isExportCapped && (
+        <p
+          id="export-truncation-notice"
+          className="flex items-start sm:items-center gap-2 px-3 py-2 rounded-xl border text-xs leading-relaxed"
+          style={{
+            backgroundColor: 'var(--accent-amber-soft)',
+            borderColor: 'var(--border-default)',
+            color: 'var(--accent-amber)',
+          }}
+        >
+          <Info className="w-3.5 h-3.5 shrink-0 mt-0.5 sm:mt-0" aria-hidden="true" />
+          <span>{t(lang, 'exportTruncatedInline', { limit: exportLimit, total: totalMatches })}</span>
+        </p>
+      )}
 
       {chips.length > 0 && (
         <div className="flex flex-wrap items-center gap-1.5">

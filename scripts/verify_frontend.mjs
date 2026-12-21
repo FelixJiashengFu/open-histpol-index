@@ -27,8 +27,9 @@ async function importTsModule(relPath) {
 }
 
 const { hydrateCatalog } = await importTsModule('src/data/loadCatalog.ts');
-const { DEFAULT_FILTERS, filterAndSortRepos } = await importTsModule('src/data/searchEngine.ts');
+const { DEFAULT_FILTERS, exportReposAsCsv, filterAndSortRepos } = await importTsModule('src/data/searchEngine.ts');
 const { getBilingualDescription } = await importTsModule('src/data/bilingualDesc.ts');
+const { buildEntryCitations, buildRepoPermalink } = await importTsModule('src/data/citations.ts');
 const { safeHttpUrl } = await importTsModule('src/data/safeUrl.ts');
 
 const metaPath = path.join(root, 'public/data/meta.json');
@@ -285,6 +286,44 @@ const safeBadTag = safeHttpUrl('<script>alert(1)</script>') === '';
 const safeSiciDoi = safeHttpUrl('https://doi.org/10.1002/(sici)1096-987x(199803)19:4<377::aid-jcc1>3.0.co;2-p').startsWith('https://doi.org/10.1002/');
 if (!safeOk || !safeLocal || !safeBadJs || !safeBadProtoRel || !safeBadAuth || !safeBadNoDot || !safeBadSpace || !safeBadTag || !safeSiciDoi) {
   fail('safeHttpUrl security/sanitization edge check failed');
+}
+
+// 12. Drawer citations, permalink builder, and metric-aware CSV export
+{
+  const dataverseSample = catalog.repos.find((r) => r.platformId === 'dataverse');
+  const zenodoSample = catalog.repos.find((r) => r.platformId === 'zenodo');
+  const journalSample = catalog.repos.find((r) => r.platformId === 'journals');
+  const hfSample = catalog.repos.find((r) => r.platformId === 'huggingface');
+  const ghSample = catalog.repos.find((r) => r.platformId === 'github');
+  if (!dataverseSample || !zenodoSample || !journalSample || !hfSample || !ghSample) {
+    fail('Could not locate sample records across dataverse, zenodo, journals, huggingface, and github');
+  } else {
+    for (const sample of [dataverseSample, zenodoSample, journalSample, hfSample, ghSample]) {
+      const c = buildEntryCitations(sample);
+      if (!c.bibtex.startsWith('@misc{') || !c.bibtex.includes('title = {{') || !c.apa) {
+        fail(`Invalid citation output for ${sample.fullName}`);
+      }
+      const link = buildRepoPermalink(sample.fullName, 'https://example.org', '/atlas/');
+      const parsed = new URL(link);
+      if (parsed.searchParams.get('repo') !== sample.fullName) {
+        fail(`Permalink round-trip failed for ${sample.fullName}`);
+      }
+    }
+    if (!buildEntryCitations(dataverseSample).doi) {
+      fail(`Expected DOI extraction for Dataverse sample ${dataverseSample.fullName}`);
+    }
+    const csv = exportReposAsCsv(catalog, [journalSample, hfSample, ghSample]);
+    const csvLines = csv.replace(/^\uFEFF/, '').split('\r\n');
+    const headers = csvLines[0].split(',');
+    const starsIdx = headers.indexOf('stars');
+    const metricIdx = headers.indexOf('metric');
+    if (starsIdx === -1 || metricIdx === -1) {
+      fail(`CSV export missing stars or metric header: ${csvLines[0]}`);
+    }
+    if (!csvLines[1].includes('"citations"') || !csvLines[2].includes('"likes"') || !csvLines[3].includes('"stars"')) {
+      fail('CSV export did not emit expected citations, likes, and stars metric values');
+    }
+  }
 }
 
 if (failures.length > 0) {
