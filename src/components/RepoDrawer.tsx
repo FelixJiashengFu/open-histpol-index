@@ -133,7 +133,7 @@ export function RepoDrawer({
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
-              <h2 className="font-display text-2xl break-all">
+              <h2 className="font-display text-2xl break-words">
                 <RepoName fullName={repo.fullName} query="" />
               </h2>
               {repo.isNonGithub && (

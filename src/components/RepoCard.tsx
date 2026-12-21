@@ -1,12 +1,11 @@
-import { ArrowUpRight, GitFork, Sparkles } from 'lucide-react';
+import { ArrowUpRight, GitFork } from 'lucide-react';
 import { getBilingualDescription } from '../data/bilingualDesc';
 import type { LoadedCatalog } from '../data/loadCatalog';
 import { safeHttpUrl } from '../data/safeUrl';
 import { t } from '../i18n/translations';
 import type { Lang, RepoRecord } from '../types/catalog';
 import { MetricIcon, metricLabel } from './MetricValue';
-import { PlatformBadge } from './PlatformBadge';
-import { highlightText, RepoName } from './RepoRow';
+import { highlightText, RepoBadges, RepoName } from './RepoRow';
 
 interface RepoCardProps {
   repo: RepoRecord;
@@ -62,7 +61,7 @@ export function RepoCard({
           <button
             type="button"
             onClick={() => onInspect(repo)}
-            className="text-[15px] font-semibold tracking-tight hover:underline underline-offset-4 text-left cursor-pointer break-all"
+            className="min-w-0 text-[15px] font-semibold tracking-tight hover:underline underline-offset-4 text-left cursor-pointer break-words"
           >
             <RepoName fullName={repo.fullName} query={query} />
           </button>
@@ -82,56 +81,12 @@ export function RepoCard({
         </div>
 
         <div className="mt-1.5 flex flex-wrap gap-1">
-          {repo.isNonGithub && (
-            <PlatformBadge
-              platformId={repo.platformId}
-              nameZh={repo.platformNameZh}
-              nameEn={repo.platformNameEn}
-              lang={lang}
-              onClick={onSelectPlatform ? () => onSelectPlatform(repo.platformId) : undefined}
-            />
-          )}
-          {repo.isNicheGem && (
-            <span
-              className="inline-flex items-center gap-0.5 px-2 py-0.5 rounded-full text-[10.5px] font-semibold"
-              style={{ backgroundColor: 'var(--badge-gem-bg)', color: 'var(--badge-gem-text)' }}
-            >
-              <Sparkles className="w-2.5 h-2.5" aria-hidden="true" />
-              {t(lang, 'gemBadge')}
-            </span>
-          )}
-          {repo.isNew && (
-            <span
-              className="px-2 py-0.5 rounded-full text-[10.5px] font-semibold"
-              style={{ backgroundColor: 'var(--badge-new-bg)', color: 'var(--badge-new-text)' }}
-            >
-              {t(lang, 'newBadge')}
-            </span>
-          )}
-          {repo.isJoss && (
-            <span
-              className="px-2 py-0.5 rounded-full text-[10.5px] font-semibold"
-              style={{ backgroundColor: 'var(--accent-teal-soft)', color: 'var(--accent-teal)' }}
-            >
-              {hasJossSource || !repo.isNonGithub ? t(lang, 'jossBadge') : t(lang, 'paperBadge')}
-            </span>
-          )}
-          {repo.isArchived && (
-            <span
-              className="px-2 py-0.5 rounded-full text-[10.5px]"
-              style={{ backgroundColor: 'var(--bg-surface-alt)', color: 'var(--text-muted)' }}
-            >
-              {t(lang, 'archived')}
-            </span>
-          )}
-          {repo.releaseTag && (
-            <span
-              className="px-2 py-0.5 rounded-full text-[10.5px] font-mono-num border max-w-full truncate"
-              style={{ borderColor: 'var(--border-default)', color: 'var(--text-secondary)' }}
-            >
-              {repo.releaseTag}
-            </span>
-          )}
+          <RepoBadges
+            repo={repo}
+            lang={lang}
+            hasJossSource={hasJossSource}
+            onSelectPlatform={onSelectPlatform}
+          />
         </div>
 
         <p
@@ -163,8 +118,7 @@ export function RepoCard({
               type="button"
               aria-label={`${t(lang, 'filterByDomain')}: ${lang === 'zh' ? primaryDomain.name_zh : primaryDomain.name_en}`}
               onClick={() => onSelectDomain(primaryDomain.id)}
-              className="press px-2.5 py-0.5 rounded-full text-[11.5px] font-medium cursor-pointer max-w-full truncate"
-              style={{ backgroundColor: 'var(--accent-primary-soft)', color: 'var(--text-primary)' }}
+              className="press px-2.5 py-0.5 rounded-full text-[11.5px] font-medium cursor-pointer max-w-full truncate border border-[var(--border-strong)] bg-[var(--accent-primary-soft)] text-[var(--text-primary)] hover:border-[var(--accent-primary)] hover:bg-[var(--accent-primary)] hover:text-[var(--accent-primary-fg)]"
             >
               {lang === 'zh' ? primaryDomain.name_zh : primaryDomain.name_en}
             </button>
@@ -183,6 +137,11 @@ export function RepoCard({
                 >
                   <MetricIcon metric={repo.metric} className="w-3 h-3" />
                   {repo.stars.toLocaleString()}
+                  {repo.starsDelta > 0 && (
+                    <span className="text-[10px]" style={{ color: 'var(--accent-teal)' }}>
+                      +{repo.starsDelta}
+                    </span>
+                  )}
                 </span>
               )}
               {showForks && (
@@ -193,10 +152,10 @@ export function RepoCard({
               )}
             </div>
           ) : (
-            <span className="truncate">{repo.license || platformLabel}</span>
+            <span className="truncate">{platformLabel}</span>
           )}
           <span className="truncate">
-            {[repo.language, dateText].filter(Boolean).join(' · ')}
+            {[repo.language, repo.license, dateText].filter(Boolean).join(' · ')}
           </span>
         </div>
       </div>
