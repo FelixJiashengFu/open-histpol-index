@@ -227,7 +227,7 @@ export function GlassInput({
         className={`h-full min-w-0 flex-1 bg-transparent font-medium outline-none placeholder:font-normal placeholder:text-current/50 disabled:cursor-not-allowed ${inputClassName}`}
         {...rest}
       />
-      {end && <span className="flex shrink-0 items-center whitespace-nowrap opacity-60 select-none">{end}</span>}
+      {end && <span className="flex shrink-0 items-center whitespace-nowrap select-none">{end}</span>}
       {clearable && (
         <>
           {/* The text's room closes as the body pulls back from the droplet (a child, so the glass

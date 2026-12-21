@@ -1,5 +1,97 @@
-import type { FilterState, RepoRecord } from '../types/catalog';
+import type { FilterState, Lang, RepoRecord } from '../types/catalog';
 import type { LoadedCatalog, SearchCorpus } from './loadCatalog';
+
+export interface SearchOperatorChip {
+  id: string;
+  label: string;
+  token: (lang: Lang) => string;
+}
+
+export const SEARCH_OPERATOR_CHIPS: SearchOperatorChip[] = [
+  { id: 'lang-python', label: 'lang:python', token: () => 'lang:python' },
+  { id: 'stars-range', label: 'stars:100..500', token: () => 'stars:100..500' },
+  { id: 'stars-gt', label: 'stars:>500', token: () => 'stars:>500' },
+  { id: 'license-mit', label: 'license:mit', token: () => 'license:mit' },
+  { id: 'platform-gitlab', label: 'platform:gitlab', token: () => 'platform:gitlab' },
+  { id: 'neg-lang-r', label: '-lang:r', token: () => '-lang:r' },
+  { id: 'bilingual-election', label: '选举 / election', token: (lang) => (lang === 'zh' ? '选举' : 'election') },
+];
+
+const QUERY_TOKEN_RE = /(-?[a-zA-Z]+:"[^"]*")|(-"[^"]+")|("[^"]+")|(\S+)/g;
+const STRUCTURED_OP_KEYS = new Set([
+  'lang',
+  'language',
+  'license',
+  'lic',
+  'platform',
+  'plat',
+  'domain',
+  'dom',
+  'stars',
+  'star',
+]);
+
+function stripOuterQuotes(s: string): string {
+  return s.length >= 2 && s.startsWith('"') && s.endsWith('"') ? s.slice(1, -1) : s;
+}
+
+export function tokenizeSearchQuery(rawQ: string): string[] {
+  const trimmed = rawQ.trim();
+  if (!trimmed) return [];
+  const tokens: string[] = [];
+  QUERY_TOKEN_RE.lastIndex = 0;
+  let m: RegExpExecArray | null;
+  while ((m = QUERY_TOKEN_RE.exec(trimmed)) !== null) {
+    const raw = (m[0] || '').trim();
+    if (raw) tokens.push(raw);
+  }
+  return tokens;
+}
+
+export function isSearchTokenActive(query: string, token: string): boolean {
+  const target = token.trim().toLowerCase();
+  if (!target) return false;
+  return tokenizeSearchQuery(query).some((tok) => tok.toLowerCase() === target);
+}
+
+export function toggleSearchToken(query: string, token: string): string {
+  const cleanToken = token.trim();
+  if (!cleanToken) return query;
+  const target = cleanToken.toLowerCase();
+  const tokens = tokenizeSearchQuery(query);
+  const idx = tokens.findIndex((tok) => tok.toLowerCase() === target);
+  if (idx >= 0) {
+    tokens.splice(idx, 1);
+    return tokens.join(' ');
+  }
+  return tokens.length > 0 ? `${tokens.join(' ')} ${cleanToken}` : cleanToken;
+}
+
+export function extractHighlightTerms(rawQ: string): string[] {
+  const tokens = tokenizeSearchQuery(rawQ);
+  const out: string[] = [];
+  const seen = new Set<string>();
+  for (const rawTok of tokens) {
+    const lower = rawTok.toLowerCase();
+    if (lower === '-archived' || lower === 'is:unarchived') continue;
+    const isNeg = lower.startsWith('-');
+    const body = isNeg ? lower.slice(1) : lower;
+    const colonIdx = body.indexOf(':');
+    if (colonIdx > 0) {
+      const op = body.slice(0, colonIdx);
+      if (STRUCTURED_OP_KEYS.has(op) || op === 'is') continue;
+    }
+    if (isNeg) continue;
+    const term = stripOuterQuotes(rawTok).trim();
+    if (term.length < 2) continue;
+    const key = term.toLowerCase();
+    if (seen.has(key)) continue;
+    seen.add(key);
+    out.push(term);
+    if (out.length >= 8) break;
+  }
+  return out;
+}
 
 const SYSTEMS_LANGS = new Set(['rust', 'julia', 'c++', 'c', 'zig', 'fortran']);
 
@@ -98,13 +190,17 @@ for (const group of SYNONYM_GROUPS) {
   }
 }
 
-interface ParsedQuery {
+export interface ParsedQuery {
   termGroups: string[][];
   negTerms: string[];
   opLang: string;
+  negLangs: string[];
   opLicense: string;
+  negLicenses: string[];
   opPlatform: string;
+  negPlatforms: string[];
   opDomainBit: number;
+  negDomainMask: number;
   opDomainImpossible: boolean;
   starsMin: number;
   starsMax: number;
@@ -173,68 +269,95 @@ function pruneVariants(variants: string[]): string[] {
   return kept.includes(head) ? [head, ...kept.filter((v) => v !== head)] : [head, ...kept];
 }
 
-function parseSearchQuery(rawQ: string, catalog: LoadedCatalog): ParsedQuery {
+function normalizeLangAlias(val: string): string {
+  return val === 'cpp' ? 'c++' : val === 'js' ? 'javascript' : val === 'ts' ? 'typescript' : val;
+}
+
+function resolveDomainIdx(val: string, catalog: LoadedCatalog): number | undefined {
+  let domIdx = catalog.domainIdxById[val];
+  if (domIdx === undefined) {
+    const found = catalog.meta.domains.find(
+      (d) => d.id.includes(val) || d.name_en.toLowerCase().includes(val) || d.name_zh.toLowerCase().includes(val),
+    );
+    if (found) domIdx = catalog.domainIdxById[found.id];
+  }
+  return domIdx;
+}
+
+export function parseSearchQuery(rawQ: string, catalog: LoadedCatalog): ParsedQuery {
   const parsed: ParsedQuery = {
     termGroups: [],
     negTerms: [],
     opLang: '',
+    negLangs: [],
     opLicense: '',
+    negLicenses: [],
     opPlatform: '',
+    negPlatforms: [],
     opDomainBit: 0,
+    negDomainMask: 0,
     opDomainImpossible: false,
     starsMin: -1,
     starsMax: Infinity,
     excludeArchivedOp: false,
   };
-  const trimmed = rawQ.trim();
-  if (!trimmed) return parsed;
+  const tokens = tokenizeSearchQuery(rawQ);
+  if (tokens.length === 0) return parsed;
 
-  const tokens: string[] = [];
-  const tokenRe = /"([^"]+)"|(\S+)/g;
-  let m: RegExpExecArray | null;
-  while ((m = tokenRe.exec(trimmed)) !== null) {
-    const val = (m[1] ?? m[2] ?? '').trim().toLowerCase();
-    if (val) tokens.push(val);
-  }
-
-  for (const tok of tokens) {
+  for (const rawTok of tokens) {
+    const tok = rawTok.toLowerCase();
     if (tok === '-archived' || tok === 'is:unarchived') {
       parsed.excludeArchivedOp = true;
       continue;
     }
-    const colonIdx = tok.indexOf(':');
-    if (colonIdx > 0 && !tok.startsWith('-')) {
-      const op = tok.slice(0, colonIdx);
-      const val = tok.slice(colonIdx + 1);
-      if (val) {
+
+    const isNeg = tok.startsWith('-') && tok.length > 1;
+    const body = isNeg ? tok.slice(1) : tok;
+    const colonIdx = body.indexOf(':');
+    if (colonIdx > 0) {
+      const op = body.slice(0, colonIdx);
+      const rawVal = body.slice(colonIdx + 1);
+      const val = stripOuterQuotes(rawVal).trim();
+      if (STRUCTURED_OP_KEYS.has(op)) {
+        if (!val) continue;
         if (op === 'lang' || op === 'language') {
-          parsed.opLang = val === 'cpp' ? 'c++' : val === 'js' ? 'javascript' : val === 'ts' ? 'typescript' : val;
+          const norm = normalizeLangAlias(val);
+          if (isNeg) parsed.negLangs.push(norm);
+          else parsed.opLang = norm;
           continue;
         }
         if (op === 'license' || op === 'lic') {
-          parsed.opLicense = val;
+          if (isNeg) parsed.negLicenses.push(val);
+          else parsed.opLicense = val;
           continue;
         }
         if (op === 'platform' || op === 'plat') {
-          parsed.opPlatform = val;
+          if (isNeg) parsed.negPlatforms.push(val);
+          else parsed.opPlatform = val;
           continue;
         }
         if (op === 'domain' || op === 'dom') {
-          let domIdx = catalog.domainIdxById[val];
-          if (domIdx === undefined) {
-            const found = catalog.meta.domains.find(
-              (d) => d.id.includes(val) || d.name_en.toLowerCase().includes(val) || d.name_zh.toLowerCase().includes(val),
-            );
-            if (found) domIdx = catalog.domainIdxById[found.id];
-          }
-          if (domIdx !== undefined) {
+          const domIdx = resolveDomainIdx(val, catalog);
+          if (isNeg) {
+            if (domIdx !== undefined) parsed.negDomainMask |= 1 << domIdx;
+          } else if (domIdx !== undefined) {
             parsed.opDomainBit = 1 << domIdx;
           } else {
             parsed.opDomainImpossible = true;
           }
           continue;
         }
-        if (op === 'stars' || op === 'star') {
+        if (!isNeg && (op === 'stars' || op === 'star')) {
+          const rangeMatch = /^(\d+|\*)?\.\.(\d+|\*)?$/.exec(val);
+          if (rangeMatch && ((rangeMatch[1] && rangeMatch[1] !== '*') || (rangeMatch[2] && rangeMatch[2] !== '*'))) {
+            if (rangeMatch[1] && rangeMatch[1] !== '*') {
+              parsed.starsMin = Math.max(parsed.starsMin, Number(rangeMatch[1]));
+            }
+            if (rangeMatch[2] && rangeMatch[2] !== '*') {
+              parsed.starsMax = Math.min(parsed.starsMax, Number(rangeMatch[2]));
+            }
+            continue;
+          }
           const sm = /^(>=|<=|>|<)?(\d+)$/.exec(val);
           if (sm) {
             const cmp = sm[1] || '>=';
@@ -249,13 +372,16 @@ function parseSearchQuery(rawQ: string, catalog: LoadedCatalog): ParsedQuery {
       }
     }
 
-    if (tok.startsWith('-') && tok.length > 1) {
-      parsed.negTerms.push(tok.slice(1));
+    if (isNeg) {
+      const negVal = stripOuterQuotes(body).trim();
+      if (negVal) parsed.negTerms.push(negVal);
       continue;
     }
 
-    const syns = SYNONYM_MAP.get(tok);
-    parsed.termGroups.push(syns ? pruneVariants([tok, ...syns]) : [tok]);
+    const posVal = stripOuterQuotes(tok).trim();
+    if (!posVal) continue;
+    const syns = SYNONYM_MAP.get(posVal);
+    parsed.termGroups.push(syns ? pruneVariants([posVal, ...syns]) : [posVal]);
   }
 
   return parsed;
@@ -298,9 +424,32 @@ export function filterAndSortRepos(catalog: LoadedCatalog, filters: FilterState)
   if (pq.opPlatform) {
     opPlatIdx = catalog.platformIdxById[pq.opPlatform];
     if (opPlatIdx === undefined) {
-      const matchedPlat = catalog.platforms.find((p) => p.id.includes(pq.opPlatform));
+      const matchedPlat = catalog.platforms.find(
+        (p) =>
+          p.id.includes(pq.opPlatform) ||
+          p.name_en.toLowerCase().includes(pq.opPlatform) ||
+          p.name_zh.toLowerCase().includes(pq.opPlatform),
+      );
       if (matchedPlat) opPlatIdx = catalog.platformIdxById[matchedPlat.id];
       else return [];
+    }
+  }
+
+  let negPlatIdxs: Set<number> | null = null;
+  if (pq.negPlatforms.length > 0) {
+    negPlatIdxs = new Set<number>();
+    for (const np of pq.negPlatforms) {
+      const exactIdx = catalog.platformIdxById[np];
+      if (exactIdx !== undefined) {
+        negPlatIdxs.add(exactIdx);
+      } else {
+        for (const p of catalog.platforms) {
+          if (p.id.includes(np) || p.name_en.toLowerCase().includes(np) || p.name_zh.toLowerCase().includes(np)) {
+            const idx = catalog.platformIdxById[p.id];
+            if (idx !== undefined) negPlatIdxs.add(idx);
+          }
+        }
+      }
     }
   }
 
@@ -322,7 +471,7 @@ export function filterAndSortRepos(catalog: LoadedCatalog, filters: FilterState)
     return false;
   };
   // Each group is matched against the shared labels once, so rows only need bitmask tests for them.
-  const matchGroups = pq.termGroups.map((variants) => {
+  const buildMatchGroup = (variants: string[], checkLicense = false) => {
     let domBits = 0;
     facets.domains.forEach((label, i) => {
       if (anyVariantIn(label, variants)) domBits |= 1 << i;
@@ -334,6 +483,7 @@ export function filterAndSortRepos(catalog: LoadedCatalog, filters: FilterState)
     const subHit = facets.subs.map((label) => anyVariantIn(label, variants));
     const platHit = facets.platforms.map((label) => anyVariantIn(label, variants));
     const langHit = new Map<string, boolean>();
+    const licHit = checkLicense ? new Map<string, boolean>() : null;
     return {
       variants,
       latin: variants.filter((v) => !NON_LATIN1_RE.test(v)),
@@ -345,8 +495,10 @@ export function filterAndSortRepos(catalog: LoadedCatalog, filters: FilterState)
       anySub: subHit.some(Boolean),
       platHit,
       langHit,
+      licHit,
     };
-  });
+  };
+  const matchGroups = pq.termGroups.map((variants) => buildMatchGroup(variants, false));
 
   type MatchGroup = (typeof matchGroups)[number];
   const labelMatch = (r: RepoRecord, grp: MatchGroup): boolean => {
@@ -363,6 +515,14 @@ export function filterAndSortRepos(catalog: LoadedCatalog, filters: FilterState)
         grp.langHit.set(r.langLower, lh);
       }
       if (lh) return true;
+    }
+    if (grp.licHit && r.licenseLower) {
+      let lih = grp.licHit.get(r.licenseLower);
+      if (lih === undefined) {
+        lih = anyVariantIn(r.licenseLower, grp.variants);
+        grp.licHit.set(r.licenseLower, lih);
+      }
+      if (lih) return true;
     }
     return false;
   };
@@ -383,6 +543,7 @@ export function filterAndSortRepos(catalog: LoadedCatalog, filters: FilterState)
   // candidates most; once few candidates remain, they are checked one by one instead of
   // scanning the whole corpus again (a one-letter term like "r" would match nearly every row).
   let termOk: Uint8Array | null = null;
+  let candCount = list.length;
   if (termGroupCount > 0) {
     const n = list.length;
     let cand: Int32Array | null = null;
@@ -411,8 +572,19 @@ export function filterAndSortRepos(catalog: LoadedCatalog, filters: FilterState)
       if (cand.length === 0) break;
     }
     termOk = new Uint8Array(n);
+    candCount = cand ? cand.length : 0;
     if (cand) for (let k = 0; k < cand.length; k++) termOk[cand[k]] = 1;
   }
+
+  // Precompute exclusion matchers once per query using the indexed corpus when many candidates remain.
+  const negGroups =
+    negCount > 0
+      ? pq.negTerms.map((neg) => {
+          const grp = buildMatchGroup([neg], true);
+          const textHit = !grp.tiny && candCount > list.length / 8 ? textHitsFor(catalog, grp.variants) : null;
+          return { grp, textHit };
+        })
+      : null;
 
   for (let i = 0; i < list.length; i++) {
     const r = list[i];
@@ -420,14 +592,38 @@ export function filterAndSortRepos(catalog: LoadedCatalog, filters: FilterState)
     if ((filters.hideArchived || pq.excludeArchivedOp) && r.isArchived) continue;
     if (domBit && (r.domMask & domBit) === 0) continue;
     if (pq.opDomainBit && (r.domMask & pq.opDomainBit) === 0) continue;
+    if (pq.negDomainMask && (r.searchDomMask & pq.negDomainMask) !== 0) continue;
     if (subIdx !== undefined && !r.subIdxs.includes(subIdx)) continue;
     if (platIdx !== undefined && r.platformIdx !== platIdx) continue;
     if (opPlatIdx !== undefined && r.platformIdx !== opPlatIdx) continue;
+    if (negPlatIdxs !== null && negPlatIdxs.has(r.platformIdx)) continue;
     if (srcBit && (r.srcMask & srcBit) === 0) continue;
     if (langFilter && r.langLower !== langFilter) continue;
     if (pq.opLang && (pq.opLang.length < 3 ? r.langLower !== pq.opLang : !r.langLower.includes(pq.opLang))) continue;
+    if (pq.negLangs.length > 0) {
+      let hitNegLang = false;
+      for (let nl = 0; nl < pq.negLangs.length; nl++) {
+        const excluded = pq.negLangs[nl];
+        if (excluded.length < 3 ? r.langLower === excluded : r.langLower.includes(excluded)) {
+          hitNegLang = true;
+          break;
+        }
+      }
+      if (hitNegLang) continue;
+    }
     if (licFilter && r.licenseLower !== licFilter) continue;
     if (pq.opLicense && r.licenseLower !== pq.opLicense && !r.licenseLower.includes(pq.opLicense)) continue;
+    if (pq.negLicenses.length > 0) {
+      let hitNegLic = false;
+      for (let nl = 0; nl < pq.negLicenses.length; nl++) {
+        const excluded = pq.negLicenses[nl];
+        if (r.licenseLower && (r.licenseLower === excluded || r.licenseLower.includes(excluded))) {
+          hitNegLic = true;
+          break;
+        }
+      }
+      if (hitNegLic) continue;
+    }
     // `stars` holds citations for papers: star filters only apply to repository stars / likes.
     const sv = r.metric === 'citations' ? -1 : r.stars;
     if (hasStarOp && (sv < 0 || sv < pq.starsMin || sv > pq.starsMax)) continue;
@@ -483,14 +679,13 @@ export function filterAndSortRepos(catalog: LoadedCatalog, filters: FilterState)
     if (termOk !== null && termOk[r.id] !== 1) continue;
 
     // Exclusions run after the positive match, so they only touch rows that are still candidates.
-    if (negCount > 0) {
+    if (negGroups !== null) {
       let hitNeg = false;
-      for (let n = 0; n < negCount; n++) {
-        const neg = pq.negTerms[n];
+      for (let n = 0; n < negGroups.length; n++) {
+        const ng = negGroups[n];
         if (
-          r.fullNameLower.includes(neg) ||
-          r.descLower.includes(neg) ||
-          r.topicsLower.includes(neg)
+          (ng.textHit !== null ? ng.textHit[r.id] === 1 : rowTextMatch(r.id, ng.grp)) ||
+          labelMatch(r, ng.grp)
         ) {
           hitNeg = true;
           break;

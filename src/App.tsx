@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 import { createInputController } from '@ui-sdk/react/input';
 import { DomainAtlas } from './components/DomainAtlas';
 import { FilterSidebar } from './components/FilterSidebar';
@@ -55,10 +55,10 @@ export function App() {
   const [searchController] = useState(createInputController);
   const searchAnchorRef = useRef<HTMLDivElement>(null);
 
-  const openSearch = () => {
+  const openSearch = useCallback(() => {
     searchAnchorRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
     searchController.focus();
-  };
+  }, [searchController]);
 
   // "/" or Ctrl/Cmd+K focuses the hero search from anywhere
   useEffect(() => {
@@ -72,7 +72,7 @@ export function App() {
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  });
+  }, [openSearch]);
   const [inspectedRepo, setInspectedRepo] = useState<RepoRecord | null>(null);
   const [bilingualDesc, setBilingualDesc] = useState<boolean>(() => {
     try {
@@ -101,10 +101,16 @@ export function App() {
     }
   }, [lang]);
 
+  const deferredQuery = useDeferredValue(filters.q);
+  const deferredFilters = useMemo(
+    () => (deferredQuery === filters.q ? filters : { ...filters, q: deferredQuery }),
+    [filters, deferredQuery],
+  );
+
   const filteredRepos = useMemo(() => {
     if (!catalog) return [];
-    return filterAndSortRepos(catalog, filters);
-  }, [catalog, filters]);
+    return filterAndSortRepos(catalog, deferredFilters);
+  }, [catalog, deferredFilters]);
 
   const totalPages = Math.max(1, Math.ceil(filteredRepos.length / filters.pageSize));
   const safePage = Math.min(filters.page, totalPages);
@@ -271,7 +277,7 @@ export function App() {
                           catalog={catalog}
                           lang={lang}
                           bilingualDesc={bilingualDesc}
-                          query={filters.q}
+                          query={deferredQuery}
                           onInspect={setInspectedRepo}
                           onSelectDomain={(domId) => updateFilters({ domain: domId, sub: '' })}
                           onSelectPlatform={(platformId) => updateFilters({ platform: platformId })}
@@ -287,7 +293,7 @@ export function App() {
                           catalog={catalog}
                           lang={lang}
                           bilingualDesc={bilingualDesc}
-                          query={filters.q}
+                          query={deferredQuery}
                           onInspect={setInspectedRepo}
                           onSelectDomain={(domId) => updateFilters({ domain: domId, sub: '' })}
                           onSelectPlatform={(platformId) => updateFilters({ platform: platformId })}

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { RotateCcw, X } from 'lucide-react';
+import { isSearchTokenActive, SEARCH_OPERATOR_CHIPS, toggleSearchToken } from '../data/searchEngine';
 import { SOURCE_LABELS, t } from '../i18n/translations';
 import type {
   CatalogMeta,
@@ -406,17 +407,30 @@ export function FilterSidebar({
         </div>
         <p className="leading-relaxed">{t(lang, 'searchTipsBody')}</p>
         <div className="flex flex-wrap gap-1 font-mono-num text-[10px]">
-          {['lang:python', 'stars:>500', 'license:mit', 'platform:gitlab', '-archived', '选举 / election'].map((ex) => (
-            <button
-              key={ex}
-              type="button"
-              onClick={() => onUpdate({ q: ex.includes('/') ? '核磁' : ex })}
-              className="px-1.5 py-0.5 rounded border hover:bg-[var(--accent-primary-soft)] cursor-pointer"
-              style={{ borderColor: 'var(--border-default)', color: 'var(--text-secondary)' }}
-            >
-              {ex}
-            </button>
-          ))}
+          {SEARCH_OPERATOR_CHIPS.map((chip) => {
+            const tok = chip.token(lang);
+            const active = isSearchTokenActive(filters.q, tok);
+            return (
+              <button
+                key={chip.id}
+                type="button"
+                aria-pressed={active}
+                onClick={() => onUpdate({ q: toggleSearchToken(filters.q, tok) })}
+                className="px-1.5 py-0.5 rounded border hover:bg-[var(--accent-primary-soft)] cursor-pointer transition-colors"
+                style={
+                  active
+                    ? {
+                        backgroundColor: 'var(--accent-primary)',
+                        borderColor: 'var(--accent-primary)',
+                        color: 'var(--accent-primary-fg)',
+                      }
+                    : { borderColor: 'var(--border-default)', color: 'var(--text-secondary)' }
+                }
+              >
+                {chip.label}
+              </button>
+            );
+          })}
         </div>
       </div>
     </div>

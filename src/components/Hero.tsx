@@ -1,7 +1,9 @@
-import { Search } from 'lucide-react';
+import { useEffect, useId, useState } from 'react';
+import { Search, X } from 'lucide-react';
 import type { InputController } from '@ui-sdk/react/input';
 import { GlassInput } from '@/components/liquid-glass/glass-input';
 import { GlassTabs } from '@/components/liquid-glass/glass-tabs';
+import { isSearchTokenActive, SEARCH_OPERATOR_CHIPS, toggleSearchToken } from '../data/searchEngine';
 import { t } from '../i18n/translations';
 import type { CatalogMeta, Lang, PlatformMeta, ViewTab } from '../types/catalog';
 import { Column } from './Frame';
@@ -81,6 +83,26 @@ export function Hero({
   onSelectNiche,
   onSelectBeyondGithub,
 }: HeroProps) {
+  const [popoverOpen, setPopoverOpen] = useState(false);
+  const popoverId = useId();
+
+  useEffect(() => {
+    if (!popoverOpen) return;
+    const onPointerDown = (e: PointerEvent) => {
+      if (searchAnchorRef.current && !searchAnchorRef.current.contains(e.target as Node)) {
+        setPopoverOpen(false);
+      }
+    };
+    document.addEventListener('pointerdown', onPointerDown);
+    return () => document.removeEventListener('pointerdown', onPointerDown);
+  }, [popoverOpen, searchAnchorRef]);
+
+  const handleToggleChip = (token: string) => {
+    if (activeTab !== 'catalog') onChangeTab('catalog');
+    onQueryChange(toggleSearchToken(query, token));
+    searchController.focus();
+  };
+
   const activePlatforms = platforms.filter((p) => p.count > 0).length || platforms.length;
   const subCount = meta.domains.reduce((acc, d) => acc + d.subcategories.length, 0);
   const syncDate = meta.generated_at ? meta.generated_at.slice(0, 10) : '—';
@@ -113,9 +135,22 @@ export function Hero({
         </p>
 
         {/* Glass over the mosaic: the search field bends the element tiles behind it */}
-        <div className="relative isolate mx-auto mt-10 flex h-[15.5rem] max-w-3xl items-center justify-center overflow-hidden sm:overflow-visible">
-          <Mosaic />
-          <div ref={searchAnchorRef} className="w-full max-w-xl px-1 scroll-mt-28">
+        <div className="relative isolate z-20 mx-auto mt-10 flex h-[15.5rem] max-w-3xl items-center justify-center overflow-visible">
+          <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 overflow-hidden sm:overflow-visible">
+            <Mosaic />
+          </div>
+          <div
+            ref={searchAnchorRef}
+            className="relative w-full max-w-xl px-1 scroll-mt-28"
+            onKeyDown={(e) => {
+              if (e.key === 'Escape' && popoverOpen) {
+                e.preventDefault();
+                e.stopPropagation();
+                setPopoverOpen(false);
+                searchController.focus();
+              }
+            }}
+          >
             <GlassInput
               size="lg"
               type="text"
@@ -128,27 +163,130 @@ export function Hero({
                 onQueryChange(next);
               }}
               onKeyDown={(e: React.KeyboardEvent<HTMLInputElement>) => {
-                if (e.key === 'Escape' && !query) (e.currentTarget as HTMLInputElement).blur();
+                if (e.key === 'Escape') {
+                  if (popoverOpen) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    setPopoverOpen(false);
+                    return;
+                  }
+                  if (!query) (e.currentTarget as HTMLInputElement).blur();
+                }
               }}
               aria-label={t(lang, 'heroSearchLabel')}
               placeholder={t(lang, 'searchPlaceholder')}
               clearLabel={t(lang, 'clearSearch')}
               start={<Search aria-hidden="true" />}
               end={
-                query ? undefined : (
-                  <kbd
-                    aria-hidden="true"
-                    className="hidden sm:inline-flex h-6 min-w-6 items-center justify-center rounded-md border px-1.5 font-mono-num text-[11px]"
-                    style={{ borderColor: 'currentColor' }}
+                <span className="inline-flex items-center gap-1.5">
+                  {!query && (
+                    <kbd
+                      aria-hidden="true"
+                      className="hidden sm:inline-flex h-6 min-w-6 items-center justify-center rounded-md border px-1.5 font-mono-num text-[11px] opacity-60"
+                      style={{ borderColor: 'currentColor' }}
+                    >
+                      /
+                    </kbd>
+                  )}
+                  <button
+                    type="button"
+                    aria-expanded={popoverOpen}
+                    aria-controls={popoverId}
+                    aria-haspopup="dialog"
+                    aria-label={t(lang, 'searchSyntaxLabel')}
+                    onMouseDown={(e) => e.stopPropagation()}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setPopoverOpen((v) => !v);
+                    }}
+                    className="press inline-flex h-7 items-center rounded-full border px-2.5 text-[12px] font-medium cursor-pointer transition-colors"
+                    style={
+                      popoverOpen
+                        ? {
+                            backgroundColor: 'var(--accent-primary)',
+                            borderColor: 'var(--accent-primary)',
+                            color: 'var(--accent-primary-fg)',
+                          }
+                        : {
+                            backgroundColor: 'color-mix(in srgb, var(--bg-surface) 78%, transparent)',
+                            borderColor: 'var(--border-strong)',
+                            color: 'var(--text-secondary)',
+                          }
+                    }
                   >
-                    /
-                  </kbd>
-                )
+                    {t(lang, 'searchSyntaxBtn')}
+                  </button>
+                </span>
               }
               autoComplete="off"
               spellCheck={false}
               className="w-full"
             />
+
+            {popoverOpen && (
+              <div
+                id={popoverId}
+                role="dialog"
+                aria-label={t(lang, 'searchSyntaxLabel')}
+                className="absolute left-1 right-1 top-full mt-2.5 z-30 rounded-2xl border p-3.5 text-left"
+                style={{
+                  backgroundColor: 'var(--bg-elevated)',
+                  borderColor: 'var(--border-default)',
+                  boxShadow: 'var(--shadow-pop)',
+                }}
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[12px] font-semibold" style={{ color: 'var(--text-primary)' }}>
+                    {t(lang, 'searchTipsTitle')}
+                  </span>
+                  <button
+                    type="button"
+                    aria-label={t(lang, 'close')}
+                    onClick={() => {
+                      setPopoverOpen(false);
+                      searchController.focus();
+                    }}
+                    className="press p-1 rounded-full hover:bg-[var(--accent-primary-soft)] cursor-pointer"
+                    style={{ color: 'var(--text-muted)' }}
+                  >
+                    <X className="w-3.5 h-3.5" aria-hidden="true" />
+                  </button>
+                </div>
+                <p className="mt-1 text-[11.5px] leading-relaxed" style={{ color: 'var(--text-muted)' }}>
+                  {t(lang, 'searchTipsBody')}
+                </p>
+                <div className="mt-2.5 flex flex-wrap gap-1.5 font-mono-num text-[11.5px]">
+                  {SEARCH_OPERATOR_CHIPS.map((chip) => {
+                    const tok = chip.token(lang);
+                    const active = isSearchTokenActive(query, tok);
+                    return (
+                      <button
+                        key={chip.id}
+                        type="button"
+                        aria-pressed={active}
+                        onClick={() => handleToggleChip(tok)}
+                        className="press px-2.5 py-1 rounded-full border cursor-pointer transition-colors"
+                        style={
+                          active
+                            ? {
+                                backgroundColor: 'var(--accent-primary)',
+                                borderColor: 'var(--accent-primary)',
+                                color: 'var(--accent-primary-fg)',
+                              }
+                            : {
+                                backgroundColor: 'var(--bg-canvas)',
+                                borderColor: 'var(--border-default)',
+                                color: 'var(--text-secondary)',
+                              }
+                        }
+                      >
+                        {chip.label}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
           </div>
         </div>
 

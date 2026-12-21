@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { DEFAULT_FILTERS } from '../data/searchEngine';
 import type {
   FilterState,
@@ -11,6 +11,8 @@ import type {
 } from '../types/catalog';
 
 export { DEFAULT_FILTERS };
+
+const QUERY_URL_DEBOUNCE_MS = 300;
 
 const VALID_PRESETS = new Set<QuickPreset>([
   'all',
@@ -59,43 +61,78 @@ function readStateFromUrl(): { filters: FilterState; tab: ViewTab } {
   };
 }
 
+function syncUrlState(filters: FilterState, tab: ViewTab) {
+  const sp = new URLSearchParams();
+  if (tab !== 'catalog') sp.set('tab', tab);
+  if (filters.q) sp.set('q', filters.q);
+  if (filters.domain) sp.set('domain', filters.domain);
+  if (filters.sub) sp.set('sub', filters.sub);
+  if (filters.platform) sp.set('plat', filters.platform);
+  if (filters.preset !== 'all') sp.set('preset', filters.preset);
+  if (filters.lang) sp.set('lang', filters.lang);
+  if (filters.stars !== 'all') sp.set('stars', filters.stars);
+  if (filters.freshness !== 'all') sp.set('fresh', filters.freshness);
+  if (!filters.hideArchived) sp.set('arch', '0');
+  if (filters.source) sp.set('src', filters.source);
+  if (filters.license) sp.set('lic', filters.license);
+  if (filters.sort !== 'quality') sp.set('sort', filters.sort);
+  if (filters.viewMode !== 'list') sp.set('view', filters.viewMode);
+  if (filters.page > 1) sp.set('page', String(filters.page));
+  if (filters.pageSize !== 30) sp.set('ps', String(filters.pageSize));
+
+  const qs = sp.toString();
+  const nextUrl = `${window.location.pathname}${qs ? `?${qs}` : ''}${window.location.hash}`;
+  const currentUrl = `${window.location.pathname}${window.location.search}${window.location.hash}`;
+  if (nextUrl !== currentUrl) {
+    window.history.replaceState(null, '', nextUrl);
+  }
+}
+
 export function useUrlFilters() {
   const [urlState, setUrlState] = useState<{ filters: FilterState; tab: ViewTab }>(() => readStateFromUrl());
   const { filters, tab } = urlState;
+  const prevStateRef = useRef<{ filters: FilterState; tab: ViewTab }>(urlState);
 
   useEffect(() => {
     const onPopState = () => {
-      setUrlState(readStateFromUrl());
+      const next = readStateFromUrl();
+      prevStateRef.current = next;
+      setUrlState(next);
     };
     window.addEventListener('popstate', onPopState);
     return () => window.removeEventListener('popstate', onPopState);
   }, []);
 
   useEffect(() => {
-    const sp = new URLSearchParams();
-    if (tab !== 'catalog') sp.set('tab', tab);
-    if (filters.q) sp.set('q', filters.q);
-    if (filters.domain) sp.set('domain', filters.domain);
-    if (filters.sub) sp.set('sub', filters.sub);
-    if (filters.platform) sp.set('plat', filters.platform);
-    if (filters.preset !== 'all') sp.set('preset', filters.preset);
-    if (filters.lang) sp.set('lang', filters.lang);
-    if (filters.stars !== 'all') sp.set('stars', filters.stars);
-    if (filters.freshness !== 'all') sp.set('fresh', filters.freshness);
-    if (!filters.hideArchived) sp.set('arch', '0');
-    if (filters.source) sp.set('src', filters.source);
-    if (filters.license) sp.set('lic', filters.license);
-    if (filters.sort !== 'quality') sp.set('sort', filters.sort);
-    if (filters.viewMode !== 'list') sp.set('view', filters.viewMode);
-    if (filters.page > 1) sp.set('page', String(filters.page));
-    if (filters.pageSize !== 30) sp.set('ps', String(filters.pageSize));
+    const prev = prevStateRef.current;
+    const qChanged = prev.filters.q !== filters.q;
+    const otherFilterChanged =
+      prev.tab !== tab ||
+      prev.filters.domain !== filters.domain ||
+      prev.filters.sub !== filters.sub ||
+      prev.filters.platform !== filters.platform ||
+      prev.filters.preset !== filters.preset ||
+      prev.filters.lang !== filters.lang ||
+      prev.filters.stars !== filters.stars ||
+      prev.filters.freshness !== filters.freshness ||
+      prev.filters.hideArchived !== filters.hideArchived ||
+      prev.filters.source !== filters.source ||
+      prev.filters.license !== filters.license ||
+      prev.filters.sort !== filters.sort ||
+      prev.filters.viewMode !== filters.viewMode ||
+      prev.filters.pageSize !== filters.pageSize;
 
-    const qs = sp.toString();
-    const nextUrl = `${window.location.pathname}${qs ? `?${qs}` : ''}${window.location.hash}`;
-    const currentUrl = `${window.location.pathname}${window.location.search}${window.location.hash}`;
-    if (nextUrl !== currentUrl) {
-      window.history.replaceState(null, '', nextUrl);
+    prevStateRef.current = { filters, tab };
+
+    if (qChanged && !otherFilterChanged) {
+      const timer = window.setTimeout(() => {
+        syncUrlState(filters, tab);
+      }, QUERY_URL_DEBOUNCE_MS);
+      return () => window.clearTimeout(timer);
     }
+
+    syncUrlState(filters, tab);
+    return undefined;
   }, [filters, tab]);
 
   const updateFilters = useCallback((patch: Partial<FilterState>, resetPage = true) => {

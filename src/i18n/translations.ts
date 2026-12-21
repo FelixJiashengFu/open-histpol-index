@@ -178,8 +178,10 @@ export const UI_TEXT = {
     relMultiChannel: '多通道交叉验证 (>=2)',
     relBeyondGithub: '非 GitHub 生态占比',
     relActive365: '近一年活跃更新率',
+    searchSyntaxBtn: '语法',
+    searchSyntaxLabel: '检索语法与操作符',
     searchTipsTitle: '检索语法与双语同义词',
-    searchTipsBody: '支持结构化操作符与中英同义词联动，例如：',
+    searchTipsBody: '点击标签可追加或取消操作符，支持取反、星标区间与中英同义词：',
   },
   en: {
     brandSubtitle: 'Open History & Political Science Atlas · 13 Forges, Registries & Data Repositories · Auto-Updated Weekly',
@@ -358,8 +360,10 @@ export const UI_TEXT = {
     relMultiChannel: 'Multi-Channel Verified (>=2)',
     relBeyondGithub: 'Beyond-GitHub Coverage',
     relActive365: 'Updated Within 365d',
+    searchSyntaxBtn: 'Syntax',
+    searchSyntaxLabel: 'Search operators & syntax',
     searchTipsTitle: 'Search Operators & Synonyms',
-    searchTipsBody: 'Combine structured filters and ZH/EN terms, e.g.:',
+    searchTipsBody: 'Click chips to append or toggle operators, negations, star ranges & ZH/EN terms:',
   },
 } as const;
 
