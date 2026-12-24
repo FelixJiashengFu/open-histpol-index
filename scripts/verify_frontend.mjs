@@ -28,7 +28,7 @@ async function importTsModule(relPath) {
 
 const { fetchInitialCatalogData, hydrateCatalog } = await importTsModule('src/data/loadCatalog.ts');
 const { DEFAULT_FILTERS, exportReposAsCsv, filterAndSortRepos } = await importTsModule('src/data/searchEngine.ts');
-const { getBilingualDescription } = await importTsModule('src/data/bilingualDesc.ts');
+const { getBilingualDescription, resolveDisplayDescription } = await importTsModule('src/data/bilingualDesc.ts');
 const { safeGitCloneUrl, safeHttpUrl, safeInstallCmd } = await importTsModule('src/data/safeUrl.ts');
 const { buildEntryCommands } = await importTsModule('src/data/commands.ts');
 const { buildEntryCitations, buildRepoPermalink } = await importTsModule('src/data/citations.ts');
@@ -330,6 +330,21 @@ if (!uncurated) {
   const biLong = getBilingualDescription(uncurated, catalog, catalog.descZhMap);
   if (!/[\u4e00-\u9fff]/.test(biLong.zh)) {
     fail(`Synthesized Chinese description failed for ${uncurated.fullName}`);
+  }
+  const dispZhBi = resolveDisplayDescription(uncurated, catalog, 'zh', true);
+  const dispZhMono = resolveDisplayDescription(uncurated, catalog, 'zh', false);
+  const dispEnBi = resolveDisplayDescription(uncurated, catalog, 'en', true);
+  if (
+    dispZhBi.primary?.text !== uncurated.desc.trim() ||
+    dispZhBi.primary?.tag !== 'EN' ||
+    dispZhBi.secondary?.tag !== '自动摘要' ||
+    dispZhBi.secondary?.isSynthetic !== true ||
+    dispZhMono.primary?.text !== uncurated.desc.trim() ||
+    dispZhMono.secondary !== null ||
+    dispEnBi.primary?.text !== uncurated.desc.trim() ||
+    dispEnBi.secondary !== null
+  ) {
+    fail(`resolveDisplayDescription hierarchy check failed for ${uncurated.fullName}`);
   }
   console.log(`  [bilingual sample] ${uncurated.fullName} -> ${biLong.zh}`);
 }

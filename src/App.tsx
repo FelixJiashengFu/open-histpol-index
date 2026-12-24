@@ -493,6 +493,7 @@ export function App() {
             catalog={catalog}
             lang={lang}
             isHydratingFull={isHydratingFull}
+            bilingualDesc={bilingualDesc}
             onClose={handleCloseDrawer}
             onInspect={handleInspectRepo}
             onSelectDomain={(domId) => {

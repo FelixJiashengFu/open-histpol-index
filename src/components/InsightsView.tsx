@@ -2,11 +2,12 @@ import { useEffect, useMemo, useState } from 'react';
 import { ArrowUpRight, Calendar, Sparkles, Star, Tag, TrendingUp } from 'lucide-react';
 import { metricGlyph } from './MetricValue';
 import { PlatformBadge } from './PlatformBadge';
-import { getBilingualDescription } from '../data/bilingualDesc';
+import { resolveDisplayDescription, resolveFallbackDescription } from '../data/bilingualDesc';
 import type { LoadedCatalog } from '../data/loadCatalog';
 import { safeHttpUrl } from '../data/safeUrl';
 import { SOURCE_LABELS, t } from '../i18n/translations';
 import type { DigestEntry, Lang, WeeklyChangelog } from '../types/catalog';
+import { DescTag } from './DescTag';
 
 const DIGEST_PAGE_SIZE = 25;
 
@@ -106,33 +107,35 @@ function DigestColumn({
                   </div>
                   {(() => {
                     const matched = repoByName.get(item.full_name.toLowerCase());
-                    const bi = matched
-                      ? getBilingualDescription(matched, catalog, catalog.descZhMap)
-                      : { zh: item.desc || '—', en: '' };
-                    const primary = lang === 'zh' ? bi.zh : bi.en || bi.zh;
-                    const secondary = bilingualDesc
-                      ? lang === 'zh'
-                        ? bi.en && bi.en !== bi.zh
-                          ? bi.en
-                          : ''
-                        : bi.zh && bi.zh !== bi.en
-                        ? bi.zh
-                        : ''
-                      : '';
+                    const displayDesc = matched
+                      ? resolveDisplayDescription(matched, catalog, lang, bilingualDesc)
+                      : resolveFallbackDescription(item.desc, lang);
                     return (
                       <div className="mt-1 space-y-0.5">
                         <p
                           className="line-clamp-2 break-words [overflow-wrap:anywhere]"
                           style={{ color: 'var(--text-primary)' }}
                         >
-                          {primary || '—'}
+                          {displayDesc.primary ? (
+                            <>
+                              {displayDesc.primary.tag && (
+                                <DescTag tag={displayDesc.primary.tag} isSynthetic={displayDesc.primary.isSynthetic} />
+                              )}
+                              {displayDesc.primary.text}
+                            </>
+                          ) : (
+                            '—'
+                          )}
                         </p>
-                        {secondary && (
+                        {displayDesc.secondary && (
                           <p
                             className="line-clamp-1 text-[11px] break-words [overflow-wrap:anywhere]"
                             style={{ color: 'var(--text-muted)' }}
                           >
-                            {secondary}
+                            {displayDesc.secondary.tag && (
+                              <DescTag tag={displayDesc.secondary.tag} isSynthetic={displayDesc.secondary.isSynthetic} />
+                            )}
+                            {displayDesc.secondary.text}
                           </p>
                         )}
                       </div>

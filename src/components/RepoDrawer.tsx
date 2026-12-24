@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 import { ArrowUpRight, Check, Copy, ExternalLink, GitFork, Link2, Star, Terminal, X } from 'lucide-react';
 import { useModalDialog } from '../hooks/useModalDialog';
 import { MetricIcon, metricGlyph, metricLabel } from './MetricValue';
-import { getBilingualDescription } from '../data/bilingualDesc';
+import { resolveDisplayDescription } from '../data/bilingualDesc';
 import { buildEntryCitations, buildRepoPermalink } from '../data/citations';
 import { buildEntryCommands } from '../data/commands';
 import type { LoadedCatalog } from '../data/loadCatalog';
@@ -12,6 +12,7 @@ import { safeHttpUrl } from '../data/safeUrl';
 import { findSimilarRepos } from '../data/searchEngine';
 import { SOURCE_LABELS, t } from '../i18n/translations';
 import type { Lang, RepoRecord } from '../types/catalog';
+import { DescTag } from './DescTag';
 import { PlatformBadge } from './PlatformBadge';
 import { RepoName } from './RepoRow';
 
@@ -20,6 +21,7 @@ interface RepoDrawerProps {
   catalog: LoadedCatalog;
   lang: Lang;
   isHydratingFull?: boolean;
+  bilingualDesc: boolean;
   onClose: () => void;
   onInspect: (repo: RepoRecord) => void;
   onSelectDomain: (domId: string) => void;
@@ -31,6 +33,7 @@ export function RepoDrawer({
   catalog,
   lang,
   isHydratingFull = false,
+  bilingualDesc,
   onClose,
   onInspect,
   onSelectDomain,
@@ -101,9 +104,7 @@ export function RepoDrawer({
   const repoHref = safeHttpUrl(repo.url);
   const homepageHref = safeHttpUrl(repo.homepage);
   const showHomepage = Boolean(homepageHref) && homepageHref.replace(/\/$/, '') !== repoHref.replace(/\/$/, '');
-  const bi = getBilingualDescription(repo, catalog, catalog.descZhMap);
-  const primaryDesc = lang === 'zh' ? bi.zh || bi.en : bi.en || bi.zh;
-  const secondaryDesc = lang === 'zh' ? (bi.en && bi.en !== primaryDesc ? bi.en : '') : bi.zh && bi.zh !== primaryDesc ? bi.zh : '';
+  const displayDesc = resolveDisplayDescription(repo, catalog, lang, bilingualDesc);
 
   return createPortal(
     <div className="fixed inset-0 z-50 flex justify-end" role="dialog" aria-modal="true" aria-label={repo.fullName}>
@@ -143,17 +144,26 @@ export function RepoDrawer({
             </div>
             <div className="mt-2 space-y-1.5">
               <p className="text-sm leading-relaxed break-words [overflow-wrap:anywhere]" style={{ color: 'var(--text-primary)' }}>
-                {primaryDesc || t(lang, 'noDescription')}
+                {displayDesc.primary ? (
+                  <>
+                    {displayDesc.primary.tag && (
+                      <DescTag tag={displayDesc.primary.tag} isSynthetic={displayDesc.primary.isSynthetic} />
+                    )}
+                    {displayDesc.primary.text}
+                  </>
+                ) : (
+                  t(lang, 'noDescription')
+                )}
               </p>
-              {secondaryDesc && (
+              {displayDesc.secondary && (
                 <p
-                  className="text-xs leading-relaxed break-words [overflow-wrap:anywhere] flex items-baseline gap-1.5"
+                  className="text-xs leading-relaxed break-words [overflow-wrap:anywhere]"
                   style={{ color: 'var(--text-muted)' }}
                 >
-                  <span className="px-1 py-px rounded text-[9px] font-mono-num shrink-0 border" style={{ borderColor: 'var(--border-default)' }}>
-                    {lang === 'zh' ? 'EN' : '中'}
-                  </span>
-                  <span>{secondaryDesc}</span>
+                  {displayDesc.secondary.tag && (
+                    <DescTag tag={displayDesc.secondary.tag} isSynthetic={displayDesc.secondary.isSynthetic} />
+                  )}
+                  {displayDesc.secondary.text}
                 </p>
               )}
             </div>

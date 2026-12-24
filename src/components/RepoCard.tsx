@@ -1,9 +1,10 @@
 import { ArrowUpRight, GitFork, Sparkles } from 'lucide-react';
-import { getBilingualDescription } from '../data/bilingualDesc';
+import { resolveDisplayDescription } from '../data/bilingualDesc';
 import type { LoadedCatalog } from '../data/loadCatalog';
 import { safeHttpUrl } from '../data/safeUrl';
 import { t } from '../i18n/translations';
 import type { Lang, RepoRecord } from '../types/catalog';
+import { DescTag } from './DescTag';
 import { MetricIcon, metricLabel } from './MetricValue';
 import { PlatformBadge } from './PlatformBadge';
 import { highlightText, RepoName } from './RepoRow';
@@ -29,17 +30,7 @@ export function RepoCard({
   onSelectDomain,
   onSelectPlatform,
 }: RepoCardProps) {
-  const biDesc = getBilingualDescription(repo, catalog, catalog.descZhMap);
-  const primaryDesc = lang === 'zh' ? biDesc.zh : biDesc.en || biDesc.zh;
-  const secondaryDesc = bilingualDesc
-    ? lang === 'zh'
-      ? biDesc.en && biDesc.en !== biDesc.zh
-        ? { tag: 'EN', text: biDesc.en }
-        : null
-      : biDesc.zh && biDesc.zh !== biDesc.en
-      ? { tag: '中', text: biDesc.zh }
-      : null
-    : null;
+  const displayDesc = resolveDisplayDescription(repo, catalog, lang, bilingualDesc);
   const primaryDomain = catalog.meta.domains[repo.primaryDomIdx];
   const platformLabel = lang === 'zh' ? repo.platformNameZh : repo.platformNameEn;
   const href = safeHttpUrl(repo.url);
@@ -138,20 +129,26 @@ export function RepoCard({
           className="mt-2 text-[13px] leading-relaxed line-clamp-3 break-words [overflow-wrap:anywhere]"
           style={{ color: 'var(--text-primary)' }}
         >
-          {primaryDesc ? highlightText(primaryDesc, query) : <span className="italic opacity-60">{t(lang, 'noDescription')}</span>}
+          {displayDesc.primary ? (
+            <>
+              {displayDesc.primary.tag && (
+                <DescTag tag={displayDesc.primary.tag} isSynthetic={displayDesc.primary.isSynthetic} />
+              )}
+              {highlightText(displayDesc.primary.text, query)}
+            </>
+          ) : (
+            <span className="italic opacity-60">{t(lang, 'noDescription')}</span>
+          )}
         </p>
-        {secondaryDesc && (
+        {displayDesc.secondary && (
           <p
-            className="mt-1 text-[11px] leading-relaxed line-clamp-2 break-words [overflow-wrap:anywhere] flex items-baseline gap-1"
+            className="mt-1 text-[11px] leading-relaxed line-clamp-2 break-words [overflow-wrap:anywhere]"
             style={{ color: 'var(--text-muted)' }}
           >
-            <span
-              className="px-1 py-px rounded text-[9px] font-mono-num shrink-0 border"
-              style={{ borderColor: 'var(--border-default)' }}
-            >
-              {secondaryDesc.tag}
-            </span>
-            <span>{highlightText(secondaryDesc.text, query)}</span>
+            {displayDesc.secondary.tag && (
+              <DescTag tag={displayDesc.secondary.tag} isSynthetic={displayDesc.secondary.isSynthetic} />
+            )}
+            {highlightText(displayDesc.secondary.text, query)}
           </p>
         )}
       </div>
