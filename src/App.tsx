@@ -116,10 +116,10 @@ function AppContent() {
     prevCompactRef.current = isHeroCompact;
   }, [isHeroCompact]);
 
-  const openSearch = () => {
+  const openSearch = useCallback(() => {
     searchAnchorRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
     searchController.focus();
-  };
+  }, [searchController]);
 
   // "/" or Ctrl/Cmd+K focuses the hero search from anywhere when no modal drawer is open
   useEffect(() => {
@@ -131,13 +131,12 @@ function AppContent() {
       const chord = e.key.toLowerCase() === 'k' && (e.ctrlKey || e.metaKey);
       if (!editable && !e.altKey && (slash || chord)) {
         e.preventDefault();
-        searchAnchorRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        searchController.focus();
+        openSearch();
       }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [isModalOpen, searchController]);
+  }, [isModalOpen, openSearch]);
 
   const handleInspectRepo = useCallback(
     (repo: RepoRecord) => {

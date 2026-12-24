@@ -3,6 +3,7 @@ import { resolveDisplayDescription } from '../data/bilingualDesc';
 import type { LoadedCatalog } from '../data/loadCatalog';
 import { getVisibleLanguage } from '../data/metadataDisplay';
 import { safeHttpUrl } from '../data/safeUrl';
+import { extractHighlightTerms } from '../data/searchEngine';
 import { t } from '../i18n/translations';
 import type { Lang, RepoRecord } from '../types/catalog';
 import { DescTag } from './DescTag';
@@ -25,11 +26,7 @@ interface RepoRowProps {
 }
 
 export function highlightText(text: string, query: string): React.ReactNode {
-  const terms = query
-    .trim()
-    .split(/\s+/)
-    .filter((w) => w.length >= 2)
-    .slice(0, 8);
+  const terms = extractHighlightTerms(query);
   if (terms.length === 0 || !text) return text;
   const escaped = terms.map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
   const re = new RegExp(`(${escaped.join('|')})`, 'gi');

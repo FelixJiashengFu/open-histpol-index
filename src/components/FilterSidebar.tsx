@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { RotateCcw, X } from 'lucide-react';
+import { isSearchTokenActive, SEARCH_OPERATOR_CHIPS, toggleSearchToken } from '../data/searchEngine';
 import { useModalDialog } from '../hooks/useModalDialog';
 import { LICENSE_FILTER_ANY, LICENSE_FILTER_UNSPECIFIED } from '../data/metadataDisplay';
 import { FacetList } from './FacetList';
@@ -436,26 +437,30 @@ export function FilterSidebar({
         </div>
         <p className="leading-relaxed">{t(lang, 'searchTipsBody')}</p>
         <div className="flex flex-wrap gap-1 font-mono-num text-[10px]">
-          {[
-            { label: 'era:medieval', query: 'era:medieval' },
-            { label: 'region:africa', query: 'region:africa' },
-            { label: 'lang:python', query: 'lang:python' },
-            { label: 'stars:>500', query: 'stars:>500' },
-            { label: 'license:mit', query: 'license:mit' },
-            { label: 'platform:gitlab', query: 'platform:gitlab' },
-            { label: '-archived', query: '-archived' },
-            { label: '选举 / election', query: lang === 'zh' ? '选举' : 'election' },
-          ].map((ex) => (
-            <button
-              key={ex.label}
-              type="button"
-              onClick={() => onUpdate({ q: ex.query })}
-              className="inline-flex items-center min-h-6 min-w-6 px-2 py-1 rounded border hover:bg-[var(--accent-primary-soft)] cursor-pointer"
-              style={{ borderColor: 'var(--border-control)', color: 'var(--text-secondary)' }}
-            >
-              {ex.label}
-            </button>
-          ))}
+          {SEARCH_OPERATOR_CHIPS.map((chip) => {
+            const tok = chip.token(lang);
+            const active = isSearchTokenActive(filters.q, tok);
+            return (
+              <button
+                key={chip.id}
+                type="button"
+                aria-pressed={active}
+                onClick={() => onUpdate({ q: toggleSearchToken(filters.q, tok) })}
+                className="inline-flex items-center min-h-6 min-w-6 px-2 py-1 rounded border hover:bg-[var(--accent-primary-soft)] cursor-pointer transition-colors"
+                style={
+                  active
+                    ? {
+                        backgroundColor: 'var(--accent-primary)',
+                        borderColor: 'var(--accent-primary)',
+                        color: 'var(--accent-primary-fg)',
+                      }
+                    : { borderColor: 'var(--border-control)', color: 'var(--text-secondary)' }
+                }
+              >
+                {chip.label}
+              </button>
+            );
+          })}
         </div>
       </div>
     </div>
