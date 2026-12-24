@@ -60,7 +60,14 @@ from taxonomy import (  # noqa: E402
     normalize_source,
     score_relevance,
 )
-from http_utils import DEFAULT_USER_AGENT, write_json_atomic  # noqa: E402
+from http_utils import (  # noqa: E402
+    DEFAULT_USER_AGENT,
+    ResponseTooLargeError,
+    UnsafeURLError,
+    read_response_bytes,
+    safe_urlopen,
+    write_json_atomic,
+)
 from normalizers import (  # noqa: E402
     normalize_homepage as canon_homepage,
     normalize_language as canon_language,
@@ -184,8 +191,10 @@ class HttpClient:
         for attempt in range(retries):
             req = urllib.request.Request(url, headers=headers)
             try:
-                with urllib.request.urlopen(req, timeout=timeout) as resp:
-                    return resp.read().decode("utf-8", errors="replace")
+                with safe_urlopen(req, timeout=timeout) as resp:
+                    return read_response_bytes(resp).decode("utf-8", errors="replace")
+            except (UnsafeURLError, ResponseTooLargeError):
+                return None
             except urllib.error.HTTPError as e:
                 if e.code in (404, 410, 451):
                     return None
@@ -218,9 +227,11 @@ class HttpClient:
         for attempt in range(retries):
             req = urllib.request.Request(url, data=data, headers=headers, method=method)
             try:
-                with urllib.request.urlopen(req, timeout=30) as resp:
-                    raw = resp.read().decode("utf-8", errors="replace")
+                with safe_urlopen(req, timeout=30) as resp:
+                    raw = read_response_bytes(resp).decode("utf-8", errors="replace")
                     return json.loads(raw)
+            except (UnsafeURLError, ResponseTooLargeError):
+                return None
             except urllib.error.HTTPError as e:
                 status = e.code
                 if status in (404, 410, 451):

@@ -21,7 +21,15 @@ from pathlib import Path
 from typing import Any, Callable
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from http_utils import DEFAULT_USER_AGENT, write_json_atomic  # noqa: E402
+from http_utils import (  # noqa: E402
+    DEFAULT_MAX_BYTES,
+    DEFAULT_USER_AGENT,
+    ResponseTooLargeError,
+    UnsafeURLError,
+    read_response_bytes,
+    safe_urlopen,
+    write_json_atomic,
+)
 from normalizers import normalize_homepage  # noqa: E402
 from normalizers import normalize_language as canon_language  # noqa: E402
 from normalizers import normalize_license as canon_license  # noqa: E402
@@ -245,6 +253,9 @@ def http_get_text(
     accept: str = "application/json, text/html;q=0.9, */*;q=0.8",
     headers: dict[str, str] | None = None,
     min_interval: float = 0.25,
+    max_bytes: int = DEFAULT_MAX_BYTES,
+    allow_http: bool = False,
+    allowed_hosts: set[str] | frozenset[str] | tuple[str, ...] | None = None,
 ) -> str:
     hdrs = {"User-Agent": DEFAULT_USER_AGENT, "Accept": accept}
     if headers:
@@ -254,8 +265,15 @@ def http_get_text(
         _pace(url, min_interval)
         try:
             req = urllib.request.Request(url, headers=hdrs)
-            with urllib.request.urlopen(req, timeout=timeout) as resp:
-                return resp.read().decode("utf-8", errors="replace")
+            with safe_urlopen(
+                req,
+                timeout=timeout,
+                allow_http=allow_http,
+                allowed_hosts=allowed_hosts,
+            ) as resp:
+                return read_response_bytes(resp, max_bytes=max_bytes).decode("utf-8", errors="replace")
+        except (UnsafeURLError, ResponseTooLargeError):
+            raise
         except urllib.error.HTTPError as e:
             last_err = e
             if e.code in (429, 500, 502, 503, 504) and attempt < retries:
