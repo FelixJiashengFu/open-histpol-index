@@ -14,6 +14,7 @@ import { RepoListToolbar } from './components/RepoListToolbar';
 import { RepoRow } from './components/RepoRow';
 import { SiteFooter } from './components/SiteFooter';
 import { EmptyView, ErrorView, HydratingListView, LoadingView } from './components/StatusViews';
+import { safeHttpUrl } from './data/safeUrl';
 import { exportReposAsCsv, filterAndSortRepos } from './data/searchEngine';
 import { useCatalog } from './hooks/useCatalog';
 import { useTheme } from './hooks/useTheme';
@@ -211,7 +212,7 @@ export function App() {
     const payload = filteredRepos.slice(0, EXPORT_LIMIT).map((r) => ({
       full_name: r.fullName,
       platform: r.platformId,
-      url: r.url,
+      url: safeHttpUrl(r.url),
       stars: r.stars,
       metric: r.metric,
       forks: r.forks,
