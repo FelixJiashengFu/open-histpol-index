@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { AlertTriangle, BookOpen, RotateCcw, SearchX, X } from 'lucide-react';
 import type {
   CatalogErrorKind,
@@ -8,6 +9,7 @@ import type {
 } from '../data/loadCatalog';
 import { t, type TextKey } from '../i18n/translations';
 import type { Lang, ViewMode } from '../types/catalog';
+import { useLiveAnnouncer } from './LiveAnnouncer';
 
 const MB = 1024 * 1024;
 
@@ -28,12 +30,24 @@ const WARNING_SOURCE_TO_KEY: Record<OptionalDataSource, TextKey> = {
   desc_zh: 'warningSourceDescZh',
 };
 
-export function LoadingView({ lang }: { lang: Lang }) {
+export function LoadingView({ lang, announceOnMount = false }: { lang: Lang; announceOnMount?: boolean }) {
+  const { announce } = useLiveAnnouncer();
+
+  useEffect(() => {
+    if (announceOnMount) {
+      announce(t(lang, 'loadingTitle'), 'polite');
+    }
+  }, [announceOnMount, announce, lang]);
+
   return (
-    <div className="relative max-w-[1360px] mx-auto px-4 sm:px-8 py-12 space-y-6" aria-busy="true">
+    <div
+      role="status"
+      aria-busy="true"
+      className="relative max-w-[1360px] mx-auto px-4 sm:px-8 py-12 space-y-6"
+    >
       <div className="text-center space-y-2">
         <BookOpen className="w-8 h-8 mx-auto animate-pulse" style={{ color: 'var(--accent-primary)' }} aria-hidden="true" />
-        <h2 className="text-base font-semibold">{t(lang, 'loadingTitle')}</h2>
+        <h1 className="text-base font-semibold">{t(lang, 'loadingTitle')}</h1>
         <p className="text-xs" style={{ color: 'var(--text-muted)' }}>
           {t(lang, 'loadingDesc')}
         </p>
@@ -258,9 +272,15 @@ export function ErrorView({
       style={{ backgroundColor: 'var(--bg-surface)', borderColor: 'var(--border-default)' }}
     >
       <AlertTriangle className="w-8 h-8 mx-auto" style={{ color: 'var(--accent-amber)' }} aria-hidden="true" />
-      <h2 className="text-base font-semibold" style={{ color: 'var(--text-primary)' }}>
-        {t(lang, 'errorTitle')}
-      </h2>
+      {inline ? (
+        <h2 className="text-base font-semibold" style={{ color: 'var(--text-primary)' }}>
+          {t(lang, 'errorTitle')}
+        </h2>
+      ) : (
+        <h1 className="text-base font-semibold" style={{ color: 'var(--text-primary)' }}>
+          {t(lang, 'errorTitle')}
+        </h1>
+      )}
       <p className="text-[13px] leading-relaxed max-w-md mx-auto" style={{ color: 'var(--text-muted)' }}>
         {plainMessage}
       </p>

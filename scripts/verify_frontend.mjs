@@ -27,11 +27,21 @@ async function importTsModule(relPath) {
 }
 
 const { fetchInitialCatalogData, hydrateCatalog } = await importTsModule('src/data/loadCatalog.ts');
-const { DEFAULT_FILTERS, exportReposAsCsv, filterAndSortRepos } = await importTsModule('src/data/searchEngine.ts');
+const {
+  DEFAULT_FILTERS,
+  SEARCH_OPERATOR_CHIPS,
+  exportReposAsCsv,
+  extractHighlightTerms,
+  filterAndSortRepos,
+  isSearchTokenActive,
+  parseSearchQuery,
+  toggleSearchToken,
+} = await importTsModule('src/data/searchEngine.ts');
 const { getBilingualDescription, resolveDisplayDescription } = await importTsModule('src/data/bilingualDesc.ts');
 const { fastHttpUrl, safeGitCloneUrl, safeHttpUrl, safeInstallCmd } = await importTsModule('src/data/safeUrl.ts');
 const { buildEntryCommands } = await importTsModule('src/data/commands.ts');
 const { buildEntryCitations, buildRepoPermalink } = await importTsModule('src/data/citations.ts');
+const { computeInsightsAnalytics, resolveInsightsAnalytics } = await importTsModule('src/data/insightsAnalytics.ts');
 
 const metaPath = path.join(root, 'public/data/meta.json');
 const reposPath = path.join(root, 'public/data/repos.json');
@@ -412,6 +422,118 @@ for (const zhQ of ['选举', '议会', '文本即数据', '历史地图']) {
   }
 }
 
+// 10c. Negated operators, star ranges, quoted values, Chinese exclusions, operator chips & highlights
+{
+  const { hits: negLangHits } = runQuery('q="election -lang:python"', { q: 'election -lang:python' });
+  if (negLangHits.length === 0 || negLangHits.some((r) => r.langLower === 'python')) {
+    fail('Negated operator -lang:python returned empty or leaked Python entries');
+  }
+
+  const { hits: negLangRHits } = runQuery('q="election -lang:r"', { q: 'election -lang:r' });
+  if (negLangRHits.length === 0 || negLangRHits.some((r) => r.langLower === 'r')) {
+    fail('Negated operator -lang:r returned empty or leaked R entries');
+  }
+
+  const { hits: negPlatHits } = runQuery('q="election -platform:github"', { q: 'election -platform:github' });
+  if (negPlatHits.length === 0 || negPlatHits.some((r) => r.platformId === 'github')) {
+    fail('Negated operator -platform:github returned empty or leaked GitHub entries');
+  }
+
+  const { hits: negLicHits } = runQuery('q="election -license:mit"', { q: 'election -license:mit' });
+  if (negLicHits.length === 0 || negLicHits.some((r) => r.licenseLower.includes('mit'))) {
+    fail('Negated operator -license:mit returned empty or leaked MIT entries');
+  }
+
+  const firstDom = meta.domains[0];
+  const { hits: negDomHits } = runQuery(`q="-domain:${firstDom.id}"`, { q: `-domain:${firstDom.id}` });
+  const firstDomBit = 1 << catalog.domainIdxById[firstDom.id];
+  if (negDomHits.length === 0 || negDomHits.some((r) => (r.searchDomMask & firstDomBit) !== 0)) {
+    fail(`Negated operator -domain:${firstDom.id} leaked excluded domain entries`);
+  }
+
+  const { hits: starRangeHits } = runQuery('q="stars:100..500"', { q: 'stars:100..500' });
+  if (
+    starRangeHits.length === 0 ||
+    starRangeHits.some((r) => r.metric === 'citations' || r.stars < 100 || r.stars > 500)
+  ) {
+    fail('Star range operator stars:100..500 returned invalid records');
+  }
+
+  const { hits: starOpenMinHits } = runQuery('q="lang:python stars:200.."', { q: 'lang:python stars:200..' });
+  if (starOpenMinHits.length === 0 || starOpenMinHits.some((r) => r.metric === 'citations' || r.stars < 200)) {
+    fail('Open-ended star range stars:200.. returned invalid records');
+  }
+
+  const { hits: starOpenMaxHits } = runQuery('q="lang:python stars:..50"', { q: 'lang:python stars:..50' });
+  if (starOpenMaxHits.length === 0 || starOpenMaxHits.some((r) => r.metric === 'citations' || r.stars > 50)) {
+    fail('Open-ended star range stars:..50 returned invalid records');
+  }
+
+  // Quoted operator values
+  const pqQuoted = parseSearchQuery('lang:"Jupyter Notebook" domain:"' + firstDom.name_en + '" -license:"Apache-2.0"', catalog);
+  if (
+    pqQuoted.opLang !== 'jupyter notebook' ||
+    pqQuoted.opDomainBit !== firstDomBit ||
+    !pqQuoted.negLicenses.includes('apache-2.0')
+  ) {
+    fail(`Quoted operator parsing failed: ${JSON.stringify(pqQuoted)}`);
+  }
+
+  const { hits: quotedLangHits } = runQuery('q=\'lang:"jupyter notebook"\'', { q: 'lang:"jupyter notebook"' });
+  if (quotedLangHits.length === 0 || quotedLangHits.some((r) => !r.langLower.includes('jupyter notebook'))) {
+    fail('Quoted operator query lang:"jupyter notebook" returned invalid records');
+  }
+
+  // Chinese exclusion matching curated Chinese descriptions and structured facets
+  const kraken = catalog.repos.find((r) => r.fullNameLower === 'mittagessen/kraken');
+  const krakenZh = kraken ? descZhMap[kraken.fullNameLower] || '' : '';
+  const zhTokenMatch = krakenZh.match(/[\u4e00-\u9fff]{2,3}/);
+  if (!kraken || !zhTokenMatch) {
+    fail('Could not locate curated Chinese description token for exclusion check');
+  } else {
+    const zhExcl = zhTokenMatch[0];
+    const { hits: zhExclHits } = runQuery(`q="kraken -${zhExcl}"`, { q: `kraken -${zhExcl}` });
+    if (zhExclHits.some((r) => r.fullNameLower === 'mittagessen/kraken')) {
+      fail(`Chinese description exclusion -${zhExcl} failed to exclude mittagessen/kraken`);
+    }
+  }
+
+  const facetZhExcl = firstDom.name_zh.slice(0, 2);
+  const { hits: facetExclHits } = runQuery(`q="-${facetZhExcl}"`, { q: `-${facetZhExcl}` });
+  if (facetExclHits.some((r) => (r.searchDomMask & firstDomBit) !== 0)) {
+    fail(`Chinese facet exclusion -${facetZhExcl} leaked records from domain ${firstDom.name_zh}`);
+  }
+
+  // Operator chips & toggleSearchToken
+  if (SEARCH_OPERATOR_CHIPS.some((c) => c.label.includes('-archived'))) {
+    fail('SEARCH_OPERATOR_CHIPS should not include redundant -archived chip');
+  }
+  const bilingualChip = SEARCH_OPERATOR_CHIPS.find((c) => c.label.includes('选举'));
+  if (!bilingualChip || bilingualChip.token('zh') !== '选举' || bilingualChip.token('en') !== 'election') {
+    fail('Bilingual election chip does not resolve to 选举 (zh) / election (en)');
+  }
+  const appended = toggleSearchToken('选举', 'lang:python');
+  const toggledOff = toggleSearchToken(appended, 'lang:python');
+  if (appended !== '选举 lang:python' || toggledOff !== '选举' || !isSearchTokenActive(appended, 'lang:python')) {
+    fail(`toggleSearchToken failed: appended="${appended}", toggledOff="${toggledOff}"`);
+  }
+
+  // Positive-only highlight extraction
+  const hl1 = extractHighlightTerms('选举 lang:python era:medieval 时期:中世纪 stars:100..500 -lang:r -awesome -"machine learning" "digital history"');
+  if (
+    hl1.length !== 2 ||
+    hl1[0] !== '选举' ||
+    hl1[1] !== 'digital history' ||
+    hl1.some((t) => t.includes(':') || t.startsWith('-'))
+  ) {
+    fail(`extractHighlightTerms returned unexpected terms: ${JSON.stringify(hl1)}`);
+  }
+  const hl2 = extractHighlightTerms('lang:python era:medieval region:africa -term platform:gitlab');
+  if (hl2.length !== 0) {
+    fail(`extractHighlightTerms should return empty for operator/negation-only query, got ${JSON.stringify(hl2)}`);
+  }
+}
+
 // 11. safeHttpUrl hardening edge cases
 const safeOk = safeHttpUrl('https://cran.r-project.org/web/packages/') === 'https://cran.r-project.org/web/packages/';
 const safeLocal = safeHttpUrl('http://localhost:3000/app') === 'http://localhost:3000/app';
@@ -584,6 +706,96 @@ if (!safeOk || !safeLocal || !safeBadJs || !safeBadProtoRel || !safeBadAuth || !
   const csvLines = exportReposAsCsv(regCat, [rCred]).split('\r\n');
   if (!csvLines[1] || !csvLines[1].startsWith('"org/cred-url","github","",')) {
     fail(`exportReposAsCsv did not strip unsafe credential URL: ${csvLines[1]}`);
+  }
+}
+
+// 15. Precomputed meta.insights parity and latency guardrails
+if (!meta.insights || typeof meta.insights !== 'object') {
+  fail('meta.insights is missing from public/data/meta.json');
+} else {
+  // Warm V8 JIT before measuring so timings reflect algorithm speed rather than bytecode tier-up
+  const warmupSlice = catalog.repos.slice(0, Math.min(2000, catalog.repos.length));
+  computeInsightsAnalytics(warmupSlice);
+  resolveInsightsAnalytics(meta, catalog.repos);
+
+  const tPre0 = performance.now();
+  const precomputed = resolveInsightsAnalytics(meta, catalog.repos);
+  const preMs = performance.now() - tPre0;
+
+  const metaWithoutInsights = { ...meta };
+  delete metaWithoutInsights.insights;
+
+  let fallback = null;
+  let coldMs = Infinity;
+  let lastColdRepos = null;
+  for (let run = 0; run < 3; run++) {
+    const coldRepos = catalog.repos.slice();
+    const tCold0 = performance.now();
+    const res = resolveInsightsAnalytics(metaWithoutInsights, coldRepos);
+    const dt = performance.now() - tCold0;
+    if (dt < coldMs) coldMs = dt;
+    fallback = res;
+    lastColdRepos = coldRepos;
+  }
+
+  const tWarm0 = performance.now();
+  const warm = resolveInsightsAnalytics(metaWithoutInsights, lastColdRepos);
+  const warmMs = performance.now() - tWarm0;
+
+  const direct = computeInsightsAnalytics(lastColdRepos);
+
+  console.log(
+    `  [insights analytics] precomputed=${preMs.toFixed(4)} ms (<1ms), coldFallback=${coldMs.toFixed(2)} ms (<60ms), warmFallback=${warmMs.toFixed(4)} ms (<1ms)`
+  );
+
+  if (preMs >= 1) {
+    fail(`Precomputed meta.insights resolution took ${preMs.toFixed(4)} ms (limit < 1 ms)`);
+  }
+  if (coldMs >= 60) {
+    fail(`Cold fallback computeInsightsAnalytics took ${coldMs.toFixed(2)} ms (limit < 60 ms)`);
+  }
+  if (warmMs >= 1 || warm !== fallback || direct !== fallback) {
+    fail(`WeakMap-cached fallback resolution failed (warmMs=${warmMs.toFixed(4)} ms)`);
+  }
+
+  const scalarKeys = [
+    'gini',
+    'top1Share',
+    'nichePct',
+    'maxBin',
+    'meanQ',
+    'medianQ',
+    'licensedPct',
+    'identifiedLangPct',
+    'validHomepagePct',
+    'multiChannelPct',
+    'beyondGithubPct',
+    'active365Pct',
+  ];
+  for (const key of scalarKeys) {
+    const a = precomputed[key];
+    const b = fallback[key];
+    if (typeof a !== 'number' || typeof b !== 'number' || Math.abs(a - b) > 1e-9) {
+      fail(`meta.insights.${key} mismatch: precomputed=${a}, fallback=${b}`);
+    }
+  }
+  if (
+    !Array.isArray(precomputed.bins) ||
+    precomputed.bins.length !== fallback.bins.length ||
+    precomputed.bins.some((v, idx) => v !== fallback.bins[idx])
+  ) {
+    fail(`meta.insights.bins mismatch: precomputed=${JSON.stringify(precomputed.bins)}, fallback=${JSON.stringify(fallback.bins)}`);
+  }
+  if (
+    !Array.isArray(precomputed.lorenzPts) ||
+    precomputed.lorenzPts.length !== fallback.lorenzPts.length ||
+    precomputed.lorenzPts.some(
+      (pt, idx) =>
+        Math.abs(pt[0] - fallback.lorenzPts[idx][0]) > 1e-9 ||
+        Math.abs(pt[1] - fallback.lorenzPts[idx][1]) > 1e-9
+    )
+  ) {
+    fail('meta.insights.lorenzPts diverged from fallback computation');
   }
 }
 
