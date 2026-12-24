@@ -42,8 +42,29 @@ export async function verifyLangAttributes() {
     jsx: 'automatic',
     packages: 'external',
     alias: { '@': path.join(root, 'src') },
+    plugins: [
+      {
+        name: 'ssr-portal-shim',
+        setup(buildApi) {
+          buildApi.onResolve({ filter: /^react-dom$/ }, () => ({
+            path: 'react-dom-ssr-shim',
+            namespace: 'ssr-shim',
+          }));
+          buildApi.onLoad({ filter: /.*/, namespace: 'ssr-shim' }, () => ({
+            contents: 'export const createPortal = (children) => children;',
+            loader: 'js',
+          }));
+        },
+      },
+    ],
     outfile: tmpBundle,
   });
+
+  const hadDocument = 'document' in globalThis;
+  const prevDocument = globalThis.document;
+  if (!hadDocument) {
+    globalThis.document = { body: {} };
+  }
 
   try {
     const mod = await import(`${pathToFileURL(tmpBundle).href}?t=${Date.now()}`);
@@ -69,13 +90,21 @@ export async function verifyLangAttributes() {
     const descZhMap = JSON.parse(fs.readFileSync(path.join(root, 'public/data/desc_zh.json'), 'utf8'));
     const catalog = hydrateCatalog(meta, raw, descZhMap);
 
-    // Find a GitHub repo with distinct zh and en descriptions
+    // Find a curated GitHub repo with distinct zh and en descriptions
     const bilingualRepo = catalog.repos.find((r) => {
-      if (r.isNonGithub) return false;
+      if (r.isNonGithub || !r.desc.trim()) return false;
       const bi = getBilingualDescription(r, catalog, catalog.descZhMap);
-      return bi.zh && bi.en && bi.zh !== bi.en;
+      return bi.hasCuratedZh && bi.zh && bi.en && bi.zh !== bi.en;
     });
-    assert(Boolean(bilingualRepo), 'Could not find a GitHub repo with distinct zh and en descriptions');
+    assert(Boolean(bilingualRepo), 'Could not find a curated GitHub repo with distinct zh and en descriptions');
+
+    // Find an uncurated English GitHub repo (authentic EN promoted in zh mode)
+    const uncuratedEnRepo = catalog.repos.find((r) => {
+      if (r.isNonGithub || !r.desc.trim()) return false;
+      const bi = getBilingualDescription(r, catalog, catalog.descZhMap);
+      return !bi.hasCuratedZh && !bi.originalIsZh && bi.zh && bi.en;
+    });
+    assert(Boolean(uncuratedEnRepo), 'Could not find an uncurated English GitHub repo');
 
     // Construct a Chinese-only fallback repo (biDesc.en === '')
     const zhOnlyRepo = {
@@ -122,6 +151,20 @@ export async function verifyLangAttributes() {
       assert(!/\blang=/.test(psEn[0][1]), `BilingualDescription (en) primary <p> should omit lang attr: ${psEn[0][1]}`);
       assert(/\blang="zh-CN"/.test(psEn[1][1]), `BilingualDescription (en) secondary <p> should have lang="zh-CN": ${psEn[1][1]}`);
 
+      // Uncurated English repo in Chinese mode: authentic EN promoted to primary with lang="en", synthetic ZH secondary omits lang
+      const htmlUncuratedZh = renderToStaticMarkup(
+        React.createElement(BilingualDescription, {
+          repo: uncuratedEnRepo,
+          catalog,
+          lang: 'zh',
+          bilingualDesc: true,
+        })
+      );
+      const psUncuratedZh = extractParagraphs(htmlUncuratedZh);
+      assert(psUncuratedZh.length === 2, `BilingualDescription (uncurated zh) expected 2 <p>, got ${psUncuratedZh.length}`);
+      assert(/\blang="en"/.test(psUncuratedZh[0][1]), `BilingualDescription (uncurated zh) promoted EN primary <p> should have lang="en": ${psUncuratedZh[0][1]}`);
+      assert(!/\blang=/.test(psUncuratedZh[1][1]), `BilingualDescription (uncurated zh) synthetic ZH secondary <p> should omit lang attr: ${psUncuratedZh[1][1]}`);
+
       // Chinese-only fallback in English mode
       const htmlFallback = renderToStaticMarkup(
         React.createElement(BilingualDescription, {
@@ -151,6 +194,8 @@ export async function verifyLangAttributes() {
           lang: 'zh',
           bilingualDesc: true,
           query: '',
+          saved: false,
+          onToggleSaved: noop,
           onInspect: noop,
           onSelectDomain: noop,
         })
@@ -165,6 +210,8 @@ export async function verifyLangAttributes() {
           lang: 'en',
           bilingualDesc: true,
           query: '',
+          saved: false,
+          onToggleSaved: noop,
           onInspect: noop,
           onSelectDomain: noop,
         })
@@ -179,11 +226,13 @@ export async function verifyLangAttributes() {
           lang: 'en',
           bilingualDesc: true,
           query: '',
+          saved: false,
+          onToggleSaved: noop,
           onInspect: noop,
           onSelectDomain: noop,
         })
       );
-      assert(/<p[^>]*\blang="zh-CN"[^>]*>仅中文描述的开源科研工具<\/p>/.test(htmlFallback), `${name} (en fallback) missing lang="zh-CN" on Chinese primary paragraph`);
+      assert(/<p[^>]*\blang="zh-CN"[^>]*>[\s\S]*仅中文描述的开源科研工具<\/p>/.test(htmlFallback), `${name} (en fallback) missing lang="zh-CN" on Chinese primary paragraph`);
     }
 
     // 4. RepoDrawer in zh and en modes (bilingual description + localized metric labels)
@@ -193,6 +242,10 @@ export async function verifyLangAttributes() {
           repo: bilingualRepo,
           catalog,
           lang: 'zh',
+          bilingualDesc: true,
+          saved: false,
+          onToggleSaved: noop,
+          onSelectFacet: noop,
           onClose: noop,
           onInspect: noop,
           onSelectDomain: noop,
@@ -211,6 +264,10 @@ export async function verifyLangAttributes() {
           repo: bilingualRepo,
           catalog,
           lang: 'en',
+          bilingualDesc: true,
+          saved: false,
+          onToggleSaved: noop,
+          onSelectFacet: noop,
           onClose: noop,
           onInspect: noop,
           onSelectDomain: noop,
@@ -226,13 +283,17 @@ export async function verifyLangAttributes() {
           repo: zhOnlyRepo,
           catalog,
           lang: 'en',
+          bilingualDesc: true,
+          saved: false,
+          onToggleSaved: noop,
+          onSelectFacet: noop,
           onClose: noop,
           onInspect: noop,
           onSelectDomain: noop,
         })
       );
       assert(
-        /<p[^>]*\blang="zh-CN"[^>]*>仅中文描述的开源科研工具<\/p>/.test(drawerFallback),
+        /<p[^>]*\blang="zh-CN"[^>]*>[\s\S]*仅中文描述的开源科研工具<\/p>/.test(drawerFallback),
         'RepoDrawer (en fallback) missing lang="zh-CN" on Chinese primary paragraph'
       );
     }
@@ -338,6 +399,11 @@ export async function verifyLangAttributes() {
       assert(/<span[^>]*\blang="zh-CN"[^>]*>中文<\/span>/.test(headerEn), 'Header (en) missing lang="zh-CN" on 中文 toggle span');
     }
   } finally {
+    if (!hadDocument) {
+      delete globalThis.document;
+    } else {
+      globalThis.document = prevDocument;
+    }
     fs.rmSync(tmpBundle, { force: true });
   }
 

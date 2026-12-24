@@ -1,11 +1,14 @@
-import { ArrowUpRight, GitFork, Sparkles } from 'lucide-react';
+import { GitFork, Sparkles } from 'lucide-react';
 import type { LoadedCatalog } from '../data/loadCatalog';
+import { getVisibleLanguage } from '../data/metadataDisplay';
 import { safeHttpUrl } from '../data/safeUrl';
 import { t } from '../i18n/translations';
 import type { Lang, RepoRecord } from '../types/catalog';
 import { BilingualDescription } from './BilingualDescription';
+import { ExternalIconLink } from './ExternalIconLink';
 import { MetricIcon, metricLabel } from './MetricValue';
 import { PlatformBadge } from './PlatformBadge';
+import { SaveButton } from './SaveButton';
 import { RepoName } from './RepoRow';
 
 interface RepoCardProps {
@@ -14,6 +17,8 @@ interface RepoCardProps {
   lang: Lang;
   bilingualDesc: boolean;
   query: string;
+  saved: boolean;
+  onToggleSaved: (nameLower: string) => void;
   onInspect: (repo: RepoRecord) => void;
   onSelectDomain: (domId: string) => void;
   onSelectPlatform?: (platformId: string) => void;
@@ -25,6 +30,8 @@ export function RepoCard({
   lang,
   bilingualDesc,
   query,
+  saved,
+  onToggleSaved,
   onInspect,
   onSelectDomain,
   onSelectPlatform,
@@ -43,6 +50,7 @@ export function RepoCard({
   const showForks = !repo.isNonGithub || repo.forks > 0;
   const jossIdx = catalog.sourceIdxById['joss'];
   const hasJossSource = jossIdx !== undefined && (repo.srcMask & (1 << jossIdx)) !== 0;
+  const visibleLanguage = getVisibleLanguage(repo.language, repo.platformId);
 
   return (
     <article className="repo-card p-5 rounded-2xl border flex flex-col justify-between gap-3 min-w-0">
@@ -56,18 +64,9 @@ export function RepoCard({
             <RepoName fullName={repo.fullName} query={query} />
           </button>
           {href && (
-            <a
-              href={href}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label={openLabel}
-              title={openLabel}
-              className="p-0.5 rounded hover:opacity-75 shrink-0"
-              style={{ color: 'var(--text-muted)' }}
-            >
-              <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
-            </a>
+            <ExternalIconLink href={href} label={openLabel} title={openLabel} />
           )}
+          <SaveButton saved={saved} name={repo.fullName} lang={lang} onToggle={() => onToggleSaved(repo.fullNameLower)} />
         </div>
 
         <div className="mt-1.5 flex flex-wrap gap-1">
@@ -130,8 +129,7 @@ export function RepoCard({
           bilingualDesc={bilingualDesc}
           query={query}
           primaryClassName="mt-2 text-[13px] leading-relaxed line-clamp-3 break-words [overflow-wrap:anywhere]"
-          secondaryClassName="mt-1 text-[11px] leading-relaxed line-clamp-2 break-words [overflow-wrap:anywhere] flex items-baseline gap-1"
-          badgeStyle={{ borderColor: 'var(--border-default)' }}
+          secondaryClassName="mt-1 text-[11px] leading-relaxed line-clamp-2 break-words [overflow-wrap:anywhere]"
         />
       </div>
 
@@ -142,10 +140,10 @@ export function RepoCard({
               type="button"
               aria-label={`${t(lang, 'filterByDomain')}: ${lang === 'zh' ? primaryDomain.name_zh : primaryDomain.name_en}`}
               onClick={() => onSelectDomain(primaryDomain.id)}
-              className="press px-2.5 py-0.5 rounded-full text-[11.5px] font-medium cursor-pointer max-w-full truncate"
+              className="press inline-flex items-center min-h-6 min-w-6 px-2.5 py-1 rounded-full text-[11.5px] font-medium cursor-pointer max-w-full"
               style={{ backgroundColor: 'var(--accent-primary-soft)', color: 'var(--text-primary)' }}
             >
-              {lang === 'zh' ? primaryDomain.name_zh : primaryDomain.name_en}
+              <span className="truncate">{lang === 'zh' ? primaryDomain.name_zh : primaryDomain.name_en}</span>
             </button>
           )}
         </div>
@@ -175,7 +173,7 @@ export function RepoCard({
             <span className="truncate">{repo.license || platformLabel}</span>
           )}
           <span className="truncate">
-            {[repo.language, dateText].filter(Boolean).join(' · ')}
+            {[visibleLanguage, dateText].filter(Boolean).join(' · ')}
           </span>
         </div>
       </div>

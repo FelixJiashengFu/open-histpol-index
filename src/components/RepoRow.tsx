@@ -1,11 +1,14 @@
-import { ArrowUpRight, GitFork, Sparkles, Tag } from 'lucide-react';
+import { GitFork, Sparkles, Tag } from 'lucide-react';
 import type { LoadedCatalog } from '../data/loadCatalog';
+import { getVisibleLanguage } from '../data/metadataDisplay';
 import { safeHttpUrl } from '../data/safeUrl';
 import { t } from '../i18n/translations';
 import type { Lang, RepoRecord } from '../types/catalog';
 import { BilingualDescription, highlightText } from './BilingualDescription';
+import { ExternalIconLink } from './ExternalIconLink';
 import { MetricIcon, metricLabel } from './MetricValue';
 import { PlatformBadge } from './PlatformBadge';
+import { SaveButton } from './SaveButton';
 
 export { highlightText };
 
@@ -15,6 +18,8 @@ interface RepoRowProps {
   lang: Lang;
   bilingualDesc: boolean;
   query: string;
+  saved: boolean;
+  onToggleSaved: (nameLower: string) => void;
   onInspect: (repo: RepoRecord) => void;
   onSelectDomain: (domId: string) => void;
   onSelectPlatform?: (platformId: string) => void;
@@ -40,6 +45,8 @@ export function RepoRow({
   lang,
   bilingualDesc,
   query,
+  saved,
+  onToggleSaved,
   onInspect,
   onSelectDomain,
   onSelectPlatform,
@@ -58,6 +65,8 @@ export function RepoRow({
   const showForks = !repo.isNonGithub || repo.forks > 0;
   const jossIdx = catalog.sourceIdxById['joss'];
   const hasJossSource = jossIdx !== undefined && (repo.srcMask & (1 << jossIdx)) !== 0;
+  const visibleLanguage = getVisibleLanguage(repo.language, repo.platformId);
+  const metaItems = [visibleLanguage, repo.license, dateText].filter(Boolean);
 
   return (
     <article className="repo-card px-4 sm:px-5 py-4 rounded-2xl border min-w-0">
@@ -73,18 +82,9 @@ export function RepoRow({
             </button>
 
             {href && (
-              <a
-                href={href}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label={openLabel}
-                title={openLabel}
-                className="p-0.5 rounded hover:opacity-75"
-                style={{ color: 'var(--text-muted)' }}
-              >
-                <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
-              </a>
+              <ExternalIconLink href={href} label={openLabel} title={openLabel} />
             )}
+            <SaveButton saved={saved} name={repo.fullName} lang={lang} onToggle={() => onToggleSaved(repo.fullNameLower)} />
 
             {repo.isNonGithub && (
               <PlatformBadge
@@ -162,14 +162,14 @@ export function RepoRow({
                 type="button"
                 aria-label={`${t(lang, 'filterByDomain')}: ${lang === 'zh' ? primaryDomain.name_zh : primaryDomain.name_en}`}
                 onClick={() => onSelectDomain(primaryDomain.id)}
-                className="press px-2.5 py-0.5 rounded-full text-[11.5px] font-medium cursor-pointer max-w-full truncate border"
+                className="press inline-flex items-center min-h-6 min-w-6 px-2.5 py-1 rounded-full text-[11.5px] font-medium cursor-pointer max-w-full border"
                 style={{
                   backgroundColor: 'var(--accent-primary-soft)',
                   borderColor: 'transparent',
                   color: 'var(--text-primary)',
                 }}
               >
-                {lang === 'zh' ? primaryDomain.name_zh : primaryDomain.name_en}
+                <span className="truncate">{lang === 'zh' ? primaryDomain.name_zh : primaryDomain.name_en}</span>
               </button>
             )}
 
@@ -241,11 +241,13 @@ export function RepoRow({
             </div>
           )}
 
-          <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px]" style={{ color: 'var(--text-muted)' }}>
-            {repo.language && <span>{repo.language}</span>}
-            {repo.license && <span>· {repo.license}</span>}
-            {dateText && <span>· {dateText}</span>}
-          </div>
+          {metaItems.length > 0 && (
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px]" style={{ color: 'var(--text-muted)' }}>
+              {metaItems.map((item, idx) => (
+                <span key={idx}>{idx > 0 ? `· ${item}` : item}</span>
+              ))}
+            </div>
+          )}
         </div>
       </div>
     </article>
