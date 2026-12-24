@@ -1,11 +1,23 @@
+import { t } from '../i18n/translations';
 import type { LoadedCatalog } from './loadCatalog';
-import type { RepoRecord } from '../types/catalog';
+import type { Lang, RepoRecord } from '../types/catalog';
 
 export interface BilingualDesc {
   zh: string;
   en: string;
   hasCuratedZh: boolean;
   originalIsZh: boolean;
+}
+
+export interface DisplayDescriptionLine {
+  text: string;
+  tag: string | null;
+  isSynthetic: boolean;
+}
+
+export interface DisplayDescription {
+  primary: DisplayDescriptionLine | null;
+  secondary: DisplayDescriptionLine | null;
 }
 
 const CJK_RE = /[\u4e00-\u9fff]/;
@@ -175,4 +187,99 @@ export function getBilingualDescription(
   };
   map.set(repo.id, res);
   return res;
+}
+
+export function resolveDisplayDescription(
+  repo: RepoRecord,
+  catalog: LoadedCatalog,
+  lang: Lang,
+  bilingualDesc: boolean,
+  curatedZh: Record<string, string> | undefined = catalog.descZhMap
+): DisplayDescription {
+  const biDesc = getBilingualDescription(repo, catalog, curatedZh);
+  const rawDesc = repo.desc.trim();
+  const autoBadge = t(lang, 'autoSummaryBadge');
+
+  if (lang === 'zh') {
+    if (biDesc.hasCuratedZh || biDesc.originalIsZh) {
+      const primary: DisplayDescriptionLine | null = biDesc.zh
+        ? { text: biDesc.zh, tag: null, isSynthetic: false }
+        : null;
+      const secondary: DisplayDescriptionLine | null =
+        bilingualDesc && rawDesc && rawDesc !== biDesc.zh
+          ? { text: rawDesc, tag: 'EN', isSynthetic: false }
+          : null;
+      return { primary, secondary };
+    }
+
+    if (rawDesc) {
+      const primary: DisplayDescriptionLine = {
+        text: rawDesc,
+        tag: 'EN',
+        isSynthetic: false,
+      };
+      const secondary: DisplayDescriptionLine | null =
+        bilingualDesc && biDesc.zh && biDesc.zh !== rawDesc
+          ? { text: biDesc.zh, tag: autoBadge, isSynthetic: true }
+          : null;
+      return { primary, secondary };
+    }
+
+    const primary: DisplayDescriptionLine | null = biDesc.zh
+      ? { text: biDesc.zh, tag: autoBadge, isSynthetic: true }
+      : null;
+    return { primary, secondary: null };
+  }
+
+  // English mode
+  if (biDesc.hasCuratedZh) {
+    if (rawDesc) {
+      const primary: DisplayDescriptionLine = {
+        text: rawDesc,
+        tag: null,
+        isSynthetic: false,
+      };
+      const secondary: DisplayDescriptionLine | null =
+        bilingualDesc && biDesc.zh && biDesc.zh !== rawDesc
+          ? { text: biDesc.zh, tag: '中', isSynthetic: false }
+          : null;
+      return { primary, secondary };
+    }
+    const primary: DisplayDescriptionLine | null = biDesc.zh
+      ? { text: biDesc.zh, tag: '中', isSynthetic: false }
+      : null;
+    return { primary, secondary: null };
+  }
+
+  if (biDesc.originalIsZh) {
+    const primary: DisplayDescriptionLine | null = biDesc.zh
+      ? { text: biDesc.zh, tag: '中', isSynthetic: false }
+      : null;
+    return { primary, secondary: null };
+  }
+
+  if (rawDesc) {
+    return {
+      primary: { text: rawDesc, tag: null, isSynthetic: false },
+      secondary: null,
+    };
+  }
+
+  const primary: DisplayDescriptionLine | null = biDesc.en
+    ? { text: biDesc.en, tag: autoBadge, isSynthetic: true }
+    : null;
+  return { primary, secondary: null };
+}
+
+export function resolveFallbackDescription(rawDesc: string | undefined, lang: Lang): DisplayDescription {
+  const trimmed = (rawDesc || '').trim();
+  if (!trimmed) {
+    return { primary: null, secondary: null };
+  }
+  const isZh = CJK_RE.test(trimmed);
+  const tag = lang === 'zh' ? (isZh ? null : 'EN') : isZh ? '中' : null;
+  return {
+    primary: { text: trimmed, tag, isSynthetic: false },
+    secondary: null,
+  };
 }
