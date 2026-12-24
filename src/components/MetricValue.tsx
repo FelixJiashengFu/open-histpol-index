@@ -1,16 +1,16 @@
 import type { CSSProperties } from 'react';
 import { GitFork, Heart, Quote, Star } from 'lucide-react';
-import type { Lang } from '../types/catalog';
+import { t } from '../i18n/translations';
+import type { Lang, RepoMetric } from '../types/catalog';
 
-export type RepoMetric = 'stars' | 'citations' | 'likes';
 export type MetricKind = RepoMetric | 'forks';
 
 /** Localised title label for a record's popularity or fork counter. */
 export function metricLabel(metric: MetricKind, lang: Lang): string {
   if (metric === 'citations') return lang === 'zh' ? '被引' : 'Citations';
   if (metric === 'likes') return lang === 'zh' ? '点赞' : 'Likes';
-  if (metric === 'forks') return lang === 'zh' ? '复刻' : 'Forks';
-  return lang === 'zh' ? '星标' : 'Stars';
+  if (metric === 'forks') return t(lang, 'forksLabel');
+  return t(lang, 'starsLabel');
 }
 
 /** Localised accessible unit label announced alongside a numeric metric value. */
