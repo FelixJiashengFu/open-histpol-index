@@ -296,6 +296,27 @@ body {
   padding-right: 2rem !important;
 }
 
+/* Indeterminate progress bar when Content-Length is unavailable */
+@keyframes oci-indeterminate {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(350%);
+  }
+}
+.progress-indeterminate {
+  width: 35%;
+  animation: oci-indeterminate 1.4s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .progress-indeterminate {
+    width: 100%;
+    opacity: 0.45;
+    animation: none;
+  }
+}
+
 /* Four view tabs side by side need tighter padding on narrow phones */
 @media (max-width: 420px) {
   .hero-tabs button {

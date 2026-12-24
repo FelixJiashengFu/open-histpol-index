@@ -202,9 +202,11 @@ if (!Array.isArray(meta.platforms) || meta.platforms.length < 10) {
 if (populatedPlatforms.length < 10) {
   fail(`Expected >= 10 populated platforms, found ${populatedPlatforms.length}`);
 }
-const missingMeta = catalog.repos.filter((r) => !r.searchMetaLower || r.searchMetaLower.trim().length === 0).length;
-if (missingMeta > 0) {
-  fail(`${missingMeta} entries are missing pre-lowercased searchMetaLower`);
+if (!catalog.searchCorpus?.latin?.text || catalog.searchFacets.domains.length !== meta.domains.length) {
+  fail('Catalog is missing hydrated searchCorpus or searchFacets');
+}
+if ('searchMetaLower' in catalog.repos[0] || 'searchAllLower' in catalog.repos[0]) {
+  fail('Hydrated RepoRecord still allocates unused searchMetaLower or searchAllLower');
 }
 const missingUrl = catalog.repos.filter((r) => !r.url || !r.url.startsWith('http')).length;
 if (missingUrl > 0) {

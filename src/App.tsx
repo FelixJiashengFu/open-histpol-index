@@ -2,6 +2,7 @@ import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } f
 import { createInputController } from '@ui-sdk/react/input';
 import { Info, X } from 'lucide-react';
 import { DomainAtlas } from './components/DomainAtlas';
+import { ErrorBoundary } from './components/ErrorBoundary';
 import { FilterSidebar } from './components/FilterSidebar';
 import { Divider, Rails } from './components/Frame';
 import { Header } from './components/Header';
@@ -15,7 +16,13 @@ import { RepoDrawer } from './components/RepoDrawer';
 import { RepoListToolbar } from './components/RepoListToolbar';
 import { RepoRow } from './components/RepoRow';
 import { SiteFooter } from './components/SiteFooter';
-import { EmptyView, ErrorView, HydratingListView, LoadingView } from './components/StatusViews';
+import {
+  CatalogLoadingPanel,
+  EmptyView,
+  ErrorView,
+  LoadingView,
+  PartialDataBanner,
+} from './components/StatusViews';
 import { safeHttpUrl } from './data/safeUrl';
 import { buildEntryCitations } from './data/citations';
 import { exportReposAsCsv, filterAndSortRepos } from './data/searchEngine';
@@ -46,11 +53,24 @@ function triggerDownload(content: string, filename: string, mime: string) {
 
 function AppContent() {
   const { dark, toggleTheme } = useTheme();
-  const { catalog, changelog, loading, isHydratingFull, error, reload } = useCatalog();
+  const {
+    shell,
+    catalog,
+    changelog,
+    loading,
+    isHydratingFull,
+    progress,
+    metaError,
+    recordsError,
+    warnings,
+    reload,
+    retryRecords,
+  } = useCatalog();
   const { filters, activeTab, repoParam, guideParam, setActiveTab, setRepoParam, setGuide, updateFilters, resetFilters } =
     useUrlFilters();
   const { names: savedList, toggle: toggleSaved } = useSaved();
   const savedNames = useMemo(() => new Set(savedList), [savedList]);
+  const [dismissedWarningsKey, setDismissedWarningsKey] = useState('');
   const { announce } = useLiveAnnouncer();
   const [retryingLoad, setRetryingLoad] = useState(false);
 
@@ -403,6 +423,9 @@ function AppContent() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
+  const warningsKey = warnings.map((w) => `${w.source}:${w.status ?? w.kind}`).join('|');
+  const visibleWarnings = warningsKey && warningsKey !== dismissedWarningsKey ? warnings : [];
+
   return (
     <div className="relative min-h-screen flex flex-col overflow-x-clip">
       <Rails />
@@ -425,45 +448,61 @@ function AppContent() {
         onOpenSearch={openSearch}
       />
 
-      {loading && (
+      {loading && !catalog && (
         <main id="main-content" tabIndex={-1} className="relative flex-1 scroll-mt-[var(--header-offset)]">
           <LoadingView lang={lang} announceOnMount={retryingLoad} />
         </main>
       )}
-      {!loading && error && (
+      {!loading && !catalog && metaError && (
         <main id="main-content" tabIndex={-1} className="relative flex-1 scroll-mt-[var(--header-offset)]">
-          <ErrorView lang={lang} message={error} onRetry={handleRetry} />
+          <ErrorView lang={lang} error={metaError} onRetry={handleRetry} />
         </main>
       )}
 
-      {!loading && !error && catalog && (
+      {catalog && (
         <>
-          <Hero
+          <ErrorBoundary
+            scope="panel"
+            contained
             lang={lang}
-            meta={catalog.meta}
-            platforms={catalog.platforms}
-            version={APP_VERSION}
-            activeTab={activeTab}
-            onChangeTab={handleChangeTab}
-            query={filters.q}
-            onQueryChange={(q) => updateFilters({ q }, true, 'replace')}
-            searchController={searchController}
-            searchAnchorRef={searchAnchorRef}
-            compact={isHeroCompact}
-            canToggleCompact={hasActiveDiscovery}
-            onToggleCompact={() => setHeroExpanded((v) => !v)}
-            onSelectNiche={() => {
-              setHeroExpanded(false);
-              setActiveTab('catalog');
-              updateFilters({ preset: 'niche' });
-            }}
-            onSelectBeyondGithub={() => {
-              setHeroExpanded(false);
-              setActiveTab('catalog');
-              updateFilters({ preset: 'beyond-github', platform: '' });
-            }}
-          />
+            sectionName={t(lang, 'sectionHero')}
+            resetKey={activeTab}
+          >
+            <Hero
+              lang={lang}
+              meta={catalog.meta}
+              platforms={catalog.platforms}
+              version={APP_VERSION}
+              activeTab={activeTab}
+              onChangeTab={handleChangeTab}
+              query={filters.q}
+              onQueryChange={(q) => updateFilters({ q }, true, 'replace')}
+              searchController={searchController}
+              searchAnchorRef={searchAnchorRef}
+              compact={isHeroCompact}
+              canToggleCompact={hasActiveDiscovery}
+              onToggleCompact={() => setHeroExpanded((v) => !v)}
+              onSelectNiche={() => {
+                setHeroExpanded(false);
+                setActiveTab('catalog');
+                updateFilters({ preset: 'niche' });
+              }}
+              onSelectBeyondGithub={() => {
+                setHeroExpanded(false);
+                setActiveTab('catalog');
+                updateFilters({ preset: 'beyond-github', platform: '' });
+              }}
+            />
+          </ErrorBoundary>
           <Divider />
+
+          {visibleWarnings.length > 0 && (
+            <PartialDataBanner
+              lang={lang}
+              warnings={visibleWarnings}
+              onDismiss={() => setDismissedWarningsKey(warningsKey)}
+            />
+          )}
 
           {activeTab === 'catalog' && (
             <>
@@ -499,6 +538,7 @@ function AppContent() {
                     filters={filters}
                     catalog={catalog}
                     lang={lang}
+                    loading={waitingForFullCatalog && !recordsError}
                     bilingualDesc={bilingualDesc}
                     isHydratingCount={waitingForFullCatalog}
                     exportPending={pendingExport !== null}
@@ -512,61 +552,76 @@ function AppContent() {
                     onExportBibtex={handleExportBibtex}
                   />
 
-                  {waitingForFullCatalog ? (
-                    <HydratingListView lang={lang} />
-                  ) : pageSlice.length === 0 ? (
-                    <EmptyView lang={lang} onReset={resetFilters} />
-                  ) : filters.viewMode === 'list' ? (
-                    <div className="space-y-3">
-                      {pageSlice.map((repo) => (
-                        <RepoRow
-                          key={repo.fullName}
-                          repo={repo}
-                          catalog={catalog}
-                          lang={lang}
-                          bilingualDesc={bilingualDesc}
-                          query={deferredQuery}
-                          saved={savedNames.has(repo.fullNameLower)}
-                          onToggleSaved={toggleSaved}
-                          onInspect={handleInspectRepo}
-                          onSelectDomain={(domId) => updateFilters({ domain: domId, sub: '' })}
-                          onSelectPlatform={(platformId) => updateFilters({ platform: platformId })}
-                        />
-                      ))}
-                    </div>
-                  ) : (
-                    <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
-                      {pageSlice.map((repo) => (
-                        <RepoCard
-                          key={repo.fullName}
-                          repo={repo}
-                          catalog={catalog}
-                          lang={lang}
-                          bilingualDesc={bilingualDesc}
-                          query={deferredQuery}
-                          saved={savedNames.has(repo.fullNameLower)}
-                          onToggleSaved={toggleSaved}
-                          onInspect={handleInspectRepo}
-                          onSelectDomain={(domId) => updateFilters({ domain: domId, sub: '' })}
-                          onSelectPlatform={(platformId) => updateFilters({ platform: platformId })}
-                        />
-                      ))}
-                    </div>
-                  )}
+                  <ErrorBoundary
+                    scope="panel"
+                    lang={lang}
+                    sectionName={t(lang, 'sectionCatalog')}
+                    resetKey={`${filters.viewMode}-${safePage}`}
+                  >
+                    {recordsError ? (
+                      <ErrorView lang={lang} error={recordsError} onRetry={retryRecords} inline />
+                    ) : waitingForFullCatalog ? (
+                      <CatalogLoadingPanel
+                        lang={lang}
+                        progress={progress}
+                        viewMode={filters.viewMode}
+                      />
+                    ) : pageSlice.length === 0 ? (
+                      <EmptyView lang={lang} onReset={resetFilters} />
+                    ) : (
+                      <>
+                        {filters.viewMode === 'list' ? (
+                          <div className="space-y-3">
+                            {pageSlice.map((repo) => (
+                              <RepoRow
+                                key={repo.fullName}
+                                repo={repo}
+                                catalog={catalog}
+                                lang={lang}
+                                bilingualDesc={bilingualDesc}
+                                query={deferredQuery}
+                                saved={savedNames.has(repo.fullNameLower)}
+                                onToggleSaved={toggleSaved}
+                                onInspect={handleInspectRepo}
+                                onSelectDomain={(domId) => updateFilters({ domain: domId, sub: '' })}
+                                onSelectPlatform={(platformId) => updateFilters({ platform: platformId })}
+                              />
+                            ))}
+                          </div>
+                        ) : (
+                          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
+                            {pageSlice.map((repo) => (
+                              <RepoCard
+                                key={repo.fullName}
+                                repo={repo}
+                                catalog={catalog}
+                                lang={lang}
+                                bilingualDesc={bilingualDesc}
+                                query={deferredQuery}
+                                saved={savedNames.has(repo.fullNameLower)}
+                                onToggleSaved={toggleSaved}
+                                onInspect={handleInspectRepo}
+                                onSelectDomain={(domId) => updateFilters({ domain: domId, sub: '' })}
+                                onSelectPlatform={(platformId) => updateFilters({ platform: platformId })}
+                              />
+                            ))}
+                          </div>
+                        )}
 
-                  {!waitingForFullCatalog && (
-                    <Pagination
-                      page={safePage}
-                      pageSize={filters.pageSize}
-                      totalItems={displayTotalMatches}
-                      lang={lang}
-                      onPageChange={(page) => {
-                        updateFilters({ page }, false);
-                        document.getElementById('main-content')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                      }}
-                      onPageSizeChange={(pageSize) => updateFilters({ pageSize })}
-                    />
-                  )}
+                        <Pagination
+                          page={safePage}
+                          pageSize={filters.pageSize}
+                          totalItems={displayTotalMatches}
+                          lang={lang}
+                          onPageChange={(page) => {
+                            updateFilters({ page }, false);
+                            document.getElementById('main-content')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                          }}
+                          onPageSizeChange={(pageSize) => updateFilters({ pageSize })}
+                        />
+                      </>
+                    )}
+                  </ErrorBoundary>
                 </main>
               </div>
             </>
@@ -574,95 +629,132 @@ function AppContent() {
 
           {activeTab === 'guides' && (
             <main id="main-content" tabIndex={-1} className="relative flex-1 min-w-0 scroll-mt-[var(--header-offset)]">
-              <GuidesView
-                catalog={catalog}
+              <ErrorBoundary
+                scope="panel"
+                contained
                 lang={lang}
-                isHydratingFull={isHydratingFull}
-                selected={guideParam}
-                savedNames={savedNames}
-                onSelect={setGuide}
-                onInspect={handleJumpToRepo}
-                onToggleSaved={toggleSaved}
-              />
+                sectionName={t(lang, 'sectionGuides')}
+                resetKey={activeTab}
+              >
+                <GuidesView
+                  catalog={catalog}
+                  lang={lang}
+                  isHydratingFull={isHydratingFull}
+                  selected={guideParam}
+                  savedNames={savedNames}
+                  onSelect={setGuide}
+                  onInspect={handleJumpToRepo}
+                  onToggleSaved={toggleSaved}
+                />
+              </ErrorBoundary>
             </main>
           )}
 
           {activeTab === 'weekly' && (
             <main id="main-content" tabIndex={-1} className="relative flex-1 min-w-0 scroll-mt-[var(--header-offset)]">
-              <WeeklyView
-                changelog={changelog}
-                catalog={catalog}
+              <ErrorBoundary
+                scope="panel"
+                contained
                 lang={lang}
-                bilingualDesc={bilingualDesc}
-                onJumpToRepo={handleJumpToRepo}
-              />
+                sectionName={t(lang, 'sectionWeekly')}
+                resetKey={activeTab}
+              >
+                <WeeklyView
+                  changelog={changelog}
+                  catalog={catalog}
+                  lang={lang}
+                  bilingualDesc={bilingualDesc}
+                  onJumpToRepo={handleJumpToRepo}
+                />
+              </ErrorBoundary>
             </main>
           )}
 
           {activeTab === 'insights' && (
             <main id="main-content" tabIndex={-1} className="relative flex-1 min-w-0 scroll-mt-[var(--header-offset)]">
-              {/* Every figure here is about the whole catalog: the 200-entry first shard would give wrong ones */}
-              {isHydratingFull ? (
-                <div className="max-w-[1360px] mx-auto px-4 sm:px-8 py-10">
-                  <h2 className="sr-only">{t(lang, 'insightsTitle')}</h2>
-                  <HydratingListView lang={lang} />
-                </div>
-              ) : (
-                <InsightsView
-                  catalog={catalog}
-                  lang={lang}
-                  onFilterFacets={(era, region) => {
-                    setActiveTab('catalog');
-                    updateFilters({ era, region });
-                  }}
-                  onFilterPlatform={(platform) => {
-                    setActiveTab('catalog');
-                    updateFilters({ platform });
-                  }}
-                  onFilterDomain={(domain) => {
-                    setActiveTab('catalog');
-                    updateFilters({ domain, sub: '' });
-                  }}
-                  onFilterLang={(langName) => {
-                    setActiveTab('catalog');
-                    updateFilters({ lang: langName });
-                  }}
-                  onFilterSource={(source) => {
-                    setActiveTab('catalog');
-                    updateFilters({ source });
-                  }}
-                  onFilterLicense={(license) => {
-                    setActiveTab('catalog');
-                    updateFilters({ license });
-                  }}
-                />
-              )}
+              <ErrorBoundary
+                scope="panel"
+                contained
+                lang={lang}
+                sectionName={t(lang, 'sectionInsights')}
+                resetKey={activeTab}
+              >
+                {/* Every figure here is about the whole catalog: the 200-entry first shard would give wrong ones */}
+                {recordsError ? (
+                  <div className="max-w-[1360px] mx-auto px-4 sm:px-8 py-8">
+                    <h2 className="sr-only">{t(lang, 'insightsTitle')}</h2>
+                    <ErrorView lang={lang} error={recordsError} onRetry={retryRecords} inline />
+                  </div>
+                ) : isHydratingFull ? (
+                  <div className="max-w-[1360px] mx-auto px-4 sm:px-8 py-8">
+                    <h2 className="sr-only">{t(lang, 'insightsTitle')}</h2>
+                    <CatalogLoadingPanel lang={lang} progress={progress} viewMode="grid" />
+                  </div>
+                ) : (
+                  <InsightsView
+                    catalog={catalog}
+                    lang={lang}
+                    onFilterFacets={(era, region) => {
+                      setActiveTab('catalog');
+                      updateFilters({ era, region });
+                    }}
+                    onFilterPlatform={(platform) => {
+                      setActiveTab('catalog');
+                      updateFilters({ platform });
+                    }}
+                    onFilterDomain={(domain) => {
+                      setActiveTab('catalog');
+                      updateFilters({ domain, sub: '' });
+                    }}
+                    onFilterLang={(langName) => {
+                      setActiveTab('catalog');
+                      updateFilters({ lang: langName });
+                    }}
+                    onFilterSource={(source) => {
+                      setActiveTab('catalog');
+                      updateFilters({ source });
+                    }}
+                    onFilterLicense={(license) => {
+                      setActiveTab('catalog');
+                      updateFilters({ license });
+                    }}
+                  />
+                )}
+              </ErrorBoundary>
             </main>
           )}
 
-          <RepoDrawer
-            repo={inspectedRepo}
-            catalog={catalog}
+          <ErrorBoundary
+            scope="panel"
             lang={lang}
-            isHydratingFull={isHydratingFull}
-            bilingualDesc={bilingualDesc}
-            saved={inspectedRepo ? savedNames.has(inspectedRepo.fullNameLower) : false}
-            onToggleSaved={toggleSaved}
-            onSelectFacet={(patch) => {
-              setActiveTab('catalog');
-              updateFilters(patch);
-            }}
-            onClose={handleCloseDrawer}
-            onInspect={handleInspectRepo}
-            onSelectDomain={(domId) => {
-              setActiveTab('catalog');
-              updateFilters({ domain: domId, sub: '' });
-            }}
-            onSelectPlatform={(platformId) => {
-              setActiveTab('catalog');
-              updateFilters({ platform: platformId });
-            }}
-          />
+            sectionName={t(lang, 'sectionDrawer')}
+            resetKey={inspectedRepo?.id ?? 'closed'}
+            onReset={handleCloseDrawer}
+          >
+            <RepoDrawer
+              repo={inspectedRepo}
+              catalog={catalog}
+              lang={lang}
+              isHydratingFull={isHydratingFull}
+              bilingualDesc={bilingualDesc}
+              saved={inspectedRepo ? savedNames.has(inspectedRepo.fullNameLower) : false}
+              onToggleSaved={toggleSaved}
+              onSelectFacet={(patch) => {
+                setActiveTab('catalog');
+                updateFilters(patch);
+              }}
+              onClose={handleCloseDrawer}
+              onInspect={handleInspectRepo}
+              onSelectDomain={(domId) => {
+                setActiveTab('catalog');
+                updateFilters({ domain: domId, sub: '' });
+              }}
+              onSelectPlatform={(platformId) => {
+                setActiveTab('catalog');
+                updateFilters({ platform: platformId });
+              }}
+            />
+          </ErrorBoundary>
         </>
       )}
 
@@ -701,7 +793,7 @@ function AppContent() {
       <SiteFooter
         lang={lang}
         version={APP_VERSION}
-        meta={catalog?.meta ?? null}
+        meta={shell?.meta ?? null}
         onChangeTab={handleChangeTab}
         onToggleLang={() => setLang((l) => (l === 'zh' ? 'en' : 'zh'))}
       />

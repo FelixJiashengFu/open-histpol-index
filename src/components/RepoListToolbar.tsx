@@ -1,7 +1,7 @@
 import { useId } from 'react';
 import { Download, LayoutGrid, List, SlidersHorizontal, X } from 'lucide-react';
 import { GlassTabs } from '@/components/liquid-glass/glass-tabs';
-import type { LoadedCatalog } from '../data/loadCatalog';
+import type { CatalogShell } from '../data/loadCatalog';
 import { LICENSE_FILTER_ANY } from '../data/metadataDisplay';
 import { SOURCE_LABELS, t } from '../i18n/translations';
 import type { FilterState, Lang, QuickPreset, SortKey, ViewMode } from '../types/catalog';
@@ -10,8 +10,9 @@ interface RepoListToolbarProps {
   totalMatches: number;
   exportLimit: number;
   filters: FilterState;
-  catalog: LoadedCatalog;
+  catalog: CatalogShell;
   lang: Lang;
+  loading?: boolean;
   bilingualDesc: boolean;
   isHydratingCount?: boolean;
   exportPending?: boolean;
@@ -42,6 +43,7 @@ export function RepoListToolbar({
   filters,
   catalog,
   lang,
+  loading = false,
   bilingualDesc,
   isHydratingCount = false,
   exportPending = false,
@@ -150,7 +152,9 @@ export function RepoListToolbar({
             className="text-[13px] sm:text-sm truncate"
             style={{ color: 'var(--text-muted)' }}
           >
-            {isHydratingCount ? (
+            {loading ? (
+              t(lang, 'loadingIndexToolbar')
+            ) : isHydratingCount ? (
               <span>{t(lang, 'hydratingFullCount')}</span>
             ) : (
               <>
@@ -216,7 +220,7 @@ export function RepoListToolbar({
           <div className="flex flex-wrap items-center gap-1">
             <button
               type="button"
-              disabled={totalMatches === 0 && !isHydratingCount}
+              disabled={loading || (totalMatches === 0 && !isHydratingCount)}
               onClick={onExportCsv}
               aria-describedby={isExportCapped ? exportCapId : undefined}
               aria-busy={exportPending || undefined}
@@ -228,7 +232,7 @@ export function RepoListToolbar({
             </button>
             <button
               type="button"
-              disabled={totalMatches === 0 && !isHydratingCount}
+              disabled={loading || (totalMatches === 0 && !isHydratingCount)}
               onClick={onExportJson}
               aria-describedby={isExportCapped ? exportCapId : undefined}
               aria-busy={exportPending || undefined}
@@ -240,7 +244,7 @@ export function RepoListToolbar({
             </button>
             <button
               type="button"
-              disabled={totalMatches === 0 && !isHydratingCount}
+              disabled={loading || (totalMatches === 0 && !isHydratingCount)}
               onClick={onExportBibtex}
               aria-describedby={isExportCapped ? exportCapId : undefined}
               aria-busy={exportPending || undefined}
