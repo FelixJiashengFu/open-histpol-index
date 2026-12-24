@@ -977,13 +977,26 @@ SUBCATEGORY_RULES: dict[str, list[str]] = {
     "general-research": ["digital humanities", "digital-humanities", "humanities", "history", "historical", "political science", "political-science", "politics", "political", "social science", "social-science", "social sciences", "research", "research software", "research tool", "scholarly", "academic", "toolkit", "utilities", "analysis", "data analysis", "visualization", "dataset", "datasets", "r package", "python package", "stata module", "library"],
 }
 
-SUBCATEGORY_PATTERNS: dict[str, list[tuple[str, re.Pattern[str]]]] = {
-    sub_id: [
-        (kw, re.compile(rf"(?<![a-z0-9]){re.escape(kw.lower())}(?![a-z0-9])"))
-        for kw in keywords
-    ]
-    for sub_id, keywords in SUBCATEGORY_RULES.items()
-}
+_TOKEN_RE = re.compile(r"[a-z0-9]+")
+_ASCII_ALNUM = frozenset("abcdefghijklmnopqrstuvwxyz0123456789")
+
+
+def _build_subcategory_patterns() -> dict[str, list[tuple[str, re.Pattern[str]]]]:
+    return {
+        sub_id: [
+            (kw, re.compile(rf"(?<![a-z0-9]){re.escape(kw.lower())}(?![a-z0-9])"))
+            for kw in keywords
+        ]
+        for sub_id, keywords in SUBCATEGORY_RULES.items()
+    }
+
+
+def __getattr__(name: str) -> Any:
+    if name == "SUBCATEGORY_PATTERNS":
+        patterns = _build_subcategory_patterns()
+        globals()["SUBCATEGORY_PATTERNS"] = patterns
+        return patterns
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
 
 # Keywords that are only trusted as exact topics (too generic or homonymous for free-text matching)
 TOPIC_ONLY_KEYWORDS = {
@@ -1056,6 +1069,133 @@ TOPIC_ONLY_KEYWORDS = {
     "webanno", "catma", "brat", "doccano", "label studio", "prodigy", "recogito", "hypothesis", "zooniverse",
     "panoptes", "taguette", "qualcoder", "rqda", "ohms", "programming historian", "carpentries", "tapor",
 }
+
+
+def _build_subcategory_index(
+    rules: dict[str, list[str]],
+    topic_only: set[str] | frozenset[str],
+    *,
+    lowercase_patterns: bool,
+) -> tuple[
+    dict[str, list[tuple[int, str, str, int, int, bool, bool]]],
+    list[tuple[int, str, re.Pattern[str], bool]],
+    dict[str, list[tuple[int, str]]],
+]:
+    """Build first-token inverted index, non-ASCII-alnum fallback list, and O(1) topic map."""
+    token_index: dict[str, list[tuple[int, str, str, int, int, bool, bool]]] = {}
+    fallback_entries: list[tuple[int, str, re.Pattern[str], bool]] = []
+    topic_to_entries: dict[str, list[tuple[int, str]]] = {}
+
+    entry_id = 0
+    for sub_id, keywords in rules.items():
+        for kw in keywords:
+            pat_kw = kw.lower() if lowercase_patterns else kw
+            is_topic_only = kw in topic_only
+            if kw == kw.lower():
+                topic_to_entries.setdefault(kw, []).append((entry_id, sub_id))
+
+            m = _TOKEN_RE.search(pat_kw)
+            if m is None:
+                pat = re.compile(rf"(?<![a-z0-9]){re.escape(pat_kw)}(?![a-z0-9])")
+                fallback_entries.append((entry_id, sub_id, pat, is_topic_only))
+            else:
+                first_token = m.group(0)
+                token_offset = m.start()
+                kw_len = len(pat_kw)
+                is_single_token = token_offset == 0 and len(first_token) == kw_len
+                token_index.setdefault(first_token, []).append(
+                    (entry_id, sub_id, pat_kw, token_offset, kw_len, is_topic_only, is_single_token)
+                )
+            entry_id += 1
+
+    return token_index, fallback_entries, topic_to_entries
+
+
+_SUBCATEGORY_TOKEN_INDEX, _SUBCATEGORY_FALLBACK_ENTRIES, _TOPIC_TO_ENTRIES = _build_subcategory_index(
+    SUBCATEGORY_RULES, TOPIC_ONLY_KEYWORDS, lowercase_patterns=True
+)
+
+
+def _scan_field(
+    text: str,
+    matched: set[int],
+    sub_scores: dict[str, float],
+    weight: float,
+    *,
+    allow_topic_only: bool = False,
+    topic_only_weight: float = 0.0,
+) -> None:
+    if not text:
+        return
+    token_index = _SUBCATEGORY_TOKEN_INDEX
+    ascii_alnum = _ASCII_ALNUM
+    text_len = len(text)
+    for m in _TOKEN_RE.finditer(text):
+        candidates = token_index.get(m.group(0))
+        if not candidates:
+            continue
+        tok_start = m.start()
+        for entry_id, sub_id, kw_pat, token_offset, kw_len, is_topic_only, is_single_token in candidates:
+            if entry_id in matched:
+                continue
+            if is_topic_only and not allow_topic_only:
+                continue
+            if not is_single_token:
+                start = tok_start - token_offset
+                end = start + kw_len
+                if start < 0 or end > text_len:
+                    continue
+                if text[start:end] != kw_pat:
+                    continue
+                if start > 0 and text[start - 1] in ascii_alnum:
+                    continue
+                if end < text_len and text[end] in ascii_alnum:
+                    continue
+            matched.add(entry_id)
+            pts = topic_only_weight if is_topic_only else weight
+            sub_scores[sub_id] = sub_scores.get(sub_id, 0.0) + pts
+
+    if _SUBCATEGORY_FALLBACK_ENTRIES:
+        for entry_id, sub_id, pat, is_topic_only in _SUBCATEGORY_FALLBACK_ENTRIES:
+            if entry_id in matched:
+                continue
+            if is_topic_only and not allow_topic_only:
+                continue
+            if pat.search(text):
+                matched.add(entry_id)
+                pts = topic_only_weight if is_topic_only else weight
+                sub_scores[sub_id] = sub_scores.get(sub_id, 0.0) + pts
+
+
+def _score_subcategories(
+    topic_set: set[str],
+    name_text: str,
+    desc: str,
+    query_hints: str,
+    readme: str,
+) -> dict[str, float]:
+    matched: set[int] = set()
+    sub_scores: dict[str, float] = {}
+    topic_to_entries = _TOPIC_TO_ENTRIES
+
+    for t in topic_set:
+        entries = topic_to_entries.get(t)
+        if entries:
+            for entry_id, sub_id in entries:
+                if entry_id not in matched:
+                    matched.add(entry_id)
+                    sub_scores[sub_id] = sub_scores.get(sub_id, 0.0) + 5.0
+
+    _scan_field(name_text, matched, sub_scores, 4.0, allow_topic_only=True, topic_only_weight=2.0)
+    _scan_field(desc, matched, sub_scores, 3.0)
+    _scan_field(query_hints, matched, sub_scores, 3.0)
+    _scan_field(readme, matched, sub_scores, 1.5)
+
+    for sub_id in list(sub_scores):
+        if sub_id in GENERIC_SUBCATEGORIES:
+            sub_scores[sub_id] *= 0.4
+
+    return sub_scores
 
 _FALLBACK_PATTERNS: list[tuple[str, re.Pattern[str]]] = [
     ("elections-voting", re.compile(r"(?<![a-z0-9])(elections?|electoral|voters?|ballots?|redistricting|gerrymander\w*)(?![a-z0-9])")),
@@ -1164,27 +1304,7 @@ def classify_repo(
     # Names split on separators so "awesome-dh" and "tei_publisher" match word-wise
     name_text = re.sub(r"[/_.:]", " ", full_name)
 
-    sub_scores: dict[str, float] = {}
-    for sub_id, pat_list in SUBCATEGORY_PATTERNS.items():
-        pts = 0.0
-        for kw, pat in pat_list:
-            if kw in topic_set:
-                pts += 5
-                continue
-            if kw in TOPIC_ONLY_KEYWORDS:
-                if pat.search(name_text):
-                    pts += 2
-                continue
-            if pat.search(name_text):
-                pts += 4
-            elif pat.search(desc) or pat.search(query_hints):
-                pts += 3
-            elif pat.search(readme):
-                pts += 1.5
-        if pts > 0:
-            if sub_id in GENERIC_SUBCATEGORIES:
-                pts *= 0.4
-            sub_scores[sub_id] = pts
+    sub_scores = _score_subcategories(topic_set, name_text, desc, query_hints, readme)
 
     for t in topic_set:
         hint_sub = _ARXIV_TOPIC_TO_SUB.get(t)
