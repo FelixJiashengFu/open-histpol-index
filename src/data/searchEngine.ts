@@ -229,14 +229,21 @@ const escapeRegExp = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 /** Marks rows whose corpus slice contains any of `variants`, using one alternation pass. */
 function markCorpusHits(corpus: SearchCorpus, variants: string[], hit: Uint8Array) {
   if (variants.length === 0 || corpus.text.length === 0) return;
-  const re = new RegExp(variants.map(escapeRegExp).join('|'), 'g');
   const { text, starts } = corpus;
   const last = starts.length - 2;
+  // Position of the next match at or after `from`, or -1. One term needs no regex; several share one,
+  // and test() instead of exec() saves a match array per hit (a match never crosses a row).
+  const only = variants.length === 1 ? variants[0] : '';
+  const re = only ? null : new RegExp(variants.map(escapeRegExp).join('|'), 'g');
+  const next = (from: number): number => {
+    if (re === null) return text.indexOf(only, from);
+    re.lastIndex = from;
+    return re.test(text) ? re.lastIndex - 1 : -1;
+  };
   let prevRow = 0;
-  let m: RegExpExecArray | null;
-  while ((m = re.exec(text)) !== null) {
+  let pos = next(0);
+  while (pos !== -1) {
     // Advance monotonically from prevRow, then jump to the next row.
-    const pos = m.index;
     let lo = prevRow;
     if (pos >= starts[lo + 1]) {
       let hi = last;
@@ -248,7 +255,7 @@ function markCorpusHits(corpus: SearchCorpus, variants: string[], hit: Uint8Arra
     }
     hit[lo] = 1;
     prevRow = lo + 1;
-    re.lastIndex = starts[prevRow];
+    pos = next(starts[prevRow]);
   }
 }
 
@@ -564,9 +571,11 @@ export function filterAndSortRepos(catalog: LoadedCatalog, filters: FilterState)
     const platHit = facets.platforms.map((label) => anyVariantIn(label, variants));
     const langHit = new Map<string, boolean>();
     const licHit = checkLicense ? new Map<string, boolean>() : null;
+    const latin = variants.filter((v) => !NON_LATIN1_RE.test(v));
     return {
       variants,
-      latin: variants.filter((v) => !NON_LATIN1_RE.test(v)),
+      latin,
+      cursors: latin.map(() => ({ from: 0, at: -1 })),
       // A one- or two-letter Latin variant ("r", "ai") matches nearly every row.
       tiny: variants.some((v) => v.length <= 2 && !NON_LATIN1_RE.test(v)),
       domBits,
@@ -610,8 +619,23 @@ export function filterAndSortRepos(catalog: LoadedCatalog, filters: FilterState)
   const rowTextMatch = (id: number, grp: MatchGroup): boolean => {
     if (grp.latin.length > 0) {
       const ls = corpus.latin.starts;
-      const latinRow = corpus.latin.text.slice(ls[id], ls[id + 1] - 1);
-      for (let v = 0; v < grp.latin.length; v++) if (latinRow.includes(grp.latin[v])) return true;
+      const from = ls[id];
+      const end = ls[id + 1] - 1;
+      if (grp.tiny) {
+        // Rows are visited in ascending order, so a remembered position is searched for only once
+        for (let v = 0; v < grp.latin.length; v++) {
+          const c = grp.cursors[v];
+          if (from < c.from || c.at < from) {
+            const at = corpus.latin.text.indexOf(grp.latin[v], from);
+            c.at = at === -1 ? Infinity : at;
+          }
+          c.from = from;
+          if (c.at < end) return true;
+        }
+      } else {
+        const latinRow = corpus.latin.text.slice(from, end);
+        for (let v = 0; v < grp.latin.length; v++) if (latinRow.includes(grp.latin[v])) return true;
+      }
     }
     const ws = corpus.wide.starts;
     if (ws[id + 1] - 1 > ws[id]) {

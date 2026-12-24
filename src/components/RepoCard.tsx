@@ -65,10 +65,10 @@ export function RepoCard({
               <RepoName fullName={repo.fullName} query={query} />
             </button>
           </h3>
-          {href && (
-            <ExternalIconLink href={href} label={openLabel} title={openLabel} />
-          )}
-          <SaveButton saved={saved} name={repo.fullName} lang={lang} onToggle={() => onToggleSaved(repo.fullNameLower)} />
+          <div className="flex shrink-0 items-center gap-1">
+            {href && <ExternalIconLink href={href} label={openLabel} title={openLabel} />}
+            <SaveButton saved={saved} name={repo.fullName} lang={lang} onToggle={() => onToggleSaved(repo.fullNameLower)} />
+          </div>
         </div>
 
         <div className="mt-1.5 flex flex-wrap gap-1">

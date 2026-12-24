@@ -343,7 +343,7 @@ export function Hero({
           <div
             className={
               compact
-                ? 'hero-tabs flex items-center gap-2.5 sm:gap-3 flex-wrap max-w-full'
+                ? 'hero-tabs flex items-center gap-1.5 sm:gap-3 flex-wrap max-w-full'
                 : 'hero-tabs mt-7 flex items-center justify-center gap-3 flex-wrap max-w-full'
             }
           >
@@ -364,14 +364,16 @@ export function Hero({
                 type="button"
                 onClick={onToggleCompact}
                 aria-expanded={!compact}
-                className="press inline-flex h-10 items-center gap-1.5 rounded-full border px-3.5 text-[13px] font-medium whitespace-nowrap cursor-pointer hover:bg-[var(--accent-primary-soft)]"
+                className="press inline-flex h-10 items-center gap-1.5 rounded-full border px-2.5 sm:px-3.5 text-[13px] font-medium whitespace-nowrap cursor-pointer hover:bg-[var(--accent-primary-soft)]"
                 style={{
                   backgroundColor: 'var(--bg-surface)',
                   borderColor: 'var(--border-default)',
                   color: 'var(--text-secondary)',
                 }}
               >
-                <span>{compact ? t(lang, 'expandOverview') : t(lang, 'collapseOverview')}</span>
+                <span className={compact ? 'sr-only sm:not-sr-only' : undefined}>
+                  {compact ? t(lang, 'expandOverview') : t(lang, 'collapseOverview')}
+                </span>
                 {compact ? (
                   <ChevronDown className="w-3.5 h-3.5 shrink-0 opacity-70" aria-hidden="true" />
                 ) : (
