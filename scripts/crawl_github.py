@@ -829,6 +829,32 @@ def channel_readme_deep_scan(client: HttpClient, queries: list[str], state: Craw
                 print(f"  [README {idx}/{len(queries)}] unique_candidates={len(state.repos)} gql_rem={client.gql_remaining}", flush=True)
 
 
+def targeted_queries_of_week(queries: list[str], week: int, share: int = 4) -> list[str]:
+    """Every query runs once in `share` weeks, so the weekly job stays short and none is ever left out."""
+    return [q for i, q in enumerate(queries) if i % share == week % share]
+
+
+def channel_targeted(client: HttpClient, queries: list[str], state: CrawlerState, mode: str) -> None:
+    """Narrow multilingual queries for thin subfields and regions (data/sources_config.json: targeted_queries)."""
+    now = datetime.now(timezone.utc)
+    if mode == "weekly":
+        queries = targeted_queries_of_week(queries, now.isocalendar().week)
+    before = len(state.repos)
+
+    def one_query(q: str) -> None:
+        if past_deadline():
+            return
+        _, items, _ = run_graphql_search_all(client, f"{q} fork:false", max_pages=2)
+        for it in items:
+            # Homework dumps answer narrow queries too: ask for a description and one sign of care
+            if len(it.get("description") or "") >= 15 and (it.get("stars", 0) >= 1 or len(it.get("topics") or []) >= 2):
+                state.add_repo(it, "topic")
+
+    with ThreadPoolExecutor(max_workers=SEARCH_WORKERS) as pool:
+        list(pool.map(one_query, queries))
+    print(f"[Channel 8] {len(queries)} targeted queries: +{len(state.repos) - before} candidates", flush=True)
+
+
 def hydrate_slugs_graphql(client: HttpClient, slugs: list[str], state: CrawlerState, default_signal: str | None = None) -> None:
     """
     Hydrate repo metadata in batches of 40 via GraphQL aliases.
@@ -1303,6 +1329,7 @@ def main() -> None:
 
     if done_idx < 2:
         channel_readme_deep_scan(client, cfg.get("readme_queries", []), state, args.mode)
+        channel_targeted(client, cfg.get("targeted_queries", []), state, args.mode)
         if args.mode == "full":
             if not past_deadline():
                 auto_expand_orgs(client, {o.lower() for o in domain_orgs}, state, domain_orgs, limit=40)
