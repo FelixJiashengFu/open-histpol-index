@@ -1,4 +1,4 @@
-import { Search } from 'lucide-react';
+import { ChevronDown, ChevronUp, Search } from 'lucide-react';
 import type { InputController } from '@ui-sdk/react/input';
 import { GlassInput } from '@/components/liquid-glass/glass-input';
 import { GlassTabs } from '@/components/liquid-glass/glass-tabs';
@@ -68,6 +68,9 @@ interface HeroProps {
   onQueryChange: (q: string) => void;
   searchController: InputController;
   searchAnchorRef: React.RefObject<HTMLDivElement | null>;
+  compact?: boolean;
+  canToggleCompact?: boolean;
+  onToggleCompact?: () => void;
   onSelectNiche: () => void;
   onSelectBeyondGithub: () => void;
 }
@@ -83,6 +86,9 @@ export function Hero({
   onQueryChange,
   searchController,
   searchAnchorRef,
+  compact = false,
+  canToggleCompact = false,
+  onToggleCompact,
   onSelectNiche,
   onSelectBeyondGithub,
 }: HeroProps) {
@@ -110,104 +116,162 @@ export function Hero({
 
   return (
     <section aria-label={t(lang, 'statsSummary')} className="relative">
-      <Column className="pt-10 sm:pt-14 pb-10 text-center">
-        <p className="eyebrow enter">
-          {t(lang, 'heroEyebrow')} · v{version}
-        </p>
-        <h1 className="enter font-display text-balance mt-4 text-[2.4rem] leading-[1.05] sm:text-6xl lg:text-[4.25rem]" style={{ color: 'var(--text-primary)' }}>
+      <Column className={compact ? 'py-3' : 'pt-10 sm:pt-14 pb-10 text-center'}>
+        {!compact && (
+          <p className="eyebrow enter">
+            {t(lang, 'heroEyebrow')} · v{version}
+          </p>
+        )}
+        <h1
+          className={
+            compact
+              ? 'sr-only'
+              : 'enter font-display text-balance mt-4 text-[2.4rem] leading-[1.05] sm:text-6xl lg:text-[4.25rem]'
+          }
+          style={compact ? undefined : { color: 'var(--text-primary)' }}
+        >
           {t(lang, 'heroTitle')}
         </h1>
-        <p className="enter mx-auto text-pretty mt-5 max-w-2xl text-[15px] leading-relaxed" style={{ color: 'var(--text-muted)' }}>
-          {intro}
-        </p>
+        {!compact && (
+          <p className="enter mx-auto text-pretty mt-5 max-w-2xl text-[15px] leading-relaxed" style={{ color: 'var(--text-muted)' }}>
+            {intro}
+          </p>
+        )}
 
-        {/* Glass over the mosaic: the search field bends the domain tiles behind it */}
+        {/* Keep a stable tree around GlassInput and GlassTabs so focus and caret survive compact/expanded transitions */}
         <div
-          data-glass-backdrop=""
-          className="relative isolate mx-auto mt-10 flex h-[15.5rem] max-w-3xl items-center justify-center overflow-hidden sm:overflow-visible"
+          className={
+            compact
+              ? 'flex flex-wrap items-center justify-between gap-3 sm:gap-4'
+              : 'flex flex-col items-center'
+          }
         >
-          <Mosaic />
-          <div ref={searchAnchorRef} className="relative w-full max-w-xl px-1 scroll-mt-[calc(var(--header-offset)+2rem)]">
-            <GlassInput
-              backdrop="[data-glass-backdrop]"
-              size="lg"
-              type="text"
-              inputMode="search"
-              enterKeyHint="search"
-              controller={searchController}
-              value={query}
-              onValueChange={(next) => {
-                if (activeTab !== 'catalog') onChangeTab('catalog');
-                onQueryChange(next);
-              }}
-              onKeyDown={(e: React.KeyboardEvent<HTMLInputElement>) => {
-                if (e.key === 'Escape' && !query) (e.currentTarget as HTMLInputElement).blur();
-              }}
-              aria-label={t(lang, 'heroSearchLabel')}
-              placeholder={t(lang, 'searchPlaceholder')}
-              clearLabel={t(lang, 'clearSearch')}
-              start={<Search aria-hidden="true" />}
-              end={
-                query ? undefined : (
-                  <kbd
-                    aria-hidden="true"
-                    className="hidden sm:inline-flex h-6 min-w-6 items-center justify-center whitespace-nowrap rounded-md border px-1.5 font-mono-num text-[11px]"
-                    style={{ borderColor: 'currentColor' }}
-                  >
-                    {searchShortcutHint}
-                  </kbd>
-                )
+          {/* Glass over the mosaic: the search field bends the domain tiles behind it */}
+          <div
+            data-glass-backdrop=""
+            className={
+              compact
+                ? 'relative flex-1 min-w-[220px] max-w-xl'
+                : 'relative isolate mx-auto mt-10 flex h-[15.5rem] w-full max-w-3xl items-center justify-center overflow-hidden sm:overflow-visible'
+            }
+          >
+            {!compact && <Mosaic />}
+            <div
+              ref={searchAnchorRef}
+              className={
+                compact
+                  ? 'w-full scroll-mt-[var(--header-offset)]'
+                  : 'w-full max-w-xl px-1 scroll-mt-[calc(var(--header-offset)+2rem)]'
               }
-              autoComplete="off"
-              spellCheck={false}
-              inputClassName="placeholder:text-neutral-600 dark:placeholder:text-neutral-300"
-              className="w-full"
+            >
+              <GlassInput
+                backdrop="[data-glass-backdrop]"
+                size={compact ? 'md' : 'lg'}
+                type="text"
+                inputMode="search"
+                enterKeyHint="search"
+                controller={searchController}
+                value={query}
+                onValueChange={(next) => {
+                  if (activeTab !== 'catalog') onChangeTab('catalog');
+                  onQueryChange(next);
+                }}
+                onKeyDown={(e: React.KeyboardEvent<HTMLInputElement>) => {
+                  if (e.key === 'Escape' && !query) (e.currentTarget as HTMLInputElement).blur();
+                }}
+                aria-label={t(lang, 'heroSearchLabel')}
+                placeholder={t(lang, 'searchPlaceholder')}
+                clearLabel={t(lang, 'clearSearch')}
+                start={<Search aria-hidden="true" />}
+                end={
+                  query ? undefined : (
+                    <kbd
+                      aria-hidden="true"
+                      className="hidden sm:inline-flex h-6 min-w-6 items-center justify-center whitespace-nowrap rounded-md border px-1.5 font-mono-num text-[11px]"
+                      style={{ borderColor: 'currentColor' }}
+                    >
+                      {searchShortcutHint}
+                    </kbd>
+                  )
+                }
+                autoComplete="off"
+                spellCheck={false}
+                inputClassName="placeholder:text-neutral-600 dark:placeholder:text-neutral-300"
+                className="w-full"
+              />
+            </div>
+          </div>
+
+          {/* The view switch: a glass lens that travels between the views */}
+          <div
+            className={
+              compact
+                ? 'hero-tabs flex items-center gap-2.5 sm:gap-3 flex-wrap max-w-full'
+                : 'hero-tabs mt-7 flex items-center justify-center gap-3 flex-wrap max-w-full'
+            }
+          >
+            <GlassTabs<ViewTab>
+              aria-label={t(lang, 'viewSwitchLabel')}
+              size={compact ? 'md' : 'lg'}
+              value={activeTab}
+              onValueChange={onChangeTab}
+              options={[
+                { value: 'catalog', label: t(lang, 'tabCatalog') },
+                { value: 'guides', label: t(lang, 'tabGuides') },
+                { value: 'weekly', label: t(lang, 'tabWeekly') },
+                { value: 'insights', label: t(lang, 'tabInsights') },
+              ]}
             />
+            {canToggleCompact && onToggleCompact && (
+              <button
+                type="button"
+                onClick={onToggleCompact}
+                aria-expanded={!compact}
+                className="press inline-flex h-10 items-center gap-1.5 rounded-full border px-3.5 text-[13px] font-medium whitespace-nowrap cursor-pointer hover:bg-[var(--accent-primary-soft)]"
+                style={{
+                  backgroundColor: 'var(--bg-surface)',
+                  borderColor: 'var(--border-default)',
+                  color: 'var(--text-secondary)',
+                }}
+              >
+                <span>{compact ? t(lang, 'expandOverview') : t(lang, 'collapseOverview')}</span>
+                {compact ? (
+                  <ChevronDown className="w-3.5 h-3.5 shrink-0 opacity-70" aria-hidden="true" />
+                ) : (
+                  <ChevronUp className="w-3.5 h-3.5 shrink-0 opacity-70" aria-hidden="true" />
+                )}
+              </button>
+            )}
           </div>
         </div>
-
-        {/* The view switch: a glass lens that travels between the views */}
-        <div className="hero-tabs mt-7 flex justify-center">
-          <GlassTabs<ViewTab>
-            aria-label={t(lang, 'viewSwitchLabel')}
-            size="lg"
-            value={activeTab}
-            onValueChange={onChangeTab}
-            options={[
-              { value: 'catalog', label: t(lang, 'tabCatalog') },
-              { value: 'guides', label: t(lang, 'tabGuides') },
-              { value: 'weekly', label: t(lang, 'tabWeekly') },
-              { value: 'insights', label: t(lang, 'tabInsights') },
-            ]}
-          />
-        </div>
-
         {/* Figures */}
-        <div className="mx-auto mt-10 grid max-w-5xl grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 lg:grid-cols-5">
-          {figures.map((f, idx) => {
-            const spanClass = idx === figures.length - 1 ? 'col-span-2 sm:col-span-1' : '';
-            const body = (
-              <>
-                <span className="eyebrow block">{f.fig}</span>
-                <span className="block mt-2 font-display text-[1.75rem] leading-none sm:text-[2rem]" style={{ color: 'var(--text-primary)' }}>
-                  {f.value}
-                </span>
-                <span className="block mt-2 text-[13px] font-medium" style={{ color: 'var(--text-secondary)' }}>
-                  {f.label}
-                </span>
-              </>
-            );
-            return f.onClick ? (
-              <button key={f.id} type="button" onClick={f.onClick} className={`press group cursor-pointer rounded-2xl px-2 py-1 hover:bg-[var(--accent-primary-soft)] ${spanClass}`}>
-                {body}
-              </button>
-            ) : (
-              <div key={f.id} className={`px-2 py-1 ${spanClass}`}>
-                {body}
-              </div>
-            );
-          })}
-        </div>
+        {!compact && (
+          <div className="mx-auto mt-10 grid max-w-5xl grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 lg:grid-cols-5">
+            {figures.map((f, idx) => {
+              const spanClass = idx === figures.length - 1 ? 'col-span-2 sm:col-span-1' : '';
+              const body = (
+                <>
+                  <span className="eyebrow block">{f.fig}</span>
+                  <span className="block mt-2 font-display text-[1.75rem] leading-none sm:text-[2rem]" style={{ color: 'var(--text-primary)' }}>
+                    {f.value}
+                  </span>
+                  <span className="block mt-2 text-[13px] font-medium" style={{ color: 'var(--text-secondary)' }}>
+                    {f.label}
+                  </span>
+                </>
+              );
+              return f.onClick ? (
+                <button key={f.id} type="button" onClick={f.onClick} className={`press group cursor-pointer rounded-2xl px-2 py-1 hover:bg-[var(--accent-primary-soft)] ${spanClass}`}>
+                  {body}
+                </button>
+              ) : (
+                <div key={f.id} className={`px-2 py-1 ${spanClass}`}>
+                  {body}
+                </div>
+              );
+            })}
+          </div>
+        )}
       </Column>
     </section>
   );

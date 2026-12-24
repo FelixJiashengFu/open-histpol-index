@@ -257,6 +257,8 @@ export const UI_TEXT = {
     searchTipsTitle: '检索语法与双语同义词',
     searchTipsBody: '支持结构化操作符与中英同义词联动，例如：',
     catalogResults: '检索结果',
+    expandOverview: '展开概览',
+    collapseOverview: '收起概览',
   },
   en: {
     brandSubtitle: 'Open History & Political Science Atlas · {platforms} Forges, Registries & Data Repositories · Auto-Updated Weekly',
@@ -514,6 +516,8 @@ export const UI_TEXT = {
     searchTipsTitle: 'Search Operators & Synonyms',
     searchTipsBody: 'Combine structured filters and ZH/EN terms, e.g.:',
     catalogResults: 'Catalog Results',
+    expandOverview: 'Expand overview',
+    collapseOverview: 'Collapse overview',
   },
 } as const;
 

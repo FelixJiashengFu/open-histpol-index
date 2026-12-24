@@ -22,7 +22,7 @@ import { exportReposAsCsv, filterAndSortRepos } from './data/searchEngine';
 import { useCatalog } from './hooks/useCatalog';
 import { useSaved } from './hooks/useSaved';
 import { useTheme } from './hooks/useTheme';
-import { useUrlFilters } from './hooks/useUrlFilters';
+import { DEFAULT_FILTERS, useUrlFilters } from './hooks/useUrlFilters';
 import { t } from './i18n/translations';
 import type { Lang, RepoRecord } from './types/catalog';
 
@@ -65,6 +65,7 @@ function AppContent() {
     return new URLSearchParams(window.location.search).get('ui') === 'en' ? 'en' : 'zh';
   });
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
+  const [heroExpanded, setHeroExpanded] = useState(false);
   const inspectedRepo = useMemo<RepoRecord | null>(() => {
     if (!catalog || !repoParam) return null;
     return catalog.repoByNameLower.get(repoParam.toLowerCase()) ?? null;
@@ -73,6 +74,47 @@ function AppContent() {
   const [searchController] = useState(createInputController);
   const searchAnchorRef = useRef<HTMLDivElement>(null);
   const isModalOpen = mobileFiltersOpen || inspectedRepo !== null;
+
+  const hasActiveDiscovery =
+    activeTab !== 'catalog' ||
+    filters.q !== DEFAULT_FILTERS.q ||
+    filters.domain !== DEFAULT_FILTERS.domain ||
+    filters.sub !== DEFAULT_FILTERS.sub ||
+    filters.era !== DEFAULT_FILTERS.era ||
+    filters.region !== DEFAULT_FILTERS.region ||
+    filters.platform !== DEFAULT_FILTERS.platform ||
+    filters.preset !== DEFAULT_FILTERS.preset ||
+    filters.lang !== DEFAULT_FILTERS.lang ||
+    filters.stars !== DEFAULT_FILTERS.stars ||
+    filters.freshness !== DEFAULT_FILTERS.freshness ||
+    filters.hideArchived !== DEFAULT_FILTERS.hideArchived ||
+    filters.source !== DEFAULT_FILTERS.source ||
+    filters.license !== DEFAULT_FILTERS.license ||
+    filters.sort !== DEFAULT_FILTERS.sort ||
+    filters.viewMode !== DEFAULT_FILTERS.viewMode ||
+    filters.page !== DEFAULT_FILTERS.page ||
+    filters.pageSize !== DEFAULT_FILTERS.pageSize;
+
+  useEffect(() => {
+    if (!hasActiveDiscovery) {
+      setHeroExpanded(false);
+    }
+  }, [hasActiveDiscovery]);
+
+  const handleChangeTab = (tab: typeof activeTab) => {
+    setHeroExpanded(false);
+    setActiveTab(tab);
+  };
+
+  const isHeroCompact = hasActiveDiscovery && !heroExpanded;
+
+  const prevCompactRef = useRef(isHeroCompact);
+  useEffect(() => {
+    if (isHeroCompact && !prevCompactRef.current && window.scrollY > 0) {
+      window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+    }
+    prevCompactRef.current = isHeroCompact;
+  }, [isHeroCompact]);
 
   const openSearch = () => {
     searchAnchorRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -355,6 +397,7 @@ function AppContent() {
   }, [pendingJumpRepo, isHydratingFull, catalog, setActiveTab, setRepoParam, updateFilters]);
 
   const goHome = () => {
+    setHeroExpanded(false);
     setActiveTab('catalog');
     setRepoParam('');
     resetFilters();
@@ -378,7 +421,7 @@ function AppContent() {
         dark={dark}
         onToggleTheme={toggleTheme}
         activeTab={activeTab}
-        onChangeTab={setActiveTab}
+        onChangeTab={handleChangeTab}
         onHome={goHome}
         onOpenSearch={openSearch}
       />
@@ -402,16 +445,21 @@ function AppContent() {
             platforms={catalog.platforms}
             version={APP_VERSION}
             activeTab={activeTab}
-            onChangeTab={setActiveTab}
+            onChangeTab={handleChangeTab}
             query={filters.q}
             onQueryChange={(q) => updateFilters({ q }, true, 'replace')}
             searchController={searchController}
             searchAnchorRef={searchAnchorRef}
+            compact={isHeroCompact}
+            canToggleCompact={hasActiveDiscovery}
+            onToggleCompact={() => setHeroExpanded((v) => !v)}
             onSelectNiche={() => {
+              setHeroExpanded(false);
               setActiveTab('catalog');
               updateFilters({ preset: 'niche' });
             }}
             onSelectBeyondGithub={() => {
+              setHeroExpanded(false);
               setActiveTab('catalog');
               updateFilters({ preset: 'beyond-github', platform: '' });
             }}
@@ -655,7 +703,7 @@ function AppContent() {
         lang={lang}
         version={APP_VERSION}
         meta={catalog?.meta ?? null}
-        onChangeTab={setActiveTab}
+        onChangeTab={handleChangeTab}
         onToggleLang={() => setLang((l) => (l === 'zh' ? 'en' : 'zh'))}
       />
     </div>
