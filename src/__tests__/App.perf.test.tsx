@@ -28,6 +28,7 @@ vi.mock('../hooks/useCatalog', () => ({
     catalog: mockCatalog,
     changelog: null,
     loading: false,
+    isHydratingFull: false,
     error: null,
     reload: vi.fn(),
   }),
@@ -326,6 +327,7 @@ describe('Catalog UI performance optimizations', () => {
     const props = {
       catalog,
       lang: 'en' as const,
+      onFilterFacets: vi.fn(),
       onFilterPlatform: vi.fn(),
       onFilterDomain: vi.fn(),
       onFilterLang: vi.fn(),

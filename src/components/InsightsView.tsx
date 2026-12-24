@@ -1,11 +1,24 @@
-import { useMemo } from 'react';
-import { ArrowUpRight, Calendar, Sparkles, Star, Tag, TrendingUp } from 'lucide-react';
+import { useEffect, useId, useMemo, useState } from 'react';
+import { Calendar, Sparkles, Star, Tag, TrendingUp } from 'lucide-react';
+import {
+  AccessibleChartData,
+  buildHistogramTableData,
+  formatChartPercent,
+  sampleLorenzDeciles,
+} from './AccessibleChartData';
+import { EraRegionMatrix } from './EraRegionMatrix';
+import { ExternalIconLink } from './ExternalIconLink';
 import { metricGlyph } from './MetricValue';
-import { getBilingualDescription } from '../data/bilingualDesc';
+import { PlatformBadge } from './PlatformBadge';
+import { resolveDisplayDescription, resolveFallbackDescription } from '../data/bilingualDesc';
 import type { LoadedCatalog } from '../data/loadCatalog';
+import { getVisibleLanguage, LICENSE_FILTER_UNSPECIFIED } from '../data/metadataDisplay';
 import { safeHttpUrl } from '../data/safeUrl';
 import { SOURCE_LABELS, t } from '../i18n/translations';
 import type { DigestEntry, Lang, WeeklyChangelog } from '../types/catalog';
+import { DescTag } from './DescTag';
+
+const DIGEST_PAGE_SIZE = 25;
 
 interface WeeklyViewProps {
   changelog: WeeklyChangelog | null;
@@ -34,116 +47,197 @@ function DigestColumn({
   emptyText: string;
   onJump: (name: string) => void;
 }) {
+  const [visibleCount, setVisibleCount] = useState(DIGEST_PAGE_SIZE);
+
+  useEffect(() => {
+    setVisibleCount(DIGEST_PAGE_SIZE);
+  }, [items]);
+
   const repoByName = catalog.repoByNameLower;
+  const shown = Math.min(visibleCount, items.length);
+  const remaining = items.length - shown;
+
   return (
     <div
       className="rounded-3xl border p-5 sm:p-6 space-y-4 min-w-0 atlas-panel"
       style={{ backgroundColor: 'var(--bg-surface)', borderColor: 'var(--border-default)' }}
     >
-      <h2 className="text-sm font-semibold flex items-center gap-2">
-        {icon}
-        <span>{title}</span>
-      </h2>
+      <div className="flex items-center justify-between gap-2 min-w-0">
+        <h2 className="text-sm font-semibold flex items-center gap-2 min-w-0">
+          {icon}
+          <span className="truncate">{title}</span>
+        </h2>
+        <span
+          className="shrink-0 font-mono-num text-[11px] font-medium rounded-full px-2.5 py-0.5 border"
+          style={{
+            color: 'var(--text-muted)',
+            backgroundColor: 'var(--bg-surface-alt)',
+            borderColor: 'var(--border-default)',
+          }}
+        >
+          {shown.toLocaleString()} / {items.length.toLocaleString()}
+        </span>
+      </div>
       {items.length === 0 ? (
         <p className="text-xs py-6 text-center" style={{ color: 'var(--text-muted)' }}>
           {emptyText}
         </p>
       ) : (
-        <div className="space-y-2 max-h-[540px] overflow-y-auto pr-1">
-          {items.slice(0, 25).map((item) => (
-            <div
-              key={item.full_name}
-              className="p-3 rounded-2xl border text-xs min-w-0"
-              style={{ backgroundColor: 'var(--bg-canvas)', borderColor: 'var(--border-default)' }}
-            >
-              <div className="flex items-center justify-between gap-2 min-w-0">
-                <button
-                  type="button"
-                  onClick={() => onJump(item.full_name)}
-                  className="font-semibold hover:underline underline-offset-4 text-left truncate cursor-pointer"
-                  style={{ color: 'var(--text-primary)' }}
+        <>
+          <div className="space-y-2 max-h-[540px] overflow-y-auto pr-1">
+            {items.slice(0, visibleCount).map((item) => {
+              const platIdx = item.platform ? catalog.platformIdxById[item.platform] : undefined;
+              const platMeta = platIdx !== undefined ? catalog.platforms[platIdx] : undefined;
+              return (
+                <div
+                  key={item.full_name}
+                  className="p-3 rounded-2xl border text-xs min-w-0"
+                  style={{ backgroundColor: 'var(--bg-canvas)', borderColor: 'var(--border-default)' }}
                 >
-                  {item.full_name}
-                </button>
-                <a
-                  href={safeHttpUrl(item.url) || `https://github.com/${item.full_name}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label={`Open ${item.full_name}`}
-                  className="shrink-0 p-0.5 rounded hover:opacity-75"
-                  style={{ color: 'var(--text-muted)' }}
-                >
-                  <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
-                </a>
-              </div>
-              {(() => {
-                const matched = repoByName.get(item.full_name.toLowerCase());
-                const bi = matched
-                  ? getBilingualDescription(matched, catalog, catalog.descZhMap)
-                  : { zh: item.desc || '—', en: '' };
-                const primary = lang === 'zh' ? bi.zh : bi.en || bi.zh;
-                const secondary = bilingualDesc
-                  ? lang === 'zh'
-                    ? bi.en && bi.en !== bi.zh
-                      ? bi.en
-                      : ''
-                    : bi.zh && bi.zh !== bi.en
-                    ? bi.zh
-                    : ''
-                  : '';
-                return (
-                  <div className="mt-1 space-y-0.5">
-                    <p
-                      className="line-clamp-2 break-words [overflow-wrap:anywhere]"
+                  <div className="flex items-center justify-between gap-2 min-w-0">
+                    <button
+                      type="button"
+                      onClick={() => onJump(item.full_name)}
+                      className="font-semibold hover:underline underline-offset-4 text-left truncate cursor-pointer"
                       style={{ color: 'var(--text-primary)' }}
                     >
-                      {primary || '—'}
-                    </p>
-                    {secondary && (
-                      <p
-                        className="line-clamp-1 text-[11px] break-words [overflow-wrap:anywhere]"
-                        style={{ color: 'var(--text-muted)' }}
-                      >
-                        {secondary}
-                      </p>
-                    )}
+                      {item.full_name}
+                    </button>
+                    <ExternalIconLink
+                      href={safeHttpUrl(item.url) || `https://github.com/${item.full_name}`}
+                      label={`Open ${item.full_name}`}
+                    />
                   </div>
-                );
-              })()}
-              <div
-                className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 font-mono-num text-[11px]"
-                style={{ color: 'var(--text-muted)' }}
-              >
-                {item.platform && item.platform !== 'github' && (
-                  <span className="px-1 rounded border" style={{ borderColor: 'var(--border-default)' }}>
-                    {item.platform}
-                  </span>
+                  {(() => {
+                    const matched = repoByName.get(item.full_name.toLowerCase());
+                    const displayDesc = matched
+                      ? resolveDisplayDescription(matched, catalog, lang, bilingualDesc)
+                      : resolveFallbackDescription(item.desc, lang);
+                    return (
+                      <div className="mt-1 space-y-0.5">
+                        <p
+                          className="line-clamp-2 break-words [overflow-wrap:anywhere]"
+                          style={{ color: 'var(--text-primary)' }}
+                        >
+                          {displayDesc.primary ? (
+                            <>
+                              {displayDesc.primary.tag && (
+                                <DescTag tag={displayDesc.primary.tag} isSynthetic={displayDesc.primary.isSynthetic} />
+                              )}
+                              {displayDesc.primary.text}
+                            </>
+                          ) : (
+                            '—'
+                          )}
+                        </p>
+                        {displayDesc.secondary && (
+                          <p
+                            className="line-clamp-1 text-[11px] break-words [overflow-wrap:anywhere]"
+                            style={{ color: 'var(--text-muted)' }}
+                          >
+                            {displayDesc.secondary.tag && (
+                              <DescTag tag={displayDesc.secondary.tag} isSynthetic={displayDesc.secondary.isSynthetic} />
+                            )}
+                            {displayDesc.secondary.text}
+                          </p>
+                        )}
+                      </div>
+                    );
+                  })()}
+                  <div
+                    className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 font-mono-num text-[11px]"
+                    style={{ color: 'var(--text-muted)' }}
+                  >
+                    {item.platform && item.platform !== 'github' && (
+                      <span className="font-sans inline-flex max-w-full">
+                        <PlatformBadge
+                          platformId={item.platform}
+                          nameZh={platMeta?.name_zh || item.platform}
+                          nameEn={platMeta?.name_en || item.platform}
+                          lang={lang}
+                        />
+                      </span>
+                    )}
+                    {(!item.platform || item.platform === 'github' || item.stars > 0) && (
+                      <span>
+                        {metricGlyph(
+                          item.platform === 'journals'
+                            ? 'citations'
+                            : item.platform === 'huggingface'
+                              ? 'likes'
+                              : 'stars',
+                        )}{' '}
+                        {item.stars.toLocaleString()}
+                      </span>
+                    )}
+                    {item.stars_delta > 0 && (
+                      <span style={{ color: 'var(--accent-teal)' }}>+{item.stars_delta}</span>
+                    )}
+                    {item.release_tag && (
+                      <span className="px-1 rounded border" style={{ borderColor: 'var(--border-default)' }}>
+                        {item.release_tag}
+                      </span>
+                    )}
+                    {getVisibleLanguage(item.language, item.platform || 'github') && <span>{item.language}</span>}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+          {items.length > DIGEST_PAGE_SIZE && (
+            <div
+              className="border-t pt-3 flex flex-wrap items-center justify-between gap-2"
+              style={{ borderColor: 'var(--border-default)' }}
+            >
+              <span className="text-xs font-mono-num" style={{ color: 'var(--text-muted)' }}>
+                {t(lang, 'weeklyShowingOf', { shown, total: items.length })}
+              </span>
+              <div className="flex flex-wrap items-center gap-1.5">
+                {remaining > 0 && (
+                  <>
+                    <button
+                      type="button"
+                      onClick={() => setVisibleCount((prev) => Math.min(items.length, prev + DIGEST_PAGE_SIZE))}
+                      className="press text-xs font-medium rounded-full px-3 py-1 border cursor-pointer hover:opacity-85"
+                      style={{
+                        backgroundColor: 'var(--bg-surface)',
+                        borderColor: 'var(--border-default)',
+                        color: 'var(--text-secondary)',
+                      }}
+                    >
+                      {t(lang, 'weeklyShowMore', { count: Math.min(DIGEST_PAGE_SIZE, remaining) })}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setVisibleCount(items.length)}
+                      className="press text-xs font-medium rounded-full px-3 py-1 cursor-pointer hover:opacity-85"
+                      style={{
+                        backgroundColor: 'var(--bg-surface-alt)',
+                        color: 'var(--text-secondary)',
+                      }}
+                    >
+                      {t(lang, 'weeklyShowAll', { total: items.length })}
+                    </button>
+                  </>
                 )}
-                {(!item.platform || item.platform === 'github' || item.stars > 0) && (
-                  <span>
-                    {metricGlyph(
-                      item.platform === 'journals'
-                        ? 'citations'
-                        : item.platform === 'huggingface'
-                          ? 'likes'
-                          : 'stars',
-                    )}{' '}
-                    {item.stars.toLocaleString()}
-                  </span>
+                {shown > DIGEST_PAGE_SIZE && (
+                  <button
+                    type="button"
+                    onClick={() => setVisibleCount(DIGEST_PAGE_SIZE)}
+                    className="press text-xs font-medium rounded-full px-3 py-1 border cursor-pointer hover:opacity-85"
+                    style={{
+                      backgroundColor: 'var(--bg-surface)',
+                      borderColor: 'var(--border-default)',
+                      color: 'var(--text-muted)',
+                    }}
+                  >
+                    {t(lang, 'showLess')}
+                  </button>
                 )}
-                {item.stars_delta > 0 && (
-                  <span style={{ color: 'var(--accent-teal)' }}>+{item.stars_delta}</span>
-                )}
-                {item.release_tag && (
-                  <span className="px-1 rounded border" style={{ borderColor: 'var(--border-default)' }}>
-                    {item.release_tag}
-                  </span>
-                )}
-                <span>{item.language}</span>
               </div>
             </div>
-          ))}
-        </div>
+          )}
+        </>
       )}
     </div>
   );
@@ -158,6 +252,40 @@ export function WeeklyView({ changelog, catalog, lang, bilingualDesc, onJumpToRe
     );
   }
 
+  const summary = changelog.summary;
+  const summaryMetrics = summary
+    ? [
+        {
+          key: 'total',
+          value: summary.total_repos,
+          label: t(lang, 'weeklySummaryTotal'),
+          accent: false,
+        },
+        ...(typeof summary.non_github_count === 'number'
+          ? [
+              {
+                key: 'beyondGithub',
+                value: summary.non_github_count,
+                label: t(lang, 'weeklySummaryBeyondGithub'),
+                accent: false,
+              },
+            ]
+          : []),
+        {
+          key: 'new',
+          value: summary.new_count,
+          label: t(lang, 'weeklySummaryNew'),
+          accent: true,
+        },
+        {
+          key: 'rising',
+          value: summary.rising_count,
+          label: t(lang, 'weeklySummaryRising'),
+          accent: true,
+        },
+      ]
+    : [];
+
   return (
     <div className="relative max-w-[1360px] mx-auto px-4 sm:px-8 py-10 space-y-6">
       <div>
@@ -167,6 +295,37 @@ export function WeeklyView({ changelog, catalog, lang, bilingualDesc, onJumpToRe
           {t(lang, 'weeklySubtitle')}
         </p>
       </div>
+
+      {summaryMetrics.length > 0 && (
+        <section
+          aria-label={t(lang, 'weeklySummaryAria')}
+          className="rounded-2xl border overflow-hidden atlas-panel"
+          style={{ backgroundColor: 'var(--bg-surface)', borderColor: 'var(--border-default)' }}
+        >
+          <div
+            className={`grid grid-cols-2 ${summaryMetrics.length === 4 ? 'md:grid-cols-4' : 'md:grid-cols-3'} gap-px`}
+            style={{ backgroundColor: 'var(--border-default)' }}
+          >
+            {summaryMetrics.map((metric) => (
+              <div
+                key={metric.key}
+                className="px-5 py-3.5 flex flex-col"
+                style={{ backgroundColor: 'var(--bg-surface)' }}
+              >
+                <span
+                  className="font-mono-num text-xl font-bold leading-snug"
+                  style={{ color: metric.accent ? 'var(--accent-teal)' : 'var(--text-primary)' }}
+                >
+                  {metric.value.toLocaleString()}
+                </span>
+                <span className="text-xs mt-0.5" style={{ color: 'var(--text-muted)' }}>
+                  {metric.label}
+                </span>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <DigestColumn
@@ -253,6 +412,7 @@ export function WeeklyView({ changelog, catalog, lang, bilingualDesc, onJumpToRe
 interface InsightsViewProps {
   catalog: LoadedCatalog;
   lang: Lang;
+  onFilterFacets: (era: string, region: string) => void;
   onFilterPlatform: (platformId: string) => void;
   onFilterDomain: (domId: string) => void;
   onFilterLang: (langName: string) => void;
@@ -345,7 +505,7 @@ export function getCatalogAnalytics(catalog: LoadedCatalog): CatalogAnalytics {
     const r = repos[i];
     if (r.license && r.license !== 'Unspecified') licensedCount++;
     if (r.language && r.language !== 'Other') identifiedLangCount++;
-    if (r.homepage) validHomepageCount++;
+    if (r.homepage && safeHttpUrl(r.homepage)) validHomepageCount++;
     // Popcount of srcMask >= 2
     const m = r.srcMask;
     if (m !== 0 && (m & (m - 1)) !== 0) multiChannelCount++;
@@ -377,20 +537,37 @@ export function getCatalogAnalytics(catalog: LoadedCatalog): CatalogAnalytics {
 export function InsightsView({
   catalog,
   lang,
+  onFilterFacets,
   onFilterPlatform,
   onFilterDomain,
   onFilterLang,
   onFilterSource,
   onFilterLicense,
 }: InsightsViewProps) {
-  const { meta, platforms } = catalog;
+  const { meta, repos, platforms } = catalog;
   const activePlatforms = [...platforms].filter((p) => p.count > 0).sort((a, b) => b.count - a.count);
   const maxPlat = Math.max(1, ...activePlatforms.map((p) => p.count));
   const maxDom = Math.max(1, ...meta.domains.map((d) => d.count));
-  const topLangs = meta.languages.slice(0, 15);
+  const otherLang = useMemo(() => meta.languages.find((l) => l.name === 'Other'), [meta.languages]);
+  const topLangs = useMemo(
+    () => meta.languages.filter((l) => l.name !== 'Other').slice(0, 15),
+    [meta.languages],
+  );
   const maxLang = Math.max(1, ...topLangs.map((l) => l.count));
-  const topLicenses = useMemo(() => meta.licenses.filter((l) => l.count > 0).slice(0, 10), [meta.licenses]);
+  const unspecifiedLic = useMemo(
+    () => meta.licenses.find((l) => l.name === LICENSE_FILTER_UNSPECIFIED),
+    [meta.licenses],
+  );
+  const topLicenses = useMemo(
+    () => meta.licenses.filter((l) => l.name !== LICENSE_FILTER_UNSPECIFIED && l.count > 0).slice(0, 10),
+    [meta.licenses],
+  );
   const maxLic = Math.max(1, ...topLicenses.map((l) => l.count));
+  const unspecifiedLicCount = unspecifiedLic?.count ?? 0;
+  const totalLicCount = meta.total_repos || meta.licenses.reduce((acc, l) => acc + l.count, 0);
+  const licensedTotalCount = Math.max(0, totalLicCount - unspecifiedLicCount);
+  const licensedSharePct = totalLicCount > 0 ? (licensedTotalCount / totalLicCount) * 100 : 0;
+  const unspecifiedSharePct = totalLicCount > 0 ? (unspecifiedLicCount / totalLicCount) * 100 : 0;
   const activeSources = [...meta.sources]
     .filter((s) => (meta.channel_stats?.[s] || 0) > 0)
     .sort((a, b) => (meta.channel_stats?.[b] || 0) - (meta.channel_stats?.[a] || 0))
@@ -414,6 +591,40 @@ export function InsightsView({
     return { lineD, areaD, x0, y0, w, h };
   }, [analytics.lorenzPts]);
 
+  const lorenzHeadingId = useId();
+  const lorenzSummaryId = useId();
+  const qualityHeadingId = useId();
+  const qualitySummaryId = useId();
+  const locale = lang === 'zh' ? 'zh-CN' : 'en-US';
+
+  const lorenzTableRows = useMemo(
+    () =>
+      sampleLorenzDeciles(analytics.lorenzPts).map(([fx, fy], idx) => ({
+        key: `decile-${idx}`,
+        cells: [formatChartPercent(fx), formatChartPercent(fy)],
+      })),
+    [analytics.lorenzPts],
+  );
+
+  const lorenzSummary = t(lang, 'lorenzSummary', {
+    gini: analytics.gini.toFixed(3),
+    top1: analytics.top1Share.toFixed(1),
+    niche: analytics.nichePct.toFixed(1),
+  });
+
+  const histogramTable = useMemo(
+    () => buildHistogramTableData(analytics.bins, repos.length, locale),
+    [analytics.bins, repos.length, locale],
+  );
+
+  const qualityHistSummary = t(lang, 'qualityHistSummary', {
+    total: repos.length,
+    mean: analytics.meanQ.toFixed(1),
+    median: analytics.medianQ.toFixed(1),
+    peakRange: histogramTable.peakRange,
+    peakCount: histogramTable.peakCount,
+  });
+
   return (
     <div className="relative max-w-[1360px] mx-auto px-4 sm:px-8 py-10 space-y-6">
       <div>
@@ -423,6 +634,8 @@ export function InsightsView({
           {t(lang, 'insightsSubtitle')}
         </p>
       </div>
+
+      <EraRegionMatrix catalog={catalog} lang={lang} onSelect={onFilterFacets} />
 
       {/* Multi-Platform Distribution */}
       {activePlatforms.length > 0 && (
@@ -548,6 +761,23 @@ export function InsightsView({
                 </button>
               ))}
             </div>
+            {otherLang && otherLang.count > 0 && (
+              <div className="pt-3 border-t" style={{ borderColor: 'var(--border-default)' }}>
+                <button
+                  type="button"
+                  onClick={() => onFilterLang(otherLang.name)}
+                  className="w-full flex items-center justify-between gap-2 text-xs group cursor-pointer transition-colors"
+                  style={{ color: 'var(--text-muted)' }}
+                >
+                  <span className="truncate group-hover:underline group-hover:text-[var(--text-primary)]">
+                    {t(lang, 'otherNonCode')}
+                  </span>
+                  <span className="font-mono-num shrink-0 group-hover:text-[var(--text-primary)]">
+                    {otherLang.count.toLocaleString()} →
+                  </span>
+                </button>
+              </div>
+            )}
           </div>
 
           {/* Multi-Channel Coverage */}
@@ -601,7 +831,7 @@ export function InsightsView({
           style={{ backgroundColor: 'var(--bg-surface)', borderColor: 'var(--border-default)' }}
         >
           <div>
-            <h2 className="text-sm font-semibold">{t(lang, 'lorenzCardTitle')}</h2>
+            <h2 id={lorenzHeadingId} className="text-sm font-semibold">{t(lang, 'lorenzCardTitle')}</h2>
             <p className="text-[11px] mt-0.5" style={{ color: 'var(--text-muted)' }}>
               {t(lang, 'lorenzSubtitle')}
             </p>
@@ -632,58 +862,70 @@ export function InsightsView({
               </div>
             </div>
           </div>
-          <svg
-            viewBox="0 0 360 180"
-            className="w-full h-auto"
-            role="img"
-            aria-label={t(lang, 'lorenzCardTitle')}
+          <AccessibleChartData
+            summaryId={lorenzSummaryId}
+            summary={lorenzSummary}
+            caption={t(lang, 'lorenzTableCaption')}
+            columns={[
+              { key: 'repoShare', label: t(lang, 'lorenzRepoShareCol') },
+              { key: 'starShare', label: t(lang, 'lorenzStarShareCol') },
+            ]}
+            rows={lorenzTableRows}
           >
-            <line
-              x1={lorenzPath.x0}
-              y1={lorenzPath.y0}
-              x2={lorenzPath.x0 + lorenzPath.w}
-              y2={lorenzPath.y0 - lorenzPath.h}
-              stroke="var(--border-strong)"
-              strokeDasharray="4 3"
-              strokeWidth="1.2"
-            />
-            <line
-              x1={lorenzPath.x0}
-              y1={lorenzPath.y0}
-              x2={lorenzPath.x0 + lorenzPath.w}
-              y2={lorenzPath.y0}
-              stroke="var(--border-default)"
-              strokeWidth="1"
-            />
-            <line
-              x1={lorenzPath.x0}
-              y1={lorenzPath.y0 - lorenzPath.h}
-              x2={lorenzPath.x0}
-              y2={lorenzPath.y0}
-              stroke="var(--border-default)"
-              strokeWidth="1"
-            />
-            <path d={lorenzPath.areaD} fill="var(--accent-teal)" fillOpacity="0.16" />
-            <path d={lorenzPath.lineD} fill="none" stroke="var(--accent-teal)" strokeWidth="2.4" />
-            <text x={lorenzPath.x0} y="164" fontSize="9.5" fill="var(--text-muted)">
-              0%
-            </text>
-            <text x={lorenzPath.x0 + lorenzPath.w - 18} y="164" fontSize="9.5" fill="var(--text-muted)">
-              100%
-            </text>
-            <text x="8" y={lorenzPath.y0 - lorenzPath.h + 8} fontSize="9.5" fill="var(--text-muted)">
-              100%
-            </text>
-            <text x="16" y={lorenzPath.y0} fontSize="9.5" fill="var(--text-muted)">
-              0%
-            </text>
-            <text x="140" y="54" fontSize="9.5" fill="var(--text-muted)">
-              {t(lang, 'equalityLine')}
-            </text>
-            <text x="176" y="136" fontSize="9.5" fontWeight="600" fill="var(--accent-teal)">
-              {t(lang, 'empiricalCurve')}
-            </text>
-          </svg>
+            <svg
+              viewBox="0 0 360 180"
+              className="w-full h-auto"
+              role="img"
+              aria-labelledby={lorenzHeadingId}
+              aria-describedby={lorenzSummaryId}
+            >
+              <line
+                x1={lorenzPath.x0}
+                y1={lorenzPath.y0}
+                x2={lorenzPath.x0 + lorenzPath.w}
+                y2={lorenzPath.y0 - lorenzPath.h}
+                stroke="var(--border-strong)"
+                strokeDasharray="4 3"
+                strokeWidth="1.2"
+              />
+              <line
+                x1={lorenzPath.x0}
+                y1={lorenzPath.y0}
+                x2={lorenzPath.x0 + lorenzPath.w}
+                y2={lorenzPath.y0}
+                stroke="var(--border-default)"
+                strokeWidth="1"
+              />
+              <line
+                x1={lorenzPath.x0}
+                y1={lorenzPath.y0 - lorenzPath.h}
+                x2={lorenzPath.x0}
+                y2={lorenzPath.y0}
+                stroke="var(--border-default)"
+                strokeWidth="1"
+              />
+              <path d={lorenzPath.areaD} fill="var(--accent-teal)" fillOpacity="0.16" />
+              <path d={lorenzPath.lineD} fill="none" stroke="var(--accent-teal)" strokeWidth="2.4" />
+              <text x={lorenzPath.x0} y="164" fontSize="9.5" fill="var(--text-muted)">
+                0%
+              </text>
+              <text x={lorenzPath.x0 + lorenzPath.w - 18} y="164" fontSize="9.5" fill="var(--text-muted)">
+                100%
+              </text>
+              <text x="8" y={lorenzPath.y0 - lorenzPath.h + 8} fontSize="9.5" fill="var(--text-muted)">
+                100%
+              </text>
+              <text x="16" y={lorenzPath.y0} fontSize="9.5" fill="var(--text-muted)">
+                0%
+              </text>
+              <text x="140" y="54" fontSize="9.5" fill="var(--text-muted)">
+                {t(lang, 'equalityLine')}
+              </text>
+              <text x="176" y="136" fontSize="9.5" fontWeight="600" fill="var(--accent-teal)">
+                {t(lang, 'empiricalCurve')}
+              </text>
+            </svg>
+          </AccessibleChartData>
         </div>
 
         {/* Quality Distribution Histogram */}
@@ -692,7 +934,7 @@ export function InsightsView({
           style={{ backgroundColor: 'var(--bg-surface)', borderColor: 'var(--border-default)' }}
         >
           <div>
-            <h2 className="text-sm font-semibold">{t(lang, 'qualityHistTitle')}</h2>
+            <h2 id={qualityHeadingId} className="text-sm font-semibold">{t(lang, 'qualityHistTitle')}</h2>
             <p className="text-[11px] mt-0.5" style={{ color: 'var(--text-muted)' }}>
               {t(lang, 'qualityHistSubtitle')}
             </p>
@@ -715,106 +957,177 @@ export function InsightsView({
               </div>
             </div>
           </div>
-          <svg
-            viewBox="0 0 360 180"
-            className="w-full h-auto"
-            role="img"
-            aria-label={t(lang, 'qualityHistTitle')}
+          <AccessibleChartData
+            summaryId={qualitySummaryId}
+            summary={qualityHistSummary}
+            caption={t(lang, 'qualityHistTableCaption')}
+            columns={[
+              { key: 'scoreRange', label: t(lang, 'qualityScoreRangeCol') },
+              { key: 'repoCount', label: t(lang, 'qualityRepoCountCol') },
+              { key: 'catalogShare', label: t(lang, 'qualityCatalogShareCol') },
+            ]}
+            rows={histogramTable.rows}
           >
-            {analytics.bins.map((cnt, idx) => {
-              const barW = 24;
-              const gap = 7;
-              const x = 24 + idx * (barW + gap);
-              const maxH = 122;
-              const barH = Math.max(2, (cnt / analytics.maxBin) * maxH);
-              const y = 148 - barH;
-              const fill = idx >= 7 ? 'var(--accent-teal)' : 'var(--accent-primary)';
-              return (
-                <g key={idx}>
-                  <rect x={x} y={y} width={barW} height={barH} rx="3" fill={fill} fillOpacity="0.88" />
-                  <text
-                    x={x + barW / 2}
-                    y="164"
-                    textAnchor="middle"
-                    fontSize="8.5"
-                    fill="var(--text-muted)"
-                  >
-                    {idx * 10}
-                  </text>
-                  {cnt > 0 && (
+            <svg
+              viewBox="0 0 360 180"
+              className="w-full h-auto"
+              role="img"
+              aria-labelledby={qualityHeadingId}
+              aria-describedby={qualitySummaryId}
+            >
+              {analytics.bins.map((cnt, idx) => {
+                const barW = 24;
+                const gap = 7;
+                const x = 24 + idx * (barW + gap);
+                const maxH = 122;
+                const barH = Math.max(2, (cnt / analytics.maxBin) * maxH);
+                const y = 148 - barH;
+                const fill = idx >= 7 ? 'var(--accent-teal)' : 'var(--accent-primary)';
+                return (
+                  <g key={idx}>
+                    <rect x={x} y={y} width={barW} height={barH} rx="3" fill={fill} fillOpacity="0.88" />
                     <text
                       x={x + barW / 2}
-                      y={y - 4}
+                      y="164"
                       textAnchor="middle"
-                      fontSize="8"
-                      fill="var(--text-secondary)"
+                      fontSize="8.5"
+                      fill="var(--text-muted)"
                     >
-                      {cnt >= 1000 ? `${(cnt / 1000).toFixed(1)}k` : cnt}
+                      {idx * 10}
                     </text>
-                  )}
-                </g>
-              );
-            })}
-            <line x1="20" y1="148" x2="342" y2="148" stroke="var(--border-default)" strokeWidth="1" />
-          </svg>
+                    {cnt > 0 && (
+                      <text
+                        x={x + barW / 2}
+                        y={y - 4}
+                        textAnchor="middle"
+                        fontSize="8"
+                        fill="var(--text-secondary)"
+                      >
+                        {cnt >= 1000 ? `${(cnt / 1000).toFixed(1)}k` : cnt}
+                      </text>
+                    )}
+                  </g>
+                );
+              })}
+              <line x1="20" y1="148" x2="342" y2="148" stroke="var(--border-default)" strokeWidth="1" />
+            </svg>
+          </AccessibleChartData>
         </div>
 
         {/* Open-Source Licenses */}
         <div
-          className="rounded-3xl border p-5 sm:p-6 space-y-4 min-w-0 atlas-panel"
+          className="rounded-3xl border p-5 sm:p-6 flex flex-col justify-between gap-4 min-w-0 atlas-panel"
           style={{ backgroundColor: 'var(--bg-surface)', borderColor: 'var(--border-default)' }}
         >
-          <h2 className="text-sm font-semibold">{t(lang, 'licenseDistTitle')}</h2>
-          <div className="space-y-2">
-            {topLicenses.map((lic) => {
-              const isUnspecified = lic.name === 'Unspecified';
-              const rowContent = (
-                <>
-                  <div className="flex justify-between gap-2 text-xs mb-1">
-                    <span
-                      className={isUnspecified ? 'truncate' : 'group-hover:underline truncate'}
-                      style={{ color: isUnspecified ? 'var(--text-muted)' : 'var(--text-primary)' }}
-                    >
-                      {lic.name}
-                    </span>
-                    <span className="font-mono-num shrink-0" style={{ color: 'var(--text-muted)' }}>
-                      {lic.count.toLocaleString()}
-                    </span>
-                  </div>
+          <div className="space-y-4">
+            <div>
+              <h2 className="text-sm font-semibold">{t(lang, 'licenseDistTitle')}</h2>
+              {totalLicCount > 0 && (
+                <div className="mt-1.5">
+                  <p className="font-mono-num text-[11px]" style={{ color: 'var(--text-muted)' }}>
+                    {t(lang, 'licenseCoverageSummary', {
+                      licensedPct: licensedSharePct.toFixed(1),
+                      licensedCount: licensedTotalCount,
+                      unspecifiedPct: unspecifiedSharePct.toFixed(1),
+                      unspecifiedCount: unspecifiedLicCount,
+                    })}
+                  </p>
                   <div
                     aria-hidden="true"
-                    className="h-2 rounded-full overflow-hidden"
+                    className="mt-1.5 flex h-1.5 w-full overflow-hidden rounded-full"
                     style={{ backgroundColor: 'var(--bg-surface-alt)' }}
                   >
                     <div
-                      className="h-full rounded-full"
+                      className="h-full"
                       style={{
-                        width: `${Math.max(2, (lic.count / maxLic) * 100)}%`,
-                        backgroundColor: isUnspecified ? 'var(--border-strong)' : 'var(--accent-primary)',
+                        width: `${Math.min(100, Math.max(0, licensedSharePct))}%`,
+                        backgroundColor: 'var(--accent-primary)',
                       }}
+                      title={t(lang, 'licensedShareTitle', { pct: licensedSharePct.toFixed(1) })}
+                    />
+                    <div
+                      className="h-full"
+                      style={{
+                        width: `${Math.min(100, Math.max(0, unspecifiedSharePct))}%`,
+                        backgroundColor: 'var(--border-default)',
+                      }}
+                      title={t(lang, 'unspecifiedShareTitle', { pct: unspecifiedSharePct.toFixed(1) })}
                     />
                   </div>
-                </>
-              );
-              if (isUnspecified || !onFilterLicense) {
-                return (
-                  <div key={lic.name} className="w-full text-left">
-                    {rowContent}
-                  </div>
+                </div>
+              )}
+            </div>
+            <div className="space-y-2">
+              {topLicenses.map((lic) => {
+                const rowContent = (
+                  <>
+                    <div className="flex justify-between gap-2 text-xs mb-1">
+                      <span className="group-hover:underline truncate" style={{ color: 'var(--text-primary)' }}>
+                        {lic.name}
+                      </span>
+                      <span className="font-mono-num shrink-0" style={{ color: 'var(--text-muted)' }}>
+                        {lic.count.toLocaleString()}
+                      </span>
+                    </div>
+                    <div
+                      aria-hidden="true"
+                      className="h-2 rounded-full overflow-hidden"
+                      style={{ backgroundColor: 'var(--bg-surface-alt)' }}
+                    >
+                      <div
+                        className="h-full rounded-full"
+                        style={{
+                          width: `${Math.max(2, (lic.count / maxLic) * 100)}%`,
+                          backgroundColor: 'var(--accent-primary)',
+                        }}
+                      />
+                    </div>
+                  </>
                 );
-              }
-              return (
-                <button
-                  key={lic.name}
-                  type="button"
-                  onClick={() => onFilterLicense(lic.name)}
-                  className="w-full text-left group cursor-pointer"
-                >
-                  {rowContent}
-                </button>
-              );
-            })}
+                if (!onFilterLicense) {
+                  return (
+                    <div key={lic.name} className="w-full text-left">
+                      {rowContent}
+                    </div>
+                  );
+                }
+                return (
+                  <button
+                    key={lic.name}
+                    type="button"
+                    onClick={() => onFilterLicense(lic.name)}
+                    className="w-full text-left group cursor-pointer"
+                  >
+                    {rowContent}
+                  </button>
+                );
+              })}
+            </div>
           </div>
+          {unspecifiedLicCount > 0 && (
+            <div className="pt-3 border-t" style={{ borderColor: 'var(--border-default)' }}>
+              {onFilterLicense ? (
+                <button
+                  type="button"
+                  onClick={() => onFilterLicense(LICENSE_FILTER_UNSPECIFIED)}
+                  className="w-full flex items-center justify-between gap-2 text-xs group cursor-pointer transition-colors"
+                  style={{ color: 'var(--text-muted)' }}
+                >
+                  <span className="truncate group-hover:underline group-hover:text-[var(--text-primary)]">
+                    {t(lang, 'unspecifiedLicenses')}
+                  </span>
+                  <span className="font-mono-num shrink-0 group-hover:text-[var(--text-primary)]">
+                    {unspecifiedLicCount.toLocaleString()} →
+                  </span>
+                </button>
+              ) : (
+                <div className="w-full flex items-center justify-between gap-2 text-xs" style={{ color: 'var(--text-muted)' }}>
+                  <span className="truncate">{t(lang, 'unspecifiedLicenses')}</span>
+                  <span className="font-mono-num shrink-0">{unspecifiedLicCount.toLocaleString()}</span>
+                </div>
+              )}
+            </div>
+          )}
         </div>
       </div>
 

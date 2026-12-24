@@ -62,6 +62,9 @@ History and politics vocabulary collides with unrelated software all the time:
 - history-themed video games and mods, `party` planners, `court` booking apps
 - historical stock prices and trading backtests
 - generic computer-vision and chatbot projects that mention a historical dataset in passing
+- tools that check whether a language model's output is true: they call it fact-checking, but it has nothing to do with political claims
+- everyday uses in other languages: browsing history, historical weather and exam politics in Chinese, `historia clínica` (a medical file) in Spanish. [`EVERYDAY_PHRASES_RE`](../scripts/taxonomy.py) takes these phrases out of the text before domain words are counted
+- repositories that spread fake installers under borrowed topics (`is_malware_lure`)
 
 [`score_relevance`](../scripts/taxonomy.py) adds several kinds of evidence:
 
@@ -97,6 +100,8 @@ H(D) = -\sum_{d} p_d \log_2 p_d = {{entropy}}\text{ bits}
 ```
 
 A normalized entropy of $`{{entropy_pct}}\%`$ means coverage is balanced across the fields, from digital texts, archives and historical GIS through quantitative history and prosopography, political text, elections, legislatures, public opinion, conflict, comparative governance, policy and law, and methods to research infrastructure and teaching.
+
+**Periods and regions.** [`facets.py`](../scripts/facets.py) gives every record two more masks: `eraMask` ({{eras_n}} historical periods) and `regionMask` ({{regions_n}} world regions). A label is set only when the name, description or topics state a period, dynasty, date or place; nothing is inferred, so a missing label means only that the text does not say. At present {{era_tagged}} records (`{{era_tagged_pct}}%`) have a period and {{region_tagged}} (`{{region_tagged_pct}}%`) a region. Values written by hand in the seed files (`eras`, `regions`) override the detection.
 
 ---
 
@@ -176,6 +181,8 @@ A curated signal is a seed, a JOSS paper, a research-org membership, or an arXiv
 
    [`normalizers.py`](../scripts/normalizers.py) also normalizes SPDX licenses (case-insensitive), language aliases and URLs. The catalog therefore has **zero duplicate `full_name` keys** across all $`{{total_tex}}`$ records (check #15).
 
+**A package keeps only its own stars.** Registries link a package to the repository it is built from. For a plugin in a monorepo, that repository's stars say nothing about the plugin. [`is_own_repo`](../scripts/normalizers.py) compares the two names: only a package that is the subject of its repository inherits stars, and if that repository is already listed, the package becomes its install command instead of a second card (`settle_registry_packages`).
+
 ---
 
 ## 7. Columnar bitmask encoding and client-side retrieval (`loadCatalog.ts`, `searchEngine.ts`)
@@ -189,7 +196,7 @@ The browser filters all {{total}} entries instantly with no backend server. `pub
   - sanitizes URLs (`safeHttpUrl`)
   - caches mask expansions
   - merges `public/data/desc_zh.json` (`{{desc_zh_n}}` curated entries)
-- Query execution ([`filterAndSortRepos`](../src/data/searchEngine.ts)) parses the structured operators `lang:`, `license:`, `platform:`, `domain:`, `stars:>`, `-negation` and `"exact"`. It expands ZH↔EN synonym groups (选举 ↔ election, 议会 ↔ parliament, 手写识别 ↔ HTR, …) and applies bitwise `AND` predicates (`domMask & domBit`, `srcMask & srcBit`). Each term is compiled once per query. Its matches against domain, subfield, platform, registry and language labels become bitmasks. Its matches in record text come from one native `indexOf` pass per chunk, not one `includes` call per record. A variant that contains a shorter variant is skipped, because its hits are a subset. [`verify_frontend.mjs`](../scripts/verify_frontend.mjs) times every benchmark query and domain filter. It fails the build if any single query takes 60 ms or more.
+- Query execution ([`filterAndSortRepos`](../src/data/searchEngine.ts)) parses the structured operators `lang:`, `license:`, `platform:`, `domain:`, `era:`, `region:`, `stars:>`, `-negation` and `"exact"`. It expands ZH↔EN synonym groups (选举 ↔ election, 议会 ↔ parliament, 手写识别 ↔ HTR, …) and applies bitwise `AND` predicates (`domMask & domBit`, `srcMask & srcBit`). Each term is compiled once per query. Its matches against domain, subfield, platform, registry and language labels become bitmasks. Its matches in record text come from one native `indexOf` pass per chunk, not one `includes` call per record. A variant that contains a shorter variant is skipped, because its hits are a subset. [`verify_frontend.mjs`](../scripts/verify_frontend.mjs) times every benchmark query and domain filter. It fails the build if any single query takes 60 ms or more.
 
 ---
 
