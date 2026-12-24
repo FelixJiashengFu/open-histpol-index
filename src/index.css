@@ -32,6 +32,7 @@
   --accent-teal: #0f766e;
   --accent-teal-soft: #e7f5f3;
   --accent-amber: #b45309;
+  --danger: #b91c1c;
   --accent-amber-soft: #fdf3e1;
   --accent-green: #15803d;
   --badge-new-bg: #e8f7ee;
@@ -83,6 +84,7 @@
   --accent-teal: #2dd4bf;
   --accent-teal-soft: rgba(45, 212, 191, 0.12);
   --accent-amber: #fbbf24;
+  --danger: #f87171;
   --accent-amber-soft: rgba(251, 191, 36, 0.13);
   --accent-green: #4ade80;
   --badge-new-bg: rgba(74, 222, 128, 0.14);

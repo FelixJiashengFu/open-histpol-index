@@ -217,14 +217,19 @@ describe('Catalog UI performance optimizations', () => {
     expect(filterAndSortSpy).toHaveBeenCalledTimes(initialFilterCalls);
     expect(replaceStateSpy).toHaveBeenCalledTimes(0);
 
-    // After debounce delay, filtering and URL update run once (far fewer than 6 keystrokes)
+    // After Hero debounce (150ms), filtering runs once; after URL sync debounce (300ms), replaceState runs once
     await act(async () => {
       vi.advanceTimersByTime(200);
       await Promise.resolve();
     });
     expect(filterAndSortSpy).toHaveBeenCalledTimes(initialFilterCalls + 1);
-    expect(replaceStateSpy).toHaveBeenCalledTimes(1);
     expect(filterAndSortSpy.mock.calls.at(-1)?.[1].q).toBe('solver');
+
+    await act(async () => {
+      vi.advanceTimersByTime(350);
+      await Promise.resolve();
+    });
+    expect(replaceStateSpy).toHaveBeenCalledTimes(1);
 
     // Type again and trigger external Reset before debounce fires: pending query must be cancelled
     await act(async () => {
@@ -321,8 +326,7 @@ describe('Catalog UI performance optimizations', () => {
 
   it('reuses cached WeakMap analytics when InsightsView unmounts and remounts with the same catalog', () => {
     const catalog = buildTestCatalog(40);
-    const filterSpy = vi.spyOn(catalog.repos, 'filter');
-    const mapSpy = vi.spyOn(catalog.repos, 'map');
+    const sortSpy = vi.spyOn(Int32Array.prototype, 'sort');
 
     const props = {
       catalog,
@@ -339,16 +343,14 @@ describe('Catalog UI performance optimizations', () => {
     act(() => {
       root.render(<InsightsView {...props} />);
     });
-    expect(filterSpy).toHaveBeenCalledTimes(1);
-    expect(mapSpy).toHaveBeenCalledTimes(1);
+    expect(sortSpy).toHaveBeenCalledTimes(1);
     const firstAnalytics = getCatalogAnalytics(catalog);
 
     // Unmount and remount with the same catalog reference
     act(() => {
       root.unmount();
     });
-    filterSpy.mockClear();
-    mapSpy.mockClear();
+    sortSpy.mockClear();
 
     root = createRoot(container);
     act(() => {
@@ -356,8 +358,7 @@ describe('Catalog UI performance optimizations', () => {
     });
 
     // Cached analytics reused without scanning or resorting catalog.repos
-    expect(filterSpy).toHaveBeenCalledTimes(0);
-    expect(mapSpy).toHaveBeenCalledTimes(0);
+    expect(sortSpy).toHaveBeenCalledTimes(0);
     expect(getCatalogAnalytics(catalog)).toBe(firstAnalytics);
 
     // A distinct catalog reference computes its own analytics object

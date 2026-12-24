@@ -17,7 +17,10 @@ All notable releases and catalog milestones of **OpenHistPolIndex** are document
 - 20 bilingual research guides that lead from a question to tools and datasets.
 - A saved list kept in the browser, and BibTeX export.
 - The preview image for shared links now shows this project; it was still the OpenBioIndex card.
-- Citations, a command menu, keyboard shortcuts, error recovery and many accessibility and speed fixes from 22 pull requests by google-labs-stitch.
+- Citations, a command menu, keyboard shortcuts, error recovery and many accessibility and speed fixes from 31 pull requests by google-labs-stitch.
+- The hero folds into a search bar while you search, filter or read a view, so results and guides start at the top of the screen.
+- Search operator menu; negated operators (`-lang:r`, `-platform:github`), star ranges (`stars:100..500`) and quoted values (`lang:"jupyter notebook"`).
+- A navigation menu on phones, a "clear all" button, and a visible message when copying fails.
 
 ### Open interfaces
 - `mcp/`: an MCP server and a command line tool without dependencies.
