@@ -1,16 +1,16 @@
 import { Sparkles, Tag } from 'lucide-react';
-import { resolveDisplayDescription } from '../data/bilingualDesc';
 import type { LoadedCatalog } from '../data/loadCatalog';
 import { getVisibleLanguage } from '../data/metadataDisplay';
 import { safeHttpUrl } from '../data/safeUrl';
-import { extractHighlightTerms } from '../data/searchEngine';
 import { t } from '../i18n/translations';
 import type { Lang, RepoRecord } from '../types/catalog';
-import { DescTag } from './DescTag';
+import { BilingualDescription, highlightText } from './BilingualDescription';
 import { ExternalIconLink } from './ExternalIconLink';
 import { MetricCounter } from './MetricValue';
 import { PlatformBadge } from './PlatformBadge';
 import { SaveButton } from './SaveButton';
+
+export { highlightText };
 
 interface RepoRowProps {
   repo: RepoRecord;
@@ -23,27 +23,6 @@ interface RepoRowProps {
   onInspect: (repo: RepoRecord) => void;
   onSelectDomain: (domId: string) => void;
   onSelectPlatform?: (platformId: string) => void;
-}
-
-export function highlightText(text: string, query: string): React.ReactNode {
-  const terms = extractHighlightTerms(query);
-  if (terms.length === 0 || !text) return text;
-  const escaped = terms.map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
-  const re = new RegExp(`(${escaped.join('|')})`, 'gi');
-  const parts = text.split(re);
-  return parts.map((part, idx) =>
-    idx % 2 === 1 ? (
-      <mark
-        key={idx}
-        className="px-0.5 rounded-sm"
-        style={{ backgroundColor: 'var(--highlight-bg)', color: 'var(--highlight-text)' }}
-      >
-        {part}
-      </mark>
-    ) : (
-      part
-    )
-  );
 }
 
 /** owner/ in muted weight, the repo name in full ink (both highlighted for the query). */
@@ -153,7 +132,6 @@ export function RepoRow({
   onSelectDomain,
   onSelectPlatform,
 }: RepoRowProps) {
-  const displayDesc = resolveDisplayDescription(repo, catalog, lang, bilingualDesc);
   const primaryDomain = catalog.meta.domains[repo.primaryDomIdx];
   const platformLabel = lang === 'zh' ? repo.platformNameZh : repo.platformNameEn;
   const href = safeHttpUrl(repo.url);
@@ -199,32 +177,13 @@ export function RepoRow({
             />
           </div>
 
-          <p
-            className="mt-1.5 text-[13px] sm:text-sm leading-relaxed break-words [overflow-wrap:anywhere]"
-            style={{ color: 'var(--text-primary)' }}
-          >
-            {displayDesc.primary ? (
-              <>
-                {displayDesc.primary.tag && (
-                  <DescTag tag={displayDesc.primary.tag} isSynthetic={displayDesc.primary.isSynthetic} />
-                )}
-                {highlightText(displayDesc.primary.text, query)}
-              </>
-            ) : (
-              <span className="italic opacity-60">{t(lang, 'noDescription')}</span>
-            )}
-          </p>
-          {displayDesc.secondary && (
-            <p
-              className="mt-1 text-[11px] sm:text-xs leading-relaxed break-words [overflow-wrap:anywhere]"
-              style={{ color: 'var(--text-muted)' }}
-            >
-              {displayDesc.secondary.tag && (
-                <DescTag tag={displayDesc.secondary.tag} isSynthetic={displayDesc.secondary.isSynthetic} />
-              )}
-              {highlightText(displayDesc.secondary.text, query)}
-            </p>
-          )}
+          <BilingualDescription
+            repo={repo}
+            catalog={catalog}
+            lang={lang}
+            bilingualDesc={bilingualDesc}
+            query={query}
+          />
 
           <div className="mt-2 flex flex-wrap items-center gap-1.5">
             {primaryDomain && (

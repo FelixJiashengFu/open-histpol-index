@@ -554,6 +554,10 @@ export const SOURCE_LABELS: Record<string, { zh: string; en: string }> = {
 
 export type TextKey = keyof typeof UI_TEXT['zh'];
 
+export function toBcp47(lang: Lang): 'zh-CN' | 'en' {
+  return lang === 'zh' ? 'zh-CN' : 'en';
+}
+
 export function t(lang: Lang, key: TextKey, vars?: Record<string, string | number>): string {
   let text: string = UI_TEXT[lang][key];
   if (vars) {

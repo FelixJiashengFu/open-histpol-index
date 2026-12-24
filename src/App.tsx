@@ -23,7 +23,7 @@ import { useCatalog } from './hooks/useCatalog';
 import { useSaved } from './hooks/useSaved';
 import { useTheme } from './hooks/useTheme';
 import { DEFAULT_FILTERS, useUrlFilters } from './hooks/useUrlFilters';
-import { t } from './i18n/translations';
+import { t, toBcp47 } from './i18n/translations';
 import type { Lang, RepoRecord } from './types/catalog';
 
 const APP_VERSION = __APP_VERSION__;
@@ -202,7 +202,7 @@ function AppContent() {
   }, [bilingualDesc]);
 
   useEffect(() => {
-    document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en';
+    document.documentElement.lang = toBcp47(lang);
     try {
       localStorage.setItem('ohp_lang', lang);
     } catch {

@@ -11,8 +11,9 @@ import { getVisibleLanguage } from '../data/metadataDisplay';
 import { GlassButton } from '@/components/liquid-glass/glass-button';
 import { safeHttpUrl } from '../data/safeUrl';
 import { findSimilarRepos } from '../data/searchEngine';
-import { SOURCE_LABELS, t } from '../i18n/translations';
+import { SOURCE_LABELS, t, toBcp47 } from '../i18n/translations';
 import type { FacetMeta, FilterState, Lang, RepoRecord } from '../types/catalog';
+import { BilingualDescription, detectDisplayLineLang } from './BilingualDescription';
 import { DescTag } from './DescTag';
 import { SaveButton } from './SaveButton';
 import { PlatformBadge } from './PlatformBadge';
@@ -124,7 +125,6 @@ export function RepoDrawer({
   const matchedDomains = catalog.meta.domains.filter((_, i) => (repo.domMask & (1 << i)) !== 0);
   const matchedSources = catalog.meta.sources.filter((_, i) => (repo.srcMask & (1 << i)) !== 0);
   const showHomepage = Boolean(homepageHref) && homepageHref.replace(/\/$/, '') !== repoHref.replace(/\/$/, '');
-  const displayDesc = resolveDisplayDescription(repo, catalog, lang, bilingualDesc);
 
   return createPortal(
     <div className="fixed inset-0 z-50 flex justify-end" role="dialog" aria-modal="true" aria-label={repo.fullName}>
@@ -166,31 +166,16 @@ export function RepoDrawer({
                 />
               )}
             </div>
-            <div className="mt-2 space-y-1.5">
-              <p className="text-sm leading-relaxed break-words [overflow-wrap:anywhere]" style={{ color: 'var(--text-primary)' }}>
-                {displayDesc.primary ? (
-                  <>
-                    {displayDesc.primary.tag && (
-                      <DescTag tag={displayDesc.primary.tag} isSynthetic={displayDesc.primary.isSynthetic} />
-                    )}
-                    {displayDesc.primary.text}
-                  </>
-                ) : (
-                  t(lang, 'noDescription')
-                )}
-              </p>
-              {displayDesc.secondary && (
-                <p
-                  className="text-xs leading-relaxed break-words [overflow-wrap:anywhere]"
-                  style={{ color: 'var(--text-muted)' }}
-                >
-                  {displayDesc.secondary.tag && (
-                    <DescTag tag={displayDesc.secondary.tag} isSynthetic={displayDesc.secondary.isSynthetic} />
-                  )}
-                  {displayDesc.secondary.text}
-                </p>
-              )}
-            </div>
+            <BilingualDescription
+              repo={repo}
+              catalog={catalog}
+              lang={lang}
+              bilingualDesc={bilingualDesc}
+              emptyFallback={t(lang, 'noDescription')}
+              className="mt-2 space-y-1.5"
+              primaryClassName="text-sm leading-relaxed break-words [overflow-wrap:anywhere]"
+              secondaryClassName="text-xs leading-relaxed break-words [overflow-wrap:anywhere]"
+            />
           </div>
           <button
             ref={closeBtnRef}
@@ -582,6 +567,8 @@ export function RepoDrawer({
             <div className="space-y-2">
               {similar.map((sim) => {
                 const simDesc = resolveDisplayDescription(sim, catalog, lang, false);
+                const simPrimaryLang = simDesc.primary ? detectDisplayLineLang(simDesc.primary, lang) : lang;
+                const simPrimaryLangAttr = simDesc.primary && simPrimaryLang !== lang ? toBcp47(simPrimaryLang) : undefined;
                 const simLang = getVisibleLanguage(sim.language, sim.platformId);
                 return (
                   <button
@@ -606,7 +593,7 @@ export function RepoDrawer({
                         {simLang ? ` · ${simLang}` : ''}
                       </span>
                     </div>
-                    <p className="mt-1 text-xs line-clamp-1" style={{ color: 'var(--text-secondary)' }}>
+                    <p lang={simPrimaryLangAttr} className="mt-1 text-xs line-clamp-1" style={{ color: 'var(--text-secondary)' }}>
                       {simDesc.primary ? (
                         <>
                           {simDesc.primary.tag && (
