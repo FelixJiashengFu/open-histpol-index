@@ -14,6 +14,32 @@ export { DEFAULT_FILTERS };
 
 const QUERY_URL_DEBOUNCE_MS = 300;
 
+export type HistoryMode = 'push' | 'replace';
+
+const MANAGED_PARAMS = [
+  'tab',
+  'q',
+  'domain',
+  'sub',
+  'era',
+  'region',
+  'guide',
+  'plat',
+  'preset',
+  'lang',
+  'stars',
+  'fresh',
+  'arch',
+  'src',
+  'lic',
+  'license', // read as an alias of "lic", so it must be cleared with it
+  'sort',
+  'view',
+  'page',
+  'ps',
+  'repo',
+] as const;
+
 const VALID_PRESETS = new Set<QuickPreset>([
   'all',
   'beyond-github',
@@ -23,28 +49,41 @@ const VALID_PRESETS = new Set<QuickPreset>([
   'joss',
   'systems',
   'awesome',
+  'saved',
 ]);
 const VALID_STARS = new Set<StarBucket>(['all', '500+', '100-499', '20-99', '1-19']);
 const VALID_FRESHNESS = new Set<FreshnessFilter>(['all', '30d', '180d', '365d']);
-const VALID_SORTS = new Set<SortKey>(['quality', 'stars', 'pushed', 'rising', 'created', 'name']);
+const VALID_SORTS = new Set<SortKey>(['quality', 'stars', 'citations', 'pushed', 'rising', 'created', 'name']);
 const VALID_VIEWS = new Set<ViewMode>(['list', 'grid']);
-const VALID_TABS = new Set<ViewTab>(['catalog', 'weekly', 'insights']);
+const VALID_TABS = new Set<ViewTab>(['catalog', 'guides', 'weekly', 'insights']);
 
 function pickEnum<T extends string>(raw: string | null, allowed: Set<T>, fallback: T): T {
   return raw && allowed.has(raw as T) ? (raw as T) : fallback;
 }
 
-function readStateFromUrl(): { filters: FilterState; tab: ViewTab } {
+interface UrlState {
+  filters: FilterState;
+  tab: ViewTab;
+  repo: string;
+  /** Open research guide in the guides view. */
+  guide: string;
+}
+
+function readStateFromUrl(): UrlState {
   const sp = new URLSearchParams(window.location.search);
   const rawPage = Number(sp.get('page'));
   const rawPs = Number(sp.get('ps'));
 
   return {
     tab: pickEnum(sp.get('tab'), VALID_TABS, 'catalog'),
+    repo: sp.get('repo') || '',
+    guide: sp.get('guide') || '',
     filters: {
       q: sp.get('q') || '',
       domain: sp.get('domain') || '',
       sub: sp.get('sub') || '',
+      era: sp.get('era') || '',
+      region: sp.get('region') || '',
       platform: sp.get('plat') || '',
       preset: pickEnum(sp.get('preset'), VALID_PRESETS, 'all'),
       lang: sp.get('lang') || '',
@@ -52,7 +91,7 @@ function readStateFromUrl(): { filters: FilterState; tab: ViewTab } {
       freshness: pickEnum(sp.get('fresh'), VALID_FRESHNESS, 'all'),
       hideArchived: sp.get('arch') !== '0',
       source: sp.get('src') || '',
-      license: sp.get('lic') || '',
+      license: sp.get('lic') || sp.get('license') || '',
       sort: pickEnum(sp.get('sort'), VALID_SORTS, 'quality'),
       viewMode: pickEnum(sp.get('view'), VALID_VIEWS, 'list'),
       page: Number.isFinite(rawPage) && rawPage >= 1 ? Math.floor(rawPage) : 1,
@@ -61,12 +100,18 @@ function readStateFromUrl(): { filters: FilterState; tab: ViewTab } {
   };
 }
 
-function syncUrlState(filters: FilterState, tab: ViewTab) {
-  const sp = new URLSearchParams();
+function syncUrlState(state: UrlState, mode: HistoryMode) {
+  const { filters, tab, repo, guide } = state;
+  const sp = new URLSearchParams(window.location.search);
+  for (const key of MANAGED_PARAMS) {
+    sp.delete(key);
+  }
   if (tab !== 'catalog') sp.set('tab', tab);
   if (filters.q) sp.set('q', filters.q);
   if (filters.domain) sp.set('domain', filters.domain);
   if (filters.sub) sp.set('sub', filters.sub);
+  if (filters.era) sp.set('era', filters.era);
+  if (filters.region) sp.set('region', filters.region);
   if (filters.platform) sp.set('plat', filters.platform);
   if (filters.preset !== 'all') sp.set('preset', filters.preset);
   if (filters.lang) sp.set('lang', filters.lang);
@@ -79,22 +124,30 @@ function syncUrlState(filters: FilterState, tab: ViewTab) {
   if (filters.viewMode !== 'list') sp.set('view', filters.viewMode);
   if (filters.page > 1) sp.set('page', String(filters.page));
   if (filters.pageSize !== 30) sp.set('ps', String(filters.pageSize));
+  if (tab === 'guides' && guide) sp.set('guide', guide);
+  if (repo) sp.set('repo', repo);
 
   const qs = sp.toString();
   const nextUrl = `${window.location.pathname}${qs ? `?${qs}` : ''}${window.location.hash}`;
   const currentUrl = `${window.location.pathname}${window.location.search}${window.location.hash}`;
   if (nextUrl !== currentUrl) {
-    window.history.replaceState(null, '', nextUrl);
+    if (mode === 'push') {
+      window.history.pushState(null, '', nextUrl);
+    } else {
+      window.history.replaceState(null, '', nextUrl);
+    }
   }
 }
 
 export function useUrlFilters() {
-  const [urlState, setUrlState] = useState<{ filters: FilterState; tab: ViewTab }>(() => readStateFromUrl());
-  const { filters, tab } = urlState;
-  const prevStateRef = useRef<{ filters: FilterState; tab: ViewTab }>(urlState);
+  const [urlState, setUrlState] = useState<UrlState>(() => readStateFromUrl());
+  const { filters, tab, repo, guide } = urlState;
+  const historyModeRef = useRef<HistoryMode>('replace');
+  const prevStateRef = useRef<UrlState>(urlState);
 
   useEffect(() => {
     const onPopState = () => {
+      historyModeRef.current = 'replace';
       const next = readStateFromUrl();
       prevStateRef.current = next;
       setUrlState(next);
@@ -104,12 +157,19 @@ export function useUrlFilters() {
   }, []);
 
   useEffect(() => {
+    const mode = historyModeRef.current;
+    historyModeRef.current = 'replace';
+
     const prev = prevStateRef.current;
     const qChanged = prev.filters.q !== filters.q;
     const otherFilterChanged =
       prev.tab !== tab ||
+      prev.repo !== repo ||
+      prev.guide !== guide ||
       prev.filters.domain !== filters.domain ||
       prev.filters.sub !== filters.sub ||
+      prev.filters.era !== filters.era ||
+      prev.filters.region !== filters.region ||
       prev.filters.platform !== filters.platform ||
       prev.filters.preset !== filters.preset ||
       prev.filters.lang !== filters.lang ||
@@ -122,37 +182,71 @@ export function useUrlFilters() {
       prev.filters.viewMode !== filters.viewMode ||
       prev.filters.pageSize !== filters.pageSize;
 
-    prevStateRef.current = { filters, tab };
+    const nextState: UrlState = { filters, tab, repo, guide };
+    prevStateRef.current = nextState;
 
     if (qChanged && !otherFilterChanged) {
       const timer = window.setTimeout(() => {
-        syncUrlState(filters, tab);
+        syncUrlState(nextState, mode);
       }, QUERY_URL_DEBOUNCE_MS);
       return () => window.clearTimeout(timer);
     }
 
-    syncUrlState(filters, tab);
+    syncUrlState(nextState, mode);
     return undefined;
-  }, [filters, tab]);
+  }, [filters, tab, repo, guide]);
 
-  const updateFilters = useCallback((patch: Partial<FilterState>, resetPage = true) => {
-    setUrlState((prev) => ({
-      ...prev,
-      filters: {
-        ...prev.filters,
-        ...patch,
-        page: resetPage ? 1 : patch.page ?? prev.filters.page,
-      },
-    }));
-  }, []);
+  const updateFilters = useCallback(
+    (patch: Partial<FilterState>, resetPage = true, historyMode: HistoryMode = 'push') => {
+      historyModeRef.current = historyMode;
+      setUrlState((prev) => ({
+        ...prev,
+        filters: {
+          ...prev.filters,
+          ...patch,
+          page: resetPage ? 1 : patch.page ?? prev.filters.page,
+        },
+      }));
+    },
+    []
+  );
 
   const setActiveTab = useCallback((nextTab: ViewTab) => {
-    setUrlState((prev) => (prev.tab === nextTab ? prev : { ...prev, tab: nextTab }));
+    setUrlState((prev) => {
+      if (prev.tab === nextTab) return prev;
+      historyModeRef.current = 'push';
+      return { ...prev, tab: nextTab };
+    });
+  }, []);
+
+  const setRepoParam = useCallback((nextRepo: string) => {
+    setUrlState((prev) => {
+      if (prev.repo === nextRepo) return prev;
+      historyModeRef.current = 'push';
+      return { ...prev, repo: nextRepo };
+    });
+  }, []);
+
+  const setGuide = useCallback((nextGuide: string) => {
+    setUrlState((prev) => {
+      if (prev.guide === nextGuide) return prev;
+      historyModeRef.current = 'push';
+      return { ...prev, guide: nextGuide };
+    });
   }, []);
 
   const resetFilters = useCallback(() => {
+    historyModeRef.current = 'push';
     setUrlState((prev) => ({ ...prev, filters: DEFAULT_FILTERS }));
   }, []);
 
-  return { filters, activeTab: tab, setActiveTab, updateFilters, resetFilters };
+  return {
+    filters,
+    activeTab: tab,
+    repoParam: repo,
+    guideParam: guide,
+    setActiveTab,
+    setRepoParam,
+    setGuide,
+    updateFilters, resetFilters };
 }

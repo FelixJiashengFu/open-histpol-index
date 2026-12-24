@@ -7,12 +7,12 @@
 <h1>OpenHistPolIndex</h1>
 
 <p><b>A weekly-updated, multi-platform atlas of open tools, code and public data for history and political science: digital texts and archives, historical GIS, quantitative history, prosopography, political text, elections, legislatures, public opinion, conflict, comparative governance, policy and law, and computational social science</b><br>
-48,157 verified entries · 13 platforms · 24 discovery channels · 14 domains · 72 subfields · bilingual ZH+EN search under 60 ms</p>
+48,539 verified entries · 13 platforms · 24 discovery channels · 14 domains · 75 subfields · bilingual ZH+EN search under 60 ms</p>
 
 <p>
-  <a href="https://felixjiashengfu.github.io/open-histpol-index/"><img alt="Live Web Atlas" src="https://img.shields.io/badge/live%20atlas-48%2C157%20entries-7c3aed?style=flat-square"></a>
+  <a href="https://felixjiashengfu.github.io/open-histpol-index/"><img alt="Live Web Atlas" src="https://img.shields.io/badge/live%20atlas-48%2C539%20entries-7c3aed?style=flat-square"></a>
   <a href="#ecosystem-panorama-13-platforms"><img alt="platforms and channels" src="https://img.shields.io/badge/platforms-13%20%C2%B7%2024%20channels-0f766e?style=flat-square"></a>
-  <a href="#14-domains"><img alt="domains and subfields" src="https://img.shields.io/badge/domains-14%20%C2%B7%2072%20subfields-ea580c?style=flat-square"></a>
+  <a href="#14-domains"><img alt="domains and subfields" src="https://img.shields.io/badge/domains-14%20%C2%B7%2075%20subfields-ea580c?style=flat-square"></a>
   <a href="docs/METHODOLOGY_AND_ARCHITECTURE.md"><img alt="20 methodology checks" src="https://img.shields.io/badge/methodology-20%20checks-15803d?style=flat-square"></a>
   <a href=".github/workflows/ci.yml"><img alt="CI python math frontend" src="https://img.shields.io/badge/CI-python%20%2B%20math%20%2B%20vite-2563eb?style=flat-square"></a>
   <a href="LICENSE"><img alt="License MIT" src="https://img.shields.io/badge/license-MIT-4f46e5?style=flat-square"></a>
@@ -33,7 +33,7 @@
 
 <img src="docs/assets/hero-preview.svg" width="920" alt="Entry counts and shares for 14 fields, with a heatmap of the number of entries shared by each pair.">
 
-<sub>Panel A shows shares of all 48,157 entries. An entry can belong to several fields. Both axes in B use the field numbers from A. Slashes mark self-comparisons.</sub>
+<sub>Panel A shows shares of all 48,539 entries. An entry can belong to several fields. Both axes in B use the field numbers from A. Slashes mark self-comparisons.</sub>
 
 </div>
 
@@ -56,51 +56,54 @@ Specialised low-star GitHub repositories stay invisible to lists sorted by stars
 
 <table>
   <tr>
-    <td align="center" width="25%"><h3>48,157</h3><sub>Verified tools and datasets<br>36,507 GitHub · 11,650 beyond GitHub</sub></td>
+    <td align="center" width="25%"><h3>48,539</h3><sub>Verified tools and datasets<br>36,873 GitHub · 11,666 beyond GitHub</sub></td>
     <td align="center" width="25%"><h3>13 × 24</h3><sub>Populated platforms<br>× discovery channels</sub></td>
-    <td align="center" width="25%"><h3>23,726</h3><sub>Active niche gems (&lt;60★)<br>from a G = 0.9497 long tail</sub></td>
-    <td align="center" width="25%"><h3>&lt; 60 ms</h3><sub>Search latency gate (CI)<br>15.64 MB columnar index (1.66×)</sub></td>
+    <td align="center" width="25%"><h3>23,786</h3><sub>Active niche gems (&lt;60★)<br>from a G = 0.9461 long tail</sub></td>
+    <td align="center" width="25%"><h3>&lt; 60 ms</h3><sub>Search latency gate (CI)<br>15.84 MB columnar index (1.73×)</sub></td>
   </tr>
 </table>
 
 | What you want to do | Entry point | What it gives you |
 |---|---|---|
-| **Explore and filter all 48,157 entries** | [**Live Web Atlas**](https://felixjiashengfu.github.io/open-histpol-index/) (`src/`) | Search with `lang:`, `license:`, `platform:`, `stars:>` and `-negation`; ZH↔EN synonyms such as 选举 ↔ election; 14 domains; 13 platforms; Lorenz and reliability analytics; CSV/JSON export |
-| **Read the math & architecture notes** | [`docs/METHODOLOGY_AND_ARCHITECTURE.md`](docs/METHODOLOGY_AND_ARCHITECTURE.md) | Derivations from the 24-bit provenance mask and Gini $`G=0.9497`$ to $`s^\star=2{,}153\star`$ saturation, with 20 checks |
-| **Query the compact index from code** | [`public/data/repos.json`](public/data/repos.json) · [`meta.json`](public/data/meta.json) | 21-column dictionary/bitmask schema (`1.66×` smaller than keyed JSON) plus 322 curated [`desc_zh.json`](public/data/desc_zh.json) summaries |
+| **Explore and filter all 48,539 entries** | [**Live Web Atlas**](https://felixjiashengfu.github.io/open-histpol-index/) (`src/`) | Search with `lang:`, `license:`, `platform:`, `stars:>` and `-negation`; ZH↔EN synonyms such as 选举 ↔ election; 14 domains; 13 platforms; 8 historical periods and 13 world regions (`era:medieval region:europe`); a saved list; CSV/JSON/BibTeX export |
+| **Start from a research question** | [**Research guides**](https://felixjiashengfu.github.io/open-histpol-index/?tab=guides) | 20 step-by-step routes (handwriting recognition, roll calls, redistricting, Chinese historical texts …) that name 192 tools and datasets and say where things go wrong |
+| **Ask from an AI assistant or the terminal** | [`mcp/`](mcp/) | An MCP server and a command line tool without dependencies; Node 18 or later is enough |
+| **Follow updates or fetch static JSON** | [`feed.xml`](https://felixjiashengfu.github.io/open-histpol-index/feed.xml) · [`api/v1/index.json`](https://felixjiashengfu.github.io/open-histpol-index/api/v1/index.json) · [`llms.txt`](https://felixjiashengfu.github.io/open-histpol-index/llms.txt) | A weekly Atom feed, JSON files per domain, period and region, and a site description for language models |
+| **Read the math & architecture notes** | [`docs/METHODOLOGY_AND_ARCHITECTURE.md`](docs/METHODOLOGY_AND_ARCHITECTURE.md) | Derivations from the 24-bit provenance mask and Gini $`G=0.9461`$ to $`s^\star=2{,}153\star`$ saturation, with 20 checks |
+| **Query the compact index from code** | [`public/data/repos.json`](public/data/repos.json) · [`meta.json`](public/data/meta.json) | 23-column dictionary/bitmask schema (`1.73×` smaller than keyed JSON) plus 541 curated [`desc_zh.json`](public/data/desc_zh.json) summaries |
 | **Suggest a missing tool or dataset, or run a local sync** | [Submit issue](https://github.com/FelixJiashengFu/open-histpol-index/issues/new?template=submit-repo.yml) · [`scripts/sync_refresh.py`](scripts/sync_refresh.py) | Submissions from any of the 13 forges or registries, plus a batched refresh |
 
 Three engineering guarantees:
 
 1. **Homonyms are rejected.** History and politics words collide with unrelated software: shell, browser and git `history`, merge `conflict` resolution, Java `WAR` files, Raft `leader election`, `third-party` packages, `party` planners and `court` booking apps. Every candidate passes [`score_relevance`](scripts/taxonomy.py) with negative boundary guards. Trusted research orgs, CRAN and the SSH Open Marketplace take precedence. Unit tests and catalog gates check this.
-2. **Each tool appears once.** When a CRAN, PyPI, Stata, SSH Open Marketplace, Dataverse, Zenodo or journal record shares a GitHub slug, DOI or specific homepage with another record, `merge_all_platforms.py` folds it into the canonical card. Several papers about the same tool fold into one journal card. Provenance bits, normalized licenses, install commands and peer-review flags carry over. The result has **zero duplicate `full_name` keys** across all 48,157 entries.
-3. **Counts add up and outputs are deterministic.** Platform, language and license partitions each sum to exactly $`48{,}157`$. `scripts/gen_visuals.py` writes byte-identical SVG figures on every run.
+2. **Each tool appears once.** When a CRAN, PyPI, Stata, SSH Open Marketplace, Dataverse, Zenodo or journal record shares a GitHub slug, DOI or specific homepage with another record, `merge_all_platforms.py` folds it into the canonical card. Several papers about the same tool fold into one journal card. Provenance bits, normalized licenses, install commands and peer-review flags carry over. The result has **zero duplicate `full_name` keys** across all 48,539 entries.
+3. **Counts add up and outputs are deterministic.** Platform, language and license partitions each sum to exactly $`48{,}539`$. `scripts/gen_visuals.py` writes byte-identical SVG figures on every run.
 
 ---
 
 ## Ecosystem Panorama (13 Platforms)
 
 <div align="center">
-<img src="docs/assets/ecosystem-panorama.svg" width="920" alt="Platform counts on a logarithmic scale, with the ten most common language and license labels. 24.2% of entries come from outside GitHub.">
+<img src="docs/assets/ecosystem-panorama.svg" width="920" alt="Platform counts on a logarithmic scale, with the ten most common language and license labels. 24.0% of entries come from outside GitHub.">
 </div>
 
 <!-- oci:sort-rows col=4 -->
 
 | # | Platform ID | Integrated sources & coverage | Tools | Share |
 |---:|---|---|---:|---:|
-| 0 | `github` | 310 strict topics, 59 README queries, 117 research orgs and labs, 15 awesome lists, JOSS, arXiv code links, crates.io, npm, 210 curated seeds | **36,507** | 75.8% |
-| 1 | `dataverse` | Replication data from Harvard Dataverse, Borealis, DataverseNL and AUSSDA | **5,943** | 12.3% |
+| 0 | `github` | 310 strict topics, 59 README queries, 117 research orgs and labs, 15 awesome lists, JOSS, arXiv code links, crates.io, npm, 331 curated seeds | **36,873** | 76.0% |
+| 1 | `dataverse` | Replication data from Harvard Dataverse, Borealis, DataverseNL and AUSSDA | **5,943** | 12.2% |
 | 2 | `registries` | SSH Open Marketplace tools and workflows, and the Research Software Directory | **1,974** | 4.1% |
-| 3 | `packages` | PyPI, npm and crates.io via ecosyste.ms | **1,179** | 2.4% |
-| 4 | `huggingface` | HTR, NER, historical-language and political-text models and datasets | **662** | 1.4% |
-| 5 | `zenodo` | DOI-minted software and datasets on Zenodo and DataCite | **536** | 1.1% |
+| 3 | `packages` | PyPI, npm and crates.io via ecosyste.ms | **1,071** | 2.2% |
+| 4 | `huggingface` | HTR, NER, historical-language and political-text models and datasets | **653** | 1.3% |
+| 5 | `zenodo` | DOI-minted software and datasets on Zenodo and DataCite | **534** | 1.1% |
 | 6 | `journals` | Software and data papers: JOSS, Journal of Open Humanities Data, Research Data Journal for the Humanities and Social Sciences (via OpenAlex) | **477** | 1.0% |
 | 7 | `lessons` | Programming Historian lessons in four languages | **296** | 0.6% |
-| 8 | `cran` | CRAN task views and packages for history, political science, surveys and text, plus R-universe | **199** | 0.4% |
-| 9 | `sourceforge` | Classic releases such as `Gramps` and history software | **163** | 0.3% |
-| 10 | `stata` | Stata SSC modules indexed by RePEc (`rdrobust`, `coefplot`, `reghdfe`) | **150** | 0.3% |
-| 11 | `gitlab` | GitLab.com, Codeberg and research forges such as Huma-Num | **36** | 0.1% |
-| 12 | `academic-web` | Project and institute sites (`V-Dem`, `Correlates of War`, `ParlGov`, `Manifesto Project`, `Voteview`, `IPUMS`, `Pleiades`, `CBDB`) | **35** | 0.1% |
+| 8 | `cran` | CRAN task views and packages for history, political science, surveys and text, plus R-universe | **197** | 0.4% |
+| 9 | `academic-web` | Project and institute sites (`V-Dem`, `Correlates of War`, `ParlGov`, `Manifesto Project`, `Voteview`, `IPUMS`, `Pleiades`, `CBDB`) | **172** | 0.4% |
+| 10 | `sourceforge` | Classic releases such as `Gramps` and history software | **163** | 0.3% |
+| 11 | `stata` | Stata SSC modules indexed by RePEc (`rdrobust`, `coefplot`, `reghdfe`) | **150** | 0.3% |
+| 12 | `gitlab` | GitLab.com, Codeberg and research forges such as Huma-Num | **36** | 0.1% |
 
 <!-- /oci:sort-rows -->
 
@@ -108,26 +111,26 @@ Three engineering guarantees:
 
 ## 14 Domains
 
-Every entry carries a 14-bit domain bitmask (`domMask`) and a list of indices into the 72 subfields (`subIdxs`). Across the 48,157 entries there are **68,277** domain assignments in total, or **1.418 domains per tool**. The Shannon entropy is $`H = 3.460\text{ bits}`$, which is **90.9%** of $`\log_2 14`$:
+Every entry carries a 14-bit domain bitmask (`domMask`) and a list of indices into the 75 subfields (`subIdxs`). Across the 48,539 entries there are **69,690** domain assignments in total, or **1.436 domains per tool**. The Shannon entropy is $`H = 3.481\text{ bits}`$, which is **91.4%** of $`\log_2 14`$:
 
 <!-- oci:sort-rows col=5 -->
 
 | # | Domain ID | Name · 名称 | Subfields | Tools | Landmark tools |
 |---:|---|---|---:|---:|---|
-| 1 | `infrastructure-education` | Research Infrastructure, Teaching & General · 研究基础设施、教学与综合 | 5 | **14,923** | `Dataverse`, `OpenRefine`, Programming Historian, awesome lists |
-| 2 | `archives-heritage` | Archives, Libraries & Cultural Heritage · 档案、图书馆与文化遗产 | 6 | **8,027** | `Mirador`, `Universal Viewer`, `Omeka S`, `AtoM`, `Archivematica`, `pywb` |
-| 3 | `methods-css` | Political Methodology & Computational Social Science · 政治方法论与计算社会科学 | 6 | **7,795** | `fixest`, `rdrobust`, `MatchIt`, `DeclareDesign`, `Mesa`, `rrtools` |
-| 4 | `policy-law-government` | Public Policy, Law & Government · 公共政策、法律与政府 | 6 | **6,381** | `eyecite`, Comparative Agendas, `courtlistener`, open-government APIs |
-| 5 | `texts-editions` | Digital Texts & Scholarly Editions · 数字文本与学术编辑 | 6 | **5,674** | `TEI`, `kraken`, `eScriptorium`, `CollateX`, `Passim`, `CLTK` |
-| 6 | `political-text` | Political Text & Discourse Analysis · 政治文本与话语分析 | 5 | **4,960** | `quanteda`, `stm`, `ConfliBERT`, ParlSpeech, Media Cloud |
-| 7 | `elections-voting` | Elections & Voting · 选举与投票 | 5 | **4,357** | `GerryChain`, `MEDSL` data, `rcv`, `electionguard` |
-| 8 | `legislatures-parties` | Legislatures, Parties & Political Elites · 立法机构、政党与政治精英 | 5 | **3,769** | `wnominate`, `pscl`, Voteview, ParlGov, Manifesto Project |
-| 9 | `quantitative-history` | Historical Demography, Economy & Quantitative History · 历史人口、经济与计量史学 | 5 | **3,622** | `Gramps`, `ipumsr`, `convertdate`, Maddison data, Clio Infra |
-| 10 | `spatial-history` | Historical GIS & Spatial History · 历史地理信息与空间史 | 5 | **2,978** | `Allmaps`, `Recogito`, `TimelineJS`, `rcarbon`, `Linked Places` |
-| 11 | `conflict-ir` | Conflict, Security & International Relations · 冲突、安全与国际关系 | 5 | **2,031** | `peacesciencer`, UCDP, ACLED, Correlates of War, `MPEDS` |
-| 12 | `public-opinion` | Public Opinion & Survey Research · 民意与调查研究 | 5 | **1,722** | `survey`, `srvyr`, `pewmethods`, ANES, ESS, `edsl` |
-| 13 | `comparative-governance` | Comparative Politics, Democracy & Governance · 比较政治、民主与治理 | 4 | **1,452** | `vdemdata`, `democracyData`, Polity, Constitute |
-| 14 | `networks-prosopography` | Prosopography, Networks & Linked Historical Data · 人物志、网络与历史关联数据 | 4 | **586** | `Nodegoat`, `CBDB`, `csLink`, `Wikidata` tools, `Palladio` |
+| 1 | `infrastructure-education` | Research Infrastructure, Teaching & General · 研究基础设施、教学与综合 | 5 | **14,457** | `Dataverse`, `OpenRefine`, Programming Historian, awesome lists |
+| 2 | `archives-heritage` | Archives, Libraries & Cultural Heritage · 档案、图书馆与文化遗产 | 7 | **8,348** | `Mirador`, `Universal Viewer`, `Omeka S`, `AtoM`, `Archivematica`, `pywb` |
+| 3 | `methods-css` | Political Methodology & Computational Social Science · 政治方法论与计算社会科学 | 6 | **7,856** | `fixest`, `rdrobust`, `MatchIt`, `DeclareDesign`, `Mesa`, `rrtools` |
+| 4 | `policy-law-government` | Public Policy, Law & Government · 公共政策、法律与政府 | 6 | **6,777** | `eyecite`, Comparative Agendas, `courtlistener`, open-government APIs |
+| 5 | `texts-editions` | Digital Texts & Scholarly Editions · 数字文本与学术编辑 | 6 | **5,973** | `TEI`, `kraken`, `eScriptorium`, `CollateX`, `Passim`, `CLTK` |
+| 6 | `elections-voting` | Elections & Voting · 选举与投票 | 5 | **4,698** | `GerryChain`, `MEDSL` data, `rcv`, `electionguard` |
+| 7 | `legislatures-parties` | Legislatures, Parties & Political Elites · 立法机构、政党与政治精英 | 5 | **4,457** | `wnominate`, `pscl`, Voteview, ParlGov, Manifesto Project |
+| 8 | `political-text` | Political Text & Discourse Analysis · 政治文本与话语分析 | 7 | **4,281** | `quanteda`, `stm`, `ConfliBERT`, ParlSpeech, Media Cloud |
+| 9 | `quantitative-history` | Historical Demography, Economy & Quantitative History · 历史人口、经济与计量史学 | 5 | **3,796** | `Gramps`, `ipumsr`, `convertdate`, Maddison data, Clio Infra |
+| 10 | `spatial-history` | Historical GIS & Spatial History · 历史地理信息与空间史 | 5 | **3,072** | `Allmaps`, `Recogito`, `TimelineJS`, `rcarbon`, `Linked Places` |
+| 11 | `conflict-ir` | Conflict, Security & International Relations · 冲突、安全与国际关系 | 5 | **2,098** | `peacesciencer`, UCDP, ACLED, Correlates of War, `MPEDS` |
+| 12 | `public-opinion` | Public Opinion & Survey Research · 民意与调查研究 | 5 | **1,677** | `survey`, `srvyr`, `pewmethods`, ANES, ESS, `edsl` |
+| 13 | `comparative-governance` | Comparative Politics, Democracy & Governance · 比较政治、民主与治理 | 4 | **1,496** | `vdemdata`, `democracyData`, Polity, Constitute |
+| 14 | `networks-prosopography` | Prosopography, Networks & Linked Historical Data · 人物志、网络与历史关联数据 | 4 | **704** | `Nodegoat`, `CBDB`, `csLink`, `Wikidata` tools, `Palladio` |
 
 <!-- /oci:sort-rows -->
 
@@ -138,7 +141,7 @@ Every entry carries a 14-bit domain bitmask (`domMask`) and a list of indices in
 > **Full methodology**: [**`docs/METHODOLOGY_AND_ARCHITECTURE.md`**](docs/METHODOLOGY_AND_ARCHITECTURE.md) ([简体中文版](docs/METHODOLOGY_AND_ARCHITECTURE.zh-CN.md)) derives every ranking equation, trap guard, deduplication rule and client retrieval bound. [`scripts/verify_methodology.py`](scripts/verify_methodology.py) backs it with **20 automated checks**.
 
 <div align="center">
-<img src="docs/assets/analytics-math-panels.svg" width="920" alt="GitHub star concentration (Gini 0.9497), source counts, impact and recency scores. The top 1% of GitHub repositories account for 69.9% of stars.">
+<img src="docs/assets/analytics-math-panels.svg" width="920" alt="GitHub star concentration (Gini 0.9461), source counts, impact and recency scores. The top 1% of GitHub repositories account for 68.8% of stars.">
 </div>
 
 ### 1. Normalized quality score (`compute_quality_and_flags`)
@@ -159,13 +162,13 @@ GitHub impact saturates at $`s^{\star} = 10^{45/13.5} - 1 \approx 2{,}153.43`$ s
 
 ### 2. Star concentration (Gini $`G`$) and niche-gem detection
 
-Across all $`N = 36{,}507`$ GitHub repositories, ordered by stars, the Gini coefficient shows extreme skew:
+Across all $`N = 36{,}873`$ GitHub repositories, ordered by stars, the Gini coefficient shows extreme skew:
 
 ```math
-G = \frac{\sum_{i=1}^{N}(2i - N - 1)\,s_{(i)}}{N\sum_{i=1}^{N} s_{(i)}} = 0.9497 \qquad (\text{top }1\% = 69.9\%\text{ of stars},\;\; s < 60\text{ accounts for }96.8\%).
+G = \frac{\sum_{i=1}^{N}(2i - N - 1)\,s_{(i)}}{N\sum_{i=1}^{N} s_{(i)}} = 0.9461 \qquad (\text{top }1\% = 68.8\%\text{ of stars},\;\; s < 60\text{ accounts for }96.7\%).
 ```
 
-Sorting by stars alone hides specialised research code. OpenHistPolIndex surfaces **23,726 active niche gems** (`49.3%` of the catalog) with this rule:
+Sorting by stars alone hides specialised research code. OpenHistPolIndex surfaces **23,786 active niche gems** (`49.0%` of the catalog) with this rule:
 
 ```math
 \mathrm{IsNicheGem}(r) \iff \neg\mathrm{archived} \;\land\; s < 60 \;\land\; (\Delta t \le 365 \lor \mathrm{has\_release}) \;\land\; S_{\mathrm{rel}} \ge 35.
@@ -175,8 +178,8 @@ Sorting by stars alone hides specialised research code. OpenHistPolIndex surface
 
 Every record packs a 24-bit source mask $`\sigma_i`$:
 
-- **44,358 entries (`92.1%`)** are found by one channel alone ($`\operatorname{popcount}(\sigma_i)=1`$).
-- **3,799 entries (`7.9%`)** are confirmed by 2 to 6 independent channels: `3,236` by 2 channels, `431` by 3 and `132` by 4 or more.
+- **44,629 entries (`91.9%`)** are found by one channel alone ($`\operatorname{popcount}(\sigma_i)=1`$).
+- **3,910 entries (`8.1%`)** are confirmed by 2 to 6 independent channels: `3,298` by 2 channels, `471` by 3 and `141` by 4 or more.
 
 ---
 
@@ -188,14 +191,16 @@ Every record packs a 24-bit source mask $`\sigma_i`$:
 
 | Path | Role & contents |
 |---|---|
-| [`scripts/taxonomy.py`](scripts/taxonomy.py) | 14 domains, 72 subfields, 13 platforms, 24 sources, trap guards, trusted research orgs and quality scoring |
-| [`scripts/crawl_github.py`](scripts/crawl_github.py) | GitHub crawler: topics with date sharding, README queries, orgs, awesome lists, JOSS, arXiv code links, crates/npm, plus links found by the external crawlers |
+| [`scripts/taxonomy.py`](scripts/taxonomy.py) | 14 domains, 75 subfields, 13 platforms, 24 sources, trap guards, trusted research orgs and quality scoring |
+| [`scripts/facets.py`](scripts/facets.py) | 8 historical periods and 13 world regions, assigned only on explicit evidence in the text |
+| [`scripts/crawl_github.py`](scripts/crawl_github.py) · [`discover_rest.py`](scripts/discover_rest.py) | GitHub crawler: 281 multilingual targeted queries (a quarter of them each week), topics with date sharding, README queries, orgs, awesome lists, JOSS, arXiv code links, crates/npm, plus links found by the external crawlers |
 | [`scripts/crawl_science_ai.py`](scripts/crawl_science_ai.py) · [`crawl_forges_pkgs.py`](scripts/crawl_forges_pkgs.py) · [`crawl_ecosystems_ext.py`](scripts/crawl_ecosystems_ext.py) | SSH Open Marketplace, RSD, Programming Historian, CRAN, R-universe, Stata SSC, Dataverse, Zenodo, Hugging Face, OpenAlex; GitLab, Codeberg, Huma-Num, SourceForge; PyPI, npm and crates via ecosyste.ms |
-| [`scripts/merge_all_platforms.py`](scripts/merge_all_platforms.py) · [`normalizers.py`](scripts/normalizers.py) | Cross-platform slug/DOI/homepage deduplication, journal-paper consolidation, SPDX/language/URL normalization and the 21-column JSON builder |
+| [`scripts/merge_all_platforms.py`](scripts/merge_all_platforms.py) · [`normalizers.py`](scripts/normalizers.py) | Cross-platform slug/DOI/homepage deduplication, journal-paper consolidation, SPDX/language/URL normalization and the 23-column JSON builder |
 | [`scripts/verify_catalog.py`](scripts/verify_catalog.py) · [`verify_methodology.py`](scripts/verify_methodology.py) | Schema, hygiene and benchmark gate, plus 20 mathematical, conservation and empirical checks |
 | [`scripts/gen_visuals.py`](scripts/gen_visuals.py) · [`render_docs.py`](scripts/render_docs.py) · [`check_math.mjs`](scripts/check_math.mjs) | Deterministic EN/ZH SVG figures (`docs/assets/`), README rendering from templates, MathJax and link linter |
-| [`data/`](data/) · [`public/data/`](public/data/) | 210 GitHub seeds, 35 non-GitHub seeds, 310 strict topics, `repos.json` (`15.64 MB`), `meta.json`, `desc_zh.json` (`322` curated ZH) |
-| [`src/`](src/) | React 19 + TypeScript + Tailwind v4 web atlas (insights view, Lorenz and license analytics, structured and ZH↔EN synonym search); WebGL2 glass controls from [Liquid Glass UI](https://github.com/bilalgursen/liquid-glass) (MIT, see [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md)) |
+| [`data/`](data/) · [`public/data/`](public/data/) | 331 GitHub seeds, 172 non-GitHub seeds, 310 strict topics, `repos.json` (`15.84 MB`), `meta.json`, `desc_zh.json` (`541` curated ZH) |
+| [`mcp/`](mcp/) · [`scripts/build_site_extras.mjs`](scripts/build_site_extras.mjs) | MCP server and command line tool; static JSON API, Atom feeds, `llms.txt` and sitemap generated at build time |
+| [`src/`](src/) | React 19 + TypeScript + Tailwind v4 web atlas (research guides, period × region matrix, insights view, Lorenz and license analytics, structured and ZH↔EN synonym search); WebGL2 glass controls from [Liquid Glass UI](https://github.com/bilalgursen/liquid-glass) (MIT, see [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md)) |
 | [`.github/workflows/`](.github/workflows/) | [`ci.yml`](.github/workflows/ci.yml) (Python, MathJax, SVG and Vite checks) and [`weekly-sync.yml`](.github/workflows/weekly-sync.yml) (Monday `03:00 UTC` sync and Pages deploy) |
 
 ---
@@ -210,6 +215,14 @@ cd open-histpol-index
 npm ci
 npm run dev      # local Vite dev server
 npm run build    # production bundle -> dist/
+```
+
+### Search from the terminal or an AI assistant (MCP)
+
+```bash
+node mcp/cli.mjs search "handwritten text recognition" --period medieval --limit 5
+node mcp/cli.mjs guide legislative-voting
+claude mcp add openhistpolindex -- node "$PWD/mcp/server.mjs"   # other MCP clients: see mcp/README.md
 ```
 
 ### Full multi-platform crawl (needs `gh auth login` or `GITHUB_TOKEN`)
@@ -233,7 +246,7 @@ import json
 
 meta = json.load(open("public/data/meta.json", encoding="utf-8"))
 raw = json.load(open("public/data/repos.json", encoding="utf-8"))
-fields = raw["fields"]  # 21 compact columns
+fields = raw["fields"]  # 23 compact columns
 
 el_bit = 1 << next(i for i, d in enumerate(meta["domains"]) if d["id"] == "elections-voting")
 el_tools = sorted(

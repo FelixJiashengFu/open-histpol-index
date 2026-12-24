@@ -1,5 +1,7 @@
-import type { FilterState, Lang, RepoRecord } from '../types/catalog';
+import type { FacetMeta, FilterState, Lang, RepoRecord } from '../types/catalog';
 import type { LoadedCatalog, SearchCorpus } from './loadCatalog';
+import { safeHttpUrl } from './safeUrl';
+import { LICENSE_FILTER_ANY } from './metadataDisplay';
 
 export interface SearchOperatorChip {
   id: string;
@@ -8,6 +10,8 @@ export interface SearchOperatorChip {
 }
 
 export const SEARCH_OPERATOR_CHIPS: SearchOperatorChip[] = [
+  { id: 'era-medieval', label: 'era:medieval', token: () => 'era:medieval' },
+  { id: 'region-africa', label: 'region:africa', token: () => 'region:africa' },
   { id: 'lang-python', label: 'lang:python', token: () => 'lang:python' },
   { id: 'stars-range', label: 'stars:100..500', token: () => 'stars:100..500' },
   { id: 'stars-gt', label: 'stars:>500', token: () => 'stars:>500' },
@@ -17,7 +21,7 @@ export const SEARCH_OPERATOR_CHIPS: SearchOperatorChip[] = [
   { id: 'bilingual-election', label: '选举 / election', token: (lang) => (lang === 'zh' ? '选举' : 'election') },
 ];
 
-const QUERY_TOKEN_RE = /(-?[a-zA-Z]+:"[^"]*")|(-"[^"]+")|("[^"]+")|(\S+)/g;
+const QUERY_TOKEN_RE = /(-?[a-zA-Z\u4e00-\u9fff]+:"[^"]*")|(-"[^"]+")|("[^"]+")|(\S+)/g;
 const STRUCTURED_OP_KEYS = new Set([
   'lang',
   'language',
@@ -27,6 +31,12 @@ const STRUCTURED_OP_KEYS = new Set([
   'plat',
   'domain',
   'dom',
+  'era',
+  'period',
+  '时期',
+  'region',
+  'place',
+  '地区',
   'stars',
   'star',
 ]);
@@ -152,6 +162,7 @@ const SYNONYM_GROUPS: string[][] = [
   ['conjoint', 'survey experiment', '联合分析', '调查实验'],
   ['ideology', 'scaling', 'polarization', '意识形态', '极化'],
   ['conflict', 'armed conflict', 'civil war', '冲突', '武装冲突', '战争', '内战'],
+  ['conflict event', 'political violence', '冲突事件', '政治暴力'],
   ['protest', 'protests', 'social movements', '抗议', '社会运动'],
   ['event data', 'event coding', '事件数据', '事件编码'],
   ['international relations', 'diplomacy', 'foreign policy', '国际关系', '外交'],
@@ -202,6 +213,10 @@ export interface ParsedQuery {
   opDomainBit: number;
   negDomainMask: number;
   opDomainImpossible: boolean;
+  opEraBits: number;
+  negEraBits: number;
+  opRegionBits: number;
+  negRegionBits: number;
   starsMin: number;
   starsMax: number;
   excludeArchivedOp: boolean;
@@ -217,19 +232,23 @@ function markCorpusHits(corpus: SearchCorpus, variants: string[], hit: Uint8Arra
   const re = new RegExp(variants.map(escapeRegExp).join('|'), 'g');
   const { text, starts } = corpus;
   const last = starts.length - 2;
+  let prevRow = 0;
   let m: RegExpExecArray | null;
   while ((m = re.exec(text)) !== null) {
-    // Binary search the row that owns this match, then jump to the next row.
-    let lo = 0;
-    let hi = last;
+    // Advance monotonically from prevRow, then jump to the next row.
     const pos = m.index;
-    while (lo < hi) {
-      const mid = (lo + hi + 1) >> 1;
-      if (starts[mid] <= pos) lo = mid;
-      else hi = mid - 1;
+    let lo = prevRow;
+    if (pos >= starts[lo + 1]) {
+      let hi = last;
+      while (lo < hi) {
+        const mid = (lo + hi + 1) >> 1;
+        if (starts[mid] <= pos) lo = mid;
+        else hi = mid - 1;
+      }
     }
     hit[lo] = 1;
-    re.lastIndex = starts[lo + 1];
+    prevRow = lo + 1;
+    re.lastIndex = starts[prevRow];
   }
 }
 
@@ -243,7 +262,7 @@ function textHitsFor(catalog: LoadedCatalog, variants: string[]): Uint8Array {
     cache = new Map();
     textHitCache.set(catalog, cache);
   }
-  const key = variants.join('\u0000');
+  const key = variants.length > 1 ? [...variants].sort().join('\u0000') : variants[0] ?? '';
   const cached = cache.get(key);
   if (cached) return cached;
   const hit = new Uint8Array(catalog.repos.length);
@@ -284,6 +303,17 @@ function resolveDomainIdx(val: string, catalog: LoadedCatalog): number | undefin
   return domIdx;
 }
 
+/** Bits of every period or region whose id or name contains the typed value ("era:medieval", "region:日本"). */
+export function facetBits(facets: FacetMeta[], value: string): number {
+  const exact = facets.findIndex((f) => f.id === value);
+  if (exact >= 0) return 1 << exact;
+  let bits = 0;
+  facets.forEach((f, i) => {
+    if (f.id.includes(value) || f.name_en.toLowerCase().includes(value) || f.name_zh.includes(value)) bits |= 1 << i;
+  });
+  return bits;
+}
+
 export function parseSearchQuery(rawQ: string, catalog: LoadedCatalog): ParsedQuery {
   const parsed: ParsedQuery = {
     termGroups: [],
@@ -297,11 +327,29 @@ export function parseSearchQuery(rawQ: string, catalog: LoadedCatalog): ParsedQu
     opDomainBit: 0,
     negDomainMask: 0,
     opDomainImpossible: false,
+    opEraBits: 0,
+    negEraBits: 0,
+    opRegionBits: 0,
+    negRegionBits: 0,
     starsMin: -1,
     starsMax: Infinity,
     excludeArchivedOp: false,
   };
-  const tokens = tokenizeSearchQuery(rawQ);
+  const trimmed = rawQ.trim();
+  if (!trimmed) return parsed;
+
+  // A whole query that is a known phrase ("ideal point", "historical network analysis") is searched as one
+  // term with its synonyms, not as separate words
+  const wholeQuery = trimmed.toLowerCase().replace(/\s+/g, ' ');
+  if (wholeQuery.includes(' ')) {
+    const syns = SYNONYM_MAP.get(wholeQuery);
+    if (syns) {
+      parsed.termGroups.push(pruneVariants([wholeQuery, ...syns]));
+      return parsed;
+    }
+  }
+
+  const tokens = tokenizeSearchQuery(trimmed);
   if (tokens.length === 0) return parsed;
 
   for (const rawTok of tokens) {
@@ -342,6 +390,28 @@ export function parseSearchQuery(rawQ: string, catalog: LoadedCatalog): ParsedQu
             if (domIdx !== undefined) parsed.negDomainMask |= 1 << domIdx;
           } else if (domIdx !== undefined) {
             parsed.opDomainBit = 1 << domIdx;
+          } else {
+            parsed.opDomainImpossible = true;
+          }
+          continue;
+        }
+        if (op === 'era' || op === 'period' || op === '时期') {
+          const bits = facetBits(catalog.eras, val);
+          if (isNeg) {
+            if (bits) parsed.negEraBits |= bits;
+          } else if (bits) {
+            parsed.opEraBits |= bits;
+          } else {
+            parsed.opDomainImpossible = true;
+          }
+          continue;
+        }
+        if (op === 'region' || op === 'place' || op === '地区') {
+          const bits = facetBits(catalog.regions, val);
+          if (isNeg) {
+            if (bits) parsed.negRegionBits |= bits;
+          } else if (bits) {
+            parsed.opRegionBits |= bits;
           } else {
             parsed.opDomainImpossible = true;
           }
@@ -391,6 +461,8 @@ export const DEFAULT_FILTERS: FilterState = {
   q: '',
   domain: '',
   sub: '',
+  era: '',
+  region: '',
   platform: '',
   preset: 'all',
   lang: '',
@@ -413,6 +485,11 @@ export function filterAndSortRepos(catalog: LoadedCatalog, filters: FilterState)
   const domBit = domIdx !== undefined ? 1 << domIdx : 0;
 
   const subIdx = filters.sub ? catalog.subIdxById[filters.sub] : undefined;
+
+  const eraIdx = filters.era ? catalog.eras.findIndex((e) => e.id === filters.era) : -1;
+  const regionIdx = filters.region ? catalog.regions.findIndex((g) => g.id === filters.region) : -1;
+  const eraBit = eraIdx >= 0 ? 1 << eraIdx : 0;
+  const regionBit = regionIdx >= 0 ? 1 << regionIdx : 0;
 
   let platIdx: number | undefined;
   if (filters.platform) {
@@ -458,6 +535,9 @@ export function filterAndSortRepos(catalog: LoadedCatalog, filters: FilterState)
 
   const langFilter = filters.lang ? filters.lang.toLowerCase() : '';
   const licFilter = filters.license ? filters.license.toLowerCase() : '';
+  const licFilterAny = licFilter === LICENSE_FILTER_ANY;
+  const licFilterUnspecified = licFilter === 'unspecified';
+  const opLicUnspecified = pq.opLicense === 'unspecified';
 
   const out: RepoRecord[] = [];
   const list = catalog.repos;
@@ -528,9 +608,11 @@ export function filterAndSortRepos(catalog: LoadedCatalog, filters: FilterState)
   };
   const corpus = catalog.searchCorpus;
   const rowTextMatch = (id: number, grp: MatchGroup): boolean => {
-    const ls = corpus.latin.starts;
-    const latinRow = corpus.latin.text.slice(ls[id], ls[id + 1] - 1);
-    for (let v = 0; v < grp.latin.length; v++) if (latinRow.includes(grp.latin[v])) return true;
+    if (grp.latin.length > 0) {
+      const ls = corpus.latin.starts;
+      const latinRow = corpus.latin.text.slice(ls[id], ls[id + 1] - 1);
+      for (let v = 0; v < grp.latin.length; v++) if (latinRow.includes(grp.latin[v])) return true;
+    }
     const ws = corpus.wide.starts;
     if (ws[id + 1] - 1 > ws[id]) {
       const wideRow = corpus.wide.text.slice(ws[id], ws[id + 1] - 1);
@@ -542,11 +624,11 @@ export function filterAndSortRepos(catalog: LoadedCatalog, filters: FilterState)
   // Rows matching every term group. Groups without tiny terms go first because they narrow the
   // candidates most; once few candidates remain, they are checked one by one instead of
   // scanning the whole corpus again (a one-letter term like "r" would match nearly every row).
-  let termOk: Uint8Array | null = null;
+  let termCand: number[] | null = null;
   let candCount = list.length;
   if (termGroupCount > 0) {
     const n = list.length;
-    let cand: Int32Array | null = null;
+    let cand: number[] | null = null;
     const order = matchGroups.filter((g) => !g.tiny).concat(matchGroups.filter((g) => g.tiny));
     for (const grp of order) {
       const next: number[] = [];
@@ -568,12 +650,11 @@ export function filterAndSortRepos(catalog: LoadedCatalog, filters: FilterState)
           if (labelMatch(list[i], grp) || rowTextMatch(i, grp)) next.push(i);
         }
       }
-      cand = Int32Array.from(next);
-      if (cand.length === 0) break;
+      cand = next;
+      if (cand.length === 0) return [];
     }
-    termOk = new Uint8Array(n);
+    termCand = cand;
     candCount = cand ? cand.length : 0;
-    if (cand) for (let k = 0; k < cand.length; k++) termOk[cand[k]] = 1;
   }
 
   // Precompute exclusion matchers once per query using the indexed corpus when many candidates remain.
@@ -586,14 +667,21 @@ export function filterAndSortRepos(catalog: LoadedCatalog, filters: FilterState)
         })
       : null;
 
-  for (let i = 0; i < list.length; i++) {
-    const r = list[i];
+  const loopLen = termCand !== null ? termCand.length : list.length;
+  for (let idx = 0; idx < loopLen; idx++) {
+    const r = list[termCand !== null ? termCand[idx] : idx];
 
     if ((filters.hideArchived || pq.excludeArchivedOp) && r.isArchived) continue;
     if (domBit && (r.domMask & domBit) === 0) continue;
     if (pq.opDomainBit && (r.domMask & pq.opDomainBit) === 0) continue;
     if (pq.negDomainMask && (r.searchDomMask & pq.negDomainMask) !== 0) continue;
     if (subIdx !== undefined && !r.subIdxs.includes(subIdx)) continue;
+    if (eraBit && (r.eraMask & eraBit) === 0) continue;
+    if (regionBit && (r.regionMask & regionBit) === 0) continue;
+    if (pq.opEraBits && (r.eraMask & pq.opEraBits) === 0) continue;
+    if (pq.negEraBits && (r.eraMask & pq.negEraBits) !== 0) continue;
+    if (pq.opRegionBits && (r.regionMask & pq.opRegionBits) === 0) continue;
+    if (pq.negRegionBits && (r.regionMask & pq.negRegionBits) !== 0) continue;
     if (platIdx !== undefined && r.platformIdx !== platIdx) continue;
     if (opPlatIdx !== undefined && r.platformIdx !== opPlatIdx) continue;
     if (negPlatIdxs !== null && negPlatIdxs.has(r.platformIdx)) continue;
@@ -611,13 +699,32 @@ export function filterAndSortRepos(catalog: LoadedCatalog, filters: FilterState)
       }
       if (hitNegLang) continue;
     }
-    if (licFilter && r.licenseLower !== licFilter) continue;
-    if (pq.opLicense && r.licenseLower !== pq.opLicense && !r.licenseLower.includes(pq.opLicense)) continue;
+    if (licFilter) {
+      if (licFilterAny) {
+        if (!r.licenseLower || r.licenseLower === 'unspecified') continue;
+      } else if (licFilterUnspecified) {
+        if (r.licenseLower && r.licenseLower !== 'unspecified') continue;
+      } else if (r.licenseLower !== licFilter) {
+        continue;
+      }
+    }
+    if (pq.opLicense) {
+      if (opLicUnspecified) {
+        if (r.licenseLower && r.licenseLower !== 'unspecified') continue;
+      } else if (r.licenseLower !== pq.opLicense && !r.licenseLower.includes(pq.opLicense)) {
+        continue;
+      }
+    }
     if (pq.negLicenses.length > 0) {
       let hitNegLic = false;
       for (let nl = 0; nl < pq.negLicenses.length; nl++) {
         const excluded = pq.negLicenses[nl];
-        if (r.licenseLower && (r.licenseLower === excluded || r.licenseLower.includes(excluded))) {
+        if (excluded === 'unspecified') {
+          if (!r.licenseLower || r.licenseLower === 'unspecified') {
+            hitNegLic = true;
+            break;
+          }
+        } else if (r.licenseLower && (r.licenseLower === excluded || r.licenseLower.includes(excluded))) {
           hitNegLic = true;
           break;
         }
@@ -674,9 +781,6 @@ export function filterAndSortRepos(catalog: LoadedCatalog, filters: FilterState)
     if (filters.freshness === '180d' && r.pushedDays > 180) continue;
     if (filters.freshness === '365d' && r.pushedDays > 365) continue;
 
-
-    // Multi-term keyword + bilingual synonym match (precomputed above).
-    if (termOk !== null && termOk[r.id] !== 1) continue;
 
     // Exclusions run after the positive match, so they only touch rows that are still candidates.
     if (negGroups !== null) {
@@ -749,9 +853,10 @@ export function filterAndSortRepos(catalog: LoadedCatalog, filters: FilterState)
   } else if (filters.sort === 'rising') {
     out.sort((a, b) => b.starsDelta - a.starsDelta || a.pushedDays - b.pushedDays || b.stars - a.stars);
   } else if (filters.sort === 'created') {
-    out.sort((a, b) => b.createdDate.localeCompare(a.createdDate) || b.stars - a.stars);
+    out.sort((a, b) => b.createdDateNum - a.createdDateNum || b.stars - a.stars);
   } else if (filters.sort === 'name') {
-    out.sort((a, b) => a.fullNameLower.localeCompare(b.fullNameLower));
+    // Plain code-unit order: localeCompare costs ~100+ ms on large catalogs
+    out.sort((a, b) => (a.fullNameLower < b.fullNameLower ? -1 : a.fullNameLower > b.fullNameLower ? 1 : 0));
   }
 
   return out;
@@ -769,12 +874,18 @@ export function findSimilarRepos(catalog: LoadedCatalog, target: RepoRecord, lim
       if (targetSubSet.has(s)) sim += 4;
     }
     if (sim > 0) {
+      if (target.eraMask & r.eraMask) sim += 2;
+      if (target.regionMask & r.regionMask) sim += 2;
       scored.push({ repo: r, sim: sim * 10 + Math.min(10, Math.log10(r.stars + 1) * 2) });
     }
   }
 
   scored.sort((a, b) => b.sim - a.sim);
   return scored.slice(0, limit).map((x) => x.repo);
+}
+
+function facetNames(facets: FacetMeta[], mask: number): string {
+  return facets.filter((_, i) => (mask >> i) & 1).map((f) => f.id).join('; ');
 }
 
 /**
@@ -788,7 +899,7 @@ export function exportReposAsCsv(catalog: LoadedCatalog, repos: RepoRecord[]): s
     return `"${v.replace(/"/g, '""')}"`;
   };
   const lines = [
-    'full_name,platform,url,stars,forks,language,license,primary_domain,release_tag,install_cmd,pushed_days_ago,description',
+    'full_name,platform,url,stars,metric,forks,language,license,primary_domain,release_tag,install_cmd,pushed_days_ago,periods,regions,description',
   ];
   for (const r of repos) {
     const dom = catalog.domainIdByIdx[r.primaryDomIdx] || '';
@@ -796,8 +907,9 @@ export function exportReposAsCsv(catalog: LoadedCatalog, repos: RepoRecord[]): s
       [
         esc(r.fullName),
         esc(r.platformId),
-        esc(r.url),
+        esc(safeHttpUrl(r.url)),
         r.stars,
+        esc(r.metric),
         r.forks,
         esc(r.language),
         esc(r.license),
@@ -805,6 +917,8 @@ export function exportReposAsCsv(catalog: LoadedCatalog, repos: RepoRecord[]): s
         esc(r.releaseTag),
         esc(r.installCmd),
         r.pushedDays,
+        esc(facetNames(catalog.eras, r.eraMask)),
+        esc(facetNames(catalog.regions, r.regionMask)),
         esc(r.desc),
       ].join(',')
     );
