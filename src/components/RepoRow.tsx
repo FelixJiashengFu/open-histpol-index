@@ -9,6 +9,7 @@ import { DescTag } from './DescTag';
 import { ExternalIconLink } from './ExternalIconLink';
 import { MetricIcon, metricLabel } from './MetricValue';
 import { PlatformBadge } from './PlatformBadge';
+import { SaveButton } from './SaveButton';
 
 interface RepoRowProps {
   repo: RepoRecord;
@@ -16,6 +17,8 @@ interface RepoRowProps {
   lang: Lang;
   bilingualDesc: boolean;
   query: string;
+  saved: boolean;
+  onToggleSaved: (nameLower: string) => void;
   onInspect: (repo: RepoRecord) => void;
   onSelectDomain: (domId: string) => void;
   onSelectPlatform?: (platformId: string) => void;
@@ -66,6 +69,8 @@ export function RepoRow({
   lang,
   bilingualDesc,
   query,
+  saved,
+  onToggleSaved,
   onInspect,
   onSelectDomain,
   onSelectPlatform,
@@ -104,6 +109,7 @@ export function RepoRow({
             {href && (
               <ExternalIconLink href={href} label={openLabel} title={openLabel} />
             )}
+            <SaveButton saved={saved} name={repo.fullName} lang={lang} onToggle={() => onToggleSaved(repo.fullNameLower)} />
 
             {repo.isNonGithub && (
               <PlatformBadge

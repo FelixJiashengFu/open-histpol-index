@@ -9,6 +9,7 @@ import { DescTag } from './DescTag';
 import { ExternalIconLink } from './ExternalIconLink';
 import { MetricIcon, metricLabel } from './MetricValue';
 import { PlatformBadge } from './PlatformBadge';
+import { SaveButton } from './SaveButton';
 import { highlightText, RepoName } from './RepoRow';
 
 interface RepoCardProps {
@@ -17,6 +18,8 @@ interface RepoCardProps {
   lang: Lang;
   bilingualDesc: boolean;
   query: string;
+  saved: boolean;
+  onToggleSaved: (nameLower: string) => void;
   onInspect: (repo: RepoRecord) => void;
   onSelectDomain: (domId: string) => void;
   onSelectPlatform?: (platformId: string) => void;
@@ -28,6 +31,8 @@ export function RepoCard({
   lang,
   bilingualDesc,
   query,
+  saved,
+  onToggleSaved,
   onInspect,
   onSelectDomain,
   onSelectPlatform,
@@ -63,6 +68,7 @@ export function RepoCard({
           {href && (
             <ExternalIconLink href={href} label={openLabel} title={openLabel} />
           )}
+          <SaveButton saved={saved} name={repo.fullName} lang={lang} onToggle={() => onToggleSaved(repo.fullNameLower)} />
         </div>
 
         <div className="mt-1.5 flex flex-wrap gap-1">

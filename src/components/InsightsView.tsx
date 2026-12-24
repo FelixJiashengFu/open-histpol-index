@@ -6,6 +6,7 @@ import {
   formatChartPercent,
   sampleLorenzDeciles,
 } from './AccessibleChartData';
+import { EraRegionMatrix } from './EraRegionMatrix';
 import { ExternalIconLink } from './ExternalIconLink';
 import { metricGlyph } from './MetricValue';
 import { PlatformBadge } from './PlatformBadge';
@@ -411,6 +412,7 @@ export function WeeklyView({ changelog, catalog, lang, bilingualDesc, onJumpToRe
 interface InsightsViewProps {
   catalog: LoadedCatalog;
   lang: Lang;
+  onFilterFacets: (era: string, region: string) => void;
   onFilterPlatform: (platformId: string) => void;
   onFilterDomain: (domId: string) => void;
   onFilterLang: (langName: string) => void;
@@ -421,6 +423,7 @@ interface InsightsViewProps {
 export function InsightsView({
   catalog,
   lang,
+  onFilterFacets,
   onFilterPlatform,
   onFilterDomain,
   onFilterLang,
@@ -604,6 +607,8 @@ export function InsightsView({
           {t(lang, 'insightsSubtitle')}
         </p>
       </div>
+
+      <EraRegionMatrix catalog={catalog} lang={lang} onSelect={onFilterFacets} />
 
       {/* Multi-Platform Distribution */}
       {activePlatforms.length > 0 && (

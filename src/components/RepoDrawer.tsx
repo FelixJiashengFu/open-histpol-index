@@ -12,8 +12,9 @@ import { GlassButton } from '@/components/liquid-glass/glass-button';
 import { safeHttpUrl } from '../data/safeUrl';
 import { findSimilarRepos } from '../data/searchEngine';
 import { SOURCE_LABELS, t } from '../i18n/translations';
-import type { Lang, RepoRecord } from '../types/catalog';
+import type { FacetMeta, FilterState, Lang, RepoRecord } from '../types/catalog';
 import { DescTag } from './DescTag';
+import { SaveButton } from './SaveButton';
 import { PlatformBadge } from './PlatformBadge';
 import { RepoName } from './RepoRow';
 
@@ -23,6 +24,9 @@ interface RepoDrawerProps {
   lang: Lang;
   isHydratingFull?: boolean;
   bilingualDesc: boolean;
+  saved: boolean;
+  onToggleSaved: (nameLower: string) => void;
+  onSelectFacet: (patch: Partial<FilterState>) => void;
   onClose: () => void;
   onInspect: (repo: RepoRecord) => void;
   onSelectDomain: (domId: string) => void;
@@ -35,6 +39,9 @@ export function RepoDrawer({
   lang,
   isHydratingFull = false,
   bilingualDesc,
+  saved,
+  onToggleSaved,
+  onSelectFacet,
   onClose,
   onInspect,
   onSelectDomain,
@@ -210,6 +217,8 @@ export function RepoDrawer({
             )}
             <span>{copiedCmd === 'permalink' ? t(lang, 'copied') : t(lang, 'copyLink')}</span>
           </button>
+
+          <SaveButton labelled saved={saved} name={repo.fullName} lang={lang} onToggle={() => onToggleSaved(repo.fullNameLower)} />
 
           {showHomepage && (
             <a
@@ -497,6 +506,33 @@ export function RepoDrawer({
             })}
           </div>
         </div>
+
+        {/* Period & Region */}
+        {(repo.eraMask !== 0 || repo.regionMask !== 0) && (
+          <div>
+            <h3 className="eyebrow mb-2.5">{t(lang, 'eraRegionLabel')}</h3>
+            <div className="flex flex-wrap gap-1.5">
+              {[
+                ...catalog.eras.filter((_, i) => (repo.eraMask >> i) & 1).map((f) => ({ f, patch: { era: f.id } })),
+                ...catalog.regions.filter((_, i) => (repo.regionMask >> i) & 1).map((f) => ({ f, patch: { region: f.id } })),
+              ].map(({ f, patch }: { f: FacetMeta; patch: Partial<FilterState> }) => (
+                <button
+                  key={f.id}
+                  type="button"
+                  title={lang === 'zh' ? f.span_zh : f.span_en}
+                  onClick={() => {
+                    onSelectFacet(patch);
+                    onClose();
+                  }}
+                  className="press min-h-6 px-3 py-1 rounded-full text-xs border cursor-pointer hover:bg-[var(--accent-primary-soft)]"
+                  style={{ borderColor: 'var(--border-control)', color: 'var(--text-secondary)' }}
+                >
+                  {lang === 'zh' ? f.name_zh : f.name_en}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
 
         {/* Discovery Provenance */}
         <div>

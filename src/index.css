@@ -293,3 +293,10 @@ body {
   background-position: right 0.7rem center;
   padding-right: 2rem !important;
 }
+
+/* Four view tabs side by side need tighter padding on narrow phones */
+@media (max-width: 420px) {
+  .hero-tabs button {
+    padding-inline: 0.7rem;
+  }
+}

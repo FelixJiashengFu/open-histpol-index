@@ -1,6 +1,7 @@
 import { fastHttpUrl, safeInstallCmd } from './safeUrl';
 import type {
   CatalogMeta,
+  FacetMeta,
   PlatformMeta,
   RepoMetric,
   RepoRecord,
@@ -42,6 +43,8 @@ export interface LoadedCatalog {
   platformIdxById: Record<string, number>;
   subIdxById: Record<string, number>;
   sourceIdxById: Record<string, number>;
+  eras: FacetMeta[];
+  regions: FacetMeta[];
   /**
    * Row text (name, description, topics, curated Chinese text) concatenated per script, so a
    * query scans one long string instead of 40k+ short ones. Row i spans starts[i]..starts[i+1]-1.
@@ -228,6 +231,8 @@ export function hydrateCatalog(
     const platformMeta = platforms[platformIdx] || DEFAULT_GITHUB_PLATFORM;
     const rawUrl = row.length > 19 ? String(row[19] || '') : '';
     const installCmd = row.length > 20 ? safeInstallCmd(String(row[20] || '')) : '';
+    const eraMask = row.length > 21 ? Number(row[21] || 0) : 0;
+    const regionMask = row.length > 22 ? Number(row[22] || 0) : 0;
     const url =
       (rawUrl ? fastHttpUrl(rawUrl) : '') ||
       (platformIdx === 0 ? `https://github.com/${fullName}` : fastHttpUrl(homepage));
@@ -331,6 +336,8 @@ export function hydrateCatalog(
       platformNameEn: platformMeta.name_en,
       url,
       installCmd,
+      eraMask,
+      regionMask,
     };
   });
 
@@ -354,6 +361,8 @@ export function hydrateCatalog(
     platformIdxById,
     subIdxById,
     sourceIdxById,
+    eras: meta.eras ?? [],
+    regions: meta.regions ?? [],
     searchFacets: {
       domains: domainSearchStrings,
       subs: subSearchStrings,

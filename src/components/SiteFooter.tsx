@@ -23,6 +23,7 @@ export function SiteFooter({ lang, version, meta, onChangeTab, onToggleLang }: S
       title: t(lang, 'footerExplore'),
       links: [
         { label: t(lang, 'tabCatalog'), onClick: go('catalog') },
+        { label: t(lang, 'tabGuides'), onClick: go('guides') },
         { label: t(lang, 'tabWeekly'), onClick: go('weekly') },
         { label: t(lang, 'tabInsights'), onClick: go('insights') },
       ],

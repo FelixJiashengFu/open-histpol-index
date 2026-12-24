@@ -19,6 +19,9 @@ const MANAGED_PARAMS = [
   'q',
   'domain',
   'sub',
+  'era',
+  'region',
+  'guide',
   'plat',
   'preset',
   'lang',
@@ -43,18 +46,27 @@ const VALID_PRESETS = new Set<QuickPreset>([
   'joss',
   'systems',
   'awesome',
+  'saved',
 ]);
 const VALID_STARS = new Set<StarBucket>(['all', '500+', '100-499', '20-99', '1-19']);
 const VALID_FRESHNESS = new Set<FreshnessFilter>(['all', '30d', '180d', '365d']);
 const VALID_SORTS = new Set<SortKey>(['quality', 'stars', 'citations', 'pushed', 'rising', 'created', 'name']);
 const VALID_VIEWS = new Set<ViewMode>(['list', 'grid']);
-const VALID_TABS = new Set<ViewTab>(['catalog', 'weekly', 'insights']);
+const VALID_TABS = new Set<ViewTab>(['catalog', 'guides', 'weekly', 'insights']);
 
 function pickEnum<T extends string>(raw: string | null, allowed: Set<T>, fallback: T): T {
   return raw && allowed.has(raw as T) ? (raw as T) : fallback;
 }
 
-function readStateFromUrl(): { filters: FilterState; tab: ViewTab; repo: string } {
+interface UrlState {
+  filters: FilterState;
+  tab: ViewTab;
+  repo: string;
+  /** Open research guide in the guides view. */
+  guide: string;
+}
+
+function readStateFromUrl(): UrlState {
   const sp = new URLSearchParams(window.location.search);
   const rawPage = Number(sp.get('page'));
   const rawPs = Number(sp.get('ps'));
@@ -62,10 +74,13 @@ function readStateFromUrl(): { filters: FilterState; tab: ViewTab; repo: string 
   return {
     tab: pickEnum(sp.get('tab'), VALID_TABS, 'catalog'),
     repo: sp.get('repo') || '',
+    guide: sp.get('guide') || '',
     filters: {
       q: sp.get('q') || '',
       domain: sp.get('domain') || '',
       sub: sp.get('sub') || '',
+      era: sp.get('era') || '',
+      region: sp.get('region') || '',
       platform: sp.get('plat') || '',
       preset: pickEnum(sp.get('preset'), VALID_PRESETS, 'all'),
       lang: sp.get('lang') || '',
@@ -83,10 +98,8 @@ function readStateFromUrl(): { filters: FilterState; tab: ViewTab; repo: string 
 }
 
 export function useUrlFilters() {
-  const [urlState, setUrlState] = useState<{ filters: FilterState; tab: ViewTab; repo: string }>(() =>
-    readStateFromUrl()
-  );
-  const { filters, tab, repo } = urlState;
+  const [urlState, setUrlState] = useState<UrlState>(() => readStateFromUrl());
+  const { filters, tab, repo, guide } = urlState;
   const historyModeRef = useRef<HistoryMode>('replace');
 
   useEffect(() => {
@@ -110,6 +123,8 @@ export function useUrlFilters() {
     if (filters.q) sp.set('q', filters.q);
     if (filters.domain) sp.set('domain', filters.domain);
     if (filters.sub) sp.set('sub', filters.sub);
+    if (filters.era) sp.set('era', filters.era);
+    if (filters.region) sp.set('region', filters.region);
     if (filters.platform) sp.set('plat', filters.platform);
     if (filters.preset !== 'all') sp.set('preset', filters.preset);
     if (filters.lang) sp.set('lang', filters.lang);
@@ -122,6 +137,7 @@ export function useUrlFilters() {
     if (filters.viewMode !== 'list') sp.set('view', filters.viewMode);
     if (filters.page > 1) sp.set('page', String(filters.page));
     if (filters.pageSize !== 30) sp.set('ps', String(filters.pageSize));
+    if (tab === 'guides' && guide) sp.set('guide', guide);
     if (repo) sp.set('repo', repo);
 
     const qs = sp.toString();
@@ -134,7 +150,7 @@ export function useUrlFilters() {
         window.history.replaceState(null, '', nextUrl);
       }
     }
-  }, [filters, tab, repo]);
+  }, [filters, tab, repo, guide]);
 
   const updateFilters = useCallback(
     (patch: Partial<FilterState>, resetPage = true, historyMode: HistoryMode = 'push') => {
@@ -167,10 +183,26 @@ export function useUrlFilters() {
     });
   }, []);
 
+  const setGuide = useCallback((nextGuide: string) => {
+    setUrlState((prev) => {
+      if (prev.guide === nextGuide) return prev;
+      historyModeRef.current = 'push';
+      return { ...prev, guide: nextGuide };
+    });
+  }, []);
+
   const resetFilters = useCallback(() => {
     historyModeRef.current = 'push';
     setUrlState((prev) => ({ ...prev, filters: DEFAULT_FILTERS }));
   }, []);
 
-  return { filters, activeTab: tab, repoParam: repo, setActiveTab, setRepoParam, updateFilters, resetFilters };
+  return {
+    filters,
+    activeTab: tab,
+    repoParam: repo,
+    guideParam: guide,
+    setActiveTab,
+    setRepoParam,
+    setGuide,
+    updateFilters, resetFilters };
 }

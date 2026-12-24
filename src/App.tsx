@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 import { createInputController } from '@ui-sdk/react/input';
 import { Info, X } from 'lucide-react';
 import { DomainAtlas } from './components/DomainAtlas';
@@ -6,6 +6,7 @@ import { FilterSidebar } from './components/FilterSidebar';
 import { Divider, Rails } from './components/Frame';
 import { Header } from './components/Header';
 import { Hero } from './components/Hero';
+import { GuidesView } from './components/GuidesView';
 import { InsightsView, WeeklyView } from './components/InsightsView';
 import { Pagination } from './components/Pagination';
 import { RepoCard } from './components/RepoCard';
@@ -15,8 +16,10 @@ import { RepoRow } from './components/RepoRow';
 import { SiteFooter } from './components/SiteFooter';
 import { EmptyView, ErrorView, HydratingListView, LoadingView } from './components/StatusViews';
 import { safeHttpUrl } from './data/safeUrl';
+import { buildEntryCitations } from './data/citations';
 import { exportReposAsCsv, filterAndSortRepos } from './data/searchEngine';
 import { useCatalog } from './hooks/useCatalog';
+import { useSaved } from './hooks/useSaved';
 import { useTheme } from './hooks/useTheme';
 import { useUrlFilters } from './hooks/useUrlFilters';
 import { t } from './i18n/translations';
@@ -24,6 +27,8 @@ import type { Lang, RepoRecord } from './types/catalog';
 
 const APP_VERSION = __APP_VERSION__;
 const EXPORT_LIMIT = 5000;
+
+type ExportFormat = 'CSV' | 'JSON' | 'BibTeX';
 
 function triggerDownload(content: string, filename: string, mime: string) {
   const blob = new Blob([content], { type: mime });
@@ -41,7 +46,10 @@ function triggerDownload(content: string, filename: string, mime: string) {
 export function App() {
   const { dark, toggleTheme } = useTheme();
   const { catalog, changelog, loading, isHydratingFull, error, reload } = useCatalog();
-  const { filters, activeTab, repoParam, setActiveTab, setRepoParam, updateFilters, resetFilters } = useUrlFilters();
+  const { filters, activeTab, repoParam, guideParam, setActiveTab, setRepoParam, setGuide, updateFilters, resetFilters } =
+    useUrlFilters();
+  const { names: savedList, toggle: toggleSaved } = useSaved();
+  const savedNames = useMemo(() => new Set(savedList), [savedList]);
 
   const [lang, setLang] = useState<Lang>(() => {
     try {
@@ -97,7 +105,7 @@ export function App() {
     setRepoParam('');
   }, [setRepoParam]);
 
-  const [exportNotice, setExportNotice] = useState<{ format: 'CSV' | 'JSON'; exported: number; total: number } | null>(
+  const [exportNotice, setExportNotice] = useState<{ format: ExportFormat; exported: number; total: number } | null>(
     null
   );
   const exportNoticeTimerRef = useRef<number | null>(null);
@@ -110,7 +118,7 @@ export function App() {
     };
   }, []);
 
-  const showCappedExportNotice = useCallback((format: 'CSV' | 'JSON', total: number) => {
+  const showCappedExportNotice = useCallback((format: ExportFormat, total: number) => {
     if (total <= EXPORT_LIMIT) return;
     setExportNotice({ format, exported: EXPORT_LIMIT, total });
     if (exportNoticeTimerRef.current !== null) {
@@ -129,7 +137,7 @@ export function App() {
     }
     setExportNotice(null);
   }, []);
-  const [pendingExport, setPendingExport] = useState<'csv' | 'json' | null>(null);
+  const [pendingExport, setPendingExport] = useState<'csv' | 'json' | 'bibtex' | null>(null);
   const [pendingJumpRepo, setPendingJumpRepo] = useState<string | null>(null);
   const [bilingualDesc, setBilingualDesc] = useState<boolean>(() => {
     try {
@@ -162,6 +170,8 @@ export function App() {
     filters.q.trim() === '' &&
     !filters.domain &&
     !filters.sub &&
+    !filters.era &&
+    !filters.region &&
     !filters.platform &&
     filters.preset === 'all' &&
     !filters.lang &&
@@ -176,11 +186,19 @@ export function App() {
 
   const waitingForFullCatalog = isHydratingFull && !isDefaultLandingQuery;
 
+  // Typing stays responsive on 50,000 entries: the list follows the query one render later
+  const deferredQuery = useDeferredValue(filters.q);
+  const deferredFilters = useMemo(
+    () => (deferredQuery === filters.q ? filters : { ...filters, q: deferredQuery }),
+    [filters, deferredQuery],
+  );
+
   const filteredRepos = useMemo(() => {
     if (!catalog) return [];
     if (waitingForFullCatalog) return [];
-    return filterAndSortRepos(catalog, filters);
-  }, [catalog, filters, waitingForFullCatalog]);
+    const matches = filterAndSortRepos(catalog, deferredFilters);
+    return deferredFilters.preset === 'saved' ? matches.filter((r) => savedNames.has(r.fullNameLower)) : matches;
+  }, [catalog, deferredFilters, savedNames, waitingForFullCatalog]);
 
   const displayTotalMatches =
     isHydratingFull && isDefaultLandingQuery && catalog
@@ -220,6 +238,8 @@ export function App() {
       license: r.license,
       release_tag: r.releaseTag,
       install_cmd: r.installCmd,
+      periods: catalog?.eras.filter((_, i) => (r.eraMask >> i) & 1).map((e) => e.id) ?? [],
+      regions: catalog?.regions.filter((_, i) => (r.regionMask >> i) & 1).map((g) => g.id) ?? [],
       pushed_days_ago: r.pushedDays,
       description: r.desc,
       topics: r.topics,
@@ -237,6 +257,21 @@ export function App() {
     runExportCsv();
   };
 
+  const runExportBibtex = () => {
+    const entries = filteredRepos.slice(0, EXPORT_LIMIT).map((r) => buildEntryCitations(r).bibtex);
+    triggerDownload(entries.join('\n\n') + '\n', 'openhistpolindex-filtered.bib', 'application/x-bibtex;charset=utf-8');
+    showCappedExportNotice('BibTeX', filteredRepos.length);
+  };
+
+  const handleExportBibtex = () => {
+    if (!catalog) return;
+    if (isHydratingFull) {
+      setPendingExport('bibtex');
+      return;
+    }
+    runExportBibtex();
+  };
+
   const handleExportJson = () => {
     if (!catalog) return;
     if (isHydratingFull) {
@@ -252,6 +287,8 @@ export function App() {
     setPendingExport(null);
     if (kind === 'csv') {
       runExportCsv();
+    } else if (kind === 'bibtex') {
+      runExportBibtex();
     } else {
       runExportJson();
     }
@@ -369,6 +406,7 @@ export function App() {
                   lang={lang}
                   version={APP_VERSION}
                   onUpdate={(patch) => updateFilters(patch)}
+                  savedCount={savedList.length}
                   onReset={resetFilters}
                   mobileOpen={mobileFiltersOpen}
                   onCloseMobile={() => setMobileFiltersOpen(false)}
@@ -390,6 +428,7 @@ export function App() {
                     onOpenMobileFilters={() => setMobileFiltersOpen(true)}
                     onExportCsv={handleExportCsv}
                     onExportJson={handleExportJson}
+                    onExportBibtex={handleExportBibtex}
                   />
 
                   {waitingForFullCatalog ? (
@@ -405,7 +444,9 @@ export function App() {
                           catalog={catalog}
                           lang={lang}
                           bilingualDesc={bilingualDesc}
-                          query={filters.q}
+                          query={deferredQuery}
+                          saved={savedNames.has(repo.fullNameLower)}
+                          onToggleSaved={toggleSaved}
                           onInspect={handleInspectRepo}
                           onSelectDomain={(domId) => updateFilters({ domain: domId, sub: '' })}
                           onSelectPlatform={(platformId) => updateFilters({ platform: platformId })}
@@ -421,7 +462,9 @@ export function App() {
                           catalog={catalog}
                           lang={lang}
                           bilingualDesc={bilingualDesc}
-                          query={filters.q}
+                          query={deferredQuery}
+                          saved={savedNames.has(repo.fullNameLower)}
+                          onToggleSaved={toggleSaved}
                           onInspect={handleInspectRepo}
                           onSelectDomain={(domId) => updateFilters({ domain: domId, sub: '' })}
                           onSelectPlatform={(platformId) => updateFilters({ platform: platformId })}
@@ -448,6 +491,21 @@ export function App() {
             </>
           )}
 
+          {activeTab === 'guides' && (
+            <main id="main-content" className="relative flex-1 min-w-0 scroll-mt-[var(--header-offset)]">
+              <GuidesView
+                catalog={catalog}
+                lang={lang}
+                isHydratingFull={isHydratingFull}
+                selected={guideParam}
+                savedNames={savedNames}
+                onSelect={setGuide}
+                onInspect={handleJumpToRepo}
+                onToggleSaved={toggleSaved}
+              />
+            </main>
+          )}
+
           {activeTab === 'weekly' && (
             <main id="main-content" className="relative flex-1 min-w-0 scroll-mt-[var(--header-offset)]">
               <WeeklyView
@@ -465,6 +523,10 @@ export function App() {
               <InsightsView
                 catalog={catalog}
                 lang={lang}
+                onFilterFacets={(era, region) => {
+                  setActiveTab('catalog');
+                  updateFilters({ era, region });
+                }}
                 onFilterPlatform={(platform) => {
                   setActiveTab('catalog');
                   updateFilters({ platform });
@@ -495,6 +557,12 @@ export function App() {
             lang={lang}
             isHydratingFull={isHydratingFull}
             bilingualDesc={bilingualDesc}
+            saved={inspectedRepo ? savedNames.has(inspectedRepo.fullNameLower) : false}
+            onToggleSaved={toggleSaved}
+            onSelectFacet={(patch) => {
+              setActiveTab('catalog');
+              updateFilters(patch);
+            }}
             onClose={handleCloseDrawer}
             onInspect={handleInspectRepo}
             onSelectDomain={(domId) => {

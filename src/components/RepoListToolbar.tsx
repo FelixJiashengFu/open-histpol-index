@@ -1,4 +1,4 @@
-import { Download, Info, LayoutGrid, List, SlidersHorizontal, X } from 'lucide-react';
+import { Download, LayoutGrid, List, SlidersHorizontal, X } from 'lucide-react';
 import { GlassTabs } from '@/components/liquid-glass/glass-tabs';
 import type { LoadedCatalog } from '../data/loadCatalog';
 import { LICENSE_FILTER_ANY } from '../data/metadataDisplay';
@@ -20,6 +20,7 @@ interface RepoListToolbarProps {
   onOpenMobileFilters: () => void;
   onExportCsv: () => void;
   onExportJson: () => void;
+  onExportBibtex: () => void;
 }
 
 const PRESET_LABEL_KEYS: Record<Exclude<QuickPreset, 'all'>, Parameters<typeof t>[1]> = {
@@ -30,6 +31,7 @@ const PRESET_LABEL_KEYS: Record<Exclude<QuickPreset, 'all'>, Parameters<typeof t
   joss: 'presetJoss',
   systems: 'presetSystems',
   awesome: 'presetAwesome',
+  saved: 'presetSaved',
 };
 
 export function RepoListToolbar({
@@ -47,6 +49,7 @@ export function RepoListToolbar({
   onOpenMobileFilters,
   onExportCsv,
   onExportJson,
+  onExportBibtex,
 }: RepoListToolbarProps) {
   const chips: { key: string; label: string; clear: () => void }[] = [];
   if (filters.q) chips.push({ key: 'q', label: `"${filters.q}"`, clear: () => onUpdate({ q: '' }) });
@@ -61,6 +64,12 @@ export function RepoListToolbar({
     const subMeta = subIdx !== undefined ? catalog.subcategories[subIdx] : undefined;
     const subLabel = subMeta ? (lang === 'zh' ? subMeta.name_zh : subMeta.name_en) : filters.sub;
     chips.push({ key: 'sub', label: subLabel, clear: () => onUpdate({ sub: '' }) });
+  }
+  const era = filters.era ? catalog.eras.find((e) => e.id === filters.era) : undefined;
+  if (era) chips.push({ key: 'era', label: lang === 'zh' ? era.name_zh : era.name_en, clear: () => onUpdate({ era: '' }) });
+  const region = filters.region ? catalog.regions.find((g) => g.id === filters.region) : undefined;
+  if (region) {
+    chips.push({ key: 'region', label: lang === 'zh' ? region.name_zh : region.name_en, clear: () => onUpdate({ region: '' }) });
   }
   if (filters.platform) {
     const platIdx = catalog.platformIdxById[filters.platform];
@@ -188,11 +197,11 @@ export function RepoListToolbar({
             ]}
           />
 
-          <div className="flex items-center gap-1">
+          <div className="flex flex-wrap items-center gap-1">
             <button
               type="button"
               onClick={onExportCsv}
-              aria-describedby={isExportCapped ? 'export-truncation-notice' : undefined}
+              title={isExportCapped ? t(lang, 'exportTruncatedInline', { limit: exportLimit, total: totalMatches }) : undefined}
               aria-busy={exportPending || undefined}
               className="press inline-flex h-8 items-center gap-1.5 px-3 rounded-full border text-[13px] font-medium hover:bg-[var(--accent-primary-soft)] cursor-pointer"
               style={{ borderColor: 'var(--border-control)', color: 'var(--text-secondary)', backgroundColor: 'var(--bg-surface)' }}
@@ -203,7 +212,7 @@ export function RepoListToolbar({
             <button
               type="button"
               onClick={onExportJson}
-              aria-describedby={isExportCapped ? 'export-truncation-notice' : undefined}
+              title={isExportCapped ? t(lang, 'exportTruncatedInline', { limit: exportLimit, total: totalMatches }) : undefined}
               aria-busy={exportPending || undefined}
               className="press inline-flex h-8 items-center gap-1.5 px-3 rounded-full border text-[13px] font-medium hover:bg-[var(--accent-primary-soft)] cursor-pointer"
               style={{ borderColor: 'var(--border-control)', color: 'var(--text-secondary)', backgroundColor: 'var(--bg-surface)' }}
@@ -211,24 +220,20 @@ export function RepoListToolbar({
               <Download className="w-3.5 h-3.5" aria-hidden="true" />
               <span>{t(lang, 'exportJson')}</span>
             </button>
+            <button
+              type="button"
+              onClick={onExportBibtex}
+              title={isExportCapped ? t(lang, 'exportTruncatedInline', { limit: exportLimit, total: totalMatches }) : undefined}
+              aria-busy={exportPending || undefined}
+              className="press inline-flex h-8 items-center gap-1.5 px-3 rounded-full border text-[13px] font-medium hover:bg-[var(--accent-primary-soft)] cursor-pointer"
+              style={{ borderColor: 'var(--border-control)', color: 'var(--text-secondary)', backgroundColor: 'var(--bg-surface)' }}
+            >
+              <Download className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>{t(lang, 'exportBibtex')}</span>
+            </button>
           </div>
         </div>
       </div>
-
-      {isExportCapped && (
-        <p
-          id="export-truncation-notice"
-          className="flex items-start sm:items-center gap-2 px-3 py-2 rounded-xl border text-xs leading-relaxed"
-          style={{
-            backgroundColor: 'var(--accent-amber-soft)',
-            borderColor: 'var(--border-default)',
-            color: 'var(--accent-amber)',
-          }}
-        >
-          <Info className="w-3.5 h-3.5 shrink-0 mt-0.5 sm:mt-0" aria-hidden="true" />
-          <span>{t(lang, 'exportTruncatedInline', { limit: exportLimit, total: totalMatches })}</span>
-        </p>
-      )}
 
       {chips.length > 0 && (
         <div className="flex flex-wrap items-center gap-1.5">

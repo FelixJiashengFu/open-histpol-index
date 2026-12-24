@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { RotateCcw, X } from 'lucide-react';
 import { useModalDialog } from '../hooks/useModalDialog';
 import { LICENSE_FILTER_ANY, LICENSE_FILTER_UNSPECIFIED } from '../data/metadataDisplay';
+import { FacetList } from './FacetList';
 import { SOURCE_LABELS, t } from '../i18n/translations';
 import type {
   CatalogMeta,
@@ -20,6 +21,7 @@ interface FilterSidebarProps {
   filters: FilterState;
   lang: Lang;
   version: string;
+  savedCount: number;
   onUpdate: (patch: Partial<FilterState>) => void;
   onReset: () => void;
   mobileOpen: boolean;
@@ -32,6 +34,7 @@ export function FilterSidebar({
   filters,
   lang,
   version,
+  savedCount,
   onUpdate,
   onReset,
   mobileOpen,
@@ -58,6 +61,7 @@ export function FilterSidebar({
     { id: 'joss', label: t(lang, 'presetJoss') },
     { id: 'systems', label: t(lang, 'presetSystems') },
     { id: 'awesome', label: t(lang, 'presetAwesome') },
+    { id: 'saved', label: `${t(lang, 'presetSaved')} (${savedCount})` },
   ];
 
   const populatedPlatforms = platforms.filter((p) => p.count > 0 || filters.platform === p.id);
@@ -153,6 +157,27 @@ export function FilterSidebar({
           })}
         </div>
       </div>
+
+      {(meta.eras?.length ?? 0) > 0 && (
+        <FacetList
+          title={t(lang, 'eraFacet')}
+          allLabel={t(lang, 'allEras')}
+          facets={meta.eras ?? []}
+          selected={filters.era}
+          lang={lang}
+          onSelect={(era) => onUpdate({ era })}
+        />
+      )}
+      {(meta.regions?.length ?? 0) > 0 && (
+        <FacetList
+          title={t(lang, 'regionFacet')}
+          allLabel={t(lang, 'allRegions')}
+          facets={meta.regions ?? []}
+          selected={filters.region}
+          lang={lang}
+          onSelect={(region) => onUpdate({ region })}
+        />
+      )}
 
       {/* Platform */}
       {populatedPlatforms.length > 1 && (
@@ -427,6 +452,8 @@ export function FilterSidebar({
         <p className="leading-relaxed">{t(lang, 'searchTipsBody')}</p>
         <div className="flex flex-wrap gap-1 font-mono-num text-[10px]">
           {[
+            { label: 'era:medieval', query: 'era:medieval' },
+            { label: 'region:africa', query: 'region:africa' },
             { label: 'lang:python', query: 'lang:python' },
             { label: 'stars:>500', query: 'stars:>500' },
             { label: 'license:mit', query: 'license:mit' },

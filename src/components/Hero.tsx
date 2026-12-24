@@ -111,10 +111,10 @@ export function Hero({
         <p className="eyebrow enter">
           {t(lang, 'heroEyebrow')} · v{version}
         </p>
-        <h1 className="enter font-display mt-4 text-[2.4rem] leading-[1.05] sm:text-6xl lg:text-[4.25rem]" style={{ color: 'var(--text-primary)' }}>
+        <h1 className="enter font-display text-balance mt-4 text-[2.4rem] leading-[1.05] sm:text-6xl lg:text-[4.25rem]" style={{ color: 'var(--text-primary)' }}>
           {t(lang, 'heroTitle')}
         </h1>
-        <p className="enter mx-auto mt-5 max-w-2xl text-[15px] leading-relaxed" style={{ color: 'var(--text-muted)' }}>
+        <p className="enter mx-auto text-pretty mt-5 max-w-2xl text-[15px] leading-relaxed" style={{ color: 'var(--text-muted)' }}>
           {intro}
         </p>
 
@@ -158,8 +158,8 @@ export function Hero({
           </div>
         </div>
 
-        {/* The view switch: a glass lens that travels between the three views */}
-        <div className="mt-7 flex justify-center">
+        {/* The view switch: a glass lens that travels between the views */}
+        <div className="hero-tabs mt-7 flex justify-center">
           <GlassTabs<ViewTab>
             aria-label={t(lang, 'viewSwitchLabel')}
             size="lg"
@@ -167,6 +167,7 @@ export function Hero({
             onValueChange={onChangeTab}
             options={[
               { value: 'catalog', label: t(lang, 'tabCatalog') },
+              { value: 'guides', label: t(lang, 'tabGuides') },
               { value: 'weekly', label: t(lang, 'tabWeekly') },
               { value: 'insights', label: t(lang, 'tabInsights') },
             ]}

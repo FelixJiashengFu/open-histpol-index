@@ -383,6 +383,33 @@ for (const zhQ of ['选举', '议会', '文本即数据', '历史地图']) {
   }
 }
 
+// 10b. Historical periods and world regions: filter, operator and Chinese operator agree with meta.json
+{
+  const medieval = catalog.eras.findIndex((e) => e.id === 'medieval');
+  const africa = catalog.regions.findIndex((g) => g.id === 'africa');
+  if (medieval < 0 || africa < 0) {
+    fail('meta.json has no periods or regions');
+  } else {
+    const all = { hideArchived: false };
+    const { hits: byFilter } = runQuery('era=medieval', { ...all, era: 'medieval' });
+    const { hits: byOperator } = runQuery('q="era:medieval"', { ...all, q: 'era:medieval' });
+    const { hits: byChinese } = runQuery('q="时期:中世纪"', { ...all, q: '时期:中世纪' });
+    const expected = catalog.eras[medieval].count;
+    if (byFilter.length !== expected || byOperator.length !== expected || byChinese.length !== expected) {
+      fail(`Medieval entries: filter ${byFilter.length}, era: ${byOperator.length}, 时期: ${byChinese.length}, meta.json ${expected}`);
+    }
+    const { hits: cell } = runQuery('era=cold-war region=africa', { ...all, era: 'cold-war', region: 'africa' });
+    const cold = catalog.eras.findIndex((e) => e.id === 'cold-war');
+    if (cell.some((r) => !((r.eraMask >> cold) & 1) || !((r.regionMask >> africa) & 1))) {
+      fail('Period and region filters do not combine');
+    }
+    const { hits: ops } = runQuery('q="region:africa election"', { q: 'region:africa election' });
+    if (ops.length === 0 || ops.some((r) => !((r.regionMask >> africa) & 1))) {
+      fail('Operator query region:africa election returned invalid records');
+    }
+  }
+}
+
 // 11. safeHttpUrl hardening edge cases
 const safeOk = safeHttpUrl('https://cran.r-project.org/web/packages/') === 'https://cran.r-project.org/web/packages/';
 const safeLocal = safeHttpUrl('http://localhost:3000/app') === 'http://localhost:3000/app';

@@ -1,5 +1,5 @@
 export type Lang = 'zh' | 'en';
-export type ViewTab = 'catalog' | 'weekly' | 'insights';
+export type ViewTab = 'catalog' | 'guides' | 'weekly' | 'insights';
 export type ViewMode = 'list' | 'grid';
 export type SortKey = 'quality' | 'stars' | 'citations' | 'pushed' | 'rising' | 'created' | 'name';
 
@@ -13,7 +13,8 @@ export type QuickPreset =
   | 'active90'
   | 'joss'
   | 'systems'
-  | 'awesome';
+  | 'awesome'
+  | 'saved';
 export type StarBucket = 'all' | '500+' | '100-499' | '20-99' | '1-19';
 export type FreshnessFilter = 'all' | '30d' | '180d' | '365d';
 
@@ -47,6 +48,36 @@ export interface CountEntry {
   count: number;
 }
 
+/** A historical period or world region that entries are tagged with. */
+export interface FacetMeta {
+  id: string;
+  name_zh: string;
+  name_en: string;
+  /** Year span of a period ("1500 to 1800"); absent for regions. */
+  span_zh?: string;
+  span_en?: string;
+  count: number;
+}
+
+export interface GuideStep {
+  title_zh: string;
+  title_en: string;
+  note_zh: string;
+  note_en: string;
+  /** Catalog full names, in reading order. */
+  items: string[];
+}
+
+export interface Guide {
+  id: string;
+  domain: string;
+  title_zh: string;
+  title_en: string;
+  summary_zh: string;
+  summary_en: string;
+  steps: GuideStep[];
+}
+
 export interface CatalogMeta {
   v: number;
   generated_at: string;
@@ -64,6 +95,8 @@ export interface CatalogMeta {
   licenses: CountEntry[];
   sources: string[];
   channel_stats: Record<string, number>;
+  eras?: FacetMeta[];
+  regions?: FacetMeta[];
 }
 
 export interface RepoRecord {
@@ -112,6 +145,9 @@ export interface RepoRecord {
   platformNameEn: string;
   url: string;
   installCmd: string;
+  /** Bitmasks over meta.eras and meta.regions; 0 means the entry names no period or place. */
+  eraMask: number;
+  regionMask: number;
 }
 
 export interface DigestEntry {
@@ -154,6 +190,8 @@ export interface FilterState {
   q: string;
   domain: string;
   sub: string;
+  era: string;
+  region: string;
   platform: string;
   preset: QuickPreset;
   lang: string;
