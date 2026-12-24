@@ -33,6 +33,7 @@ from ext_common import (  # noqa: E402
     make_record,
     run_connectors,
 )
+from normalizers import sanitize_install_cmd  # noqa: E402
 
 DEFAULT_OUT = CACHE_DIR / "ext_ecosystems.json"
 
@@ -133,7 +134,9 @@ def crawl_ecosystems(mode: str) -> list[dict[str, Any]]:
                     release_tag=str(p.get("latest_release_number") or "")[:32],
                     created_at=str(p.get("first_release_published_at") or ""),
                     pushed_at=str(p.get("latest_release_published_at") or repo_meta.get("pushed_at") or ""),
-                    install_cmd=(p.get("install_command") or tmpl.format(name=name)) if tmpl or p.get("install_command") else "",
+                    install_cmd=sanitize_install_cmd(
+                        (p.get("install_command") or tmpl.format(name=name)) if tmpl or p.get("install_command") else ""
+                    ),
                 )
             if len(pkgs) < 100:
                 break
