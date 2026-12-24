@@ -746,6 +746,7 @@ function AppContent() {
               catalog={catalog}
               lang={lang}
               isHydratingFull={isHydratingFull}
+              loadFailed={recordsError !== null}
               bilingualDesc={bilingualDesc}
               saved={inspectedRepo ? savedNames.has(inspectedRepo.fullNameLower) : false}
               onToggleSaved={toggleSaved}

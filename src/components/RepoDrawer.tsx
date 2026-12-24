@@ -24,6 +24,8 @@ interface RepoDrawerProps {
   catalog: LoadedCatalog;
   lang: Lang;
   isHydratingFull?: boolean;
+  /** The full catalog could not be downloaded: the first 200 entries are no basis for "similar" ones. */
+  loadFailed?: boolean;
   bilingualDesc: boolean;
   saved: boolean;
   onToggleSaved: (nameLower: string) => void;
@@ -39,6 +41,7 @@ export function RepoDrawer({
   catalog,
   lang,
   isHydratingFull = false,
+  loadFailed = false,
   bilingualDesc,
   saved,
   onToggleSaved,
@@ -80,8 +83,8 @@ export function RepoDrawer({
   useEffect(() => () => clearCopyTimer(), []);
 
   const similar = useMemo(
-    () => (repo && !isHydratingFull ? findSimilarRepos(catalog, repo, 6) : []),
-    [catalog, repo, isHydratingFull]
+    () => (repo && !isHydratingFull && !loadFailed ? findSimilarRepos(catalog, repo, 6) : []),
+    [catalog, repo, isHydratingFull, loadFailed]
   );
   const citations = useMemo(() => (repo ? buildEntryCitations(repo) : null), [repo]);
 
