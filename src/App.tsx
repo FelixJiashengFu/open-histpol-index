@@ -8,6 +8,7 @@ import { Header } from './components/Header';
 import { Hero } from './components/Hero';
 import { GuidesView } from './components/GuidesView';
 import { InsightsView, WeeklyView } from './components/InsightsView';
+import { LiveAnnouncerProvider, useLiveAnnouncer } from './components/LiveAnnouncer';
 import { Pagination } from './components/Pagination';
 import { RepoCard } from './components/RepoCard';
 import { RepoDrawer } from './components/RepoDrawer';
@@ -43,13 +44,15 @@ function triggerDownload(content: string, filename: string, mime: string) {
   setTimeout(() => URL.revokeObjectURL(url), 30_000);
 }
 
-export function App() {
+function AppContent() {
   const { dark, toggleTheme } = useTheme();
   const { catalog, changelog, loading, isHydratingFull, error, reload } = useCatalog();
   const { filters, activeTab, repoParam, guideParam, setActiveTab, setRepoParam, setGuide, updateFilters, resetFilters } =
     useUrlFilters();
   const { names: savedList, toggle: toggleSaved } = useSaved();
   const savedNames = useMemo(() => new Set(savedList), [savedList]);
+  const { announce } = useLiveAnnouncer();
+  const [retryingLoad, setRetryingLoad] = useState(false);
 
   const [lang, setLang] = useState<Lang>(() => {
     try {
@@ -220,13 +223,43 @@ export function App() {
     return filteredRepos.slice(start, start + filters.pageSize);
   }, [filteredRepos, safePage, filters.pageSize, waitingForFullCatalog]);
 
+  useEffect(() => {
+    if (!loading) {
+      setRetryingLoad(false);
+    }
+  }, [loading]);
+
+  const handleRetry = () => {
+    setRetryingLoad(true);
+    reload();
+  };
+
+  const announceExport = (format: ExportFormat, totalCount: number) => {
+    const exportedCount = Math.min(totalCount, EXPORT_LIMIT);
+    const message =
+      totalCount > EXPORT_LIMIT
+        ? t(lang, 'exportCompletedCapped', {
+            format,
+            count: exportedCount,
+            total: totalCount,
+            limit: EXPORT_LIMIT,
+          })
+        : t(lang, 'exportCompleted', {
+            format,
+            count: exportedCount,
+          });
+    announce(message, 'polite');
+  };
+
   const runExportCsv = () => {
     if (!catalog) return;
     triggerDownload(exportReposAsCsv(catalog, filteredRepos.slice(0, EXPORT_LIMIT)), 'openhistpolindex-filtered.csv', 'text/csv;charset=utf-8');
     showCappedExportNotice('CSV', filteredRepos.length);
+    announceExport('CSV', filteredRepos.length);
   };
 
   const runExportJson = () => {
+    if (!catalog) return;
     const payload = filteredRepos.slice(0, EXPORT_LIMIT).map((r) => ({
       full_name: r.fullName,
       platform: r.platformId,
@@ -246,6 +279,7 @@ export function App() {
     }));
     triggerDownload(JSON.stringify(payload, null, 2), 'openhistpolindex-filtered.json', 'application/json');
     showCappedExportNotice('JSON', filteredRepos.length);
+    announceExport('JSON', filteredRepos.length);
   };
 
   const handleExportCsv = () => {
@@ -261,6 +295,7 @@ export function App() {
     const entries = filteredRepos.slice(0, EXPORT_LIMIT).map((r) => buildEntryCitations(r).bibtex);
     triggerDownload(entries.join('\n\n') + '\n', 'openhistpolindex-filtered.bib', 'application/x-bibtex;charset=utf-8');
     showCappedExportNotice('BibTeX', filteredRepos.length);
+    announceExport('BibTeX', filteredRepos.length);
   };
 
   const handleExportBibtex = () => {
@@ -350,12 +385,12 @@ export function App() {
 
       {loading && (
         <main id="main-content" className="relative flex-1 scroll-mt-[var(--header-offset)]">
-          <LoadingView lang={lang} />
+          <LoadingView lang={lang} announceOnMount={retryingLoad} />
         </main>
       )}
       {!loading && error && (
         <main id="main-content" className="relative flex-1 scroll-mt-[var(--header-offset)]">
-          <ErrorView lang={lang} message={error} onRetry={reload} />
+          <ErrorView lang={lang} message={error} onRetry={handleRetry} />
         </main>
       )}
 
@@ -624,6 +659,14 @@ export function App() {
         onToggleLang={() => setLang((l) => (l === 'zh' ? 'en' : 'zh'))}
       />
     </div>
+  );
+}
+
+export function App() {
+  return (
+    <LiveAnnouncerProvider>
+      <AppContent />
+    </LiveAnnouncerProvider>
   );
 }
 
