@@ -33,6 +33,7 @@ from ext_common import (  # noqa: E402
     make_record,
     run_connectors,
 )
+from normalizers import extract_github_slug, is_own_repo, sanitize_install_cmd  # noqa: E402
 
 DEFAULT_OUT = CACHE_DIR / "ext_ecosystems.json"
 
@@ -110,7 +111,9 @@ def crawl_ecosystems(mode: str) -> list[dict[str, Any]]:
                     continue
                 downloads = int(p.get("downloads") or 0)
                 deps = int(p.get("dependent_repos_count") or 0) + int(p.get("dependent_packages_count") or 0)
-                stars = int(repo_meta.get("stargazers_count") or 0)
+                # Stars belong to the repository. A package inherits them only when the repository is its own.
+                own_repo = is_own_repo(name, extract_github_slug(str(p.get("repository_url") or "")))
+                stars = int(repo_meta.get("stargazers_count") or 0) if own_repo else 0
                 # Skip abandoned placeholder uploads: no description, no users, no repository
                 if not desc and not stars and downloads < 100 and not deps:
                     continue
@@ -124,7 +127,7 @@ def crawl_ecosystems(mode: str) -> list[dict[str, Any]]:
                     github_url=extract_github_url(repo_url, p.get("homepage") or ""),
                     description=desc or str(repo_meta.get("description") or ""),
                     stars=stars,
-                    forks=int(repo_meta.get("forks_count") or 0),
+                    forks=int(repo_meta.get("forks_count") or 0) if own_repo else 0,
                     downloads=downloads,
                     language=str(repo_meta.get("language") or ""),
                     license_str=str(p.get("license_expression") or (p.get("normalized_licenses") or [""])[0] or ""),
@@ -133,7 +136,9 @@ def crawl_ecosystems(mode: str) -> list[dict[str, Any]]:
                     release_tag=str(p.get("latest_release_number") or "")[:32],
                     created_at=str(p.get("first_release_published_at") or ""),
                     pushed_at=str(p.get("latest_release_published_at") or repo_meta.get("pushed_at") or ""),
-                    install_cmd=(p.get("install_command") or tmpl.format(name=name)) if tmpl or p.get("install_command") else "",
+                    install_cmd=sanitize_install_cmd(
+                        (p.get("install_command") or tmpl.format(name=name)) if tmpl or p.get("install_command") else ""
+                    ),
                 )
             if len(pkgs) < 100:
                 break
