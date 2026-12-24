@@ -13,7 +13,7 @@
   <a href="https://felixjiashengfu.github.io/open-histpol-index/"><img alt="Live Web Atlas" src="https://img.shields.io/badge/live%20atlas-48%2C539%20entries-7c3aed?style=flat-square"></a>
   <a href="#ecosystem-panorama-13-platforms"><img alt="platforms and channels" src="https://img.shields.io/badge/platforms-13%20%C2%B7%2024%20channels-0f766e?style=flat-square"></a>
   <a href="#14-domains"><img alt="domains and subfields" src="https://img.shields.io/badge/domains-14%20%C2%B7%2075%20subfields-ea580c?style=flat-square"></a>
-  <a href="docs/METHODOLOGY_AND_ARCHITECTURE.md"><img alt="20 methodology checks" src="https://img.shields.io/badge/methodology-20%20checks-15803d?style=flat-square"></a>
+  <a href="docs/METHODOLOGY_AND_ARCHITECTURE.md"><img alt="21 methodology checks" src="https://img.shields.io/badge/methodology-21%20checks-15803d?style=flat-square"></a>
   <a href=".github/workflows/ci.yml"><img alt="CI python math frontend" src="https://img.shields.io/badge/CI-python%20%2B%20math%20%2B%20vite-2563eb?style=flat-square"></a>
   <a href="LICENSE"><img alt="License MIT" src="https://img.shields.io/badge/license-MIT-4f46e5?style=flat-square"></a>
 </p>
@@ -69,7 +69,7 @@ Specialised low-star GitHub repositories stay invisible to lists sorted by stars
 | **Start from a research question** | [**Research guides**](https://felixjiashengfu.github.io/open-histpol-index/?tab=guides) | 20 step-by-step routes (handwriting recognition, roll calls, redistricting, Chinese historical texts …) that name 192 tools and datasets and say where things go wrong |
 | **Ask from an AI assistant or the terminal** | [`mcp/`](mcp/) | An MCP server and a command line tool without dependencies; Node 18 or later is enough |
 | **Follow updates or fetch static JSON** | [`feed.xml`](https://felixjiashengfu.github.io/open-histpol-index/feed.xml) · [`api/v1/index.json`](https://felixjiashengfu.github.io/open-histpol-index/api/v1/index.json) · [`llms.txt`](https://felixjiashengfu.github.io/open-histpol-index/llms.txt) | A weekly Atom feed, JSON files per domain, period and region, and a site description for language models |
-| **Read the math & architecture notes** | [`docs/METHODOLOGY_AND_ARCHITECTURE.md`](docs/METHODOLOGY_AND_ARCHITECTURE.md) | Derivations from the 24-bit provenance mask and Gini $`G=0.9461`$ to $`s^\star=2{,}153\star`$ saturation, with 20 checks |
+| **Read the math & architecture notes** | [`docs/METHODOLOGY_AND_ARCHITECTURE.md`](docs/METHODOLOGY_AND_ARCHITECTURE.md) | Derivations from the 24-bit provenance mask and Gini $`G=0.9461`$ to $`s^\star=2{,}153\star`$ saturation, with 21 checks |
 | **Query the compact index from code** | [`public/data/repos.json`](public/data/repos.json) · [`meta.json`](public/data/meta.json) | 23-column dictionary/bitmask schema (`1.73×` smaller than keyed JSON) plus 541 curated [`desc_zh.json`](public/data/desc_zh.json) summaries |
 | **Suggest a missing tool or dataset, or run a local sync** | [Submit issue](https://github.com/FelixJiashengFu/open-histpol-index/issues/new?template=submit-repo.yml) · [`scripts/sync_refresh.py`](scripts/sync_refresh.py) | Submissions from any of the 13 forges or registries, plus a batched refresh |
 
@@ -138,7 +138,7 @@ Every entry carries a 14-bit domain bitmask (`domMask`) and a list of indices in
 
 ## Mathematical & Algorithmic Foundations
 
-> **Full methodology**: [**`docs/METHODOLOGY_AND_ARCHITECTURE.md`**](docs/METHODOLOGY_AND_ARCHITECTURE.md) ([简体中文版](docs/METHODOLOGY_AND_ARCHITECTURE.zh-CN.md)) derives every ranking equation, trap guard, deduplication rule and client retrieval bound. [`scripts/verify_methodology.py`](scripts/verify_methodology.py) backs it with **20 automated checks**.
+> **Full methodology**: [**`docs/METHODOLOGY_AND_ARCHITECTURE.md`**](docs/METHODOLOGY_AND_ARCHITECTURE.md) ([简体中文版](docs/METHODOLOGY_AND_ARCHITECTURE.zh-CN.md)) derives every ranking equation, trap guard, deduplication rule and client retrieval bound. [`scripts/verify_methodology.py`](scripts/verify_methodology.py) backs it with **21 automated checks**.
 
 <div align="center">
 <img src="docs/assets/analytics-math-panels.svg" width="920" alt="GitHub star concentration (Gini 0.9461), source counts, impact and recency scores. The top 1% of GitHub repositories account for 68.8% of stars.">
@@ -196,7 +196,7 @@ Every record packs a 24-bit source mask $`\sigma_i`$:
 | [`scripts/crawl_github.py`](scripts/crawl_github.py) · [`discover_rest.py`](scripts/discover_rest.py) | GitHub crawler: 281 multilingual targeted queries (a quarter of them each week), topics with date sharding, README queries, orgs, awesome lists, JOSS, arXiv code links, crates/npm, plus links found by the external crawlers |
 | [`scripts/crawl_science_ai.py`](scripts/crawl_science_ai.py) · [`crawl_forges_pkgs.py`](scripts/crawl_forges_pkgs.py) · [`crawl_ecosystems_ext.py`](scripts/crawl_ecosystems_ext.py) | SSH Open Marketplace, RSD, Programming Historian, CRAN, R-universe, Stata SSC, Dataverse, Zenodo, Hugging Face, OpenAlex; GitLab, Codeberg, Huma-Num, SourceForge; PyPI, npm and crates via ecosyste.ms |
 | [`scripts/merge_all_platforms.py`](scripts/merge_all_platforms.py) · [`normalizers.py`](scripts/normalizers.py) | Cross-platform slug/DOI/homepage deduplication, journal-paper consolidation, SPDX/language/URL normalization and the 23-column JSON builder |
-| [`scripts/verify_catalog.py`](scripts/verify_catalog.py) · [`verify_methodology.py`](scripts/verify_methodology.py) | Schema, hygiene and benchmark gate, plus 20 mathematical, conservation and empirical checks |
+| [`scripts/verify_catalog.py`](scripts/verify_catalog.py) · [`verify_methodology.py`](scripts/verify_methodology.py) | Schema, hygiene and benchmark gate, plus 21 mathematical, conservation and empirical checks |
 | [`scripts/gen_visuals.py`](scripts/gen_visuals.py) · [`render_docs.py`](scripts/render_docs.py) · [`check_math.mjs`](scripts/check_math.mjs) | Deterministic EN/ZH SVG figures (`docs/assets/`), README rendering from templates, MathJax and link linter |
 | [`data/`](data/) · [`public/data/`](public/data/) | 331 GitHub seeds, 172 non-GitHub seeds, 310 strict topics, `repos.json` (`15.84 MB`), `meta.json`, `desc_zh.json` (`541` curated ZH) |
 | [`mcp/`](mcp/) · [`scripts/build_site_extras.mjs`](scripts/build_site_extras.mjs) | MCP server and command line tool; static JSON API, Atom feeds, `llms.txt` and sitemap generated at build time |
@@ -267,7 +267,7 @@ python3 -m unittest discover -s scripts/tests -v
 # 2. Catalog integrity and cross-platform benchmark gate
 python3 scripts/verify_catalog.py
 
-# 3. 20 mathematical, conservation, Gini and seed-recall checks
+# 3. 21 mathematical, conservation, Gini and seed-recall checks
 python3 scripts/verify_methodology.py
 
 # 3b. Every number in this README is rendered from docs/templates/*.tpl + public/data

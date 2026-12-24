@@ -1,5 +1,6 @@
-import { Languages, Moon, Search, Sun } from 'lucide-react';
-import { t } from '../i18n/translations';
+import { useEffect, useRef, useState } from 'react';
+import { Languages, Menu, Moon, Search, Sun, X } from 'lucide-react';
+import { t, toBcp47 } from '../i18n/translations';
 import type { Lang, ViewTab } from '../types/catalog';
 import { Column, Divider } from './Frame';
 
@@ -26,6 +27,30 @@ function GithubMark({ className }: { className?: string }) {
 
 export function Header({ lang, onToggleLang, dark, onToggleTheme, activeTab, onChangeTab, onHome, onOpenSearch }: HeaderProps) {
   const zh = lang === 'zh';
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const headerRef = useRef<HTMLElement>(null);
+  const menuToggleRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setMobileMenuOpen(false);
+        menuToggleRef.current?.focus();
+      }
+    };
+    const onPointerDown = (e: PointerEvent) => {
+      if (headerRef.current && e.target instanceof Node && !headerRef.current.contains(e.target)) {
+        setMobileMenuOpen(false);
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    window.addEventListener('pointerdown', onPointerDown);
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      window.removeEventListener('pointerdown', onPointerDown);
+    };
+  }, [mobileMenuOpen]);
   const navLinks: { label: string; href?: string; onClick?: () => void }[] = [
     {
       label: t(lang, 'navAtlas'),
@@ -45,6 +70,7 @@ export function Header({ lang, onToggleLang, dark, onToggleTheme, activeTab, onC
 
   return (
     <header
+      ref={headerRef}
       className="sticky top-0 z-30 backdrop-blur-md"
       style={{ backgroundColor: 'color-mix(in srgb, var(--bg-canvas) 86%, transparent)' }}
     >
@@ -106,7 +132,9 @@ export function Header({ lang, onToggleLang, dark, onToggleTheme, activeTab, onC
           </a>
           <button type="button" onClick={onToggleLang} aria-label={t(lang, 'toggleLang')} title={t(lang, 'toggleLang')} className={iconBtn}>
             <Languages className="w-4 h-4" aria-hidden="true" />
-            <span className="hidden min-[880px]:inline">{zh ? 'EN' : '中文'}</span>
+            <span lang={toBcp47(zh ? 'en' : 'zh')} className="hidden min-[880px]:inline">
+              {zh ? 'EN' : '中文'}
+            </span>
           </button>
           <button
             type="button"
@@ -118,8 +146,64 @@ export function Header({ lang, onToggleLang, dark, onToggleTheme, activeTab, onC
           >
             {dark ? <Sun className="w-4 h-4" aria-hidden="true" /> : <Moon className="w-4 h-4" aria-hidden="true" />}
           </button>
+          <button
+            ref={menuToggleRef}
+            type="button"
+            onClick={() => setMobileMenuOpen((open) => !open)}
+            aria-expanded={mobileMenuOpen}
+            aria-controls="mobile-nav-menu"
+            aria-label={mobileMenuOpen ? t(lang, 'closeMenu') : t(lang, 'openMenu')}
+            title={mobileMenuOpen ? t(lang, 'closeMenu') : t(lang, 'openMenu')}
+            className={`md:hidden ${iconBtn}`}
+          >
+            {mobileMenuOpen ? <X className="w-4 h-4" aria-hidden="true" /> : <Menu className="w-4 h-4" aria-hidden="true" />}
+          </button>
         </div>
       </Column>
+      {mobileMenuOpen && (
+        <div
+          id="mobile-nav-menu"
+          className="md:hidden border-t"
+          style={{ borderColor: 'var(--border-default)', backgroundColor: 'var(--bg-surface)' }}
+        >
+          <Column className="py-2">
+            <nav aria-label={t(lang, 'primaryViews')} className="flex flex-col gap-1">
+              {navLinks.map((item) =>
+                item.href ? (
+                  <a
+                    key={item.label}
+                    href={item.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="press rounded-xl px-3 py-2 text-[14px] font-medium hover:bg-[var(--accent-primary-soft)]"
+                    style={{ color: 'var(--text-secondary)' }}
+                  >
+                    {item.label}
+                  </a>
+                ) : (
+                  <button
+                    key={item.label}
+                    type="button"
+                    onClick={() => {
+                      item.onClick?.();
+                      setMobileMenuOpen(false);
+                    }}
+                    aria-current={activeTab === 'catalog' ? 'page' : undefined}
+                    className="press text-left rounded-xl px-3 py-2 text-[14px] font-medium cursor-pointer hover:bg-[var(--accent-primary-soft)]"
+                    style={{
+                      color: activeTab === 'catalog' ? 'var(--text-primary)' : 'var(--text-secondary)',
+                      backgroundColor: activeTab === 'catalog' ? 'var(--accent-primary-soft)' : undefined,
+                    }}
+                  >
+                    {item.label}
+                  </button>
+                )
+              )}
+            </nav>
+          </Column>
+        </div>
+      )}
       <Divider />
     </header>
   );

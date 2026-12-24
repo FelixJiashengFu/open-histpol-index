@@ -48,6 +48,23 @@ export interface CountEntry {
   count: number;
 }
 
+export interface InsightsAnalytics {
+  gini: number;
+  top1Share: number;
+  nichePct: number;
+  lorenzPts: [number, number][];
+  bins: number[];
+  maxBin: number;
+  meanQ: number;
+  medianQ: number;
+  licensedPct: number;
+  identifiedLangPct: number;
+  validHomepagePct: number;
+  multiChannelPct: number;
+  beyondGithubPct: number;
+  active365Pct: number;
+}
+
 /** A historical period or world region that entries are tagged with. */
 export interface FacetMeta {
   id: string;
@@ -95,6 +112,7 @@ export interface CatalogMeta {
   licenses: CountEntry[];
   sources: string[];
   channel_stats: Record<string, number>;
+  insights?: InsightsAnalytics;
   eras?: FacetMeta[];
   regions?: FacetMeta[];
 }
@@ -131,8 +149,6 @@ export interface RepoRecord {
   srcMask: number;
   topics: string[];
   topicsLower: string;
-  searchMetaLower: string;
-  searchAllLower: string;
   /** Domain bitmask used for label search (falls back to the primary domain). */
   searchDomMask: number;
   homepage: string;

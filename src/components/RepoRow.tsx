@@ -1,15 +1,16 @@
-import { GitFork, Sparkles, Tag } from 'lucide-react';
-import { resolveDisplayDescription } from '../data/bilingualDesc';
+import { Sparkles, Tag } from 'lucide-react';
 import type { LoadedCatalog } from '../data/loadCatalog';
 import { getVisibleLanguage } from '../data/metadataDisplay';
 import { safeHttpUrl } from '../data/safeUrl';
 import { t } from '../i18n/translations';
 import type { Lang, RepoRecord } from '../types/catalog';
-import { DescTag } from './DescTag';
+import { BilingualDescription, highlightText } from './BilingualDescription';
 import { ExternalIconLink } from './ExternalIconLink';
-import { MetricIcon, metricLabel } from './MetricValue';
+import { MetricCounter } from './MetricValue';
 import { PlatformBadge } from './PlatformBadge';
 import { SaveButton } from './SaveButton';
+
+export { highlightText };
 
 interface RepoRowProps {
   repo: RepoRecord;
@@ -24,31 +25,6 @@ interface RepoRowProps {
   onSelectPlatform?: (platformId: string) => void;
 }
 
-export function highlightText(text: string, query: string): React.ReactNode {
-  const terms = query
-    .trim()
-    .split(/\s+/)
-    .filter((w) => w.length >= 2)
-    .slice(0, 8);
-  if (terms.length === 0 || !text) return text;
-  const escaped = terms.map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
-  const re = new RegExp(`(${escaped.join('|')})`, 'gi');
-  const parts = text.split(re);
-  return parts.map((part, idx) =>
-    idx % 2 === 1 ? (
-      <mark
-        key={idx}
-        className="px-0.5 rounded-sm"
-        style={{ backgroundColor: 'var(--highlight-bg)', color: 'var(--highlight-text)' }}
-      >
-        {part}
-      </mark>
-    ) : (
-      part
-    )
-  );
-}
-
 /** owner/ in muted weight, the repo name in full ink (both highlighted for the query). */
 export function RepoName({ fullName, query }: { fullName: string; query: string }) {
   const slash = fullName.indexOf('/');
@@ -58,7 +34,88 @@ export function RepoName({ fullName, query }: { fullName: string; query: string 
       <span style={{ color: 'var(--text-muted)' }} className="font-normal">
         {highlightText(fullName.slice(0, slash + 1), query)}
       </span>
-      <span style={{ color: 'var(--text-primary)' }}>{highlightText(fullName.slice(slash + 1), query)}</span>
+      <wbr />
+      <span style={{ color: 'var(--text-primary)' }} className="inline-block max-w-full">
+        {highlightText(fullName.slice(slash + 1), query)}
+      </span>
+    </>
+  );
+}
+
+/** Canonical badge strip shared across RepoRow and RepoCard: Platform, Release, New, Gem, JOSS/Paper, Archived. */
+export function RepoBadges({
+  repo,
+  lang,
+  hasJossSource,
+  onSelectPlatform,
+}: {
+  repo: RepoRecord;
+  lang: Lang;
+  hasJossSource: boolean;
+  onSelectPlatform?: (platformId: string) => void;
+}) {
+  return (
+    <>
+      {repo.isNonGithub && (
+        <PlatformBadge
+          platformId={repo.platformId}
+          nameZh={repo.platformNameZh}
+          nameEn={repo.platformNameEn}
+          lang={lang}
+          onClick={onSelectPlatform ? () => onSelectPlatform(repo.platformId) : undefined}
+        />
+      )}
+
+      {repo.releaseTag && (
+        <span
+          className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10.5px] font-mono-num border max-w-full truncate"
+          style={{
+            borderColor: 'var(--border-default)',
+            color: 'var(--text-secondary)',
+            backgroundColor: 'var(--bg-canvas)',
+          }}
+        >
+          <Tag className="w-2.5 h-2.5 shrink-0" aria-hidden="true" />
+          <span className="truncate">{repo.releaseTag}</span>
+        </span>
+      )}
+
+      {repo.isNew && (
+        <span
+          className="px-2 py-0.5 rounded-full text-[10.5px] font-semibold"
+          style={{ backgroundColor: 'var(--badge-new-bg)', color: 'var(--badge-new-text)' }}
+        >
+          {t(lang, 'newBadge')}
+        </span>
+      )}
+
+      {repo.isNicheGem && (
+        <span
+          className="inline-flex items-center gap-0.5 px-2 py-0.5 rounded-full text-[10.5px] font-semibold"
+          style={{ backgroundColor: 'var(--badge-gem-bg)', color: 'var(--badge-gem-text)' }}
+        >
+          <Sparkles className="w-2.5 h-2.5" aria-hidden="true" />
+          {t(lang, 'gemBadge')}
+        </span>
+      )}
+
+      {repo.isJoss && (
+        <span
+          className="px-2 py-0.5 rounded-full text-[10.5px] font-semibold"
+          style={{ backgroundColor: 'var(--accent-teal-soft)', color: 'var(--accent-teal)' }}
+        >
+          {hasJossSource || !repo.isNonGithub ? t(lang, 'jossBadge') : t(lang, 'paperBadge')}
+        </span>
+      )}
+
+      {repo.isArchived && (
+        <span
+          className="px-2 py-0.5 rounded-full text-[10.5px]"
+          style={{ backgroundColor: 'var(--bg-surface-alt)', color: 'var(--text-muted)' }}
+        >
+          {t(lang, 'archived')}
+        </span>
+      )}
     </>
   );
 }
@@ -75,7 +132,6 @@ export function RepoRow({
   onSelectDomain,
   onSelectPlatform,
 }: RepoRowProps) {
-  const displayDesc = resolveDisplayDescription(repo, catalog, lang, bilingualDesc);
   const primaryDomain = catalog.meta.domains[repo.primaryDomIdx];
   const platformLabel = lang === 'zh' ? repo.platformNameZh : repo.platformNameEn;
   const href = safeHttpUrl(repo.url);
@@ -98,107 +154,36 @@ export function RepoRow({
       <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-2 min-w-0">
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
-            <button
-              type="button"
-              onClick={() => onInspect(repo)}
-              className="text-[15px] font-semibold tracking-tight hover:underline underline-offset-4 text-left cursor-pointer break-all"
-            >
-              <RepoName fullName={repo.fullName} query={query} />
-            </button>
+            <h3 className="min-w-0 text-[15px] font-semibold tracking-tight">
+              <button
+                type="button"
+                onClick={() => onInspect(repo)}
+                className="hover:underline underline-offset-4 text-left cursor-pointer break-words"
+              >
+                <RepoName fullName={repo.fullName} query={query} />
+              </button>
+            </h3>
 
             {href && (
               <ExternalIconLink href={href} label={openLabel} title={openLabel} />
             )}
             <SaveButton saved={saved} name={repo.fullName} lang={lang} onToggle={() => onToggleSaved(repo.fullNameLower)} />
 
-            {repo.isNonGithub && (
-              <PlatformBadge
-                platformId={repo.platformId}
-                nameZh={repo.platformNameZh}
-                nameEn={repo.platformNameEn}
-                lang={lang}
-                onClick={onSelectPlatform ? () => onSelectPlatform(repo.platformId) : undefined}
-              />
-            )}
-
-            {repo.releaseTag && (
-              <span
-                className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10.5px] font-mono-num border max-w-full truncate"
-                style={{
-                  borderColor: 'var(--border-default)',
-                  color: 'var(--text-secondary)',
-                  backgroundColor: 'var(--bg-canvas)',
-                }}
-              >
-                <Tag className="w-2.5 h-2.5 shrink-0" aria-hidden="true" />
-                {repo.releaseTag}
-              </span>
-            )}
-
-            {repo.isNew && (
-              <span
-                className="px-2 py-0.5 rounded-full text-[10.5px] font-semibold"
-                style={{ backgroundColor: 'var(--badge-new-bg)', color: 'var(--badge-new-text)' }}
-              >
-                {t(lang, 'newBadge')}
-              </span>
-            )}
-
-            {repo.isNicheGem && (
-              <span
-                className="inline-flex items-center gap-0.5 px-2 py-0.5 rounded-full text-[10.5px] font-semibold"
-                style={{ backgroundColor: 'var(--badge-gem-bg)', color: 'var(--badge-gem-text)' }}
-              >
-                <Sparkles className="w-2.5 h-2.5" aria-hidden="true" />
-                {t(lang, 'gemBadge')}
-              </span>
-            )}
-
-            {repo.isJoss && (
-              <span
-                className="px-2 py-0.5 rounded-full text-[10.5px] font-semibold"
-                style={{ backgroundColor: 'var(--accent-teal-soft)', color: 'var(--accent-teal)' }}
-              >
-                {hasJossSource || !repo.isNonGithub ? t(lang, 'jossBadge') : t(lang, 'paperBadge')}
-              </span>
-            )}
-
-            {repo.isArchived && (
-              <span
-                className="px-2 py-0.5 rounded-full text-[10.5px]"
-                style={{ backgroundColor: 'var(--bg-surface-alt)', color: 'var(--text-muted)' }}
-              >
-                {t(lang, 'archived')}
-              </span>
-            )}
+            <RepoBadges
+              repo={repo}
+              lang={lang}
+              hasJossSource={hasJossSource}
+              onSelectPlatform={onSelectPlatform}
+            />
           </div>
 
-          <p
-            className="mt-1.5 text-[13px] sm:text-sm leading-relaxed break-words [overflow-wrap:anywhere]"
-            style={{ color: 'var(--text-primary)' }}
-          >
-            {displayDesc.primary ? (
-              <>
-                {displayDesc.primary.tag && (
-                  <DescTag tag={displayDesc.primary.tag} isSynthetic={displayDesc.primary.isSynthetic} />
-                )}
-                {highlightText(displayDesc.primary.text, query)}
-              </>
-            ) : (
-              <span className="italic opacity-60">{t(lang, 'noDescription')}</span>
-            )}
-          </p>
-          {displayDesc.secondary && (
-            <p
-              className="mt-1 text-[11px] sm:text-xs leading-relaxed break-words [overflow-wrap:anywhere]"
-              style={{ color: 'var(--text-muted)' }}
-            >
-              {displayDesc.secondary.tag && (
-                <DescTag tag={displayDesc.secondary.tag} isSynthetic={displayDesc.secondary.isSynthetic} />
-              )}
-              {highlightText(displayDesc.secondary.text, query)}
-            </p>
-          )}
+          <BilingualDescription
+            repo={repo}
+            catalog={catalog}
+            lang={lang}
+            bilingualDesc={bilingualDesc}
+            query={query}
+          />
 
           <div className="mt-2 flex flex-wrap items-center gap-1.5">
             {primaryDomain && (
@@ -206,12 +191,7 @@ export function RepoRow({
                 type="button"
                 aria-label={`${t(lang, 'filterByDomain')}: ${lang === 'zh' ? primaryDomain.name_zh : primaryDomain.name_en}`}
                 onClick={() => onSelectDomain(primaryDomain.id)}
-                className="press inline-flex items-center min-h-6 min-w-6 px-2.5 py-1 rounded-full text-[11.5px] font-medium cursor-pointer max-w-full border"
-                style={{
-                  backgroundColor: 'var(--accent-primary-soft)',
-                  borderColor: 'transparent',
-                  color: 'var(--text-primary)',
-                }}
+                className="press inline-flex items-center min-h-6 min-w-6 px-2.5 py-1 rounded-full text-[11.5px] font-medium cursor-pointer max-w-full border border-[var(--border-strong)] bg-[var(--accent-primary-soft)] text-[var(--text-primary)] hover:border-[var(--accent-primary)] hover:bg-[var(--accent-primary)] hover:text-[var(--accent-primary-fg)]"
               >
                 <span className="truncate">{lang === 'zh' ? primaryDomain.name_zh : primaryDomain.name_en}</span>
               </button>
@@ -257,30 +237,28 @@ export function RepoRow({
           {(showStars || showForks) && (
             <div className="flex items-center gap-3">
               {showStars && (
-                <span
-                  aria-label={`${repo.stars.toLocaleString()} ${metricLabel(repo.metric, lang)}`}
-                  title={metricLabel(repo.metric, lang)}
-                  className="inline-flex items-center gap-1 font-semibold"
+                <MetricCounter
+                  metric={repo.metric}
+                  value={repo.stars}
+                  delta={repo.starsDelta}
+                  lang={lang}
+                  display="icon"
+                  iconClassName="w-3.5 h-3.5"
+                  showTitle
+                  className="font-semibold"
+                  deltaClassName="text-[10px]"
                   style={{ color: 'var(--text-primary)' }}
-                >
-                  <MetricIcon metric={repo.metric} className="w-3.5 h-3.5" />
-                  {repo.stars.toLocaleString()}
-                  {repo.starsDelta > 0 && (
-                    <span className="text-[10px]" style={{ color: 'var(--accent-teal)' }}>
-                      +{repo.starsDelta}
-                    </span>
-                  )}
-                </span>
+                />
               )}
               {showForks && (
-                <span
-                  aria-label={`${repo.forks.toLocaleString()} forks`}
-                  className="inline-flex items-center gap-1"
+                <MetricCounter
+                  metric="forks"
+                  value={repo.forks}
+                  lang={lang}
+                  display="icon"
+                  iconClassName="w-3 h-3"
                   style={{ color: 'var(--text-muted)' }}
-                >
-                  <GitFork className="w-3 h-3" aria-hidden="true" />
-                  {repo.forks.toLocaleString()}
-                </span>
+                />
               )}
             </div>
           )}
