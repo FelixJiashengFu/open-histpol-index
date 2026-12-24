@@ -8,7 +8,7 @@ import {
 } from './AccessibleChartData';
 import { EraRegionMatrix } from './EraRegionMatrix';
 import { ExternalIconLink } from './ExternalIconLink';
-import { metricGlyph } from './MetricValue';
+import { MetricCounter, weeklyDeltaLabel } from './MetricValue';
 import { PlatformBadge } from './PlatformBadge';
 import { resolveDisplayDescription, resolveFallbackDescription } from '../data/bilingualDesc';
 import { resolveInsightsAnalytics } from '../data/insightsAnalytics';
@@ -159,21 +159,31 @@ function DigestColumn({
                         />
                       </span>
                     )}
-                    {(!item.platform || item.platform === 'github' || item.stars > 0) && (
-                      <span>
-                        {metricGlyph(
-                          item.platform === 'journals'
-                            ? 'citations'
-                            : item.platform === 'huggingface'
-                              ? 'likes'
-                              : 'stars',
-                        )}{' '}
-                        {item.stars.toLocaleString()}
-                      </span>
-                    )}
-                    {item.stars_delta > 0 && (
-                      <span style={{ color: 'var(--accent-teal)' }}>+{item.stars_delta}</span>
-                    )}
+                    {(() => {
+                      const digestMetric =
+                        item.platform === 'journals'
+                          ? 'citations'
+                          : item.platform === 'huggingface'
+                            ? 'likes'
+                            : 'stars';
+                      if (!item.platform || item.platform === 'github' || item.stars > 0) {
+                        return (
+                          <MetricCounter
+                            metric={digestMetric}
+                            value={item.stars}
+                            delta={item.stars_delta}
+                            lang={lang}
+                            display="glyph"
+                          />
+                        );
+                      }
+                      return item.stars_delta > 0 ? (
+                        <span style={{ color: 'var(--accent-teal)' }}>
+                          +{item.stars_delta.toLocaleString()}
+                          <span className="sr-only"> {weeklyDeltaLabel(digestMetric, lang, item.stars_delta)}</span>
+                        </span>
+                      ) : null;
+                    })()}
                     {item.release_tag && (
                       <span className="px-1 rounded border" style={{ borderColor: 'var(--border-default)' }}>
                         {item.release_tag}

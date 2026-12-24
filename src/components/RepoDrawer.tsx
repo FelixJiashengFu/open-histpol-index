@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { ArrowUpRight, Check, Copy, ExternalLink, GitFork, Link2, Star, Terminal, X } from 'lucide-react';
 import { useModalDialog } from '../hooks/useModalDialog';
-import { MetricIcon, metricGlyph, metricLabel } from './MetricValue';
+import { MetricCounter, MetricIcon, metricLabel } from './MetricValue';
 import { resolveDisplayDescription } from '../data/bilingualDesc';
 import { buildEntryCitations, buildRepoPermalink } from '../data/citations';
 import { buildEntryCommands } from '../data/commands';
@@ -603,18 +603,23 @@ export function RepoDrawer({
                     <span className="text-[13px] font-semibold truncate">
                       <RepoName fullName={sim.fullName} query="" />
                     </span>
-                    <span className="font-mono-num text-[11px] shrink-0" style={{ color: 'var(--text-muted)' }}>
-                      {[
-                        !sim.isNonGithub || sim.stars > 0
-                          ? `${metricGlyph(sim.metric)} ${sim.stars.toLocaleString()}`
-                          : lang === 'zh'
-                            ? sim.platformNameZh
-                            : sim.platformNameEn,
-                        getVisibleLanguage(sim.language, sim.platformId),
-                      ]
-                        .filter(Boolean)
-                        .join(' · ')}
-                    </span>
+                    {(() => {
+                      const simLang = getVisibleLanguage(sim.language, sim.platformId);
+                      return (
+                        <span className="font-mono-num text-[11px] shrink-0" style={{ color: 'var(--text-muted)' }}>
+                          {!sim.isNonGithub || sim.stars > 0 ? (
+                            <>
+                              <MetricCounter metric={sim.metric} value={sim.stars} lang={lang} display="glyph" />
+                              {simLang ? ` · ${simLang}` : ''}
+                            </>
+                          ) : (
+                            [lang === 'zh' ? sim.platformNameZh : sim.platformNameEn, simLang]
+                              .filter(Boolean)
+                              .join(' · ')
+                          )}
+                        </span>
+                      );
+                    })()}
                   </div>
                   <p className="mt-1 text-xs line-clamp-1" style={{ color: 'var(--text-secondary)' }}>
                     {sim.desc}
