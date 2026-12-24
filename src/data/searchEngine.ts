@@ -1,6 +1,7 @@
 import type { FilterState, RepoRecord } from '../types/catalog';
 import type { LoadedCatalog, SearchCorpus } from './loadCatalog';
 import { safeHttpUrl } from './safeUrl';
+import { LICENSE_FILTER_ANY } from './metadataDisplay';
 
 const SYSTEMS_LANGS = new Set(['rust', 'julia', 'c++', 'c', 'zig', 'fortran']);
 
@@ -310,6 +311,9 @@ export function filterAndSortRepos(catalog: LoadedCatalog, filters: FilterState)
 
   const langFilter = filters.lang ? filters.lang.toLowerCase() : '';
   const licFilter = filters.license ? filters.license.toLowerCase() : '';
+  const licFilterAny = licFilter === LICENSE_FILTER_ANY;
+  const licFilterUnspecified = licFilter === 'unspecified';
+  const opLicUnspecified = pq.opLicense === 'unspecified';
 
   const out: RepoRecord[] = [];
   const list = catalog.repos;
@@ -427,8 +431,22 @@ export function filterAndSortRepos(catalog: LoadedCatalog, filters: FilterState)
     if (srcBit && (r.srcMask & srcBit) === 0) continue;
     if (langFilter && r.langLower !== langFilter) continue;
     if (pq.opLang && (pq.opLang.length < 3 ? r.langLower !== pq.opLang : !r.langLower.includes(pq.opLang))) continue;
-    if (licFilter && r.licenseLower !== licFilter) continue;
-    if (pq.opLicense && r.licenseLower !== pq.opLicense && !r.licenseLower.includes(pq.opLicense)) continue;
+    if (licFilter) {
+      if (licFilterAny) {
+        if (!r.licenseLower || r.licenseLower === 'unspecified') continue;
+      } else if (licFilterUnspecified) {
+        if (r.licenseLower && r.licenseLower !== 'unspecified') continue;
+      } else if (r.licenseLower !== licFilter) {
+        continue;
+      }
+    }
+    if (pq.opLicense) {
+      if (opLicUnspecified) {
+        if (r.licenseLower && r.licenseLower !== 'unspecified') continue;
+      } else if (r.licenseLower !== pq.opLicense && !r.licenseLower.includes(pq.opLicense)) {
+        continue;
+      }
+    }
     // `stars` holds citations for papers: star filters only apply to repository stars / likes.
     const sv = r.metric === 'citations' ? -1 : r.stars;
     if (hasStarOp && (sv < 0 || sv < pq.starsMin || sv > pq.starsMax)) continue;

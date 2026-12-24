@@ -73,7 +73,7 @@ function readStateFromUrl(): { filters: FilterState; tab: ViewTab; repo: string 
       freshness: pickEnum(sp.get('fresh'), VALID_FRESHNESS, 'all'),
       hideArchived: sp.get('arch') !== '0',
       source: sp.get('src') || '',
-      license: sp.get('lic') || '',
+      license: sp.get('lic') || sp.get('license') || '',
       sort: pickEnum(sp.get('sort'), VALID_SORTS, 'quality'),
       viewMode: pickEnum(sp.get('view'), VALID_VIEWS, 'list'),
       page: Number.isFinite(rawPage) && rawPage >= 1 ? Math.floor(rawPage) : 1,

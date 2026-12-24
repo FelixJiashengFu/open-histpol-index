@@ -1,6 +1,7 @@
 import { Download, Info, LayoutGrid, List, SlidersHorizontal, X } from 'lucide-react';
 import { GlassTabs } from '@/components/liquid-glass/glass-tabs';
 import type { LoadedCatalog } from '../data/loadCatalog';
+import { LICENSE_FILTER_ANY } from '../data/metadataDisplay';
 import { SOURCE_LABELS, t } from '../i18n/translations';
 import type { FilterState, Lang, QuickPreset, SortKey, ViewMode } from '../types/catalog';
 
@@ -74,7 +75,10 @@ export function RepoListToolbar({
       clear: () => onUpdate({ preset: 'all' }),
     });
   }
-  if (filters.lang) chips.push({ key: 'lang', label: filters.lang, clear: () => onUpdate({ lang: '' }) });
+  if (filters.lang) {
+    const langChipLabel = filters.lang.toLowerCase() === 'other' ? t(lang, 'otherNonCode') : filters.lang;
+    chips.push({ key: 'lang', label: langChipLabel, clear: () => onUpdate({ lang: '' }) });
+  }
   if (filters.stars !== 'all') chips.push({ key: 'stars', label: `${filters.stars}★`, clear: () => onUpdate({ stars: 'all' }) });
   if (filters.freshness !== 'all') chips.push({ key: 'fresh', label: `≤${filters.freshness}`, clear: () => onUpdate({ freshness: 'all' }) });
   if (!filters.hideArchived) {
@@ -91,7 +95,16 @@ export function RepoListToolbar({
       clear: () => onUpdate({ source: '' }),
     });
   }
-  if (filters.license) chips.push({ key: 'lic', label: filters.license, clear: () => onUpdate({ license: '' }) });
+  if (filters.license) {
+    const licLower = filters.license.toLowerCase();
+    const licChipLabel =
+      licLower === LICENSE_FILTER_ANY
+        ? t(lang, 'anyOpenSourceLicense')
+        : licLower === 'unspecified'
+          ? t(lang, 'unspecifiedLicense')
+          : filters.license;
+    chips.push({ key: 'lic', label: licChipLabel, clear: () => onUpdate({ license: '' }) });
+  }
 
   const isExportCapped = totalMatches > exportLimit;
 

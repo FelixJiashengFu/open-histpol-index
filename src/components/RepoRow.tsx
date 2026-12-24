@@ -1,6 +1,7 @@
 import { ArrowUpRight, GitFork, Sparkles, Tag } from 'lucide-react';
 import { resolveDisplayDescription } from '../data/bilingualDesc';
 import type { LoadedCatalog } from '../data/loadCatalog';
+import { getVisibleLanguage } from '../data/metadataDisplay';
 import { safeHttpUrl } from '../data/safeUrl';
 import { t } from '../i18n/translations';
 import type { Lang, RepoRecord } from '../types/catalog';
@@ -83,6 +84,8 @@ export function RepoRow({
   const showForks = !repo.isNonGithub || repo.forks > 0;
   const jossIdx = catalog.sourceIdxById['joss'];
   const hasJossSource = jossIdx !== undefined && (repo.srcMask & (1 << jossIdx)) !== 0;
+  const visibleLanguage = getVisibleLanguage(repo.language, repo.platformId);
+  const metaItems = [visibleLanguage, repo.license, dateText].filter(Boolean);
 
   return (
     <article className="repo-card px-4 sm:px-5 py-4 rounded-2xl border min-w-0">
@@ -285,11 +288,13 @@ export function RepoRow({
             </div>
           )}
 
-          <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px]" style={{ color: 'var(--text-muted)' }}>
-            {repo.language && <span>{repo.language}</span>}
-            {repo.license && <span>· {repo.license}</span>}
-            {dateText && <span>· {dateText}</span>}
-          </div>
+          {metaItems.length > 0 && (
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px]" style={{ color: 'var(--text-muted)' }}>
+              {metaItems.map((item, idx) => (
+                <span key={idx}>{idx > 0 ? `· ${item}` : item}</span>
+              ))}
+            </div>
+          )}
         </div>
       </div>
     </article>

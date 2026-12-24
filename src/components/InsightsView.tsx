@@ -10,6 +10,7 @@ import { metricGlyph } from './MetricValue';
 import { PlatformBadge } from './PlatformBadge';
 import { resolveDisplayDescription, resolveFallbackDescription } from '../data/bilingualDesc';
 import type { LoadedCatalog } from '../data/loadCatalog';
+import { getVisibleLanguage, LICENSE_FILTER_UNSPECIFIED } from '../data/metadataDisplay';
 import { safeHttpUrl } from '../data/safeUrl';
 import { SOURCE_LABELS, t } from '../i18n/translations';
 import type { DigestEntry, Lang, WeeklyChangelog } from '../types/catalog';
@@ -181,7 +182,7 @@ function DigestColumn({
                         {item.release_tag}
                       </span>
                     )}
-                    <span>{item.language}</span>
+                    {getVisibleLanguage(item.language, item.platform || 'github') && <span>{item.language}</span>}
                   </div>
                 </div>
               );
@@ -435,10 +436,26 @@ export function InsightsView({
   const activePlatforms = [...platforms].filter((p) => p.count > 0).sort((a, b) => b.count - a.count);
   const maxPlat = Math.max(1, ...activePlatforms.map((p) => p.count));
   const maxDom = Math.max(1, ...meta.domains.map((d) => d.count));
-  const topLangs = meta.languages.slice(0, 15);
+  const otherLang = useMemo(() => meta.languages.find((l) => l.name === 'Other'), [meta.languages]);
+  const topLangs = useMemo(
+    () => meta.languages.filter((l) => l.name !== 'Other').slice(0, 15),
+    [meta.languages],
+  );
   const maxLang = Math.max(1, ...topLangs.map((l) => l.count));
-  const topLicenses = useMemo(() => meta.licenses.filter((l) => l.count > 0).slice(0, 10), [meta.licenses]);
+  const unspecifiedLic = useMemo(
+    () => meta.licenses.find((l) => l.name === LICENSE_FILTER_UNSPECIFIED),
+    [meta.licenses],
+  );
+  const topLicenses = useMemo(
+    () => meta.licenses.filter((l) => l.name !== LICENSE_FILTER_UNSPECIFIED && l.count > 0).slice(0, 10),
+    [meta.licenses],
+  );
   const maxLic = Math.max(1, ...topLicenses.map((l) => l.count));
+  const unspecifiedLicCount = unspecifiedLic?.count ?? 0;
+  const totalLicCount = meta.total_repos || meta.licenses.reduce((acc, l) => acc + l.count, 0);
+  const licensedTotalCount = Math.max(0, totalLicCount - unspecifiedLicCount);
+  const licensedSharePct = totalLicCount > 0 ? (licensedTotalCount / totalLicCount) * 100 : 0;
+  const unspecifiedSharePct = totalLicCount > 0 ? (unspecifiedLicCount / totalLicCount) * 100 : 0;
   const activeSources = [...meta.sources]
     .filter((s) => (meta.channel_stats?.[s] || 0) > 0)
     .sort((a, b) => (meta.channel_stats?.[b] || 0) - (meta.channel_stats?.[a] || 0))
@@ -717,6 +734,23 @@ export function InsightsView({
                 </button>
               ))}
             </div>
+            {otherLang && otherLang.count > 0 && (
+              <div className="pt-3 border-t" style={{ borderColor: 'var(--border-default)' }}>
+                <button
+                  type="button"
+                  onClick={() => onFilterLang(otherLang.name)}
+                  className="w-full flex items-center justify-between gap-2 text-xs group cursor-pointer transition-colors"
+                  style={{ color: 'var(--text-muted)' }}
+                >
+                  <span className="truncate group-hover:underline group-hover:text-[var(--text-primary)]">
+                    {t(lang, 'otherNonCode')}
+                  </span>
+                  <span className="font-mono-num shrink-0 group-hover:text-[var(--text-primary)]">
+                    {otherLang.count.toLocaleString()} →
+                  </span>
+                </button>
+              </div>
+            )}
           </div>
 
           {/* Multi-Channel Coverage */}
@@ -955,60 +989,118 @@ export function InsightsView({
 
         {/* Open-Source Licenses */}
         <div
-          className="rounded-3xl border p-5 sm:p-6 space-y-4 min-w-0 atlas-panel"
+          className="rounded-3xl border p-5 sm:p-6 flex flex-col justify-between gap-4 min-w-0 atlas-panel"
           style={{ backgroundColor: 'var(--bg-surface)', borderColor: 'var(--border-default)' }}
         >
-          <h2 className="text-sm font-semibold">{t(lang, 'licenseDistTitle')}</h2>
-          <div className="space-y-2">
-            {topLicenses.map((lic) => {
-              const isUnspecified = lic.name === 'Unspecified';
-              const rowContent = (
-                <>
-                  <div className="flex justify-between gap-2 text-xs mb-1">
-                    <span
-                      className={isUnspecified ? 'truncate' : 'group-hover:underline truncate'}
-                      style={{ color: isUnspecified ? 'var(--text-muted)' : 'var(--text-primary)' }}
-                    >
-                      {lic.name}
-                    </span>
-                    <span className="font-mono-num shrink-0" style={{ color: 'var(--text-muted)' }}>
-                      {lic.count.toLocaleString()}
-                    </span>
-                  </div>
+          <div className="space-y-4">
+            <div>
+              <h2 className="text-sm font-semibold">{t(lang, 'licenseDistTitle')}</h2>
+              {totalLicCount > 0 && (
+                <div className="mt-1.5">
+                  <p className="font-mono-num text-[11px]" style={{ color: 'var(--text-muted)' }}>
+                    {t(lang, 'licenseCoverageSummary', {
+                      licensedPct: licensedSharePct.toFixed(1),
+                      licensedCount: licensedTotalCount,
+                      unspecifiedPct: unspecifiedSharePct.toFixed(1),
+                      unspecifiedCount: unspecifiedLicCount,
+                    })}
+                  </p>
                   <div
                     aria-hidden="true"
-                    className="h-2 rounded-full overflow-hidden"
+                    className="mt-1.5 flex h-1.5 w-full overflow-hidden rounded-full"
                     style={{ backgroundColor: 'var(--bg-surface-alt)' }}
                   >
                     <div
-                      className="h-full rounded-full"
+                      className="h-full"
                       style={{
-                        width: `${Math.max(2, (lic.count / maxLic) * 100)}%`,
-                        backgroundColor: isUnspecified ? 'var(--border-strong)' : 'var(--accent-primary)',
+                        width: `${Math.min(100, Math.max(0, licensedSharePct))}%`,
+                        backgroundColor: 'var(--accent-primary)',
                       }}
+                      title={t(lang, 'licensedShareTitle', { pct: licensedSharePct.toFixed(1) })}
+                    />
+                    <div
+                      className="h-full"
+                      style={{
+                        width: `${Math.min(100, Math.max(0, unspecifiedSharePct))}%`,
+                        backgroundColor: 'var(--border-default)',
+                      }}
+                      title={t(lang, 'unspecifiedShareTitle', { pct: unspecifiedSharePct.toFixed(1) })}
                     />
                   </div>
-                </>
-              );
-              if (isUnspecified || !onFilterLicense) {
-                return (
-                  <div key={lic.name} className="w-full text-left">
-                    {rowContent}
-                  </div>
+                </div>
+              )}
+            </div>
+            <div className="space-y-2">
+              {topLicenses.map((lic) => {
+                const rowContent = (
+                  <>
+                    <div className="flex justify-between gap-2 text-xs mb-1">
+                      <span className="group-hover:underline truncate" style={{ color: 'var(--text-primary)' }}>
+                        {lic.name}
+                      </span>
+                      <span className="font-mono-num shrink-0" style={{ color: 'var(--text-muted)' }}>
+                        {lic.count.toLocaleString()}
+                      </span>
+                    </div>
+                    <div
+                      aria-hidden="true"
+                      className="h-2 rounded-full overflow-hidden"
+                      style={{ backgroundColor: 'var(--bg-surface-alt)' }}
+                    >
+                      <div
+                        className="h-full rounded-full"
+                        style={{
+                          width: `${Math.max(2, (lic.count / maxLic) * 100)}%`,
+                          backgroundColor: 'var(--accent-primary)',
+                        }}
+                      />
+                    </div>
+                  </>
                 );
-              }
-              return (
-                <button
-                  key={lic.name}
-                  type="button"
-                  onClick={() => onFilterLicense(lic.name)}
-                  className="w-full text-left group cursor-pointer"
-                >
-                  {rowContent}
-                </button>
-              );
-            })}
+                if (!onFilterLicense) {
+                  return (
+                    <div key={lic.name} className="w-full text-left">
+                      {rowContent}
+                    </div>
+                  );
+                }
+                return (
+                  <button
+                    key={lic.name}
+                    type="button"
+                    onClick={() => onFilterLicense(lic.name)}
+                    className="w-full text-left group cursor-pointer"
+                  >
+                    {rowContent}
+                  </button>
+                );
+              })}
+            </div>
           </div>
+          {unspecifiedLicCount > 0 && (
+            <div className="pt-3 border-t" style={{ borderColor: 'var(--border-default)' }}>
+              {onFilterLicense ? (
+                <button
+                  type="button"
+                  onClick={() => onFilterLicense(LICENSE_FILTER_UNSPECIFIED)}
+                  className="w-full flex items-center justify-between gap-2 text-xs group cursor-pointer transition-colors"
+                  style={{ color: 'var(--text-muted)' }}
+                >
+                  <span className="truncate group-hover:underline group-hover:text-[var(--text-primary)]">
+                    {t(lang, 'unspecifiedLicenses')}
+                  </span>
+                  <span className="font-mono-num shrink-0 group-hover:text-[var(--text-primary)]">
+                    {unspecifiedLicCount.toLocaleString()} →
+                  </span>
+                </button>
+              ) : (
+                <div className="w-full flex items-center justify-between gap-2 text-xs" style={{ color: 'var(--text-muted)' }}>
+                  <span className="truncate">{t(lang, 'unspecifiedLicenses')}</span>
+                  <span className="font-mono-num shrink-0">{unspecifiedLicCount.toLocaleString()}</span>
+                </div>
+              )}
+            </div>
+          )}
         </div>
       </div>
 
