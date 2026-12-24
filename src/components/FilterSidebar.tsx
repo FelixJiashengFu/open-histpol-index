@@ -1,5 +1,9 @@
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { RotateCcw, X } from 'lucide-react';
+import { useModalDialog } from '../hooks/useModalDialog';
+import { LICENSE_FILTER_ANY, LICENSE_FILTER_UNSPECIFIED } from '../data/metadataDisplay';
+import { FacetList } from './FacetList';
 import { SOURCE_LABELS, t } from '../i18n/translations';
 import type {
   CatalogMeta,
@@ -17,6 +21,7 @@ interface FilterSidebarProps {
   filters: FilterState;
   lang: Lang;
   version: string;
+  savedCount: number;
   onUpdate: (patch: Partial<FilterState>) => void;
   onReset: () => void;
   mobileOpen: boolean;
@@ -29,6 +34,7 @@ export function FilterSidebar({
   filters,
   lang,
   version,
+  savedCount,
   onUpdate,
   onReset,
   mobileOpen,
@@ -37,24 +43,14 @@ export function FilterSidebar({
   const [showAllLangs, setShowAllLangs] = useState(false);
   const [showAllChannels, setShowAllChannels] = useState(false);
   const mobileCloseRef = useRef<HTMLButtonElement>(null);
+  const mobilePanelRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
-    if (!mobileOpen) return;
-    const prevFocus = document.activeElement as HTMLElement | null;
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    mobileCloseRef.current?.focus();
-
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onCloseMobile();
-    };
-    window.addEventListener('keydown', onKey);
-    return () => {
-      document.body.style.overflow = prevOverflow;
-      window.removeEventListener('keydown', onKey);
-      prevFocus?.focus();
-    };
-  }, [mobileOpen, onCloseMobile]);
+  useModalDialog({
+    isOpen: mobileOpen,
+    containerRef: mobilePanelRef,
+    initialFocusRef: mobileCloseRef,
+    onClose: onCloseMobile,
+  });
 
   const presets: { id: QuickPreset; label: string }[] = [
     { id: 'all', label: t(lang, 'presetAll') },
@@ -65,6 +61,7 @@ export function FilterSidebar({
     { id: 'joss', label: t(lang, 'presetJoss') },
     { id: 'systems', label: t(lang, 'presetSystems') },
     { id: 'awesome', label: t(lang, 'presetAwesome') },
+    { id: 'saved', label: `${t(lang, 'presetSaved')} (${savedCount})` },
   ];
 
   const populatedPlatforms = platforms.filter((p) => p.count > 0 || filters.platform === p.id);
@@ -88,9 +85,23 @@ export function FilterSidebar({
     { id: '365d', label: t(lang, 'fresh365') },
   ];
 
-  const visibleLangs = showAllLangs ? meta.languages.slice(0, 40) : meta.languages.slice(0, 12);
+  const namedLangs = meta.languages.filter((l) => l.name !== 'Other');
+  const otherLang = meta.languages.find((l) => l.name === 'Other');
+  const slicedNamedLangs = showAllLangs ? namedLangs.slice(0, 39) : namedLangs.slice(0, 11);
+  const visibleLangs = otherLang ? [...slicedNamedLangs, otherLang] : slicedNamedLangs;
 
-  const content = (
+  const unspecifiedLic = meta.licenses.find((l) => l.name === LICENSE_FILTER_UNSPECIFIED);
+  const unspecifiedLicCount = unspecifiedLic?.count ?? 0;
+  const totalLicCount = meta.total_repos || meta.licenses.reduce((acc, l) => acc + l.count, 0);
+  const licensedTotalCount = Math.max(0, totalLicCount - unspecifiedLicCount);
+  const normalizedLicenseValue =
+    filters.license.toLowerCase() === LICENSE_FILTER_ANY
+      ? LICENSE_FILTER_ANY
+      : filters.license.toLowerCase() === 'unspecified'
+        ? LICENSE_FILTER_UNSPECIFIED
+        : filters.license;
+
+  const renderContent = (isMobile: boolean) => (
     <div className="space-y-6 text-[13px]">
       <div className="flex items-center justify-between">
         <span className="px-2.5 font-semibold text-sm">{t(lang, 'filtersBtn')}</span>
@@ -99,21 +110,23 @@ export function FilterSidebar({
             type="button"
             onClick={onReset}
             className="press inline-flex items-center gap-1 px-2.5 py-1 rounded-full border text-[12px] hover:bg-[var(--accent-primary-soft)] cursor-pointer"
-            style={{ borderColor: 'var(--border-default)', color: 'var(--text-secondary)' }}
+            style={{ borderColor: 'var(--border-control)', color: 'var(--text-secondary)' }}
           >
             <RotateCcw className="w-3 h-3" aria-hidden="true" />
             <span>{t(lang, 'resetFilters')}</span>
           </button>
-          <button
-            ref={mobileCloseRef}
-            type="button"
-            onClick={onCloseMobile}
-            aria-label={t(lang, 'close')}
-            className="lg:hidden p-1.5 rounded-full border cursor-pointer"
-            style={{ borderColor: 'var(--border-default)' }}
-          >
-            <X className="w-4 h-4" aria-hidden="true" />
-          </button>
+          {isMobile && (
+            <button
+              ref={mobileCloseRef}
+              type="button"
+              onClick={onCloseMobile}
+              aria-label={t(lang, 'close')}
+              className="lg:hidden p-1.5 rounded-full border cursor-pointer"
+              style={{ borderColor: 'var(--border-control)' }}
+            >
+              <X className="w-4 h-4" aria-hidden="true" />
+            </button>
+          )}
         </div>
       </div>
 
@@ -145,13 +158,34 @@ export function FilterSidebar({
         </div>
       </div>
 
+      {(meta.eras?.length ?? 0) > 0 && (
+        <FacetList
+          title={t(lang, 'eraFacet')}
+          allLabel={t(lang, 'allEras')}
+          facets={meta.eras ?? []}
+          selected={filters.era}
+          lang={lang}
+          onSelect={(era) => onUpdate({ era })}
+        />
+      )}
+      {(meta.regions?.length ?? 0) > 0 && (
+        <FacetList
+          title={t(lang, 'regionFacet')}
+          allLabel={t(lang, 'allRegions')}
+          facets={meta.regions ?? []}
+          selected={filters.region}
+          lang={lang}
+          onSelect={(region) => onUpdate({ region })}
+        />
+      )}
+
       {/* Platform */}
       {populatedPlatforms.length > 1 && (
         <div>
           <h3 className="mb-1.5 px-2.5 text-[12px] font-medium" style={{ color: 'var(--text-muted)' }}>
             {t(lang, 'platformFacet')}
           </h3>
-          <div className="space-y-1 max-h-60 overflow-y-auto pr-1">
+          <div className="space-y-1 max-h-60 overflow-y-auto scroll-py-3 pr-1">
             <button
               type="button"
               aria-pressed={!filters.platform}
@@ -261,7 +295,7 @@ export function FilterSidebar({
         <h3 className="mb-1.5 px-2.5 text-[12px] font-medium" style={{ color: 'var(--text-muted)' }}>
           {t(lang, 'languageFacet')}
         </h3>
-        <div className="space-y-1 max-h-60 overflow-y-auto pr-1">
+        <div className="space-y-1 max-h-60 overflow-y-auto scroll-py-3 pr-1">
           <button
             type="button"
             aria-pressed={!filters.lang}
@@ -277,6 +311,7 @@ export function FilterSidebar({
           </button>
           {visibleLangs.map((l) => {
             const active = filters.lang.toLowerCase() === l.name.toLowerCase();
+            const displayLabel = l.name === 'Other' ? t(lang, 'otherNonCode') : l.name;
             return (
               <button
                 key={l.name}
@@ -290,7 +325,7 @@ export function FilterSidebar({
                   fontWeight: active ? 600 : 400,
                 }}
               >
-                <span className="truncate">{l.name}</span>
+                <span className="truncate">{displayLabel}</span>
                 <span className="font-mono-num text-[11px] shrink-0" style={{ color: 'var(--text-muted)' }}>
                   {l.count.toLocaleString()}
                 </span>
@@ -303,7 +338,7 @@ export function FilterSidebar({
             type="button"
             aria-expanded={showAllLangs}
             onClick={() => setShowAllLangs((v) => !v)}
-            className="mt-1.5 px-2.5 text-[12px] font-medium cursor-pointer hover:underline underline-offset-4"
+            className="mt-1.5 inline-flex items-center min-h-6 min-w-6 px-2.5 py-1 text-[12px] font-medium cursor-pointer hover:underline underline-offset-4"
             style={{ color: 'var(--text-secondary)' }}
           >
             {showAllLangs ? t(lang, 'showLess') : t(lang, 'showAll')}
@@ -316,7 +351,7 @@ export function FilterSidebar({
         <h3 className="mb-1.5 px-2.5 text-[12px] font-medium" style={{ color: 'var(--text-muted)' }}>
           {t(lang, 'channelFacet')}
         </h3>
-        <div className="space-y-1 max-h-60 overflow-y-auto pr-1">
+        <div className="space-y-1 max-h-60 overflow-y-auto scroll-py-3 pr-1">
           <button
             type="button"
             aria-pressed={!filters.source}
@@ -360,7 +395,7 @@ export function FilterSidebar({
             type="button"
             aria-expanded={showAllChannels}
             onClick={() => setShowAllChannels((v) => !v)}
-            className="mt-1.5 px-2.5 text-[12px] font-medium cursor-pointer hover:underline underline-offset-4"
+            className="mt-1.5 inline-flex items-center min-h-6 min-w-6 px-2.5 py-1 text-[12px] font-medium cursor-pointer hover:underline underline-offset-4"
             style={{ color: 'var(--text-secondary)' }}
           >
             {showAllChannels ? t(lang, 'showLess') : t(lang, 'showAll')}
@@ -375,24 +410,34 @@ export function FilterSidebar({
         </h3>
         <select
           aria-label={t(lang, 'licenseFacet')}
-          value={filters.license}
+          value={normalizedLicenseValue}
           onChange={(e) => onUpdate({ license: e.target.value })}
           className="pill-select w-full px-3 py-2 rounded-full border text-[13px]"
           style={{
             backgroundColor: 'var(--bg-canvas)',
-            borderColor: 'var(--border-default)',
+            borderColor: 'var(--border-control)',
             color: 'var(--text-primary)',
           }}
         >
           <option value="">{t(lang, 'allLicenses')}</option>
+          {licensedTotalCount > 0 && (
+            <option value={LICENSE_FILTER_ANY}>
+              {t(lang, 'anyOpenSourceLicense')} ({licensedTotalCount.toLocaleString()})
+            </option>
+          )}
           {meta.licenses
-            .filter((l) => l.name !== 'Unspecified' && l.count >= 5)
+            .filter((l) => l.name !== LICENSE_FILTER_UNSPECIFIED && l.count >= 5)
             .slice(0, 20)
             .map((l) => (
               <option key={l.name} value={l.name}>
                 {l.name} ({l.count.toLocaleString()})
               </option>
             ))}
+          {unspecifiedLicCount > 0 && (
+            <option value={LICENSE_FILTER_UNSPECIFIED}>
+              {t(lang, 'unspecifiedLicense')} ({unspecifiedLicCount.toLocaleString()})
+            </option>
+          )}
         </select>
       </div>
 
@@ -406,15 +451,24 @@ export function FilterSidebar({
         </div>
         <p className="leading-relaxed">{t(lang, 'searchTipsBody')}</p>
         <div className="flex flex-wrap gap-1 font-mono-num text-[10px]">
-          {['lang:python', 'stars:>500', 'license:mit', 'platform:gitlab', '-archived', '选举 / election'].map((ex) => (
+          {[
+            { label: 'era:medieval', query: 'era:medieval' },
+            { label: 'region:africa', query: 'region:africa' },
+            { label: 'lang:python', query: 'lang:python' },
+            { label: 'stars:>500', query: 'stars:>500' },
+            { label: 'license:mit', query: 'license:mit' },
+            { label: 'platform:gitlab', query: 'platform:gitlab' },
+            { label: '-archived', query: '-archived' },
+            { label: '选举 / election', query: lang === 'zh' ? '选举' : 'election' },
+          ].map((ex) => (
             <button
-              key={ex}
+              key={ex.label}
               type="button"
-              onClick={() => onUpdate({ q: ex.includes('/') ? '核磁' : ex })}
-              className="px-1.5 py-0.5 rounded border hover:bg-[var(--accent-primary-soft)] cursor-pointer"
-              style={{ borderColor: 'var(--border-default)', color: 'var(--text-secondary)' }}
+              onClick={() => onUpdate({ q: ex.query })}
+              className="inline-flex items-center min-h-6 min-w-6 px-2 py-1 rounded border hover:bg-[var(--accent-primary-soft)] cursor-pointer"
+              style={{ borderColor: 'var(--border-control)', color: 'var(--text-secondary)' }}
             >
-              {ex}
+              {ex.label}
             </button>
           ))}
         </div>
@@ -426,8 +480,8 @@ export function FilterSidebar({
     <>
       {/* Desktop Sticky Sidebar */}
       <aside aria-label={t(lang, 'filtersBtn')} className="hidden lg:block w-60 shrink-0">
-        <div className="sticky top-20 max-h-[calc(100vh-6rem)] overflow-y-auto pr-2 pb-4">
-          {content}
+        <div className="sticky top-20 max-h-[calc(100vh-6rem)] overflow-y-auto scroll-py-3 pr-2 pb-4">
+          {renderContent(false)}
           <a
             href={`https://github.com/FelixJiashengFu/open-histpol-index/releases/tag/v${version}`}
             target="_blank"
@@ -447,30 +501,34 @@ export function FilterSidebar({
       </aside>
 
       {/* Mobile Drawer */}
-      {mobileOpen && (
-        <div
-          id="mobile-filter-drawer"
-          role="dialog"
-          aria-modal="true"
-          aria-label={t(lang, 'filtersBtn')}
-          className="fixed inset-0 z-50 lg:hidden flex"
-        >
+      {mobileOpen &&
+        createPortal(
           <div
-            className="fixed inset-0 bg-black/45"
-            onClick={onCloseMobile}
-            aria-hidden="true"
-          />
-          <div
-            className="relative w-72 max-w-[85vw] h-full p-4 overflow-y-auto border-r z-10 rounded-r-3xl"
-            style={{
-              backgroundColor: 'var(--bg-surface)',
-              borderColor: 'var(--border-default)',
-            }}
+            id="mobile-filter-drawer"
+            role="dialog"
+            aria-modal="true"
+            aria-label={t(lang, 'filtersBtn')}
+            className="fixed inset-0 z-50 lg:hidden flex"
           >
-            {content}
-          </div>
-        </div>
-      )}
+            <div
+              className="fixed inset-0 bg-black/45"
+              onClick={onCloseMobile}
+              aria-hidden="true"
+            />
+            <div
+              ref={mobilePanelRef}
+              tabIndex={-1}
+              className="relative w-72 max-w-[85vw] h-full p-4 overflow-y-auto scroll-py-3 border-r z-10 rounded-r-3xl"
+              style={{
+                backgroundColor: 'var(--bg-surface)',
+                borderColor: 'var(--border-default)',
+              }}
+            >
+              {renderContent(true)}
+            </div>
+          </div>,
+          document.body
+        )}
     </>
   );
 }

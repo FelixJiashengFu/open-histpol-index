@@ -50,6 +50,8 @@ from normalizers import (  # noqa: E402
     normalize_language,
     normalize_license,
     normalize_url,
+    is_own_repo,
+    sanitize_install_cmd,
 )
 from taxonomy import (  # noqa: E402
     DOMAINS,
@@ -61,12 +63,15 @@ from taxonomy import (  # noqa: E402
     SUBCATEGORY_INDEX,
     SUBCATEGORY_LIST,
     classify_repo,
+    EVIDENCE_REASONS,
+    GENERIC_SUBCATEGORIES,
     compute_quality_and_flags,
     days_since,
     normalize_platform,
     normalize_source,
     score_relevance,
 )
+from facets import ERAS, REGIONS, detect_facets  # noqa: E402
 from journal_consolidate import consolidate_journal_records  # noqa: E402
 
 _BAD_SAFE_URL_RE = re.compile(r"[\s\"'`{}\[\]\\\x00-\x1f\x7f]")
@@ -203,7 +208,24 @@ V2_FIELDS = [
     "pushedDays", "createdDate", "flags", "primaryDomIdx", "domMask",
     "subIdxs", "srcMask", "topics", "homepage", "releaseTag",
     "starsDelta", "quality", "platformIdx", "url", "installCmd",
+    "eraMask", "regionMask",
 ]
+
+TOP_SHARD_LIMIT = 200
+
+
+def build_top_rows_shard(
+    rows: list[list[Any]],
+    fields: list[str] = V2_FIELDS,
+    limit: int = TOP_SHARD_LIMIT,
+) -> dict[str, Any]:
+    """Return the first `limit` non-archived v2 rows in the exact pre-sorted catalog order."""
+    top_rows = [row for row in rows if (int(row[8]) & 1) == 0][:limit]
+    return {
+        "v": 2,
+        "fields": list(fields),
+        "rows": top_rows,
+    }
 
 _GENERIC_HOMEPAGE_HOSTS = {
     "github.com", "gitlab.com", "bitbucket.org", "codeberg.org",
@@ -233,31 +255,31 @@ def _homepage_dedup_key(raw_homepage: str | None) -> str:
 
 
 def prefer_install_cmd(existing: str, incoming: str) -> str:
-    existing = (existing or "").strip()
-    incoming = (incoming or "").strip()
+    existing = sanitize_install_cmd(existing)
+    incoming = sanitize_install_cmd(incoming)
     if not incoming:
         return existing
     if not existing:
-        return incoming[:140]
+        return incoming
     # Prefer executable package manager commands over plain DOI strings
     if existing.startswith("DOI:") and not incoming.startswith("DOI:"):
-        return incoming[:140]
+        return incoming
     if existing.startswith("git clone") and (
         incoming.startswith(("conda ", "pip ", "install.packages", "ssc install", "julia ", "cargo ", "npm "))
     ):
-        return incoming[:140]
-    return existing[:140]
+        return incoming
+    return existing
 
 
 def infer_install_cmd(rec: dict[str, Any], platform: str, url: str) -> str:
-    cmd = (rec.get("install_cmd") or "").strip()
+    cmd = sanitize_install_cmd(rec.get("install_cmd"))
     if cmd:
-        return cmd[:140]
+        return cmd
     if platform == "gitlab" and url.startswith("https://") and "/projects/" not in url:
         clean = url.rstrip("/")
         if not clean.endswith(".git"):
             clean += ".git"
-        return f"git clone {clean}"[:140]
+        return sanitize_install_cmd(f"git clone {clean}")
     return ""
 
 
@@ -285,6 +307,12 @@ def _load_existing_catalog(
     lics = [entry["name"] for entry in (meta.get("licenses") or [])]
     old_sources = meta.get("sources") or SOURCES
     old_platforms = [p["id"] for p in (meta.get("platforms") or PLATFORMS)]
+    # Subfield columns are positional. When the taxonomy gains a subfield, carried-over rows keep their
+    # meaning only if the stored index is translated through the subfield list it was written with.
+    old_subs = [s["id"] for d in (meta.get("domains") or []) for s in (d.get("subcategories") or [])]
+    sub_remap = {i: SUBCATEGORY_INDEX[sid] for i, sid in enumerate(old_subs) if sid in SUBCATEGORY_INDEX}
+    # "pushedDays" is relative to the sync that wrote it: move it to today's clock
+    elapsed_days = min(days_since(str(meta.get("generated_at") or ""), datetime.now(timezone.utc)), 400) if meta.get("generated_at") else 0
 
     release_dates: dict[str, str] = {}
     if changelog_path and changelog_path.exists():
@@ -328,7 +356,7 @@ def _load_existing_catalog(
                     new_src_mask |= SOURCE_BIT[ns]
 
         url = str(row[19]) if len(row) > 19 and row[19] else ""
-        install_cmd = str(row[20]) if len(row) > 20 and row[20] else ""
+        install_cmd = sanitize_install_cmd(str(row[20])) if len(row) > 20 and row[20] else ""
         topics = [str(t) for t in (row[13] or [])[:10]]
         homepage = normalize_homepage(str(row[14] or ""))
 
@@ -345,12 +373,12 @@ def _load_existing_catalog(
                 install_cmd=install_cmd,
             ),
             "license": normalize_license(lic),
-            "pushed_days": int(row[6]),
+            "pushed_days": int(row[6]) if int(row[6]) >= 9999 else min(9998, int(row[6]) + elapsed_days),
             "created_date": str(row[7] or "")[:10],
             "flags": int(row[8]),
             "primary_dom_idx": int(row[9]),
             "dom_mask": int(row[10]),
-            "sub_idxs": [int(x) for x in (row[11] or [])],
+            "sub_idxs": [sub_remap[int(x)] for x in (row[11] or []) if int(x) in sub_remap] if old_subs else [int(x) for x in (row[11] or [])],
             "src_mask": new_src_mask,
             "topics": topics,
             "homepage": homepage,
@@ -531,9 +559,20 @@ def _reclassify_existing_record(
         domain_orgs=domain_orgs,
     )
     if not accepted:
-        return False, reason, rec
+        # A project everybody uses (ollama, electron) needs evidence that readers can see in its description
+        if reason not in EVIDENCE_REASONS or norm_rec["stars"] > 10_000:
+            return False, reason, rec
+        # Accepted earlier on README text that the catalog does not store: keep the row as it is
+        rel_score = max(rel_score, 25)
 
     primary_dom, doms, subs, is_awesome = classify_repo(norm_rec, sigs, seed_entry=seed_entry)
+    if seed_entry is None and not set(subs) - GENERIC_SUBCATEGORIES:
+        # The crawler saw the README and found a specific subfield; name and description alone do not
+        old_subs = [SUBCATEGORY_LIST[i]["id"] for i in (rec.get("sub_idxs") or []) if 0 <= i < len(SUBCATEGORY_LIST)]
+        if set(old_subs) - GENERIC_SUBCATEGORIES:
+            subs = old_subs
+            doms = [d["id"] for i, d in enumerate(DOMAINS) if int(rec.get("dom_mask") or 0) & (1 << i)]
+            primary_dom = DOMAINS[int(rec.get("primary_dom_idx") or 0)]["id"]
     p_days = int(rec.get("pushed_days") or 0)
     c_date = str(rec.get("created_date") or "")
     c_days = days_since(c_date, now) if c_date else p_days
@@ -550,6 +589,10 @@ def _reclassify_existing_record(
     )
     if old_flags & 8:
         new_flags |= 8
+    if not is_github:
+        # Download counts are not stored in the catalog, so a re-audit cannot recompute these fairly
+        quality = float(rec.get("quality") or quality)
+        new_flags = (new_flags & ~4) | (old_flags & 4)
     if is_github:
         new_flags &= ~32
     else:
@@ -589,6 +632,58 @@ def _reclassify_existing_record(
 
 OWNER_FLOOD_CAP = 20
 OWNER_FLOOD_STARS = 5
+
+
+def load_pkg_links() -> dict[str, str]:
+    """Registry entry ("pypi:trafilatura") -> GitHub slug, when a crawler resolved it; empty if absent."""
+    p = CACHE_DIR / "pkg_repo_links.json"
+    if not p.exists():
+        return {}
+    try:
+        raw = json.loads(p.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+    return {str(k).lower(): str(v).lower() for k, v in raw.items() if k and v} if isinstance(raw, dict) else {}
+
+
+def settle_registry_packages(
+    records: list[dict[str, Any]], pkg_links: dict[str, str] | None = None
+) -> tuple[list[dict[str, Any]], dict[str, int]]:
+    """Give every registry package its own star count, and fold it into its repository when that is listed.
+
+    - A package whose linked repository is a different project (a monorepo, a framework) loses the stars
+      it inherited from there.
+    - A package whose own GitHub repository is in the catalog becomes that repository's install command.
+    - Several packages of one unlisted repository (PyPI and Go, say) collapse into the best-scored one.
+    """
+    links = pkg_links or {}
+    stats = {"unborrowed": 0, "folded": 0, "collapsed": 0}
+    by_slug = {r["full_name"].lower(): r for r in records if int(r["platform_idx"]) == 0}
+    best_for_slug: dict[str, dict[str, Any]] = {}
+    out: list[dict[str, Any]] = []
+    for r in records:
+        if r.get("platform") != "packages" or int(r.get("src_mask") or 0) & SOURCE_BIT["seed"]:
+            out.append(r)
+            continue
+        name = r["full_name"]
+        slug = links.get(name.lower()) or extract_github_slug(r.get("homepage"))
+        slug = slug.lower() if slug else ""
+        own = is_own_repo(name, slug)
+        if slug and not own and int(r.get("stars") or 0) > 0:
+            lost = min(45.0, math.log10(int(r["stars"]) + 1) * 13.5) - 16.0
+            r["stars"] = r["forks"] = r["stars_delta"] = 0
+            r["quality"] = round(max(1.0, float(r["quality"]) - max(0.0, lost)), 1)
+            stats["unborrowed"] += 1
+        if own:
+            host = by_slug.get(slug) or best_for_slug.get(slug)
+            if host is not None:
+                stats["folded" if slug in by_slug else "collapsed"] += 1
+                host["src_mask"] = int(host["src_mask"]) | int(r["src_mask"])
+                host["install_cmd"] = prefer_install_cmd(host.get("install_cmd", ""), r.get("install_cmd", ""))
+                continue
+            best_for_slug[slug] = r
+        out.append(r)
+    return out, stats
 
 
 def cap_owner_floods(
@@ -671,6 +766,8 @@ def merge_all_platforms(mode: str = "full", reclassify: bool | None = None) -> N
             refreshed = json.loads(gh_refresh_path.read_text(encoding="utf-8"))
             if isinstance(refreshed, list):
                 refreshed_keys: set[str] = set()
+                # scripts/discover_rest.py only adds repositories: the weekly star gains of the rest stay valid
+                additive = all(isinstance(r, dict) and str(r.get("full_name") or "").lower() not in gh_records for r in refreshed)
                 for rec in refreshed:
                     if isinstance(rec, dict) and rec.get("full_name"):
                         key = str(rec["full_name"]).lower()
@@ -678,7 +775,7 @@ def merge_all_platforms(mode: str = "full", reclassify: bool | None = None) -> N
                         refreshed_keys.add(key)
                 # Reset stale weekly deltas/new-flags on unrefreshed carry-overs so weekly changelog stays accurate
                 for k, old_rec in gh_records.items():
-                    if k not in refreshed_keys:
+                    if k not in refreshed_keys and not additive:
                         old_rec["stars_delta"] = 0
                         c_date = str(old_rec.get("created_date") or "")
                         if c_date:
@@ -1144,11 +1241,25 @@ def merge_all_platforms(mode: str = "full", reclassify: bool | None = None) -> N
             reject_reasons.get("journal_not_software", 0) + journal_stats["dropped_non_software"]
         )
 
+    # 6c. Packages: own stars only, and one card per tool
+    verified_records, pkg_stats = settle_registry_packages(verified_records, load_pkg_links())
+    print("[Packages] borrowed_stars_removed={unborrowed} folded_into_repo={folded} collapsed={collapsed}".format(**pkg_stats))
+
+    # 6d. Period and region facets, read from the final name, description and topics
+    for r in verified_records:
+        seed = gh_seeds_map.get(r["full_name"].lower()) or ng_seeds_by_name.get(r["full_name"].lower()) or {}
+        r["era_mask"], r["region_mask"] = detect_facets({**r, "eras": seed.get("eras"), "regions": seed.get("regions")})
+
     # Update repo_history for every verified record
+    catalog_birthday = min((v.get("f") for v in history.values() if isinstance(v, dict) and v.get("f")), default=today_str)
     for r in verified_records:
         hkey = r["full_name"].lower()
         prev = history.get(hkey)
         first_seen = r.get("first_seen") or (prev.get("f", today_str) if prev else today_str)
+        # "New" lasts one sync: recompute it here, or carried-over rows keep last month's flag for ever
+        just_created = bool(r.get("created_date")) and days_since(r["created_date"], now) <= 14
+        just_found = not is_bootstrap and first_seen != catalog_birthday and days_since(first_seen, now) < 7
+        r["flags"] = (int(r["flags"]) | 2) if (just_created or just_found) else (int(r["flags"]) & ~2)
         history[hkey] = {"s": int(r["stars"]), "f": first_seen}
 
     # Sort deterministically by quality desc, stars desc, full_name asc
@@ -1224,7 +1335,9 @@ def merge_all_platforms(mode: str = "full", reclassify: bool | None = None) -> N
                 round(float(r["quality"]), 1),
                 pidx,
                 "" if pidx == 0 else r["url"],
-                r["install_cmd"],
+                sanitize_install_cmd(r["install_cmd"]),
+                int(r["era_mask"]),
+                int(r["region_mask"]),
             ]
         )
 
@@ -1263,6 +1376,15 @@ def merge_all_platforms(mode: str = "full", reclassify: bool | None = None) -> N
         for pi, p in enumerate(PLATFORMS)
     ]
 
+    def facet_meta(items: list[dict[str, Any]], key: str) -> list[dict[str, Any]]:
+        return [
+            {
+                **{k: v for k, v in item.items() if k not in ("start", "end")},
+                "count": sum(1 for r in verified_records if int(r[key]) >> i & 1),
+            }
+            for i, item in enumerate(items)
+        ]
+
     weekly_new = [r for r in verified_records if r["flags"] & 2]
     niche_gems = [r for r in verified_records if r["flags"] & 4]
     non_github_count = sum(1 for r in verified_records if r["platform_idx"] != 0)
@@ -1300,6 +1422,8 @@ def merge_all_platforms(mode: str = "full", reclassify: bool | None = None) -> N
         "sources": SOURCES,
         "channel_stats": channel_stats,
         "insights": compute_insights_analytics(verified_records),
+        "eras": facet_meta(ERAS, "era_mask"),
+        "regions": facet_meta(REGIONS, "region_mask"),
     }
 
     repos_out = {
@@ -1307,6 +1431,7 @@ def merge_all_platforms(mode: str = "full", reclassify: bool | None = None) -> N
         "fields": V2_FIELDS,
         "rows": rows,
     }
+    repos_top_out = build_top_rows_shard(rows, V2_FIELDS)
 
     changelog_path = PUBLIC_DATA_DIR / "weekly_changelog.json"
     prev_history_log: list[dict[str, Any]] = []
@@ -1356,6 +1481,7 @@ def merge_all_platforms(mode: str = "full", reclassify: bool | None = None) -> N
 
     write_json_atomic(PUBLIC_DATA_DIR / "meta.json", meta_out, compact=True)
     write_json_atomic(PUBLIC_DATA_DIR / "repos.json", repos_out, compact=True)
+    write_json_atomic(PUBLIC_DATA_DIR / "repos_top.json", repos_top_out, compact=True)
     write_json_atomic(changelog_path, changelog_out, indent=2)
     write_json_atomic(history_path, history, compact=True)
 

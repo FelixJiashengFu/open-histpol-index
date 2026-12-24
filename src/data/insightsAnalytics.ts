@@ -1,6 +1,16 @@
 import type { CatalogMeta, InsightsAnalytics, RepoRecord } from '../types/catalog';
+import { safeHttpUrl } from './safeUrl';
 
 const analyticsCache = new WeakMap<RepoRecord[], InsightsAnalytics>();
+
+// Fast-path for standard http(s) URLs with a valid dotted domain and no port/userinfo/disallowed chars.
+// Anything outside this strict subset falls back to full WHATWG `safeHttpUrl()` parsing.
+const FAST_SAFE_HTTP_URL_RE =
+  /^https?:\/\/(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,}(?:\/[^\s"'`{}\[\]\\\x00-\x1f\x7f<>]*)?$/i;
+
+function isSafeHttpUrlFast(raw: string): boolean {
+  return FAST_SAFE_HTTP_URL_RE.test(raw) || Boolean(safeHttpUrl(raw));
+}
 
 function isFiniteNumber(v: unknown): v is number {
   return typeof v === 'number' && Number.isFinite(v);
@@ -78,7 +88,7 @@ export function computeInsightsAnalytics(repos: RepoRecord[]): InsightsAnalytics
 
     if (r.license && r.license !== 'Unspecified') licensedCount++;
     if (r.language && r.language !== 'Other') identifiedLangCount++;
-    if (r.homepage) validHomepageCount++;
+    if (r.homepage && isSafeHttpUrlFast(r.homepage)) validHomepageCount++;
     const m = r.srcMask;
     if (m !== 0 && (m & (m - 1)) !== 0) multiChannelCount++;
     if (r.pushedDays <= 365) active365Count++;

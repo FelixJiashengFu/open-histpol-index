@@ -63,7 +63,10 @@
 
 | 你想做什么 | 入口 | 能得到什么 |
 |---|---|---|
-| **交互式浏览并筛选全部 {{total}} 条记录** | [**在线网页图谱**](https://felixjiashengfu.github.io/open-histpol-index/)（`src/`） | 支持 `lang:`、`license:`、`platform:`、`stars:>`、`-排除词`；中英同义词（如 选举 ↔ election）；{{domains_n}} 大领域、{{platforms_n}} 个平台；洛伦兹曲线与可靠性分析；CSV/JSON 导出 |
+| **交互式浏览并筛选全部 {{total}} 条记录** | [**在线网页图谱**](https://felixjiashengfu.github.io/open-histpol-index/)（`src/`） | 支持 `lang:`、`license:`、`platform:`、`stars:>`、`-排除词`；中英同义词（如 选举 ↔ election）；{{domains_n}} 大领域、{{platforms_n}} 个平台；{{eras_n}} 个历史时期与 {{regions_n}} 个世界地区（`era:medieval region:europe`）；收藏夹；CSV/JSON/BibTeX 导出 |
+| **从一个研究问题出发** | [**研究路线**](https://felixjiashengfu.github.io/open-histpol-index/?tab=guides) | {{guides_n}} 条分步路线（手写识别、点名投票、选区重划、中国历史文本……），共引用 {{guides_items_n}} 处工具与数据，并写明常见的坑 |
+| **让 AI 助手或终端来查** | [`mcp/`](mcp/) | 零依赖的 MCP 服务器与命令行工具，Node 18 以上即可运行 |
+| **订阅更新或取静态 JSON** | [`feed.zh.xml`](https://felixjiashengfu.github.io/open-histpol-index/feed.zh.xml) · [`api/v1/index.json`](https://felixjiashengfu.github.io/open-histpol-index/api/v1/index.json) · [`llms.txt`](https://felixjiashengfu.github.io/open-histpol-index/llms.txt) | 每周更新的 Atom 订阅；按领域、时期、地区切分的 JSON 文件；给语言模型的站点说明 |
 | **阅读 8 章数理与架构说明** | [`docs/METHODOLOGY_AND_ARCHITECTURE.zh-CN.md`](docs/METHODOLOGY_AND_ARCHITECTURE.zh-CN.md) | 从 {{sources_n}} 位来源掩码、基尼系数 $`G={{gini}}`$ 到 $`s^\star=2{,}153\star`$ 饱和点的推导，附 20 项核验 |
 | **在代码中查询紧凑索引** | [`public/data/repos.json`](public/data/repos.json) · [`meta.json`](public/data/meta.json) | {{fields_n}} 列字典/位掩码结构（比键值 JSON 小 `{{compression}}×`），外加 {{desc_zh_n}} 条 [`desc_zh.json`](public/data/desc_zh.json) 中文简介 |
 | **推荐遗漏的工具或数据，或本地同步** | [提交 Issue](https://github.com/FelixJiashengFu/open-histpol-index/issues/new?template=submit-repo.yml) · [`scripts/sync_refresh.py`](scripts/sync_refresh.py) | 接受来自 {{platforms_n}} 个代码平台或注册表的推荐，并支持批量刷新 |
@@ -187,13 +190,15 @@ G = \frac{\sum_{i=1}^{N}(2i - N - 1)\,s_{(i)}}{N\sum_{i=1}^{N} s_{(i)}} = {{gini
 | 路径 | 作用与内容 |
 |---|---|
 | [`scripts/taxonomy.py`](scripts/taxonomy.py) | {{domains_n}} 大领域、{{subs_n}} 个子方向、13 个平台、{{sources_n}} 条来源、同名陷阱守卫、可信研究机构与质量评分 |
-| [`scripts/crawl_github.py`](scripts/crawl_github.py) | GitHub 爬虫：按创建日期分片的话题检索、README 查询、组织、awesome 清单、JOSS、arXiv 代码链接、crates/npm，以及外部爬虫发现的链接 |
+| [`scripts/facets.py`](scripts/facets.py) | {{eras_n}} 个历史时期、{{regions_n}} 个世界地区：只在文字里有明确证据时才标注 |
+| [`scripts/crawl_github.py`](scripts/crawl_github.py) · [`discover_rest.py`](scripts/discover_rest.py) | GitHub 爬虫：{{targeted_n}} 条多语种定向查询（每周轮换四分之一）、按创建日期分片的话题检索、README 查询、组织、awesome 清单、JOSS、arXiv 代码链接、crates/npm，以及外部爬虫发现的链接 |
 | [`scripts/crawl_science_ai.py`](scripts/crawl_science_ai.py) · [`crawl_forges_pkgs.py`](scripts/crawl_forges_pkgs.py) · [`crawl_ecosystems_ext.py`](scripts/crawl_ecosystems_ext.py) | SSH Open Marketplace、RSD、Programming Historian、CRAN、R-universe、Stata SSC、Dataverse、Zenodo、Hugging Face、OpenAlex；GitLab、Codeberg、Huma-Num、SourceForge；经 ecosyste.ms 的 PyPI、npm 与 crates |
 | [`scripts/merge_all_platforms.py`](scripts/merge_all_platforms.py) · [`normalizers.py`](scripts/normalizers.py) | 跨平台仓库名/DOI/主页去重，SPDX/语言/URL 规范化，生成 {{fields_n}} 列 JSON |
 | [`scripts/verify_catalog.py`](scripts/verify_catalog.py) · [`verify_methodology.py`](scripts/verify_methodology.py) | 结构、规范度与基准门禁，以及 20 项数学、守恒与实证核验 |
 | [`scripts/gen_visuals.py`](scripts/gen_visuals.py) · [`render_docs.py`](scripts/render_docs.py) · [`check_math.mjs`](scripts/check_math.mjs) | 确定性中英文 SVG 图（`docs/assets/`）、从模板渲染 README、MathJax 与链接检查 |
-| [`data/`](data/) · [`public/data/`](public/data/) | {{seeds_gh_n}} 个 GitHub 种子、{{seeds_ngh_n}} 个非 GitHub 种子、{{topics_n}} 个严格话题、`repos.json`（`{{repos_mb}} MB`）、`meta.json`、`desc_zh.json`（`{{desc_zh_n}}` 条人工中文简介） |
-| [`src/`](src/) | React 19 + TypeScript + Tailwind v4 网页图谱（洞察视图、洛伦兹曲线与许可证分析、结构化与中英同义词检索）；WebGL2 玻璃控件来自 [Liquid Glass UI](https://github.com/bilalgursen/liquid-glass)（MIT，见 [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md)） |
+| [`data/`](data/) · [`public/data/`](public/data/) | {{seeds_gh_n}} 个 GitHub 种子、{{seeds_ngh_n}} 个非 GitHub 种子、{{topics_n}} 个严格话题、`repos.json`（`{{repos_mb}} MB`）、`meta.json`、`desc_zh.json`（`{{desc_zh_n}}` 条精选中文简介） |
+| [`mcp/`](mcp/) · [`scripts/build_site_extras.mjs`](scripts/build_site_extras.mjs) | MCP 服务器与命令行工具；构建时生成静态 JSON API、Atom 订阅、`llms.txt` 与站点地图 |
+| [`src/`](src/) | React 19 + TypeScript + Tailwind v4 网页图谱（研究路线、时期 × 地区热图、洞察视图、洛伦兹曲线与许可证分析、结构化与中英同义词检索）；WebGL2 玻璃控件来自 [Liquid Glass UI](https://github.com/bilalgursen/liquid-glass)（MIT，见 [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md)） |
 | [`.github/workflows/`](.github/workflows/) | [`ci.yml`](.github/workflows/ci.yml)（Python、MathJax、SVG 与 Vite 校验）和 [`weekly-sync.yml`](.github/workflows/weekly-sync.yml)（每周一 `03:00 UTC` 同步并部署 Pages） |
 
 ---
@@ -208,6 +213,14 @@ cd open-histpol-index
 npm ci
 npm run dev      # 本地 Vite 开发服务器
 npm run build    # 生产构建 -> dist/
+```
+
+### 在终端或 AI 助手中查询（MCP）
+
+```bash
+node mcp/cli.mjs search 手写识别 --period medieval --limit 5
+node mcp/cli.mjs guide legislative-voting --lang zh
+claude mcp add openhistpolindex -- node "$PWD/mcp/server.mjs"   # 其他 MCP 客户端见 mcp/README.md
 ```
 
 ### 完整多平台爬取（需 `gh auth login` 或 `GITHUB_TOKEN`）

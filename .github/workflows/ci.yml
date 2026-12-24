@@ -77,3 +77,17 @@ jobs:
       - name: Verify frontend catalog hydration, search accuracy & <60ms latency
         if: hashFiles('public/data/repos.json') != ''
         run: node scripts/verify_frontend.mjs
+
+      - name: Verify MCP server, command line tool, JSON API and feeds
+        run: node scripts/test_interfaces.mjs
+
+  curated-links:
+    # Websites go down for reasons this repository cannot fix, so a dead link is reported without blocking a merge
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Check the curated project websites
+        run: python3 scripts/check_links.py
