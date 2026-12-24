@@ -78,6 +78,9 @@ jobs:
         if: hashFiles('public/data/repos.json') != ''
         run: node scripts/verify_frontend.mjs
 
+      - name: Verify glass repaint rules
+        run: node scripts/verify_liquid_glass.mjs
+
       - name: Verify MCP server, command line tool, JSON API and feeds
         run: node scripts/test_interfaces.mjs
 

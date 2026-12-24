@@ -94,13 +94,24 @@ assert.ok(!engineSrc.includes('REPAINT_EVERY'), 'engine.ts must not use 120ms RE
 const glassLayerSrc = fs.readFileSync(path.join(root, 'src/components/liquid-glass/glass-layer.tsx'), 'utf8');
 assert.match(
   glassLayerSrc,
-  /cursorLight:\s*o\?\.cursorLight \?\? false/,
-  'GlassLayer must default cursorLight to false'
+  /cursorLight:\s*o\?\.cursorLight \?\? true/,
+  'GlassLayer must keep the light that follows the cursor'
 );
 assert.match(
   glassLayerSrc,
   /const aged = live && now - page\.at > 12/,
   'GlassLayer must only apply aged repaint timer to live views'
+);
+
+assert.match(
+  glassLayerSrc,
+  /document\.fonts\?\.addEventListener\('loadingdone', invalidateBackdrop\)/,
+  'GlassLayer must repaint its backdrop when a web font arrives'
+);
+assert.match(
+  engineSrc,
+  /const mix = m\.cursorLight \? Math\.round\(pointer\.mix \* near \* 32\) \/ 32 : 0/,
+  'The cursor light must fade out away from the glass, so a cursor elsewhere on the page draws nothing'
 );
 
 const heroSrc = fs.readFileSync(path.join(root, 'src/components/Hero.tsx'), 'utf8');

@@ -2128,6 +2128,8 @@ function createEngine(): GlassEngine | null {
     return moving
   }
 
+  /** How far from a glass's edge the cursor still turns its light (px): fully up to `full`, not at all from `none`. */
+  const CURSOR_REACH = { full: 40, none: 140 }
   /** The way the cursor light comes from for a lens (uLightDir, as an angle), and how much the rim leans to it (uLightMix). */
   const aimOf = (m: GlassLens) => {
     const dx = pointer.x - m.screenX
@@ -2136,7 +2138,11 @@ function createEngine(): GlassEngine | null {
     // The light turns in half-degree steps (one step is less than a level of rim light on an
     // 8-bit screen), and stays put while it is off: a cursor moving far away, or over glass
     // without cursor light, leaves the frame as it is.
-    const mix = m.cursorLight ? pointer.mix : 0
+    // Only a cursor near the glass turns it (CURSOR_REACH). One elsewhere on the page then leaves the frame
+    // as it is, instead of having every glass in view drawn anew on each move.
+    const off = Math.hypot(Math.max(0, Math.abs(dx) - m.hx), Math.max(0, Math.abs(dy) - m.hy))
+    const near = 1 - smooth(CURSOR_REACH.full, CURSOR_REACH.none, off)
+    const mix = m.cursorLight ? Math.round(pointer.mix * near * 32) / 32 : 0
     const aim = mix > 0 && d > 0.5 ? (Math.round(Math.atan2(dy, dx) * (360 / Math.PI)) * Math.PI) / 360 : -Math.PI / 2
     return { aim, mix }
   }

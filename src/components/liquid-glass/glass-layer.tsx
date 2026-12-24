@@ -131,7 +131,7 @@ export type GlassOptics = {
   caustic?: number
   /** Clear glass: × what the rim mirrors of the page around it, where a colourful neighbour lights the rim that faces it (default 1, 0 = nothing). Tinted glass mirrors nothing. */
   mirror?: number
-  /** The rim light leans towards the cursor (default false). */
+  /** The rim light leans towards a cursor near the glass (default true; see CURSOR_REACH in engine.ts). */
   cursorLight?: boolean
   /** The drop shadow: × its strength, softness and offset (each default 1). */
   shadow?: number
@@ -979,7 +979,7 @@ export function GlassLayer({
           outline: clear && outline ? { ...outline, width: Math.max(0, o?.outlineWidth ?? 1) } : undefined,
           surface,
           edgeClear: 0.2,
-          cursorLight: o?.cursorLight ?? false,
+          cursorLight: o?.cursorLight ?? true,
           pointerLight: true,
           // What the rim of clear glass mirrors: the page around it. Tinted glass mirrors nothing.
           reflection: !clear ? undefined : {
@@ -1255,6 +1255,8 @@ export function GlassLayer({
     ro.observe(host)
     // The host's owner resized it by hand and says so (see the top of this file).
     host.addEventListener('glass-measure', invalidateBackdrop)
+    // Web fonts arrive late and redraw the text behind the glass without any change in the DOM.
+    document.fonts?.addEventListener('loadingdone', invalidateBackdrop)
     // Content changes (label, selected state) re-check the droplet and colours.
     const mo = new MutationObserver(dirty)
     mo.observe(host, {
@@ -1308,6 +1310,7 @@ export function GlassLayer({
       io.disconnect()
       ro.disconnect()
       host.removeEventListener('glass-measure', invalidateBackdrop)
+      document.fonts?.removeEventListener('loadingdone', invalidateBackdrop)
       mo.disconnect()
       backdropMo?.disconnect()
       removeEventListener('scroll', onScroll, { capture: true })
