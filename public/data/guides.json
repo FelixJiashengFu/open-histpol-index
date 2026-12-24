@@ -1,0 +1,909 @@
+{
+ "v": 1,
+ "guides": [
+  {
+   "id": "scan-to-text",
+   "domain": "texts-editions",
+   "title_zh": "从扫描件到可检索文本",
+   "title_en": "From scans to searchable text",
+   "summary_zh": "手稿、旧报纸或早期印本的图像，怎样变成能检索、能引用的文字。",
+   "summary_en": "How images of manuscripts, old newspapers or early prints become text you can search and cite.",
+   "steps": [
+    {
+     "title_zh": "选识别引擎",
+     "title_en": "Pick a recognition engine",
+     "note_zh": "印刷体先试 Tesseract；手写体、哥特体和非拉丁文字用 kraken 或 Transkribus。",
+     "note_en": "Try Tesseract for print; use kraken or Transkribus for handwriting, blackletter and non-Latin scripts.",
+     "items": [
+      "tesseract-ocr/tesseract",
+      "mittagessen/kraken",
+      "Calamari-OCR/calamari",
+      "academic:Transkribus"
+     ]
+    },
+    {
+     "title_zh": "处理整批页面",
+     "title_en": "Process pages in bulk",
+     "note_zh": "OCR-D 和 OCR4all 把版面分析、识别与校对串成一条流水线。",
+     "note_en": "OCR-D and OCR4all chain layout analysis, recognition and correction.",
+     "items": [
+      "OCR-D/core",
+      "OCR4all/OCR4all",
+      "dhlab-epfl/dhSegment-torch"
+     ]
+    },
+    {
+     "title_zh": "校对与众包转录",
+     "title_en": "Correct and crowdsource",
+     "note_zh": "机器识别总有错字。留出人工校对的时间，或请志愿者参与。",
+     "note_en": "Machine output always has errors. Budget time for correction, or invite volunteers.",
+     "items": [
+      "academic:FromThePage",
+      "academic:Zooniverse"
+     ]
+    },
+    {
+     "title_zh": "用标准格式保存",
+     "title_en": "Store in a standard format",
+     "note_zh": "PAGE XML 与 ALTO 保留文字在图像上的坐标，日后可以重新对齐。",
+     "note_en": "PAGE XML and ALTO keep the position of the text on the image, so it can be realigned later.",
+     "items": [
+      "PRImA-Research-Lab/PAGE-XML",
+      "altoxml/schema",
+      "Living-with-machines/alto2txt"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "digital-edition",
+   "domain": "texts-editions",
+   "title_zh": "做一部数字学术版本",
+   "title_en": "Make a digital scholarly edition",
+   "summary_zh": "从编码、校勘到网上发布，一部 TEI 版本要走的路。",
+   "summary_en": "From encoding and collation to publication: the path of a TEI edition.",
+   "steps": [
+    {
+     "title_zh": "用 TEI 编码",
+     "title_en": "Encode in TEI",
+     "note_zh": "先读 TEI 指南里与你的文类有关的章节，再定自己的编码子集。",
+     "note_en": "Read the TEI chapters for your genre first, then fix your own subset.",
+     "items": [
+      "TEIC/TEI",
+      "TEIC/Stylesheets",
+      "proghist:Introduction to Encoding Texts in TEI (Part 1)"
+     ]
+    },
+    {
+     "title_zh": "比对见证本",
+     "title_en": "Collate the witnesses",
+     "note_zh": "CollateX 自动对齐多个抄本，异文仍要由编者判断。",
+     "note_en": "CollateX aligns the witnesses; judging the variants is still the editor’s job.",
+     "items": [
+      "interedition/collatex",
+      "evt-project/evt-viewer"
+     ]
+    },
+    {
+     "title_zh": "发布到网上",
+     "title_en": "Publish",
+     "note_zh": "CETEIcean 适合静态网站，TEI Publisher 适合需要检索的大型版本。",
+     "note_en": "CETEIcean suits static sites; TEI Publisher suits large editions that need search.",
+     "items": [
+      "TEIC/CETEIcean",
+      "eeditiones/tei-publisher-app",
+      "eXist-db/exist"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "classical-chinese",
+   "domain": "texts-editions",
+   "title_zh": "处理古籍与文言文",
+   "title_en": "Work with classical Chinese sources",
+   "summary_zh": "古籍底本从哪里来，文言文怎样断句、分词和识别实体。",
+   "summary_en": "Where to get premodern Chinese texts, and how to punctuate, segment and tag them.",
+   "steps": [
+    {
+     "title_zh": "找可靠底本",
+     "title_en": "Find a reliable base text",
+     "note_zh": "先确认版本来源与授权，再决定用哪一家的文本。",
+     "note_en": "Check the edition and the licence before choosing a text.",
+     "items": [
+      "academic:Chinese Text Project",
+      "kanripo/KR-Catalog",
+      "cbeta-org/xml-p5",
+      "academic:International Dunhuang Programme"
+     ]
+    },
+    {
+     "title_zh": "断句、分词与标注",
+     "title_en": "Punctuate, segment and tag",
+     "note_zh": "现代汉语模型在文言文上会明显失准，请用专门的古文模型。",
+     "note_en": "Models for modern Chinese do poorly on classical texts; use dedicated ones.",
+     "items": [
+      "jiaeyan/Jiayan",
+      "Ethan-yt/guwenbert",
+      "cbdb-project/sentence-segmentation-for-chinese-historical-texts"
+     ]
+    },
+    {
+     "title_zh": "关联人物、地点与时间",
+     "title_en": "Link people, places and dates",
+     "note_zh": "CBDB 给人物，CHGIS 给地名与政区沿革，中研院工具换算历日。",
+     "note_en": "CBDB covers people, CHGIS places and boundaries, and the Sinica converter dates.",
+     "items": [
+      "academic:China Biographical Database (CBDB)",
+      "academic:China Historical GIS (CHGIS)",
+      "academic:Sinica Sino-Western Calendar Converter",
+      "academic:DILA Buddhist Studies Authority Database"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "iiif-exhibit",
+   "domain": "archives-heritage",
+   "title_zh": "用 IIIF 展示藏品",
+   "title_en": "Exhibit collections with IIIF",
+   "summary_zh": "让高清图像可以缩放、并排比较和跨馆引用。",
+   "summary_en": "Make high-resolution images zoomable, comparable and citable across institutions.",
+   "steps": [
+    {
+     "title_zh": "架设图像服务",
+     "title_en": "Serve the images",
+     "note_zh": "Cantaloupe 和 Loris 把大图切成小块按需传输。",
+     "note_en": "Cantaloupe and Loris serve large images in tiles on demand.",
+     "items": [
+      "cantaloupe-project/cantaloupe",
+      "loris-imageserver/loris",
+      "IIIF/api"
+     ]
+    },
+    {
+     "title_zh": "选浏览器",
+     "title_en": "Choose a viewer",
+     "note_zh": "研究比对用 Mirador，公众展示用 Universal Viewer。",
+     "note_en": "Mirador for research comparison, Universal Viewer for the public.",
+     "items": [
+      "ProjectMirador/mirador",
+      "UniversalViewer/universalviewer",
+      "openseadragon/openseadragon"
+     ]
+    },
+    {
+     "title_zh": "搭建展览网站",
+     "title_en": "Build the exhibition",
+     "note_zh": "Omeka S 适合机构，Spotlight 适合已有 Blacklight 目录的图书馆。",
+     "note_en": "Omeka S suits institutions; Spotlight suits libraries that already run Blacklight.",
+     "items": [
+      "omeka/omeka-s",
+      "projectblacklight/spotlight",
+      "IIIF/awesome-iiif"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "web-archiving",
+   "domain": "archives-heritage",
+   "title_zh": "存档网页与社交媒体",
+   "title_en": "Archive the web and social media",
+   "summary_zh": "网页平均寿命很短。把研究要用的页面存成可回放的档案。",
+   "summary_en": "Web pages vanish quickly. Save the ones you study in a form that can be replayed.",
+   "steps": [
+    {
+     "title_zh": "抓取",
+     "title_en": "Capture",
+     "note_zh": "少量页面用浏览器扩展，整站用 Browsertrix 或 Heritrix。",
+     "note_en": "Use a browser extension for a few pages, Browsertrix or Heritrix for whole sites.",
+     "items": [
+      "webrecorder/archiveweb.page",
+      "webrecorder/browsertrix-crawler",
+      "internetarchive/heritrix3",
+      "ArchiveBox/ArchiveBox"
+     ]
+    },
+    {
+     "title_zh": "回放与核查",
+     "title_en": "Replay and check",
+     "note_zh": "存完马上回放一遍，缺图和脚本错误当天还能补。",
+     "note_en": "Replay right after capture, while missing images can still be fetched.",
+     "items": [
+      "webrecorder/replayweb.page",
+      "webrecorder/pywb"
+     ]
+    },
+    {
+     "title_zh": "分析与引用",
+     "title_en": "Analyse and cite",
+     "note_zh": "warcio 读取 WARC 文件，Perma.cc 给论文引文留永久副本。",
+     "note_en": "warcio reads WARC files; Perma.cc keeps a permanent copy for citations.",
+     "items": [
+      "webrecorder/warcio",
+      "academic:Perma.cc",
+      "academic:Internet Archive Wayback Machine",
+      "iipc/awesome-web-archiving"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "old-maps",
+   "domain": "spatial-history",
+   "title_zh": "把古地图变成数据",
+   "title_en": "Turn old maps into data",
+   "summary_zh": "从一张旧地图到可以叠加、量算的地理数据。",
+   "summary_en": "From an old map sheet to geodata you can overlay and measure.",
+   "steps": [
+    {
+     "title_zh": "找图",
+     "title_en": "Find the map",
+     "note_zh": "先查开放馆藏，很多地图已经有高清扫描和 IIIF 地址。",
+     "note_en": "Search open collections first; many maps already have scans and IIIF links.",
+     "items": [
+      "academic:David Rumsey Map Collection",
+      "academic:OldMapsOnline"
+     ]
+    },
+    {
+     "title_zh": "配准",
+     "title_en": "Georeference",
+     "note_zh": "Allmaps 直接在浏览器里给 IIIF 地图配准，不用下载原图。",
+     "note_en": "Allmaps georeferences IIIF maps in the browser, without downloads.",
+     "items": [
+      "allmaps/allmaps"
+     ]
+    },
+    {
+     "title_zh": "提取与对照",
+     "title_en": "Extract and compare",
+     "note_zh": "矢量化之后，用历史地名志和历史边界核对位置。",
+     "note_en": "After vectorising, check positions against gazetteers and historical boundaries.",
+     "items": [
+      "nypl-spacetime/map-vectorizer",
+      "academic:Pleiades",
+      "academic:World Historical Gazetteer",
+      "aourednik/historical-basemaps",
+      "academic:CShapes 2.0"
+     ]
+    },
+    {
+     "title_zh": "讲成故事",
+     "title_en": "Tell the story",
+     "note_zh": "时间轴和故事地图适合教学与公众展示。",
+     "note_en": "Timelines and story maps work well for teaching and the public.",
+     "items": [
+      "NUKnightLab/TimelineJS3",
+      "NUKnightLab/StoryMapJS"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "prosopography",
+   "domain": "networks-prosopography",
+   "title_zh": "建人物志与关系网络",
+   "title_en": "Build a prosopography and its network",
+   "summary_zh": "把散落在史料里的人变成可以查询、可以画网络的数据。",
+   "summary_en": "Turn people scattered across sources into data you can query and graph.",
+   "steps": [
+    {
+     "title_zh": "参考成熟的数据模型",
+     "title_en": "Borrow a proven model",
+     "note_zh": "先看 CBDB、罗马共和国人物志这些项目怎样处理异名、官职和亲属。",
+     "note_en": "See how CBDB or the Roman Republic prosopography handle name variants, offices and kin.",
+     "items": [
+      "academic:China Biographical Database (CBDB)",
+      "academic:Digital Prosopography of the Roman Republic",
+      "academic:People of Medieval Scotland"
+     ]
+    },
+    {
+     "title_zh": "录入与链接",
+     "title_en": "Record and link",
+     "note_zh": "每条关系都写明史料出处，日后才能核查。",
+     "note_en": "Give every relation its source, or it cannot be checked later.",
+     "items": [
+      "nodegoat/nodegoat",
+      "academic:FactGrid",
+      "OpenRefine/OpenRefine"
+     ]
+    },
+    {
+     "title_zh": "书信网络",
+     "title_en": "Letters as a network",
+     "note_zh": "已有书信集可以通过 CMI 格式直接并入。",
+     "note_en": "Existing letter editions can be merged through the CMI format.",
+     "items": [
+      "academic:correspSearch",
+      "correspSearch/csLink",
+      "academic:Early Modern Letters Online"
+     ]
+    },
+    {
+     "title_zh": "分析与作图",
+     "title_en": "Analyse and draw",
+     "note_zh": "先想清楚一条边代表什么，再去算中心度。",
+     "note_en": "Decide what an edge means before computing centrality.",
+     "items": [
+      "gephi/gephi",
+      "academic:Palladio",
+      "statnet/ergm"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "family-census",
+   "domain": "quantitative-history",
+   "title_zh": "家谱与历史人口",
+   "title_en": "Family records and historical population",
+   "summary_zh": "从个人家谱到整个国家的普查微观数据。",
+   "summary_en": "From one family tree to the census microdata of a country.",
+   "steps": [
+    {
+     "title_zh": "整理家谱",
+     "title_en": "Organise a family tree",
+     "note_zh": "用 GEDCOM 格式保存，换软件时不会丢数据。",
+     "note_en": "Store in GEDCOM so that nothing is lost when you change software.",
+     "items": [
+      "gramps-project/gramps",
+      "fisharebest/webtrees",
+      "FamilySearch/gedcomx"
+     ]
+    },
+    {
+     "title_zh": "取得普查数据",
+     "title_en": "Get census data",
+     "note_zh": "IPUMS 统一了各年代的变量编码；使用前要注册并遵守条款。",
+     "note_en": "IPUMS harmonises variables across years; register and follow its terms.",
+     "items": [
+      "academic:IPUMS",
+      "ipums/ipumsr",
+      "academic:NHGIS"
+     ]
+    },
+    {
+     "title_zh": "跨记录匹配同一个人",
+     "title_en": "Link one person across records",
+     "note_zh": "姓名会拼错、年龄会记错，请报告匹配的错误率。",
+     "note_en": "Names are misspelt and ages misreported, so report your linkage error.",
+     "items": [
+      "kosukeimai/fastLink",
+      "academic:History of Work (HISCO)"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "text-as-data",
+   "domain": "political-text",
+   "title_zh": "把政治文本当数据",
+   "title_en": "Political text as data",
+   "summary_zh": "用演讲、宣言和新闻回答政治学问题。",
+   "summary_en": "Answer political questions with speeches, manifestos and news.",
+   "steps": [
+    {
+     "title_zh": "取得语料",
+     "title_en": "Get a corpus",
+     "note_zh": "优先用已经清洗并有文档的语料，省下几周时间。",
+     "note_en": "Prefer corpora that are cleaned and documented; it saves weeks.",
+     "items": [
+      "academic:ParlaMint",
+      "academic:Manifesto Project",
+      "sjankin/UnitedNations",
+      "academic:American Presidency Project"
+     ]
+    },
+    {
+     "title_zh": "预处理与描述",
+     "title_en": "Preprocess and describe",
+     "note_zh": "去停用词、词干化都会改变结论，请做敏感性检查。",
+     "note_en": "Stop words and stemming can change results, so test the sensitivity.",
+     "items": [
+      "quanteda/quanteda",
+      "proghist:Basic Text Processing in R"
+     ]
+    },
+    {
+     "title_zh": "建模",
+     "title_en": "Model",
+     "note_zh": "主题模型用来探索；要度量概念，还得有人工标注来验证。",
+     "note_en": "Use topic models to explore; to measure a concept, validate against hand coding.",
+     "items": [
+      "bstewart/stm",
+      "quanteda/quanteda.textmodels",
+      "keyATM/keyATM",
+      "eventdata/ConfliBERT"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "election-results",
+   "domain": "elections-voting",
+   "title_zh": "分析选举结果",
+   "title_en": "Analyse election results",
+   "summary_zh": "从选区结果到投票率与预测。",
+   "summary_en": "From constituency results to turnout and forecasts.",
+   "steps": [
+    {
+     "title_zh": "取得结果数据",
+     "title_en": "Get results",
+     "note_zh": "注意选区边界会变，跨届比较前先对齐。",
+     "note_en": "Boundaries change between elections; align them before comparing.",
+     "items": [
+      "academic:MIT Election Data and Science Lab",
+      "academic:Constituency-Level Elections Archive",
+      "openelections/openelections-core",
+      "tonmcg/US_County_Level_Election_Results_08-24",
+      "academic:International IDEA Voter Turnout Database"
+     ]
+    },
+    {
+     "title_zh": "选举制度与席位",
+     "title_en": "Systems and seats",
+     "note_zh": "同样的选票在不同规则下会得到不同的议会。",
+     "note_en": "The same votes give different parliaments under different rules.",
+     "items": [
+      "mggg/VoteKit",
+      "academic:PrefLib",
+      "academic:Comparative Study of Electoral Systems"
+     ]
+    },
+    {
+     "title_zh": "预测与不确定性",
+     "title_en": "Forecast with uncertainty",
+     "note_zh": "先读懂别人的模型怎样处理民调误差，再写自己的。",
+     "note_en": "Learn how others model polling error before writing your own.",
+     "items": [
+      "TheEconomist/us-potus-model",
+      "fivethirtyeight/data"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "redistricting",
+   "domain": "elections-voting",
+   "title_zh": "评估选区划分",
+   "title_en": "Assess a districting plan",
+   "summary_zh": "用大量随机方案作参照，看一张选区图是否反常。",
+   "summary_en": "Judge a map against thousands of randomly drawn alternatives.",
+   "steps": [
+    {
+     "title_zh": "准备边界与选票",
+     "title_en": "Prepare boundaries and votes",
+     "note_zh": "投票区和普查区对不齐是最常见的坑。",
+     "note_en": "Precincts and census blocks rarely line up: the classic trap.",
+     "items": [
+      "academic:Redistricting Data Hub",
+      "mggg/maup",
+      "nvkelso/election-geodata"
+     ]
+    },
+    {
+     "title_zh": "生成对照方案",
+     "title_en": "Generate an ensemble",
+     "note_zh": "GerryChain 用 Python，redist 用 R，两者的假设不同。",
+     "note_en": "GerryChain is Python and redist is R; their assumptions differ.",
+     "items": [
+      "mggg/GerryChain",
+      "alarm-redist/redist"
+     ]
+    },
+    {
+     "title_zh": "打分与公开讨论",
+     "title_en": "Score and discuss",
+     "note_zh": "不同指标会给出不同答案，请同时报告几个。",
+     "note_en": "Metrics disagree, so report several.",
+     "items": [
+      "PlanScore/PlanScore",
+      "districtr/districtr"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "legislative-voting",
+   "domain": "legislatures-parties",
+   "title_zh": "研究议会表决",
+   "title_en": "Study votes in parliament",
+   "summary_zh": "谁和谁一起投票，议员的立场在哪里。",
+   "summary_en": "Who votes with whom, and where legislators stand.",
+   "steps": [
+    {
+     "title_zh": "取得表决记录",
+     "title_en": "Get roll calls",
+     "note_zh": "记名表决只是全部表决的一部分，这会带来选择偏差。",
+     "note_en": "Roll calls are only some of all votes, which creates selection bias.",
+     "items": [
+      "academic:Voteview",
+      "academic:HowTheyVote.eu",
+      "unitedstates/congress",
+      "academic:openparliament.ca"
+     ]
+    },
+    {
+     "title_zh": "对应议员与政党",
+     "title_en": "Match members and parties",
+     "note_zh": "稳定标识符比姓名可靠得多。",
+     "note_en": "Stable identifiers beat names every time.",
+     "items": [
+      "unitedstates/congress-legislators",
+      "academic:Party Facts",
+      "academic:ParlGov"
+     ]
+    },
+    {
+     "title_zh": "估计理想点",
+     "title_en": "Estimate ideal points",
+     "note_zh": "理想点只有相对意义，不能直接跨议会比较。",
+     "note_en": "Ideal points are relative and do not compare across chambers.",
+     "items": [
+      "voteview/Rvoteview",
+      "cran/pscl",
+      "kosukeimai/emIRT"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "conflict-panel",
+   "domain": "conflict-ir",
+   "title_zh": "构建冲突与国际关系数据集",
+   "title_en": "Build a conflict and IR dataset",
+   "summary_zh": "把战争、同盟、条约和制裁合成一份国家—年份面板。",
+   "summary_en": "Combine wars, alliances, treaties and sanctions into one country-year panel.",
+   "steps": [
+    {
+     "title_zh": "选冲突数据",
+     "title_en": "Choose conflict data",
+     "note_zh": "UCDP 与 ACLED 的门槛和来源不同，不能直接相加。",
+     "note_en": "UCDP and ACLED use different thresholds and sources; do not add them up.",
+     "items": [
+      "academic:UCDP Uppsala Conflict Data Program",
+      "academic:ACLED",
+      "academic:Correlates of War",
+      "academic:GDELT Project"
+     ]
+    },
+    {
+     "title_zh": "统一国家代码",
+     "title_en": "Harmonise country codes",
+     "note_zh": "国家会分裂、合并、改名。先统一代码，再合并表格。",
+     "note_en": "Countries split, merge and change names. Fix the codes before merging.",
+     "items": [
+      "vincentarelbundock/countrycode",
+      "andybega/states",
+      "svmiller/peacesciencer"
+     ]
+    },
+    {
+     "title_zh": "加入外交与条约",
+     "title_en": "Add diplomacy and treaties",
+     "note_zh": "条约签署、批准和生效是三个不同的日期。",
+     "note_en": "Signature, ratification and entry into force are three different dates.",
+     "items": [
+      "academic:United Nations Treaty Collection",
+      "academic:DESTA",
+      "academic:PA-X Peace Agreements Database",
+      "academic:SIPRI Databases"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "compare-democracy",
+   "domain": "comparative-governance",
+   "title_zh": "比较各国的民主与治理",
+   "title_en": "Compare democracy and governance",
+   "summary_zh": "各家指数定义不同、结论也不同，怎样用得稳妥。",
+   "summary_en": "Indices define democracy differently and disagree. How to use them safely.",
+   "steps": [
+    {
+     "title_zh": "先看定义",
+     "title_en": "Start with definitions",
+     "note_zh": "先弄清每个指数在测什么、由谁打分，再选数据。",
+     "note_en": "Find out what each index measures and who scores it before choosing.",
+     "items": [
+      "academic:V-Dem Varieties of Democracy",
+      "academic:Polity Project",
+      "academic:Freedom in the World",
+      "academic:Global State of Democracy Indices"
+     ]
+    },
+    {
+     "title_zh": "用代码取数",
+     "title_en": "Load the data in code",
+     "note_zh": "把数据版本号写进论文，指数每年都会回头修订。",
+     "note_en": "Cite the version: indices are revised backwards every year.",
+     "items": [
+      "vdeminstitute/vdemdata",
+      "xmarquez/democracyData",
+      "rOpenGov/rqog"
+     ]
+    },
+    {
+     "title_zh": "加上制度与经济",
+     "title_en": "Add institutions and the economy",
+     "note_zh": "用不同指数重复一次分析，看结论是否还成立。",
+     "note_en": "Repeat the analysis with another index and see if it holds.",
+     "items": [
+      "academic:Comparative Constitutions Project",
+      "academic:Quality of Government Institute datasets",
+      "vincentarelbundock/WDI",
+      "academic:Worldwide Governance Indicators"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "survey-to-estimate",
+   "domain": "public-opinion",
+   "title_zh": "从民调到总体估计",
+   "title_en": "From a survey to a population estimate",
+   "summary_zh": "设计问卷、加权，再推到没有足够样本的小地区。",
+   "summary_en": "Design, weight, and reach small areas with too few respondents.",
+   "steps": [
+    {
+     "title_zh": "设计与收集",
+     "title_en": "Design and collect",
+     "note_zh": "先写预分析计划，再开始收数据。",
+     "note_en": "Write the pre-analysis plan before collecting data.",
+     "items": [
+      "LimeSurvey/LimeSurvey",
+      "kobotoolbox/kpi",
+      "DeclareDesign/DeclareDesign"
+     ]
+    },
+    {
+     "title_zh": "加权",
+     "title_en": "Weight",
+     "note_zh": "加权能纠正已知的偏差，救不了从一开始就没覆盖到的人群。",
+     "note_en": "Weights fix known imbalance, not people the sample never reached.",
+     "items": [
+      "gergness/srvyr",
+      "pewresearch/pewmethods",
+      "bschneidr/svrep"
+     ]
+    },
+    {
+     "title_zh": "用现成的公开调查",
+     "title_en": "Use public surveys",
+     "note_zh": "很多问题已经有人问过几十年了。",
+     "note_en": "Many questions have already been asked for decades.",
+     "items": [
+      "academic:American National Election Studies",
+      "academic:European Social Survey",
+      "academic:World Values Survey",
+      "academic:Asian Barometer Survey"
+     ]
+    },
+    {
+     "title_zh": "联合实验",
+     "title_en": "Conjoint experiments",
+     "note_zh": "结果解读为平均边际成分效应，不等于多数人的偏好。",
+     "note_en": "Read results as average marginal component effects, not majority preferences.",
+     "items": [
+      "leeper/cregg"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "causal-inference",
+   "domain": "methods-css",
+   "title_zh": "做一项因果研究",
+   "title_en": "Run a causal study",
+   "summary_zh": "常用识别策略和对应的软件。",
+   "summary_en": "Common identification strategies and the software for each.",
+   "steps": [
+    {
+     "title_zh": "双重差分",
+     "title_en": "Difference-in-differences",
+     "note_zh": "处理时间不同的组，不要直接用双向固定效应。",
+     "note_en": "With staggered treatment, avoid plain two-way fixed effects.",
+     "items": [
+      "bcallaway11/did",
+      "lrberge/fixest",
+      "synth-inference/synthdid"
+     ]
+    },
+    {
+     "title_zh": "断点回归与匹配",
+     "title_en": "Discontinuity and matching",
+     "note_zh": "先画图，再估计。",
+     "note_en": "Plot first, estimate second.",
+     "items": [
+      "rdpackages/rdrobust",
+      "kosukeimai/MatchIt",
+      "ngreifer/WeightIt"
+     ]
+    },
+    {
+     "title_zh": "报告结果",
+     "title_en": "Report",
+     "note_zh": "报告效应大小与不确定性，不只是星号。",
+     "note_en": "Report effect sizes and uncertainty, not just stars.",
+     "items": [
+      "vincentarelbundock/modelsummary",
+      "vincentarelbundock/marginaleffects"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "oral-history",
+   "domain": "archives-heritage",
+   "title_zh": "做口述史",
+   "title_en": "Do oral history",
+   "summary_zh": "访谈的录音、转录、索引与保存。",
+   "summary_en": "Record, transcribe, index and preserve interviews.",
+   "steps": [
+    {
+     "title_zh": "先看伦理与范例",
+     "title_en": "Start with ethics and examples",
+     "note_zh": "录音之前要取得知情同意，并说清楚将来怎样公开。",
+     "note_en": "Get informed consent before recording, and say how it will be shared.",
+     "items": [
+      "academic:Densho Digital Repository",
+      "academic:Veterans History Project",
+      "academic:USC Shoah Foundation Visual History Archive"
+     ]
+    },
+    {
+     "title_zh": "索引与同步",
+     "title_en": "Index and synchronise",
+     "note_zh": "OHMS 让读者从文字直接跳到录音的那一秒。",
+     "note_en": "OHMS lets readers jump from the text to that second of the recording.",
+     "items": [
+      "academic:Oral History Metadata Synchronizer"
+     ]
+    },
+    {
+     "title_zh": "长期保存",
+     "title_en": "Preserve",
+     "note_zh": "原始录音按 BagIt 打包，并定期校验。",
+     "note_en": "Package the master files with BagIt and check them regularly.",
+     "items": [
+      "LibraryOfCongress/bagit-python",
+      "artefactual/archivematica",
+      "archivesspace/archivesspace"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "misinformation",
+   "domain": "political-text",
+   "title_zh": "研究虚假信息",
+   "title_en": "Study misinformation",
+   "summary_zh": "语料、检测与传播，以及常见的方法陷阱。",
+   "summary_en": "Corpora, detection and spread, and the usual traps.",
+   "steps": [
+    {
+     "title_zh": "找带标注的数据",
+     "title_en": "Find labelled data",
+     "note_zh": "按“来源可信度”打标签，和按“单条内容真假”打标签，是两回事。",
+     "note_en": "Labelling by source is not the same as labelling each item.",
+     "items": [
+      "KaiDMML/FakeNewsNet",
+      "several27/FakeNewsCorpus",
+      "academic:ClaimReview Fact Check Explorer"
+     ]
+    },
+    {
+     "title_zh": "了解研究现状",
+     "title_en": "Know the literature",
+     "note_zh": "在旧数据集上的高准确率，换个话题往往就垮了。",
+     "note_en": "High accuracy on an old dataset often collapses on a new topic.",
+     "items": [
+      "Cartus/Automated-Fact-Checking-Resources",
+      "ICTMCG/LLM-for-misinformation-research"
+     ]
+    },
+    {
+     "title_zh": "看传播",
+     "title_en": "Follow the spread",
+     "note_zh": "平台接口经常收紧，请先确认你还拿得到数据。",
+     "note_en": "Platform APIs keep closing; check first that you can still get the data.",
+     "items": [
+      "academic:Media Cloud",
+      "DocNow/twarc",
+      "academic:Meta Ad Library"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "money-in-politics",
+   "domain": "policy-law-government",
+   "title_zh": "追踪政治资金与政府支出",
+   "title_en": "Follow political money and public spending",
+   "summary_zh": "谁捐了款、谁在游说、钱花到了哪里。",
+   "summary_en": "Who donates, who lobbies, and where the money goes.",
+   "steps": [
+    {
+     "title_zh": "竞选资金与游说",
+     "title_en": "Campaign finance and lobbying",
+     "note_zh": "同一个人会有好几种写法，合并记录时要谨慎。",
+     "note_en": "One donor appears under several spellings; merge with care.",
+     "items": [
+      "fecgov/openFEC",
+      "academic:OpenSecrets",
+      "academic:LobbyFacts",
+      "esonderegger/fecfile"
+     ]
+    },
+    {
+     "title_zh": "采购与支出",
+     "title_en": "Procurement and spending",
+     "note_zh": "开放采购数据标准让不同政府的合同可以比较。",
+     "note_en": "The open contracting standard makes contracts comparable across governments.",
+     "items": [
+      "open-contracting/standard",
+      "academic:USAspending",
+      "academic:Tenders Electronic Daily"
+     ]
+    },
+    {
+     "title_zh": "申请信息公开",
+     "title_en": "Request the records",
+     "note_zh": "没有公开的数据，可以依法申请。",
+     "note_en": "If it is not published, request it under the law.",
+     "items": [
+      "mysociety/alaveteli",
+      "okfde/froide",
+      "academic:MuckRock"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "reproducible-research",
+   "domain": "methods-css",
+   "title_zh": "让研究可以复现",
+   "title_en": "Make research reproducible",
+   "summary_zh": "两年后别人，包括你自己，还能跑通你的分析。",
+   "summary_en": "So that others, and you in two years, can rerun the analysis.",
+   "steps": [
+    {
+     "title_zh": "组织项目",
+     "title_en": "Organise the project",
+     "note_zh": "数据、代码和正文分开放，原始数据只读。",
+     "note_en": "Keep data, code and text apart, and raw data read-only.",
+     "items": [
+      "benmarwick/rrtools",
+      "OpenRefine/OpenRefine"
+     ]
+    },
+    {
+     "title_zh": "预注册与归档",
+     "title_en": "Preregister and archive",
+     "note_zh": "归档时附上软件版本和运行说明。",
+     "note_en": "Deposit software versions and run instructions with the data.",
+     "items": [
+      "academic:Open Science Framework",
+      "IQSS/dataverse",
+      "IQSS/dataverse-client-r",
+      "academic:ICPSR"
+     ]
+    },
+    {
+     "title_zh": "学习与引用",
+     "title_en": "Learn and cite",
+     "note_zh": "引用数据集和软件，跟引用论文一样重要。",
+     "note_en": "Citing datasets and software matters as much as citing papers.",
+     "items": [
+      "zotero/zotero",
+      "academic:DARIAH-Campus",
+      "programminghistorian/jekyll"
+     ]
+    }
+   ]
+  }
+ ]
+}

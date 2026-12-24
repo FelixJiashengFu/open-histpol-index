@@ -2,7 +2,28 @@
 
 All notable releases and catalog milestones of **OpenHistPolIndex** are documented here.
 
-## [v1.0.0] — unreleased
+## [v1.1.0] — unreleased
+
+### Catalog
+- 1,546 new entries and 1,164 removed. New ones come from 281 targeted multilingual searches (17,783 repositories seen, 1,431 kept) and from 121 more GitHub seeds and 137 more project websites, all with Chinese summaries.
+- Removed: tools that check language-model output but were filed under political fact-checking, more software homonyms (time-series databases, AWS policy linters, archive file libraries), and repositories that spread fake installers under borrowed topics.
+- Registry packages no longer show the stars of a monorepo they merely live in; 52 packages lost borrowed stars, one of them 15,601.
+- 75 subfields (was 72): `fake-news-detection`, `influence-operations` and `oral-history-av`.
+- Two new dimensions, assigned only on explicit evidence: 8 historical periods and 13 world regions (`scripts/facets.py`; columns `eraMask` and `regionMask`).
+- `scripts/discover_rest.py` and a `targeted_queries` channel in the weekly crawl, a quarter of the queries each week.
+
+### Web atlas
+- Period and region filters, `era:` and `region:` search operators, and a period × region matrix under Insights.
+- 20 bilingual research guides that lead from a question to tools and datasets.
+- A saved list kept in the browser, and BibTeX export.
+- The preview image for shared links now shows this project; it was still the OpenBioIndex card.
+- Citations, a command menu, keyboard shortcuts, error recovery and many accessibility and speed fixes from 22 pull requests by google-labs-stitch.
+
+### Open interfaces
+- `mcp/`: an MCP server and a command line tool without dependencies.
+- Generated at build time: a static JSON API (`api/v1`), Atom feeds in English and Chinese, `llms.txt` and a sitemap.
+
+## [v1.0.0]
 
 First version of OpenHistPolIndex, the history and political science counterpart of [OpenChemIndex](https://github.com/FelixJiashengFu/open-chem-index).
 
