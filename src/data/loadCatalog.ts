@@ -1,6 +1,7 @@
-import { safeHttpUrl } from './safeUrl';
+import { fastHttpUrl, safeInstallCmd } from './safeUrl';
 import type {
   CatalogMeta,
+  FacetMeta,
   PlatformMeta,
   RepoMetric,
   RepoRecord,
@@ -42,6 +43,8 @@ export interface LoadedCatalog {
   platformIdxById: Record<string, number>;
   subIdxById: Record<string, number>;
   sourceIdxById: Record<string, number>;
+  eras: FacetMeta[];
+  regions: FacetMeta[];
   /**
    * Row text (name, description, topics, curated Chinese text) concatenated per script, so a
    * query scans one long string instead of 40k+ short ones. Row i spans starts[i]..starts[i+1]-1.
@@ -57,10 +60,16 @@ export interface LoadedCatalog {
   };
 }
 
-interface RawReposJson {
+export interface RawReposJson {
   v: number;
   fields: string[];
   rows: any[][];
+}
+
+export interface InitialCatalogData {
+  catalog: LoadedCatalog;
+  changelog: WeeklyChangelog | null;
+  isPartial: boolean;
 }
 
 const DEFAULT_GITHUB_PLATFORM: PlatformMeta = {
@@ -72,6 +81,27 @@ const DEFAULT_GITHUB_PLATFORM: PlatformMeta = {
 
 // Generic GitHub discovery channels excluded from keyword searchMetaLower to avoid noisy hits
 const GENERIC_SOURCES = new Set(['topic', 'readme', 'org', 'seed', 'awesome']);
+
+/** Parse a 10-char YYYY-MM-DD date into a sortable YYYYMMDD integer (0 for empty/malformed). */
+export function parseCreatedDateNum(s: string): number {
+  if (s.length !== 10 || s.charCodeAt(4) !== 45 || s.charCodeAt(7) !== 45) return 0;
+  const y0 = s.charCodeAt(0) - 48;
+  const y1 = s.charCodeAt(1) - 48;
+  const y2 = s.charCodeAt(2) - 48;
+  const y3 = s.charCodeAt(3) - 48;
+  const m0 = s.charCodeAt(5) - 48;
+  const m1 = s.charCodeAt(6) - 48;
+  const d0 = s.charCodeAt(8) - 48;
+  const d1 = s.charCodeAt(9) - 48;
+  if (
+    (y0 | y1 | y2 | y3 | m0 | m1 | d0 | d1) < 0 ||
+    y0 > 9 || y1 > 9 || y2 > 9 || y3 > 9 ||
+    m0 > 9 || m1 > 9 || d0 > 9 || d1 > 9
+  ) {
+    return 0;
+  }
+  return ((y0 * 1000 + y1 * 100 + y2 * 10 + y3) * 100 + (m0 * 10 + m1)) * 100 + (d0 * 10 + d1);
+}
 
 export function hydrateCatalog(
   meta: CatalogMeta,
@@ -182,6 +212,7 @@ export function hydrateCatalog(
     const licIdx = Number(row[5] || 0);
     const pushedDays = Number(row[6] ?? 9999);
     const createdDate = String(row[7] || '');
+    const createdDateNum = parseCreatedDateNum(createdDate);
     const flags = Number(row[8] || 0);
     const primaryDomIdx = Number(row[9] || 0);
     const domMask = Number(row[10] || 0);
@@ -189,7 +220,7 @@ export function hydrateCatalog(
     const srcMask = Number(row[12] || 0);
     const topics = Array.isArray(row[13]) ? (row[13] as string[]) : [];
     const rawHomepage = String(row[14] || '');
-    const homepage = safeHttpUrl(rawHomepage);
+    const homepage = rawHomepage.trim();
     const releaseTag = String(row[15] || '');
     const starsDelta = Number(row[16] || 0);
     const quality = Number(row[17] || 0);
@@ -199,9 +230,12 @@ export function hydrateCatalog(
     const platformIdx = rawPlatIdx >= 0 && rawPlatIdx < platforms.length ? rawPlatIdx : 0;
     const platformMeta = platforms[platformIdx] || DEFAULT_GITHUB_PLATFORM;
     const rawUrl = row.length > 19 ? String(row[19] || '') : '';
-    const installCmd = row.length > 20 ? String(row[20] || '') : '';
-    const fallbackUrl = platformIdx === 0 ? `https://github.com/${fullName}` : homepage;
-    const url = safeHttpUrl(rawUrl) || safeHttpUrl(fallbackUrl);
+    const installCmd = row.length > 20 ? safeInstallCmd(String(row[20] || '')) : '';
+    const eraMask = row.length > 21 ? Number(row[21] || 0) : 0;
+    const regionMask = row.length > 22 ? Number(row[22] || 0) : 0;
+    const url =
+      (rawUrl ? fastHttpUrl(rawUrl) : '') ||
+      (platformIdx === 0 ? `https://github.com/${fullName}` : fastHttpUrl(homepage));
     const isNonGithub = (flags & 32) !== 0 || platformIdx !== 0;
     const platformId = platformMeta.id;
     const metric: RepoMetric =
@@ -275,6 +309,7 @@ export function hydrateCatalog(
       licenseLower,
       pushedDays,
       createdDate,
+      createdDateNum,
       flags,
       isArchived: (flags & 1) !== 0,
       isNew: (flags & 2) !== 0,
@@ -301,6 +336,8 @@ export function hydrateCatalog(
       platformNameEn: platformMeta.name_en,
       url,
       installCmd,
+      eraMask,
+      regionMask,
     };
   });
 
@@ -324,6 +361,8 @@ export function hydrateCatalog(
     platformIdxById,
     subIdxById,
     sourceIdxById,
+    eras: meta.eras ?? [],
+    regions: meta.regions ?? [],
     searchFacets: {
       domains: domainSearchStrings,
       subs: subSearchStrings,
@@ -361,6 +400,51 @@ async function fetchJsonWithRetry<T>(
   }
   if (options?.optional) return null;
   throw lastError instanceof Error ? lastError : new Error(String(lastError));
+}
+
+export async function fetchInitialCatalogData(signal?: AbortSignal): Promise<InitialCatalogData> {
+  const [meta, rawTop, changelog, descZhMap] = await Promise.all([
+    fetchJsonWithRetry<CatalogMeta>('./data/meta.json', { signal }),
+    fetchJsonWithRetry<RawReposJson>('./data/repos_top.json', { signal, optional: true }),
+    fetchJsonWithRetry<WeeklyChangelog>('./data/weekly_changelog.json', { signal, optional: true }),
+    fetchJsonWithRetry<Record<string, string>>('./data/desc_zh.json', { signal, optional: true }),
+  ]);
+
+  if (!meta) {
+    throw new Error('Failed to load catalog metadata');
+  }
+
+  const resolvedDescZh = descZhMap ?? {};
+  if (rawTop && Array.isArray(rawTop.rows) && rawTop.rows.length > 0) {
+    return {
+      catalog: hydrateCatalog(meta, rawTop, resolvedDescZh),
+      changelog,
+      isPartial: true,
+    };
+  }
+
+  const rawFull = await fetchJsonWithRetry<RawReposJson>('./data/repos.json', { signal });
+  if (!rawFull) {
+    throw new Error('Failed to load catalog metadata or repository rows');
+  }
+
+  return {
+    catalog: hydrateCatalog(meta, rawFull, resolvedDescZh),
+    changelog,
+    isPartial: false,
+  };
+}
+
+export async function fetchFullCatalogData(
+  meta: CatalogMeta,
+  descZhMap: Record<string, string> = {},
+  signal?: AbortSignal,
+): Promise<LoadedCatalog> {
+  const rawRepos = await fetchJsonWithRetry<RawReposJson>('./data/repos.json', { signal });
+  if (!rawRepos) {
+    throw new Error('Failed to load full catalog repository rows');
+  }
+  return hydrateCatalog(meta, rawRepos, descZhMap);
 }
 
 export async function fetchCatalogData(signal?: AbortSignal): Promise<{

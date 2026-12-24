@@ -1,0 +1,11 @@
+{
+  "name": "open-histpol-index-mcp",
+  "version": "1.1.0",
+  "description": "MCP server and command line tool for OpenHistPolIndex, an atlas of open tools and data for history and political science",
+  "type": "module",
+  "license": "MIT",
+  "repository": { "type": "git", "url": "git+https://github.com/FelixJiashengFu/open-histpol-index.git", "directory": "mcp" },
+  "engines": { "node": ">=18" },
+  "bin": { "ohp": "cli.mjs", "open-histpol-index-mcp": "server.mjs" },
+  "files": ["atlas.mjs", "cli.mjs", "server.mjs", "README.md"]
+}
