@@ -30,6 +30,7 @@ const MANAGED_PARAMS = [
   'arch',
   'src',
   'lic',
+  'license', // read as an alias of "lic", so it must be cleared with it
   'sort',
   'view',
   'page',

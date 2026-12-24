@@ -520,34 +520,41 @@ export function App() {
 
           {activeTab === 'insights' && (
             <main id="main-content" className="relative flex-1 min-w-0 scroll-mt-[var(--header-offset)]">
-              <InsightsView
-                catalog={catalog}
-                lang={lang}
-                onFilterFacets={(era, region) => {
-                  setActiveTab('catalog');
-                  updateFilters({ era, region });
-                }}
-                onFilterPlatform={(platform) => {
-                  setActiveTab('catalog');
-                  updateFilters({ platform });
-                }}
-                onFilterDomain={(domain) => {
-                  setActiveTab('catalog');
-                  updateFilters({ domain, sub: '' });
-                }}
-                onFilterLang={(langName) => {
-                  setActiveTab('catalog');
-                  updateFilters({ lang: langName });
-                }}
-                onFilterSource={(source) => {
-                  setActiveTab('catalog');
-                  updateFilters({ source });
-                }}
-                onFilterLicense={(license) => {
-                  setActiveTab('catalog');
-                  updateFilters({ license });
-                }}
-              />
+              {/* Every figure here is about the whole catalog: the 200-entry first shard would give wrong ones */}
+              {isHydratingFull ? (
+                <div className="max-w-[1360px] mx-auto px-4 sm:px-8 py-10">
+                  <HydratingListView lang={lang} />
+                </div>
+              ) : (
+                <InsightsView
+                  catalog={catalog}
+                  lang={lang}
+                  onFilterFacets={(era, region) => {
+                    setActiveTab('catalog');
+                    updateFilters({ era, region });
+                  }}
+                  onFilterPlatform={(platform) => {
+                    setActiveTab('catalog');
+                    updateFilters({ platform });
+                  }}
+                  onFilterDomain={(domain) => {
+                    setActiveTab('catalog');
+                    updateFilters({ domain, sub: '' });
+                  }}
+                  onFilterLang={(langName) => {
+                    setActiveTab('catalog');
+                    updateFilters({ lang: langName });
+                  }}
+                  onFilterSource={(source) => {
+                    setActiveTab('catalog');
+                    updateFilters({ source });
+                  }}
+                  onFilterLicense={(license) => {
+                    setActiveTab('catalog');
+                    updateFilters({ license });
+                  }}
+                />
+              )}
             </main>
           )}
 

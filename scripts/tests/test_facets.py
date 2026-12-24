@@ -36,6 +36,11 @@ class FacetTests(unittest.TestCase):
         self.assertNotIn("nineteenth", facets("x/y", "Victorian state election results")[0])
         self.assertNotIn("south-southeast-asia", facets("x/y", "Map of the Six Nations Indian Reserve, Ontario")[1])
 
+    def test_historical_stages_of_english_are_medieval(self) -> None:
+        self.assertEqual(facets("sshoc:Parsed Corpus of Old English Poetry", "Poetic texts from the Old English period")[0], ["medieval"])
+        self.assertEqual(facets("x/y", "A dictionary of Middle English")[0], ["medieval"])
+        self.assertEqual(facets("x/y", "English tokenizer"), ([], []))
+
     def test_curated_labels_win(self) -> None:
         eras, regions = facets("x/y", "Medieval charters from England", eras=["ancient"], regions=["africa"])
         self.assertEqual((eras, regions), (["ancient"], ["africa"]))

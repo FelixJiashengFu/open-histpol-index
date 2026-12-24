@@ -52,7 +52,15 @@ function parseEntryIdentity(repo: RepoRecord): {
   return { author: null, title: fallbackTitle, prefix };
 }
 
-function buildBibtexKey(prefix: string, title: string, year: string | null): string {
+/** Short, stable fingerprint (FNV-1a) of the full entry name. */
+function nameHash(fullName: string): string {
+  let h = 0x811c9dc5;
+  for (let i = 0; i < fullName.length; i++) h = Math.imul(h ^ fullName.charCodeAt(i), 0x01000193);
+  return (h >>> 0).toString(36);
+}
+
+/** Readable start plus the fingerprint: "wabarc/wayback" and "JamieMagee/wayback" must not share a key in one .bib file. */
+function buildBibtexKey(prefix: string, title: string, year: string | null, fullName: string): string {
   const tokens = title
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, ' ')
@@ -63,7 +71,7 @@ function buildBibtexKey(prefix: string, title: string, year: string | null): str
   const safePrefix = prefix.toLowerCase().replace(/[^a-z0-9]+/g, '_') || 'entry';
   const parts = [safePrefix, ...tokens];
   if (year) parts.push(year);
-  return parts.join('_').replace(/_+/g, '_').slice(0, 48);
+  return `${parts.join('_').replace(/_+/g, '_').slice(0, 48)}_${nameHash(fullName)}`;
 }
 
 export function extractDoi(url: string): string | null {
@@ -88,7 +96,7 @@ export function buildEntryCitations(repo: RepoRecord): EntryCitations {
   const desc = cleanText(repo.desc);
 
   // Deterministic BibTeX entry
-  const citeKey = buildBibtexKey(prefix, title, year);
+  const citeKey = buildBibtexKey(prefix, title, year, repo.fullNameLower);
   const bibFields: string[] = [];
   if (author) {
     bibFields.push(`author = {${escapeBibtex(author)}}`);

@@ -339,7 +339,7 @@ _BOILERPLATE_RE = re.compile(
     r"(?:Journal of Open Humanities Data|Research Data Journal for the Humanities and Social Sciences)\s*:?|"
     r"Hugging Face (?:model|dataset|space)|Harvard Dataverse|Programming Historian|Austrian National Library|"
     r"(?:American|British|European|Canadian|Scandinavian) (?:Journal of [A-Z][\w ]+|Political Science Review)|"
-    r"English|Latin (?:script|alphabet)",
+    r"Latin (?:script|alphabet)",
 )
 
 

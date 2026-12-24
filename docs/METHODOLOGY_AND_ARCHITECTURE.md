@@ -103,7 +103,7 @@ H(D) = -\sum_{d} p_d \log_2 p_d = 3.481\text{ bits}
 
 A normalized entropy of $`91.4\%`$ means coverage is balanced across the fields, from digital texts, archives and historical GIS through quantitative history and prosopography, political text, elections, legislatures, public opinion, conflict, comparative governance, policy and law, and methods to research infrastructure and teaching.
 
-**Periods and regions.** [`facets.py`](../scripts/facets.py) gives every record two more masks: `eraMask` (8 historical periods) and `regionMask` (13 world regions). A label is set only when the name, description or topics state a period, dynasty, date or place; nothing is inferred, so a missing label means only that the text does not say. At present 5,830 records (`12.0%`) have a period and 19,100 (`39.3%`) a region. Values written by hand in the seed files (`eras`, `regions`) override the detection.
+**Periods and regions.** [`facets.py`](../scripts/facets.py) gives every record two more masks: `eraMask` (8 historical periods) and `regionMask` (13 world regions). A label is set only when the name, description or topics state a period, dynasty, date or place; nothing is inferred, so a missing label means only that the text does not say. At present 5,834 records (`12.0%`) have a period and 19,100 (`39.3%`) a region. Values written by hand in the seed files (`eras`, `regions`) override the detection.
 
 ---
 

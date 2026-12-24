@@ -523,6 +523,15 @@ if (!safeOk || !safeLocal || !safeBadJs || !safeBadProtoRel || !safeBadAuth || !
         fail(`Permalink round-trip failed for ${sample.fullName}`);
       }
     }
+    const keys = new Map();
+    for (const r of catalog.repos) {
+      const key = buildEntryCitations(r).bibtex.match(/^@misc\{([^,]+),/)?.[1] ?? '';
+      if (!/^[a-z0-9_]+$/.test(key) || keys.has(key)) {
+        fail(`BibTeX key "${key}" of ${r.fullName} is invalid or already used by ${keys.get(key)}`);
+        break;
+      }
+      keys.set(key, r.fullName);
+    }
     if (!buildEntryCitations(dataverseSample).doi) {
       fail(`Expected DOI extraction for Dataverse sample ${dataverseSample.fullName}`);
     }
