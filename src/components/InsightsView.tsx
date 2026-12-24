@@ -8,16 +8,15 @@ import {
 } from './AccessibleChartData';
 import { EraRegionMatrix } from './EraRegionMatrix';
 import { ExternalIconLink } from './ExternalIconLink';
+import { BilingualDescription } from './BilingualDescription';
 import { MetricCounter, weeklyDeltaLabel } from './MetricValue';
 import { PlatformBadge } from './PlatformBadge';
-import { resolveDisplayDescription, resolveFallbackDescription } from '../data/bilingualDesc';
 import { resolveInsightsAnalytics } from '../data/insightsAnalytics';
 import type { LoadedCatalog } from '../data/loadCatalog';
 import { getVisibleLanguage, LICENSE_FILTER_UNSPECIFIED } from '../data/metadataDisplay';
 import { safeHttpUrl } from '../data/safeUrl';
 import { SOURCE_LABELS, t } from '../i18n/translations';
 import type { DigestEntry, Lang, WeeklyChangelog } from '../types/catalog';
-import { DescTag } from './DescTag';
 
 const DIGEST_PAGE_SIZE = 25;
 
@@ -116,42 +115,17 @@ function DigestColumn({
                       label={t(lang, 'openItem', { name: item.full_name })}
                     />
                   </div>
-                  {(() => {
-                    const matched = repoByName.get(item.full_name.toLowerCase());
-                    const displayDesc = matched
-                      ? resolveDisplayDescription(matched, catalog, lang, bilingualDesc)
-                      : resolveFallbackDescription(item.desc, lang);
-                    return (
-                      <div className="mt-1 space-y-0.5">
-                        <p
-                          className="line-clamp-2 break-words [overflow-wrap:anywhere]"
-                          style={{ color: 'var(--text-primary)' }}
-                        >
-                          {displayDesc.primary ? (
-                            <>
-                              {displayDesc.primary.tag && (
-                                <DescTag tag={displayDesc.primary.tag} isSynthetic={displayDesc.primary.isSynthetic} />
-                              )}
-                              {displayDesc.primary.text}
-                            </>
-                          ) : (
-                            '—'
-                          )}
-                        </p>
-                        {displayDesc.secondary && (
-                          <p
-                            className="line-clamp-1 text-[11px] break-words [overflow-wrap:anywhere]"
-                            style={{ color: 'var(--text-muted)' }}
-                          >
-                            {displayDesc.secondary.tag && (
-                              <DescTag tag={displayDesc.secondary.tag} isSynthetic={displayDesc.secondary.isSynthetic} />
-                            )}
-                            {displayDesc.secondary.text}
-                          </p>
-                        )}
-                      </div>
-                    );
-                  })()}
+                  <BilingualDescription
+                    repo={repoByName.get(item.full_name.toLowerCase())}
+                    fallbackDesc={item.desc}
+                    catalog={catalog}
+                    lang={lang}
+                    bilingualDesc={bilingualDesc}
+                    emptyFallback="—"
+                    className="mt-1 space-y-0.5"
+                    primaryClassName="line-clamp-2 break-words [overflow-wrap:anywhere]"
+                    secondaryClassName="line-clamp-1 text-[11px] break-words [overflow-wrap:anywhere]"
+                  />
                   <div
                     className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 font-mono-num text-[11px]"
                     style={{ color: 'var(--text-muted)' }}

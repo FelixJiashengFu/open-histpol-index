@@ -1,14 +1,13 @@
-import { resolveDisplayDescription } from '../data/bilingualDesc';
 import type { LoadedCatalog } from '../data/loadCatalog';
 import { getVisibleLanguage } from '../data/metadataDisplay';
 import { safeHttpUrl } from '../data/safeUrl';
 import { t } from '../i18n/translations';
 import type { Lang, RepoRecord } from '../types/catalog';
-import { DescTag } from './DescTag';
+import { BilingualDescription } from './BilingualDescription';
 import { ExternalIconLink } from './ExternalIconLink';
 import { MetricCounter } from './MetricValue';
 import { SaveButton } from './SaveButton';
-import { highlightText, RepoBadges, RepoName } from './RepoRow';
+import { RepoBadges, RepoName } from './RepoRow';
 
 interface RepoCardProps {
   repo: RepoRecord;
@@ -35,7 +34,6 @@ export function RepoCard({
   onSelectDomain,
   onSelectPlatform,
 }: RepoCardProps) {
-  const displayDesc = resolveDisplayDescription(repo, catalog, lang, bilingualDesc);
   const primaryDomain = catalog.meta.domains[repo.primaryDomIdx];
   const platformLabel = lang === 'zh' ? repo.platformNameZh : repo.platformNameEn;
   const href = safeHttpUrl(repo.url);
@@ -80,32 +78,15 @@ export function RepoCard({
           />
         </div>
 
-        <p
-          className="mt-2 text-[13px] leading-relaxed line-clamp-3 break-words [overflow-wrap:anywhere]"
-          style={{ color: 'var(--text-primary)' }}
-        >
-          {displayDesc.primary ? (
-            <>
-              {displayDesc.primary.tag && (
-                <DescTag tag={displayDesc.primary.tag} isSynthetic={displayDesc.primary.isSynthetic} />
-              )}
-              {highlightText(displayDesc.primary.text, query)}
-            </>
-          ) : (
-            <span className="italic opacity-60">{t(lang, 'noDescription')}</span>
-          )}
-        </p>
-        {displayDesc.secondary && (
-          <p
-            className="mt-1 text-[11px] leading-relaxed line-clamp-2 break-words [overflow-wrap:anywhere]"
-            style={{ color: 'var(--text-muted)' }}
-          >
-            {displayDesc.secondary.tag && (
-              <DescTag tag={displayDesc.secondary.tag} isSynthetic={displayDesc.secondary.isSynthetic} />
-            )}
-            {highlightText(displayDesc.secondary.text, query)}
-          </p>
-        )}
+        <BilingualDescription
+          repo={repo}
+          catalog={catalog}
+          lang={lang}
+          bilingualDesc={bilingualDesc}
+          query={query}
+          primaryClassName="mt-2 text-[13px] leading-relaxed line-clamp-3 break-words [overflow-wrap:anywhere]"
+          secondaryClassName="mt-1 text-[11px] leading-relaxed line-clamp-2 break-words [overflow-wrap:anywhere]"
+        />
       </div>
 
       <div className="space-y-2 pt-2 border-t" style={{ borderColor: 'var(--border-default)' }}>

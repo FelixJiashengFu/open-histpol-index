@@ -149,8 +149,6 @@ export interface RepoRecord {
   srcMask: number;
   topics: string[];
   topicsLower: string;
-  searchMetaLower: string;
-  searchAllLower: string;
   /** Domain bitmask used for label search (falls back to the primary domain). */
   searchDomMask: number;
   homepage: string;

@@ -30,12 +30,8 @@ function buildCorpus(texts: string[]): SearchCorpus {
   return { text: texts.join(CORPUS_SEP), starts };
 }
 
-export interface LoadedCatalog {
+export interface CatalogShell {
   meta: CatalogMeta;
-  repos: RepoRecord[];
-  /** Lower-cased full_name -> record, built once at hydration (weekly digest jumps, deep links). */
-  repoByNameLower: Map<string, RepoRecord>;
-  descZhMap: Record<string, string>;
   platforms: PlatformMeta[];
   subcategories: (SubcategoryMeta & { domainId: string })[];
   domainIdByIdx: string[];
@@ -45,6 +41,13 @@ export interface LoadedCatalog {
   sourceIdxById: Record<string, number>;
   eras: FacetMeta[];
   regions: FacetMeta[];
+}
+
+export interface LoadedCatalog extends CatalogShell {
+  repos: RepoRecord[];
+  /** Lower-cased full_name -> record, built once at hydration (weekly digest jumps, deep links). */
+  repoByNameLower: Map<string, RepoRecord>;
+  descZhMap: Record<string, string>;
   /**
    * Row text (name, description, topics, curated Chinese text) concatenated per script, so a
    * query scans one long string instead of 40k+ short ones. Row i spans starts[i]..starts[i+1]-1.
@@ -60,6 +63,49 @@ export interface LoadedCatalog {
   };
 }
 
+export type CatalogErrorKind = 'http-4xx' | 'http-5xx' | 'network' | 'parse' | 'unknown';
+
+export class CatalogLoadError extends Error {
+  readonly kind: CatalogErrorKind;
+  readonly url: string;
+  readonly status?: number;
+  readonly retryable: boolean;
+  readonly technicalDetail: string;
+
+  constructor(params: {
+    kind: CatalogErrorKind;
+    url: string;
+    status?: number;
+    retryable: boolean;
+    technicalDetail: string;
+  }) {
+    super(params.technicalDetail);
+    this.name = 'CatalogLoadError';
+    this.kind = params.kind;
+    this.url = params.url;
+    this.status = params.status;
+    this.retryable = params.retryable;
+    this.technicalDetail = params.technicalDetail;
+  }
+}
+
+export type OptionalDataSource = 'weekly_changelog' | 'desc_zh';
+
+export interface CatalogWarning {
+  source: OptionalDataSource;
+  url: string;
+  kind: CatalogErrorKind;
+  status?: number;
+  technicalDetail: string;
+}
+
+export interface DownloadProgress {
+  phase: 'meta' | 'downloading' | 'hydrating' | 'ready';
+  loadedBytes: number;
+  totalBytes: number | null;
+  percent: number | null;
+}
+
 export interface RawReposJson {
   v: number;
   fields: string[];
@@ -70,6 +116,7 @@ export interface InitialCatalogData {
   catalog: LoadedCatalog;
   changelog: WeeklyChangelog | null;
   isPartial: boolean;
+  warnings: CatalogWarning[];
 }
 
 const DEFAULT_GITHUB_PLATFORM: PlatformMeta = {
@@ -79,7 +126,7 @@ const DEFAULT_GITHUB_PLATFORM: PlatformMeta = {
   count: 0,
 };
 
-// Generic GitHub discovery channels excluded from keyword searchMetaLower to avoid noisy hits
+// Generic GitHub discovery channels excluded from keyword searchFacets to avoid noisy hits
 const GENERIC_SOURCES = new Set(['topic', 'readme', 'org', 'seed', 'awesome']);
 
 /** Parse a 10-char YYYY-MM-DD date into a sortable YYYYMMDD integer (0 for empty/malformed). */
@@ -103,11 +150,7 @@ export function parseCreatedDateNum(s: string): number {
   return ((y0 * 1000 + y1 * 100 + y2 * 10 + y3) * 100 + (m0 * 10 + m1)) * 100 + (d0 * 10 + d1);
 }
 
-export function hydrateCatalog(
-  meta: CatalogMeta,
-  raw: RawReposJson,
-  descZhMap: Record<string, string> = {}
-): LoadedCatalog {
+export function buildCatalogShell(meta: CatalogMeta, fallbackTotalRepos = 0): CatalogShell {
   const domainIdByIdx = meta.domains.map((d) => d.id);
   const domainIdxById: Record<string, number> = {};
   const subcategories: (SubcategoryMeta & { domainId: string })[] = [];
@@ -124,7 +167,7 @@ export function hydrateCatalog(
   const platforms: PlatformMeta[] =
     Array.isArray(meta.platforms) && meta.platforms.length > 0
       ? meta.platforms
-      : [{ ...DEFAULT_GITHUB_PLATFORM, count: meta.total_repos || raw.rows.length }];
+      : [{ ...DEFAULT_GITHUB_PLATFORM, count: meta.total_repos || fallbackTotalRepos }];
 
   const platformIdxById: Record<string, number> = {};
   platforms.forEach((p, idx) => {
@@ -135,6 +178,28 @@ export function hydrateCatalog(
   meta.sources.forEach((s, idx) => {
     sourceIdxById[s] = idx;
   });
+
+  return {
+    meta,
+    platforms,
+    subcategories,
+    domainIdByIdx,
+    domainIdxById,
+    platformIdxById,
+    subIdxById,
+    sourceIdxById,
+    eras: meta.eras ?? [],
+    regions: meta.regions ?? [],
+  };
+}
+
+export function hydrateCatalog(
+  meta: CatalogMeta,
+  raw: RawReposJson,
+  descZhMap: Record<string, string> = {}
+): LoadedCatalog {
+  const shell = buildCatalogShell(meta, raw.rows.length);
+  const { platforms, subcategories } = shell;
 
   const langNames = meta.languages.map((l) => l.name);
   const langNamesLower = langNames.map((l) => l.toLowerCase());
@@ -159,46 +224,6 @@ export function hydrateCatalog(
     if (!s) return;
     if (NON_LATIN1_RE.test(s)) wide.push(s);
     else latin.push(s);
-  };
-
-  // Pre-build mask -> lowercase metadata caches for ultra-fast hydration
-  const domMetaCache = new Map<number, string>();
-  const getDomainMetaLower = (mask: number, fallbackIdx: number): string => {
-    const effectiveMask = mask !== 0 ? mask : 1 << fallbackIdx;
-    const cached = domMetaCache.get(effectiveMask);
-    if (cached !== undefined) return cached;
-    const parts: string[] = [];
-    for (let di = 0; di < domainSearchStrings.length; di++) {
-      if ((effectiveMask & (1 << di)) !== 0) {
-        parts.push(domainSearchStrings[di]);
-      }
-    }
-    const joined = parts.join(' ');
-    domMetaCache.set(effectiveMask, joined);
-    return joined;
-  };
-
-  const registrySourceIndices: { bit: number; token: string }[] = [];
-  for (let si = 0; si < meta.sources.length; si++) {
-    const srcId = meta.sources[si].toLowerCase();
-    if (!GENERIC_SOURCES.has(srcId)) {
-      registrySourceIndices.push({ bit: 1 << si, token: srcId });
-    }
-  }
-  const srcMetaCache = new Map<number, string>();
-  const getRegistrySourcesLower = (mask: number): string => {
-    const cached = srcMetaCache.get(mask);
-    if (cached !== undefined) return cached;
-    const parts: string[] = [];
-    for (let i = 0; i < registrySourceIndices.length; i++) {
-      const entry = registrySourceIndices[i];
-      if ((mask & entry.bit) !== 0) {
-        parts.push(entry.token);
-      }
-    }
-    const joined = parts.join(' ');
-    srcMetaCache.set(mask, joined);
-    return joined;
   };
 
   const latinTexts: string[] = new Array(raw.rows.length);
@@ -250,37 +275,10 @@ export function hydrateCatalog(
     const license = licIdx > 0 ? licNames[licIdx] || '' : '';
     const licenseLower = licIdx > 0 ? licNamesLower[licIdx] || '' : '';
 
-    const domMeta = getDomainMetaLower(domMask, primaryDomIdx);
-    const platMeta = platformSearchStrings[platformIdx] || '';
-    const srcMeta = getRegistrySourcesLower(srcMask);
-    let searchMetaLower = domMeta;
-    if (subIdxs.length > 0) {
-      let subMeta = '';
-      for (let k = 0; k < subIdxs.length; k++) {
-        const sStr = subSearchStrings[subIdxs[k]];
-        if (sStr) subMeta = subMeta ? `${subMeta} ${sStr}` : sStr;
-      }
-      if (subMeta) {
-        searchMetaLower = searchMetaLower ? `${searchMetaLower} ${subMeta}` : subMeta;
-      }
-    }
-    if (platMeta) {
-      searchMetaLower = searchMetaLower ? `${searchMetaLower} ${platMeta}` : platMeta;
-    }
-    if (srcMeta) {
-      searchMetaLower = searchMetaLower ? `${searchMetaLower} ${srcMeta}` : srcMeta;
-    }
-    if (langLower) {
-      searchMetaLower = searchMetaLower ? `${searchMetaLower} ${langLower}` : langLower;
-    }
     const fullNameLower = fullName.toLowerCase();
     const descLower = desc.toLowerCase();
     const topicsLower = topics.join(' ').toLowerCase();
     const curatedZh = descZhMap[fullNameLower];
-    if (curatedZh) {
-      searchMetaLower = searchMetaLower ? `${searchMetaLower} ${curatedZh.toLowerCase()}` : curatedZh.toLowerCase();
-    }
-    const searchAllLower = `${fullNameLower} ${descLower} ${topicsLower} ${searchMetaLower}`;
 
     const latinParts: string[] = [];
     const wideParts: string[] = [];
@@ -323,8 +321,6 @@ export function hydrateCatalog(
       srcMask,
       topics,
       topicsLower,
-      searchMetaLower,
-      searchAllLower,
       searchDomMask,
       homepage,
       releaseTag,
@@ -350,19 +346,10 @@ export function hydrateCatalog(
   for (const r of repos) repoByNameLower.set(r.fullNameLower, r);
 
   return {
-    meta,
+    ...shell,
     repos,
     repoByNameLower,
     descZhMap,
-    platforms,
-    subcategories,
-    domainIdByIdx,
-    domainIdxById,
-    platformIdxById,
-    subIdxById,
-    sourceIdxById,
-    eras: meta.eras ?? [],
-    regions: meta.regions ?? [],
     searchFacets: {
       domains: domainSearchStrings,
       subs: subSearchStrings,
@@ -373,97 +360,317 @@ export function hydrateCatalog(
   };
 }
 
+function toCatalogLoadError(err: unknown, url: string): CatalogLoadError {
+  if (err instanceof CatalogLoadError) return err;
+  if (err instanceof SyntaxError) {
+    return new CatalogLoadError({
+      kind: 'parse',
+      url,
+      retryable: false,
+      technicalDetail: `JSON parse error (${url}): ${err.message}`,
+    });
+  }
+  if (err instanceof TypeError) {
+    return new CatalogLoadError({
+      kind: 'network',
+      url,
+      retryable: true,
+      technicalDetail: `Network error (${url}): ${err.message}`,
+    });
+  }
+  const msg = err instanceof Error ? err.message : String(err);
+  return new CatalogLoadError({
+    kind: 'unknown',
+    url,
+    retryable: true,
+    technicalDetail: `${msg} (${url})`,
+  });
+}
+
+function classifyHttpStatus(res: Response, url: string): CatalogLoadError {
+  const statusText = res.statusText ? ` ${res.statusText}` : '';
+  const detail = `HTTP ${res.status}${statusText} (${url})`;
+  if (res.status >= 400 && res.status < 500) {
+    return new CatalogLoadError({
+      kind: 'http-4xx',
+      url,
+      status: res.status,
+      retryable: [408, 425, 429].includes(res.status),
+      technicalDetail: detail,
+    });
+  }
+  return new CatalogLoadError({
+    kind: 'http-5xx',
+    url,
+    status: res.status,
+    retryable: true,
+    technicalDetail: detail,
+  });
+}
+
+async function readResponseJson<T>(
+  res: Response,
+  url: string,
+  onProgress?: (progress: DownloadProgress) => void
+): Promise<T> {
+  if (!onProgress) {
+    try {
+      return (await res.json()) as T;
+    } catch (err) {
+      throw toCatalogLoadError(err, url);
+    }
+  }
+
+  // The reader counts unpacked bytes, while Content-Length counts compressed ones, so the total comes from the build
+  // (scripts bundle this file without Vite, hence the typeof check)
+  const totalBytes = typeof __CATALOG_BYTES__ === 'number' && __CATALOG_BYTES__ > 0 ? __CATALOG_BYTES__ : null;
+
+  if (!res.body || typeof res.body.getReader !== 'function') {
+    onProgress({ phase: 'downloading', loadedBytes: 0, totalBytes: null, percent: null });
+    const text = await res.text();
+    const bytes = text.length;
+    onProgress({ phase: 'downloading', loadedBytes: bytes, totalBytes: bytes, percent: 100 });
+    try {
+      return JSON.parse(text) as T;
+    } catch (err) {
+      throw toCatalogLoadError(err, url);
+    }
+  }
+
+  const reader = res.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let loadedBytes = 0;
+  let lastEmitAt = 0;
+
+  const emitProgress = (force: boolean) => {
+    const now = typeof performance !== 'undefined' ? performance.now() : Date.now();
+    if (!force && now - lastEmitAt < 200) {
+      return;
+    }
+    lastEmitAt = now;
+    const percent =
+      totalBytes !== null
+        ? Math.min(99, Math.round((loadedBytes / totalBytes) * 100))
+        : null;
+    onProgress({
+      phase: 'downloading',
+      loadedBytes,
+      totalBytes,
+      percent,
+    });
+  };
+
+  emitProgress(true);
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      if (value && value.byteLength > 0) {
+        chunks.push(value);
+        loadedBytes += value.byteLength;
+        emitProgress(false);
+      }
+    }
+  } catch (err) {
+    try {
+      await reader.cancel();
+    } catch {
+      // ignore cancel error
+    }
+    throw err;
+  }
+
+  onProgress({
+    phase: 'downloading',
+    loadedBytes,
+    totalBytes: totalBytes ?? loadedBytes,
+    percent: 100,
+  });
+
+  const merged = new Uint8Array(loadedBytes);
+  let offset = 0;
+  for (const chunk of chunks) {
+    merged.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+
+  const text = new TextDecoder().decode(merged);
+  try {
+    return JSON.parse(text) as T;
+  } catch (err) {
+    throw toCatalogLoadError(err, url);
+  }
+}
+
 async function fetchJsonWithRetry<T>(
   url: string,
-  options?: { signal?: AbortSignal; optional?: boolean },
+  options?: {
+    signal?: AbortSignal;
+    onProgress?: (progress: DownloadProgress) => void;
+  },
   retries = 2,
-): Promise<T | null> {
-  let lastError: unknown;
+): Promise<T> {
+  let lastError: CatalogLoadError | null = null;
   for (let attempt = 0; attempt <= retries; attempt++) {
     try {
       const res = await fetch(url, { signal: options?.signal });
       if (!res.ok) {
-        if (options?.optional && res.status >= 400 && res.status < 500) {
-          return null;
-        }
-        throw new Error(`HTTP ${res.status} (${url})`);
+        throw classifyHttpStatus(res, url);
       }
-      return (await res.json()) as T;
+      return await readResponseJson<T>(res, url, options?.onProgress);
     } catch (err) {
       if (options?.signal?.aborted) throw err;
-      lastError = err;
+      const typed = toCatalogLoadError(err, url);
+      lastError = typed;
+      if (!typed.retryable) {
+        throw typed;
+      }
       if (attempt < retries) {
         const delayMs = 250 * Math.pow(2, attempt);
         await new Promise((resolve) => setTimeout(resolve, delayMs));
       }
     }
   }
-  if (options?.optional) return null;
-  throw lastError instanceof Error ? lastError : new Error(String(lastError));
+  throw lastError ?? new CatalogLoadError({
+    kind: 'unknown',
+    url,
+    retryable: false,
+    technicalDetail: `Failed to fetch ${url}`,
+  });
 }
 
-export async function fetchInitialCatalogData(signal?: AbortSignal): Promise<InitialCatalogData> {
-  const [meta, rawTop, changelog, descZhMap] = await Promise.all([
+async function fetchOptionalJson<T>(
+  url: string,
+  source: OptionalDataSource,
+  signal?: AbortSignal,
+): Promise<{ data: T | null; warning: CatalogWarning | null }> {
+  try {
+    const data = await fetchJsonWithRetry<T>(url, { signal });
+    return { data, warning: null };
+  } catch (err) {
+    if (signal?.aborted) throw err;
+    const typed = toCatalogLoadError(err, url);
+    return {
+      data: null,
+      warning: {
+        source,
+        url,
+        kind: typed.kind,
+        status: typed.status,
+        technicalDetail: typed.technicalDetail,
+      },
+    };
+  }
+}
+
+async function fetchOptionalShard<T>(url: string, signal?: AbortSignal): Promise<T | null> {
+  try {
+    return await fetchJsonWithRetry<T>(url, { signal });
+  } catch (err) {
+    if (signal?.aborted) throw err;
+    return null;
+  }
+}
+
+/** Stage 1: fetch meta.json + repos_top.json + optional files; falls back to repos.json if shard is missing. */
+export async function fetchInitialCatalogData(
+  signal?: AbortSignal,
+  onProgress?: (progress: DownloadProgress) => void,
+): Promise<InitialCatalogData> {
+  const [meta, rawTop, changelogRes, descZhRes] = await Promise.all([
     fetchJsonWithRetry<CatalogMeta>('./data/meta.json', { signal }),
-    fetchJsonWithRetry<RawReposJson>('./data/repos_top.json', { signal, optional: true }),
-    fetchJsonWithRetry<WeeklyChangelog>('./data/weekly_changelog.json', { signal, optional: true }),
-    fetchJsonWithRetry<Record<string, string>>('./data/desc_zh.json', { signal, optional: true }),
+    fetchOptionalShard<RawReposJson>('./data/repos_top.json', signal),
+    fetchOptionalJson<WeeklyChangelog>('./data/weekly_changelog.json', 'weekly_changelog', signal),
+    fetchOptionalJson<Record<string, string>>('./data/desc_zh.json', 'desc_zh', signal),
   ]);
 
-  if (!meta) {
-    throw new Error('Failed to load catalog metadata');
+  if (!meta || !Array.isArray(meta.domains)) {
+    throw new CatalogLoadError({
+      kind: 'parse',
+      url: './data/meta.json',
+      retryable: false,
+      technicalDetail: 'Invalid catalog metadata structure (./data/meta.json)',
+    });
   }
 
-  const resolvedDescZh = descZhMap ?? {};
+  const warnings: CatalogWarning[] = [];
+  if (changelogRes.warning) warnings.push(changelogRes.warning);
+  if (descZhRes.warning) warnings.push(descZhRes.warning);
+
+  const resolvedDescZh = descZhRes.data ?? {};
   if (rawTop && Array.isArray(rawTop.rows) && rawTop.rows.length > 0) {
     return {
       catalog: hydrateCatalog(meta, rawTop, resolvedDescZh),
-      changelog,
+      changelog: changelogRes.data,
       isPartial: true,
+      warnings,
     };
   }
 
-  const rawFull = await fetchJsonWithRetry<RawReposJson>('./data/repos.json', { signal });
-  if (!rawFull) {
-    throw new Error('Failed to load catalog metadata or repository rows');
+  const rawFull = await fetchJsonWithRetry<RawReposJson>('./data/repos.json', { signal, onProgress });
+  if (!rawFull || !Array.isArray(rawFull.rows)) {
+    throw new CatalogLoadError({
+      kind: 'parse',
+      url: './data/repos.json',
+      retryable: false,
+      technicalDetail: 'Invalid repository rows structure (./data/repos.json)',
+    });
   }
 
+  onProgress?.({
+    phase: 'hydrating',
+    loadedBytes: 0,
+    totalBytes: null,
+    percent: 100,
+  });
+
+  const catalog = hydrateCatalog(meta, rawFull, resolvedDescZh);
+  onProgress?.({
+    phase: 'ready',
+    loadedBytes: 0,
+    totalBytes: null,
+    percent: 100,
+  });
+
   return {
-    catalog: hydrateCatalog(meta, rawFull, resolvedDescZh),
-    changelog,
+    catalog,
+    changelog: changelogRes.data,
     isPartial: false,
+    warnings,
   };
 }
 
+/** Stage 2 (full hydration): stream repos.json with live progress and hydrate the full catalog. */
 export async function fetchFullCatalogData(
   meta: CatalogMeta,
   descZhMap: Record<string, string> = {},
   signal?: AbortSignal,
+  onProgress?: (progress: DownloadProgress) => void,
 ): Promise<LoadedCatalog> {
-  const rawRepos = await fetchJsonWithRetry<RawReposJson>('./data/repos.json', { signal });
-  if (!rawRepos) {
-    throw new Error('Failed to load full catalog repository rows');
-  }
-  return hydrateCatalog(meta, rawRepos, descZhMap);
-}
-
-export async function fetchCatalogData(signal?: AbortSignal): Promise<{
-  catalog: LoadedCatalog;
-  changelog: WeeklyChangelog | null;
-}> {
-  const [meta, rawRepos, changelog, descZhMap] = await Promise.all([
-    fetchJsonWithRetry<CatalogMeta>('./data/meta.json', { signal }),
-    fetchJsonWithRetry<RawReposJson>('./data/repos.json', { signal }),
-    fetchJsonWithRetry<WeeklyChangelog>('./data/weekly_changelog.json', { signal, optional: true }),
-    fetchJsonWithRetry<Record<string, string>>('./data/desc_zh.json', { signal, optional: true }),
-  ]);
-
-  if (!meta || !rawRepos) {
-    throw new Error('Failed to load catalog metadata or repository rows');
+  const rawRepos = await fetchJsonWithRetry<RawReposJson>('./data/repos.json', { signal, onProgress });
+  if (!rawRepos || !Array.isArray(rawRepos.rows)) {
+    throw new CatalogLoadError({
+      kind: 'parse',
+      url: './data/repos.json',
+      retryable: false,
+      technicalDetail: 'Invalid repository rows structure (./data/repos.json)',
+    });
   }
 
-  return {
-    catalog: hydrateCatalog(meta, rawRepos, descZhMap ?? {}),
-    changelog,
-  };
+  onProgress?.({
+    phase: 'hydrating',
+    loadedBytes: 0,
+    totalBytes: null,
+    percent: 100,
+  });
+
+  const catalog = hydrateCatalog(meta, rawRepos, descZhMap);
+  onProgress?.({
+    phase: 'ready',
+    loadedBytes: 0,
+    totalBytes: null,
+    percent: 100,
+  });
+
+  return catalog;
 }

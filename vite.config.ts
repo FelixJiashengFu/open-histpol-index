@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { readFileSync, statSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { defineConfig, type Plugin } from 'vite';
 import tailwindcss from '@tailwindcss/vite';
@@ -32,6 +32,16 @@ function catalogMetaPlugin(): Plugin {
   };
 }
 
+// The server sends repos.json compressed, so the browser cannot learn its unpacked size from Content-Length.
+// The size is known here: with it the download bar can show a true percentage.
+function catalogBytes(): number {
+  try {
+    return statSync(new URL('./public/data/repos.json', import.meta.url)).size;
+  } catch {
+    return 0;
+  }
+}
+
 export default defineConfig({
   plugins: [tailwindcss(), catalogMetaPlugin()],
   resolve: {
@@ -39,6 +49,7 @@ export default defineConfig({
   },
   define: {
     __APP_VERSION__: JSON.stringify(pkg.version),
+    __CATALOG_BYTES__: JSON.stringify(catalogBytes()),
   },
   esbuild: {
     jsx: 'automatic',

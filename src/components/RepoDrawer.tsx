@@ -13,6 +13,7 @@ import { safeHttpUrl } from '../data/safeUrl';
 import { findSimilarRepos } from '../data/searchEngine';
 import { SOURCE_LABELS, t } from '../i18n/translations';
 import type { FacetMeta, FilterState, Lang, RepoRecord } from '../types/catalog';
+import { BilingualDescription, lineLangAttr, lineTag } from './BilingualDescription';
 import { DescTag } from './DescTag';
 import { SaveButton } from './SaveButton';
 import { PlatformBadge } from './PlatformBadge';
@@ -23,6 +24,8 @@ interface RepoDrawerProps {
   catalog: LoadedCatalog;
   lang: Lang;
   isHydratingFull?: boolean;
+  /** The full catalog could not be downloaded: the first 200 entries are no basis for "similar" ones. */
+  loadFailed?: boolean;
   bilingualDesc: boolean;
   saved: boolean;
   onToggleSaved: (nameLower: string) => void;
@@ -38,6 +41,7 @@ export function RepoDrawer({
   catalog,
   lang,
   isHydratingFull = false,
+  loadFailed = false,
   bilingualDesc,
   saved,
   onToggleSaved,
@@ -79,8 +83,8 @@ export function RepoDrawer({
   useEffect(() => () => clearCopyTimer(), []);
 
   const similar = useMemo(
-    () => (repo && !isHydratingFull ? findSimilarRepos(catalog, repo, 6) : []),
-    [catalog, repo, isHydratingFull]
+    () => (repo && !isHydratingFull && !loadFailed ? findSimilarRepos(catalog, repo, 6) : []),
+    [catalog, repo, isHydratingFull, loadFailed]
   );
   const citations = useMemo(() => (repo ? buildEntryCitations(repo) : null), [repo]);
 
@@ -124,7 +128,6 @@ export function RepoDrawer({
   const matchedDomains = catalog.meta.domains.filter((_, i) => (repo.domMask & (1 << i)) !== 0);
   const matchedSources = catalog.meta.sources.filter((_, i) => (repo.srcMask & (1 << i)) !== 0);
   const showHomepage = Boolean(homepageHref) && homepageHref.replace(/\/$/, '') !== repoHref.replace(/\/$/, '');
-  const displayDesc = resolveDisplayDescription(repo, catalog, lang, bilingualDesc);
 
   return createPortal(
     <div className="fixed inset-0 z-50 flex justify-end" role="dialog" aria-modal="true" aria-label={repo.fullName}>
@@ -166,31 +169,16 @@ export function RepoDrawer({
                 />
               )}
             </div>
-            <div className="mt-2 space-y-1.5">
-              <p className="text-sm leading-relaxed break-words [overflow-wrap:anywhere]" style={{ color: 'var(--text-primary)' }}>
-                {displayDesc.primary ? (
-                  <>
-                    {displayDesc.primary.tag && (
-                      <DescTag tag={displayDesc.primary.tag} isSynthetic={displayDesc.primary.isSynthetic} />
-                    )}
-                    {displayDesc.primary.text}
-                  </>
-                ) : (
-                  t(lang, 'noDescription')
-                )}
-              </p>
-              {displayDesc.secondary && (
-                <p
-                  className="text-xs leading-relaxed break-words [overflow-wrap:anywhere]"
-                  style={{ color: 'var(--text-muted)' }}
-                >
-                  {displayDesc.secondary.tag && (
-                    <DescTag tag={displayDesc.secondary.tag} isSynthetic={displayDesc.secondary.isSynthetic} />
-                  )}
-                  {displayDesc.secondary.text}
-                </p>
-              )}
-            </div>
+            <BilingualDescription
+              repo={repo}
+              catalog={catalog}
+              lang={lang}
+              bilingualDesc={bilingualDesc}
+              emptyFallback={t(lang, 'noDescription')}
+              className="mt-2 space-y-1.5"
+              primaryClassName="text-sm leading-relaxed break-words [overflow-wrap:anywhere]"
+              secondaryClassName="text-xs leading-relaxed break-words [overflow-wrap:anywhere]"
+            />
           </div>
           <button
             ref={closeBtnRef}
@@ -582,6 +570,7 @@ export function RepoDrawer({
             <div className="space-y-2">
               {similar.map((sim) => {
                 const simDesc = resolveDisplayDescription(sim, catalog, lang, false);
+                const simTag = simDesc.primary && lineTag(simDesc.primary, lang);
                 const simLang = getVisibleLanguage(sim.language, sim.platformId);
                 return (
                   <button
@@ -606,11 +595,11 @@ export function RepoDrawer({
                         {simLang ? ` · ${simLang}` : ''}
                       </span>
                     </div>
-                    <p className="mt-1 text-xs line-clamp-1" style={{ color: 'var(--text-secondary)' }}>
+                    <p lang={lineLangAttr(simDesc.primary, lang)} className="mt-1 text-xs line-clamp-1" style={{ color: 'var(--text-secondary)' }}>
                       {simDesc.primary ? (
                         <>
-                          {simDesc.primary.tag && (
-                            <DescTag tag={simDesc.primary.tag} isSynthetic={simDesc.primary.isSynthetic} />
+                          {simTag && (
+                            <DescTag tag={simTag} isSynthetic={simDesc.primary.isSynthetic} />
                           )}
                           {simDesc.primary.text}
                         </>
