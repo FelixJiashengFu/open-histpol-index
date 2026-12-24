@@ -8,6 +8,7 @@ import { Header } from './components/Header';
 import { Hero } from './components/Hero';
 import { GuidesView } from './components/GuidesView';
 import { InsightsView, WeeklyView } from './components/InsightsView';
+import { LiveAnnouncerProvider, useLiveAnnouncer } from './components/LiveAnnouncer';
 import { Pagination } from './components/Pagination';
 import { RepoCard } from './components/RepoCard';
 import { RepoDrawer } from './components/RepoDrawer';
@@ -21,7 +22,7 @@ import { exportReposAsCsv, filterAndSortRepos } from './data/searchEngine';
 import { useCatalog } from './hooks/useCatalog';
 import { useSaved } from './hooks/useSaved';
 import { useTheme } from './hooks/useTheme';
-import { useUrlFilters } from './hooks/useUrlFilters';
+import { DEFAULT_FILTERS, useUrlFilters } from './hooks/useUrlFilters';
 import { t } from './i18n/translations';
 import type { Lang, RepoRecord } from './types/catalog';
 
@@ -43,13 +44,15 @@ function triggerDownload(content: string, filename: string, mime: string) {
   setTimeout(() => URL.revokeObjectURL(url), 30_000);
 }
 
-export function App() {
+function AppContent() {
   const { dark, toggleTheme } = useTheme();
   const { catalog, changelog, loading, isHydratingFull, error, reload } = useCatalog();
   const { filters, activeTab, repoParam, guideParam, setActiveTab, setRepoParam, setGuide, updateFilters, resetFilters } =
     useUrlFilters();
   const { names: savedList, toggle: toggleSaved } = useSaved();
   const savedNames = useMemo(() => new Set(savedList), [savedList]);
+  const { announce } = useLiveAnnouncer();
+  const [retryingLoad, setRetryingLoad] = useState(false);
 
   const [lang, setLang] = useState<Lang>(() => {
     try {
@@ -62,6 +65,7 @@ export function App() {
     return new URLSearchParams(window.location.search).get('ui') === 'en' ? 'en' : 'zh';
   });
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
+  const [heroExpanded, setHeroExpanded] = useState(false);
   const inspectedRepo = useMemo<RepoRecord | null>(() => {
     if (!catalog || !repoParam) return null;
     return catalog.repoByNameLower.get(repoParam.toLowerCase()) ?? null;
@@ -71,10 +75,51 @@ export function App() {
   const searchAnchorRef = useRef<HTMLDivElement>(null);
   const isModalOpen = mobileFiltersOpen || inspectedRepo !== null;
 
-  const openSearch = () => {
+  const hasActiveDiscovery =
+    activeTab !== 'catalog' ||
+    filters.q !== DEFAULT_FILTERS.q ||
+    filters.domain !== DEFAULT_FILTERS.domain ||
+    filters.sub !== DEFAULT_FILTERS.sub ||
+    filters.era !== DEFAULT_FILTERS.era ||
+    filters.region !== DEFAULT_FILTERS.region ||
+    filters.platform !== DEFAULT_FILTERS.platform ||
+    filters.preset !== DEFAULT_FILTERS.preset ||
+    filters.lang !== DEFAULT_FILTERS.lang ||
+    filters.stars !== DEFAULT_FILTERS.stars ||
+    filters.freshness !== DEFAULT_FILTERS.freshness ||
+    filters.hideArchived !== DEFAULT_FILTERS.hideArchived ||
+    filters.source !== DEFAULT_FILTERS.source ||
+    filters.license !== DEFAULT_FILTERS.license ||
+    filters.sort !== DEFAULT_FILTERS.sort ||
+    filters.viewMode !== DEFAULT_FILTERS.viewMode ||
+    filters.page !== DEFAULT_FILTERS.page ||
+    filters.pageSize !== DEFAULT_FILTERS.pageSize;
+
+  useEffect(() => {
+    if (!hasActiveDiscovery) {
+      setHeroExpanded(false);
+    }
+  }, [hasActiveDiscovery]);
+
+  const handleChangeTab = (tab: typeof activeTab) => {
+    setHeroExpanded(false);
+    setActiveTab(tab);
+  };
+
+  const isHeroCompact = hasActiveDiscovery && !heroExpanded;
+
+  const prevCompactRef = useRef(isHeroCompact);
+  useEffect(() => {
+    if (isHeroCompact && !prevCompactRef.current && window.scrollY > 0) {
+      window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+    }
+    prevCompactRef.current = isHeroCompact;
+  }, [isHeroCompact]);
+
+  const openSearch = useCallback(() => {
     searchAnchorRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
     searchController.focus();
-  };
+  }, [searchController]);
 
   // "/" or Ctrl/Cmd+K focuses the hero search from anywhere when no modal drawer is open
   useEffect(() => {
@@ -86,13 +131,12 @@ export function App() {
       const chord = e.key.toLowerCase() === 'k' && (e.ctrlKey || e.metaKey);
       if (!editable && !e.altKey && (slash || chord)) {
         e.preventDefault();
-        searchAnchorRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        searchController.focus();
+        openSearch();
       }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [isModalOpen, searchController]);
+  }, [isModalOpen, openSearch]);
 
   const handleInspectRepo = useCallback(
     (repo: RepoRecord) => {
@@ -220,13 +264,43 @@ export function App() {
     return filteredRepos.slice(start, start + filters.pageSize);
   }, [filteredRepos, safePage, filters.pageSize, waitingForFullCatalog]);
 
+  useEffect(() => {
+    if (!loading) {
+      setRetryingLoad(false);
+    }
+  }, [loading]);
+
+  const handleRetry = () => {
+    setRetryingLoad(true);
+    reload();
+  };
+
+  const announceExport = (format: ExportFormat, totalCount: number) => {
+    const exportedCount = Math.min(totalCount, EXPORT_LIMIT);
+    const message =
+      totalCount > EXPORT_LIMIT
+        ? t(lang, 'exportCompletedCapped', {
+            format,
+            count: exportedCount,
+            total: totalCount,
+            limit: EXPORT_LIMIT,
+          })
+        : t(lang, 'exportCompleted', {
+            format,
+            count: exportedCount,
+          });
+    announce(message, 'polite');
+  };
+
   const runExportCsv = () => {
     if (!catalog) return;
     triggerDownload(exportReposAsCsv(catalog, filteredRepos.slice(0, EXPORT_LIMIT)), 'openhistpolindex-filtered.csv', 'text/csv;charset=utf-8');
     showCappedExportNotice('CSV', filteredRepos.length);
+    announceExport('CSV', filteredRepos.length);
   };
 
   const runExportJson = () => {
+    if (!catalog) return;
     const payload = filteredRepos.slice(0, EXPORT_LIMIT).map((r) => ({
       full_name: r.fullName,
       platform: r.platformId,
@@ -246,6 +320,7 @@ export function App() {
     }));
     triggerDownload(JSON.stringify(payload, null, 2), 'openhistpolindex-filtered.json', 'application/json');
     showCappedExportNotice('JSON', filteredRepos.length);
+    announceExport('JSON', filteredRepos.length);
   };
 
   const handleExportCsv = () => {
@@ -261,6 +336,7 @@ export function App() {
     const entries = filteredRepos.slice(0, EXPORT_LIMIT).map((r) => buildEntryCitations(r).bibtex);
     triggerDownload(entries.join('\n\n') + '\n', 'openhistpolindex-filtered.bib', 'application/x-bibtex;charset=utf-8');
     showCappedExportNotice('BibTeX', filteredRepos.length);
+    announceExport('BibTeX', filteredRepos.length);
   };
 
   const handleExportBibtex = () => {
@@ -320,6 +396,7 @@ export function App() {
   }, [pendingJumpRepo, isHydratingFull, catalog, setActiveTab, setRepoParam, updateFilters]);
 
   const goHome = () => {
+    setHeroExpanded(false);
     setActiveTab('catalog');
     setRepoParam('');
     resetFilters();
@@ -343,19 +420,19 @@ export function App() {
         dark={dark}
         onToggleTheme={toggleTheme}
         activeTab={activeTab}
-        onChangeTab={setActiveTab}
+        onChangeTab={handleChangeTab}
         onHome={goHome}
         onOpenSearch={openSearch}
       />
 
       {loading && (
-        <main id="main-content" className="relative flex-1 scroll-mt-[var(--header-offset)]">
-          <LoadingView lang={lang} />
+        <main id="main-content" tabIndex={-1} className="relative flex-1 scroll-mt-[var(--header-offset)]">
+          <LoadingView lang={lang} announceOnMount={retryingLoad} />
         </main>
       )}
       {!loading && error && (
-        <main id="main-content" className="relative flex-1 scroll-mt-[var(--header-offset)]">
-          <ErrorView lang={lang} message={error} onRetry={reload} />
+        <main id="main-content" tabIndex={-1} className="relative flex-1 scroll-mt-[var(--header-offset)]">
+          <ErrorView lang={lang} message={error} onRetry={handleRetry} />
         </main>
       )}
 
@@ -367,16 +444,21 @@ export function App() {
             platforms={catalog.platforms}
             version={APP_VERSION}
             activeTab={activeTab}
-            onChangeTab={setActiveTab}
+            onChangeTab={handleChangeTab}
             query={filters.q}
             onQueryChange={(q) => updateFilters({ q }, true, 'replace')}
             searchController={searchController}
             searchAnchorRef={searchAnchorRef}
+            compact={isHeroCompact}
+            canToggleCompact={hasActiveDiscovery}
+            onToggleCompact={() => setHeroExpanded((v) => !v)}
             onSelectNiche={() => {
+              setHeroExpanded(false);
               setActiveTab('catalog');
               updateFilters({ preset: 'niche' });
             }}
             onSelectBeyondGithub={() => {
+              setHeroExpanded(false);
               setActiveTab('catalog');
               updateFilters({ preset: 'beyond-github', platform: '' });
             }}
@@ -395,10 +477,7 @@ export function App() {
                 onSelectSub={(subId) => updateFilters({ sub: subId })}
               />
 
-              <main
-                id="main-content"
-                className="relative max-w-[1360px] w-full mx-auto px-4 sm:px-8 py-6 flex gap-8 flex-1 min-w-0 scroll-mt-[var(--header-offset)]"
-              >
+              <div className="relative max-w-[1360px] w-full mx-auto px-4 sm:px-8 py-6 flex gap-8 flex-1 min-w-0">
                 <FilterSidebar
                   meta={catalog.meta}
                   platforms={catalog.platforms}
@@ -412,7 +491,8 @@ export function App() {
                   onCloseMobile={() => setMobileFiltersOpen(false)}
                 />
 
-                <div className="flex-1 min-w-0">
+                <main id="main-content" tabIndex={-1} className="flex-1 min-w-0 scroll-mt-[var(--header-offset)]">
+                  <h2 className="sr-only">{t(lang, 'catalogResults')}</h2>
                   <RepoListToolbar
                     totalMatches={displayTotalMatches}
                     exportLimit={EXPORT_LIMIT}
@@ -425,6 +505,7 @@ export function App() {
                     onToggleBilingualDesc={() => setBilingualDesc((v) => !v)}
                     mobileFiltersOpen={mobileFiltersOpen}
                     onUpdate={(patch, reset = true) => updateFilters(patch, reset)}
+                    onReset={resetFilters}
                     onOpenMobileFilters={() => setMobileFiltersOpen(true)}
                     onExportCsv={handleExportCsv}
                     onExportJson={handleExportJson}
@@ -486,13 +567,13 @@ export function App() {
                       onPageSizeChange={(pageSize) => updateFilters({ pageSize })}
                     />
                   )}
-                </div>
-              </main>
+                </main>
+              </div>
             </>
           )}
 
           {activeTab === 'guides' && (
-            <main id="main-content" className="relative flex-1 min-w-0 scroll-mt-[var(--header-offset)]">
+            <main id="main-content" tabIndex={-1} className="relative flex-1 min-w-0 scroll-mt-[var(--header-offset)]">
               <GuidesView
                 catalog={catalog}
                 lang={lang}
@@ -507,7 +588,7 @@ export function App() {
           )}
 
           {activeTab === 'weekly' && (
-            <main id="main-content" className="relative flex-1 min-w-0 scroll-mt-[var(--header-offset)]">
+            <main id="main-content" tabIndex={-1} className="relative flex-1 min-w-0 scroll-mt-[var(--header-offset)]">
               <WeeklyView
                 changelog={changelog}
                 catalog={catalog}
@@ -519,10 +600,11 @@ export function App() {
           )}
 
           {activeTab === 'insights' && (
-            <main id="main-content" className="relative flex-1 min-w-0 scroll-mt-[var(--header-offset)]">
+            <main id="main-content" tabIndex={-1} className="relative flex-1 min-w-0 scroll-mt-[var(--header-offset)]">
               {/* Every figure here is about the whole catalog: the 200-entry first shard would give wrong ones */}
               {isHydratingFull ? (
                 <div className="max-w-[1360px] mx-auto px-4 sm:px-8 py-10">
+                  <h2 className="sr-only">{t(lang, 'insightsTitle')}</h2>
                   <HydratingListView lang={lang} />
                 </div>
               ) : (
@@ -620,10 +702,18 @@ export function App() {
         lang={lang}
         version={APP_VERSION}
         meta={catalog?.meta ?? null}
-        onChangeTab={setActiveTab}
+        onChangeTab={handleChangeTab}
         onToggleLang={() => setLang((l) => (l === 'zh' ? 'en' : 'zh'))}
       />
     </div>
+  );
+}
+
+export function App() {
+  return (
+    <LiveAnnouncerProvider>
+      <AppContent />
+    </LiveAnnouncerProvider>
   );
 }
 

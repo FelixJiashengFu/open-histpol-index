@@ -24,7 +24,7 @@ jobs:
         if: hashFiles('public/data/repos.json') != ''
         run: python scripts/verify_catalog.py
 
-      - name: Run 20-check methodology, conservation & empirical suite
+      - name: Run 21-check methodology, conservation & empirical suite
         if: hashFiles('public/data/repos.json') != ''
         run: python scripts/verify_methodology.py
 

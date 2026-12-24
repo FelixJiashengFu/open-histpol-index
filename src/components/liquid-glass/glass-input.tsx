@@ -27,6 +27,8 @@ export type GlassInputProps = {
   blur?: number
   /** Fine-tuning of the glass (see GlassOptics). */
   optics?: GlassOptics
+  /** CSS selector for the ancestor element to snapshot as the backdrop (defaults to `document.body`). */
+  backdrop?: string
   /** On the glass: its width (`w-80`, `w-full`; 18rem by default) and, for tinted glass, its `bg-*`. */
   className?: string
   /** On the native input inside. */
@@ -138,6 +140,7 @@ export function GlassInput({
   tint = 0.74,
   blur = 3.5,
   optics,
+  backdrop,
   className = '',
   inputClassName = '',
   controller,
@@ -212,7 +215,7 @@ export function GlassInput({
       className={`group/glass relative inline-flex shrink-0 cursor-text items-center gap-2 rounded-full has-[input:disabled]:cursor-not-allowed has-[input:disabled]:opacity-40 ${s.text} ${s.icon} ${width} ${fallback[material]} ${className}`}
     >
       {/* The glass layer must be the host's first child. Still under the pointer, as a field is. */}
-      <GlassLayer material={material} tint={tint} blur={blur} swell={false} droplet={clearable ? (out ? 'apart' : 'merged') : 'none'} optics={glass} />
+      <GlassLayer material={material} tint={tint} blur={blur} swell={false} droplet={clearable ? (out ? 'apart' : 'merged') : 'none'} optics={glass} backdrop={backdrop} />
       {start && <span className="flex shrink-0 items-center whitespace-nowrap opacity-60 select-none">{start}</span>}
       <Input
         controller={field}
@@ -227,7 +230,7 @@ export function GlassInput({
         className={`h-full min-w-0 flex-1 bg-transparent font-medium outline-none placeholder:font-normal placeholder:text-current/70 disabled:cursor-not-allowed ${inputClassName}`}
         {...rest}
       />
-      {end && <span className="flex shrink-0 items-center whitespace-nowrap opacity-60 select-none">{end}</span>}
+      {end && <span className="flex shrink-0 items-center whitespace-nowrap select-none">{end}</span>}
       {clearable && (
         <>
           {/* The text's room closes as the body pulls back from the droplet (a child, so the glass

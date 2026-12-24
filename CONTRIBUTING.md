@@ -30,7 +30,7 @@ python3 -m unittest discover -s scripts/tests -v
 # 2. Catalog schema, platform, domain, and trap-guard verification
 python3 scripts/verify_catalog.py
 
-# 3. 20-check mathematical, conservation, and coverage verification
+# 3. 21-check mathematical, conservation, and coverage verification
 python3 scripts/verify_methodology.py
 
 # 4. Deterministic SVG figure generation & XML validation
