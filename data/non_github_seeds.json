@@ -1058,5 +1058,4512 @@
     "subcategories": [
       "web-archiving"
     ]
+  },
+  {
+    "id": "academic:chinese text project",
+    "full_name": "academic:Chinese Text Project",
+    "platform": "academic-web",
+    "source": "academic",
+    "url": "https://ctext.org/",
+    "github_url": "",
+    "description": "Open-access library of pre-modern Chinese texts with search, parallel passages and an API",
+    "stars": 0,
+    "forks": 0,
+    "downloads": 0,
+    "language": "",
+    "license": "",
+    "topics": [],
+    "homepage": "https://ctext.org/",
+    "release_tag": "",
+    "created_at": "",
+    "pushed_at": "",
+    "install_cmd": "",
+    "is_peer_reviewed": false,
+    "domains": [
+      "texts-editions"
+    ],
+    "subcategories": [
+      "historical-corpora"
+    ],
+    "eras": [
+      "ancient",
+      "medieval",
+      "early-modern"
+    ],
+    "regions": [
+      "sinophone"
+    ]
+  },
+  {
+    "id": "academic:cbeta online",
+    "full_name": "academic:CBETA Online",
+    "platform": "academic-web",
+    "source": "academic",
+    "url": "https://cbetaonline.dila.edu.tw/",
+    "github_url": "",
+    "description": "Full-text reader and search for the CBETA edition of the Chinese Buddhist canon",
+    "stars": 0,
+    "forks": 0,
+    "downloads": 0,
+    "language": "",
+    "license": "",
+    "topics": [],
+    "homepage": "https://cbetaonline.dila.edu.tw/",
+    "release_tag": "",
+    "created_at": "",
+    "pushed_at": "",
+    "install_cmd": "",
+    "is_peer_reviewed": false,
+    "domains": [
+      "texts-editions"
+    ],
+    "subcategories": [
+      "historical-corpora"
+    ],
+    "eras": [
+      "medieval",
+      "early-modern"
+    ],
+    "regions": [
+      "sinophone"
+    ]
+  },
+  {
+    "id": "academic:international dunhuang programme",
+    "full_name": "academic:International Dunhuang Programme",
+    "platform": "academic-web",
+    "source": "academic",
+    "url": "https://idp.bl.uk/",
+    "github_url": "",
+    "description": "Images and catalogue records of manuscripts and artefacts from Dunhuang and other Silk Road sites",
+    "stars": 0,
+    "forks": 0,
+    "downloads": 0,
+    "language": "",
+    "license": "",
+    "topics": [],
+    "homepage": "https://idp.bl.uk/",
+    "release_tag": "",
+    "created_at": "",
+    "pushed_at": "",
+    "install_cmd": "",
+    "is_peer_reviewed": false,
+    "domains": [
+      "texts-editions",
+      "archives-heritage"
+    ],
+    "subcategories": [
+      "manuscripts-epigraphy",
+      "glam-apis-newspapers"
+    ],
+    "eras": [
+      "medieval"
+    ],
+    "regions": [
+      "sinophone",
+      "russia-eurasia"
+    ]
+  },
+  {
+    "id": "academic:trismegistos",
+    "full_name": "academic:Trismegistos",
+    "platform": "academic-web",
+    "source": "academic",
+    "url": "https://www.trismegistos.org/",
+    "github_url": "",
+    "description": "Metadata on texts, people and places of the ancient world, with stable identifiers for papyri and inscriptions",
+    "stars": 0,
+    "forks": 0,
+    "downloads": 0,
+    "language": "",
+    "license": "",
+    "topics": [],
+    "homepage": "https://www.trismegistos.org/",
+    "release_tag": "",
+    "created_at": "",
+    "pushed_at": "",
+    "install_cmd": "",
+    "is_peer_reviewed": false,
+    "domains": [
+      "texts-editions",
+      "networks-prosopography"
+    ],
+    "subcategories": [
+      "manuscripts-epigraphy",
+      "prosopography"
+    ],
+    "eras": [
+      "ancient"
+    ],
+    "regions": [
+      "middle-east",
+      "europe"
+    ]
+  },
+  {
+    "id": "academic:epigraphic database heidelberg",
+    "full_name": "academic:Epigraphic Database Heidelberg",
+    "platform": "academic-web",
+    "source": "academic",
+    "url": "https://edh.ub.uni-heidelberg.de/",
+    "github_url": "",
+    "description": "Latin and bilingual inscriptions of the Roman Empire with open data downloads",
+    "stars": 0,
+    "forks": 0,
+    "downloads": 0,
+    "language": "",
+    "license": "",
+    "topics": [],
+    "homepage": "https://edh.ub.uni-heidelberg.de/",
+    "release_tag": "",
+    "created_at": "",
+    "pushed_at": "",
+    "install_cmd": "",
+    "is_peer_reviewed": false,
+    "domains": [
+      "texts-editions"
+    ],
+    "subcategories": [
+      "manuscripts-epigraphy"
+    ],
+    "eras": [
+      "ancient"
+    ],
+    "regions": [
+      "europe"
+    ]
+  },
+  {
+    "id": "academic:cuneiform digital library initiative",
+    "full_name": "academic:Cuneiform Digital Library Initiative",
+    "platform": "academic-web",
+    "source": "academic",
+    "url": "https://cdli.earth/",
+    "github_url": "",
+    "description": "Images, transliterations and catalogue data for cuneiform tablets",
+    "stars": 0,
+    "forks": 0,
+    "downloads": 0,
+    "language": "",
+    "license": "",
+    "topics": [],
+    "homepage": "https://cdli.earth/",
+    "release_tag": "",
+    "created_at": "",
+    "pushed_at": "",
+    "install_cmd": "",
+    "is_peer_reviewed": false,
+    "domains": [
+      "texts-editions"
+    ],
+    "subcategories": [
+      "manuscripts-epigraphy",
+      "historical-corpora"
+    ],
+    "eras": [
+      "ancient"
+    ],
+    "regions": [
+      "middle-east"
+    ]
+  },
+  {
+    "id": "academic:oracc",
+    "full_name": "academic:ORACC",
+    "platform": "academic-web",
+    "source": "academic",
+    "url": "https://oracc.museum.upenn.edu/",
+    "github_url": "",
+    "description": "Open Richly Annotated Cuneiform Corpus: annotated editions of cuneiform texts",
+    "stars": 0,
+    "forks": 0,
+    "downloads": 0,
+    "language": "",
+    "license": "",
+    "topics": [],
+    "homepage": "https://oracc.museum.upenn.edu/",
+    "release_tag": "",
+    "created_at": "",
+    "pushed_at": "",
+    "install_cmd": "",
+    "is_peer_reviewed": false,
+    "domains": [
+      "texts-editions"
+    ],
+    "subcategories": [
+      "historical-corpora",
+      "manuscripts-epigraphy"
+    ],
+    "eras": [
+      "ancient"
+    ],
+    "regions": [
+      "middle-east"
+    ]
+  },
+  {
+    "id": "academic:text creation partnership",
+    "full_name": "academic:Text Creation Partnership",
+    "platform": "academic-web",
+    "source": "academic",
+    "url": "https://textcreationpartnership.org/",
+    "github_url": "",
+    "description": "Hand-keyed, TEI-encoded texts of early English books (EEBO, ECCO, Evans)",
+    "stars": 0,
+    "forks": 0,
+    "downloads": 0,
+    "language": "",
+    "license": "",
+    "topics": [],
+    "homepage": "https://textcreationpartnership.org/",
+    "release_tag": "",
+    "created_at": "",
+    "pushed_at": "",
+    "install_cmd": "",
+    "is_peer_reviewed": false,
+    "domains": [
+      "texts-editions"
+    ],
+    "subcategories": [
+      "historical-corpora",
+      "scholarly-editions"
+    ],
+    "eras": [
+      "early-modern"
+    ],
+    "regions": [
+      "britain-ireland",
+      "united-states"
+    ]
+  },
+  {
+    "id": "academic:e-codices",
+    "full_name": "academic:e-codices",
+    "platform": "academic-web",
+    "source": "academic",
+    "url": "https://www.e-codices.unifr.ch/en",
+    "github_url": "",
+    "description": "Virtual Manuscript Library of Switzerland with IIIF images of medieval and early modern manuscripts",
+    "stars": 0,
+    "forks": 0,
+    "downloads": 0,
+    "language": "",
+    "license": "",
+    "topics": [],
+    "homepage": "https://www.e-codices.unifr.ch/en",
+    "release_tag": "",
+    "created_at": "",
+    "pushed_at": "",
+    "install_cmd": "",
+    "is_peer_reviewed": false,
+    "domains": [
+      "texts-editions",
+      "archives-heritage"
+    ],
+    "subcategories": [
+      "manuscripts-epigraphy",
+      "iiif-imaging"
+    ],
+    "eras": [
+      "medieval",
+      "early-modern"
+    ],
+    "regions": [
+      "europe"
+    ]
+  },
+  {
+    "id": "academic:fragmentarium",
+    "full_name": "academic:Fragmentarium",
+    "platform": "academic-web",
+    "source": "academic",
+    "url": "https://fragmentarium.ms/",
+    "github_url": "",
+    "description": "Digital research laboratory for medieval manuscript fragments",
+    "stars": 0,
+    "forks": 0,
+    "downloads": 0,
+    "language": "",
+    "license": "",
+    "topics": [],
+    "homepage": "https://fragmentarium.ms/",
+    "release_tag": "",
+    "created_at": "",
+    "pushed_at": "",
+    "install_cmd": "",
+    "is_peer_reviewed": false,
+    "domains": [
+      "texts-editions"
+    ],
+    "subcategories": [
+      "manuscripts-epigraphy"
+    ],
+    "eras": [
+      "medieval"
+    ],
+    "regions": [
+      "europe"
+    ]
+  },
+  {
+    "id": "academic:digital scriptorium",
+    "full_name": "academic:Digital Scriptorium",
+    "platform": "academic-web",
+    "source": "academic",
+    "url": "https://digital-scriptorium.org/",
+    "github_url": "",
+    "description": "Union catalogue of pre-modern manuscripts in North American collections, published as linked data",
+    "stars": 0,
+    "forks": 0,
+    "downloads": 0,
+    "language": "",
+    "license": "",
+    "topics": [],
+    "homepage": "https://digital-scriptorium.org/",
+    "release_tag": "",
+    "created_at": "",
+    "pushed_at": "",
+    "install_cmd": "",
+    "is_peer_reviewed": false,
+    "domains": [
+      "texts-editions",
+      "archives-heritage"
+    ],
+    "subcategories": [
+      "manuscripts-epigraphy",
+      "archival-metadata"
+    ],
+    "eras": [
+      "medieval",
+      "early-modern"
+    ],
+    "regions": [
+      "united-states"
+    ]
+  },
+  {
+    "id": "academic:monasterium.net",
+    "full_name": "academic:Monasterium.net",
+    "platform": "academic-web",
+    "source": "academic",
+    "url": "https://www.monasterium.net/",
+    "github_url": "",
+    "description": "Virtual archive of medieval and early modern European charters",
+    "stars": 0,
+    "forks": 0,
+    "downloads": 0,
+    "language": "",
+    "license": "",
+    "topics": [],
+    "homepage": "https://www.monasterium.net/",
+    "release_tag": "",
+    "created_at": "",
+    "pushed_at": "",
+    "install_cmd": "",
+    "is_peer_reviewed": false,
+    "domains": [
+      "texts-editions"
+    ],
+    "subcategories": [
+      "manuscripts-epigraphy",
+      "scholarly-editions"
+    ],
+    "eras": [
+      "medieval",
+      "early-modern"
+    ],
+    "regions": [
+      "europe"
+    ]
+  },
+  {
+    "id": "academic:deutsches textarchiv",
+    "full_name": "academic:Deutsches Textarchiv",
+    "platform": "academic-web",
+    "source": "academic",
+    "url": "https://www.deutschestextarchiv.de/",
+    "github_url": "",
+    "description": "Reference corpus of German texts from the 17th to the 19th century, linguistically annotated",
+    "stars": 0,
+    "forks": 0,
+    "downloads": 0,
+    "language": "",
+    "license": "",
+    "topics": [],
+    "homepage": "https://www.deutschestextarchiv.de/",
+    "release_tag": "",
+    "created_at": "",
+    "pushed_at": "",
+    "install_cmd": "",
+    "is_peer_reviewed": false,
+    "domains": [
+      "texts-editions"
+    ],
+    "subcategories": [
+      "historical-corpora"
+    ],
+    "eras": [
+      "early-modern",
+      "nineteenth"
+    ],
+    "regions": [
+      "europe"
+    ]
+  },
+  {
+    "id": "academic:hathitrust digital library",
+    "full_name": "academic:HathiTrust Digital Library",
+    "platform": "academic-web",
+    "source": "academic",
+    "url": "https://www.hathitrust.org/",
+    "github_url": "",
+    "description": "Digitised volumes from research libraries, with a research centre for non-consumptive text analysis",
+    "stars": 0,
+    "forks": 0,
+    "downloads": 0,
+    "language": "",
+    "license": "",
+    "topics": [],
+    "homepage": "https://www.hathitrust.org/",
+    "release_tag": "",
+    "created_at": "",
+    "pushed_at": "",
+    "install_cmd": "",
+    "is_peer_reviewed": false,
+    "domains": [
+      "archives-heritage",
+      "texts-editions"
+    ],
+    "subcategories": [
+      "glam-apis-newspapers",
+      "historical-corpora"
+    ],
+    "regions": [
+      "global"
+    ]
+  },
+  {
+    "id": "academic:aozora bunko",
+    "full_name": "academic:Aozora Bunko",
+    "platform": "academic-web",
+    "source": "academic",
+    "url": "https://www.aozora.gr.jp/",
+    "github_url": "",
+    "description": "Digital library of Japanese literature in the public domain",
+    "stars": 0,
+    "forks": 0,
+    "downloads": 0,
+    "language": "",
+    "license": "",
+    "topics": [],
+    "homepage": "https://www.aozora.gr.jp/",
+    "release_tag": "",
+    "created_at": "",
+    "pushed_at": "",
+    "install_cmd": "",
+    "is_peer_reviewed": false,
+    "domains": [
+      "texts-editions"
+    ],
+    "subcategories": [
+      "historical-corpora"
+    ],
+    "eras": [
+      "nineteenth",
+      "world-wars"
+    ],
+    "regions": [
+      "japan-korea"
+    ]
+  },
+  {
+    "id": "academic:transkribus",
+    "full_name": "academic:Transkribus",
+    "platform": "academic-web",
+    "source": "academic",
+    "url": "https://www.transkribus.org/",
+    "github_url": "",
+    "description": "Platform for AI-supported transcription and search of historical handwritten documents",
+    "stars": 0,
+    "forks": 0,
+    "downloads": 0,
+    "language": "",
+    "license": "",
+    "topics": [],
+    "homepage": "https://www.transkribus.org/",
+    "release_tag": "",
+    "created_at": "",
+    "pushed_at": "",
+    "install_cmd": "",
+    "is_peer_reviewed": false,
+    "domains": [
+      "texts-editions"
+    ],
+    "subcategories": [
+      "ocr-htr"
+    ]
+  },
+  {
+    "id": "academic:voyant tools",
+    "full_name": "academic:Voyant Tools",
+    "platform": "academic-web",
+    "source": "academic",
+    "url": "https://voyant-tools.org/",
+    "github_url": "",
+    "description": "Web-based reading and analysis environment for digital texts",
+    "stars": 0,
+    "forks": 0,
+    "downloads": 0,
+    "language": "",
+    "license": "",
+    "topics": [],
+    "homepage": "https://voyant-tools.org/",
+    "release_tag": "",
+    "created_at": "",
+    "pushed_at": "",
+    "install_cmd": "",
+    "is_peer_reviewed": false,
+    "domains": [
+      "texts-editions"
+    ],
+    "subcategories": [
+      "text-reuse-stylometry",
+      "historical-corpora"
+    ]
+  },
+  {
+    "id": "academic:europeana",
+    "full_name": "academic:Europeana",
+    "platform": "academic-web",
+    "source": "academic",
+    "url": "https://www.europeana.eu/",
+    "github_url": "",
+    "description": "Aggregated digital collections of European museums, archives and libraries, with open APIs",
+    "stars": 0,
+    "forks": 0,
+    "downloads": 0,
+    "language": "",
+    "license": "",
+    "topics": [],
+    "homepage": "https://www.europeana.eu/",
+    "release_tag": "",
+    "created_at": "",
+    "pushed_at": "",
+    "install_cmd": "",
+    "is_peer_reviewed": false,
+    "domains": [
+      "archives-heritage"
+    ],
+    "subcategories": [
+      "glam-apis-newspapers"
+    ],
+    "regions": [
+      "europe"
+    ]
+  },
+  {
+    "id": "academic:digital public library of america",
+    "full_name": "academic:Digital Public Library of America",
+    "platform": "academic-web",
+    "source": "academic",
+    "url": "https://dp.la/",
+    "github_url": "",
+    "description": "Aggregated records from libraries, archives and museums across the United States, with an API and bulk downloads",
+    "stars": 0,
+    "forks": 0,
+    "downloads": 0,
+    "language": "",
+    "license": "",
+    "topics": [],
+    "homepage": "https://dp.la/",
+    "release_tag": "",
+    "created_at": "",
+    "pushed_at": "",
+    "install_cmd": "",
+    "is_peer_reviewed": false,
+    "domains": [
+      "archives-heritage"
+    ],
+    "subcategories": [
+      "glam-apis-newspapers"
+    ],
+    "regions": [
+      "united-states"
+    ]
+  },
+  {
+    "id": "academic:trove",
+    "full_name": "academic:Trove",
+    "platform": "academic-web",
+    "source": "academic",
+    "url": "https://trove.nla.gov.au/",
+    "github_url": "",
+    "description": "National Library of Australia portal for digitised newspapers, images, books and archives",
+    "stars": 0,
+    "forks": 0,
+    "downloads": 0,
+    "language": "",
+    "license": "",
+    "topics": [],
+    "homepage": "https://trove.nla.gov.au/",
+    "release_tag": "",
+    "created_at": "",
+    "pushed_at": "",
+    "install_cmd": "",
+    "is_peer_reviewed": false,
+    "domains": [
+      "archives-heritage"
+    ],
+    "subcategories": [
+      "glam-apis-newspapers"
+    ],
+    "eras": [
+      "nineteenth",
+      "world-wars",
+      "cold-war"
+    ],
+    "regions": [
+      "oceania"
+    ]
+  },
+  {
+    "id": "academic:papers past",
+    "full_name": "academic:Papers Past",
+    "platform": "academic-web",
+    "source": "academic",
+    "url": "https://paperspast.natlib.govt.nz/",
+    "github_url": "",
+    "description": "Digitised New Zealand newspapers, magazines, letters and parliamentary papers",
+    "stars": 0,
+    "forks": 0,
+    "downloads": 0,
+    "language": "",
+    "license": "",
+    "topics": [],
+    "homepage": "https://paperspast.natlib.govt.nz/",
+    "release_tag": "",
+    "created_at": "",
+    "pushed_at": "",
+    "install_cmd": "",
+    "is_peer_reviewed": false,
+    "domains": [
+      "archives-heritage"
+    ],
+    "subcategories": [
+      "glam-apis-newspapers"
+    ],
+    "eras": [
+      "nineteenth",
+      "world-wars"
+    ],
+    "regions": [
+      "oceania"
+    ]
+  },
+  {
+    "id": "academic:gallica",
+    "full_name": "academic:Gallica",
+    "platform": "academic-web",
+    "source": "academic",
+    "url": "https://gallica.bnf.fr/",
+    "github_url": "",
+    "description": "Digital library of the Bibliothèque nationale de France and its partners",
+    "stars": 0,
+    "forks": 0,
+    "downloads": 0,
+    "language": "",
+    "license": "",
+    "topics": [],
+    "homepage": "https://gallica.bnf.fr/",
+    "release_tag": "",
+    "created_at": "",
+    "pushed_at": "",
+    "install_cmd": "",
+    "is_peer_reviewed": false,
+    "domains": [
+      "archives-heritage"
+    ],
+    "subcategories": [
+      "glam-apis-newspapers"
+    ],
+    "regions": [
+      "europe"
+    ]
+  },
+  {
+    "id": "academic:delpher",
+    "full_name": "academic:Delpher",
+    "platform": "academic-web",
+    "source": "academic",
+    "url": "https://www.delpher.nl/",
+    "github_url": "",
+    "description": "Full-text search over digitised Dutch newspapers, books and magazines",
+    "stars": 0,
+    "forks": 0,
+    "downloads": 0,
+    "language": "",
+    "license": "",
+    "topics": [],
+    "homepage": "https://www.delpher.nl/",
+    "release_tag": "",
+    "created_at": "",
+    "pushed_at": "",
+    "install_cmd": "",
+    "is_peer_reviewed": false,
+    "domains": [
+      "archives-heritage"
+    ],
+    "subcategories": [
+      "glam-apis-newspapers"
+    ],
+    "eras": [
+      "early-modern",
+      "nineteenth",
+      "world-wars"
+    ],
+    "regions": [
+      "europe"
+    ]
+  },
+  {
+    "id": "academic:anno austrian newspapers online",
+    "full_name": "academic:ANNO Austrian Newspapers Online",
+    "platform": "academic-web",
+    "source": "academic",
+    "url": "https://anno.onb.ac.at/",
+    "github_url": "",
+    "description": "Historical newspapers and magazines digitised by the Austrian National Library",
+    "stars": 0,
+    "forks": 0,
+    "downloads": 0,
+    "language": "",
+    "license": "",
+    "topics": [],
+    "homepage": "https://anno.onb.ac.at/",
+    "release_tag": "",
+    "created_at": "",
+    "pushed_at": "",
+    "install_cmd": "",
+    "is_peer_reviewed": false,
+    "domains": [
+      "archives-heritage"
+    ],
+    "subcategories": [
+      "glam-apis-newspapers"
+    ],
+    "eras": [
+      "nineteenth",
+      "world-wars"
+    ],
+    "regions": [
+      "europe"
+    ]
+  },
+  {
+    "id": "academic:national archives catalog",
+    "full_name": "academic:National Archives Catalog",
+    "platform": "academic-web",
+    "source": "academic",
+    "url": "https://catalog.archives.gov/",
+    "github_url": "",
+    "description": "Descriptions and digital copies of records held by the U.S. National Archives",
+    "stars": 0,
+    "forks": 0,
+    "downloads": 0,
+    "language": "",
+    "license": "",
+    "topics": [],
+    "homepage": "https://catalog.archives.gov/",
+    "release_tag": "",
+    "created_at": "",
+    "pushed_at": "",
+    "install_cmd": "",
+    "is_peer_reviewed": false,
+    "domains": [
+      "archives-heritage"
+    ],
+    "subcategories": [
+      "archival-metadata",
+      "glam-apis-newspapers"
+    ],
+    "regions": [
+      "united-states"
+    ]
+  },
+  {
+    "id": "academic:the national archives discovery",
+    "full_name": "academic:The National Archives Discovery",
+    "platform": "academic-web",
+    "source": "academic",
+    "url": "https://discovery.nationalarchives.gov.uk/",
+    "github_url": "",
+    "description": "Catalogue of records held by The National Archives and other archives in the UK",
+    "stars": 0,
+    "forks": 0,
+    "downloads": 0,
+    "language": "",
+    "license": "",
+    "topics": [],
+    "homepage": "https://discovery.nationalarchives.gov.uk/",
+    "release_tag": "",
+    "created_at": "",
+    "pushed_at": "",
+    "install_cmd": "",
+    "is_peer_reviewed": false,
+    "domains": [
+      "archives-heritage"
+    ],
+    "subcategories": [
+      "archival-metadata"
+    ],
+    "regions": [
+      "britain-ireland"
+    ]
+  },
+  {
+    "id": "academic:japan search",
+    "full_name": "academic:Japan Search",
+    "platform": "academic-web",
+    "source": "academic",
+    "url": "https://jpsearch.go.jp/",
+    "github_url": "",
+    "description": "National platform aggregating metadata of Japanese libraries, museums, archives and universities",
+    "stars": 0,
+    "forks": 0,
+    "downloads": 0,
+    "language": "",
+    "license": "",
+    "topics": [],
+    "homepage": "https://jpsearch.go.jp/",
+    "release_tag": "",
+    "created_at": "",
+    "pushed_at": "",
+    "install_cmd": "",
+    "is_peer_reviewed": false,
+    "domains": [
+      "archives-heritage"
+    ],
+    "subcategories": [
+      "glam-apis-newspapers"
+    ],
+    "regions": [
+      "japan-korea"
+    ]
+  },
+  {
+    "id": "academic:endangered archives programme",
+    "full_name": "academic:Endangered Archives Programme",
+    "platform": "academic-web",
+    "source": "academic",
+    "url": "https://eap.bl.uk/",
+    "github_url": "",
+    "description": "Digitised archives at risk from around the world, funded by Arcadia and hosted by the British Library",
+    "stars": 0,
+    "forks": 0,
+    "downloads": 0,
+    "language": "",
+    "license": "",
+    "topics": [],
+    "homepage": "https://eap.bl.uk/",
+    "release_tag": "",
+    "created_at": "",
+    "pushed_at": "",
+    "install_cmd": "",
+    "is_peer_reviewed": false,
+    "domains": [
+      "archives-heritage"
+    ],
+    "subcategories": [
+      "glam-apis-newspapers",
+      "digital-preservation"
+    ],
+    "regions": [
+      "global"
+    ]
+  },
+  {
+    "id": "academic:arolsen archives",
+    "full_name": "academic:Arolsen Archives",
+    "platform": "academic-web",
+    "source": "academic",
+    "url": "https://arolsen-archives.org/en/",
+    "github_url": "",
+    "description": "International archive on victims and survivors of Nazi persecution, with an online collection",
+    "stars": 0,
+    "forks": 0,
+    "downloads": 0,
+    "language": "",
+    "license": "",
+    "topics": [],
+    "homepage": "https://arolsen-archives.org/en/",
+    "release_tag": "",
+    "created_at": "",
+    "pushed_at": "",
+    "install_cmd": "",
+    "is_peer_reviewed": false,
+    "domains": [
+      "quantitative-history",
+      "archives-heritage"
+    ],
+    "subcategories": [
+      "genealogy-records",
+      "archival-metadata"
+    ],
+    "eras": [
+      "world-wars"
+    ],
+    "regions": [
+      "europe"
+    ]
+  },
+  {
+    "id": "academic:arquivo.pt",
+    "full_name": "academic:Arquivo.pt",
+    "platform": "academic-web",
+    "source": "academic",
+    "url": "https://arquivo.pt/",
+    "github_url": "",
+    "description": "Portuguese web archive with full-text search, image search and open APIs",
+    "stars": 0,
+    "forks": 0,
+    "downloads": 0,
+    "language": "",
+    "license": "",
+    "topics": [],
+    "homepage": "https://arquivo.pt/",
+    "release_tag": "",
+    "created_at": "",
+    "pushed_at": "",
+    "install_cmd": "",
+    "is_peer_reviewed": false,
+    "domains": [
+      "archives-heritage"
+    ],
+    "subcategories": [
+      "web-archiving"
+    ],
+    "eras": [
+      "contemporary"
+    ],
+    "regions": [
+      "europe"
+    ]
+  },
+  {
+    "id": "academic:common crawl",
+    "full_name": "academic:Common Crawl",
+    "platform": "academic-web",
+    "source": "academic",
+    "url": "https://commoncrawl.org/",
+    "github_url": "",
+    "description": "Open repository of web crawl data in WARC format",
+    "stars": 0,
+    "forks": 0,
+    "downloads": 0,
+    "language": "",
+    "license": "",
+    "topics": [],
+    "homepage": "https://commoncrawl.org/",
+    "release_tag": "",
+    "created_at": "",
+    "pushed_at": "",
+    "install_cmd": "",
+    "is_peer_reviewed": false,
+    "domains": [
+      "archives-heritage"
+    ],
+    "subcategories": [
+      "web-archiving"
+    ],
+    "eras": [
+      "contemporary"
+    ],
+    "regions": [
+      "global"
+    ]
+  },
+  {
+    "id": "academic:usc shoah foundation visual history archive",
+    "full_name": "academic:USC Shoah Foundation Visual History Archive",
+    "platform": "academic-web",
+    "source": "academic",
+    "url": "https://vha.usc.edu/",
+    "github_url": "",
+    "description": "Video testimonies of survivors and witnesses of the Holocaust and other genocides",
+    "stars": 0,
+    "forks": 0,
+    "downloads": 0,
+    "language": "",
+    "license": "",
+    "topics": [],
+    "homepage": "https://vha.usc.edu/",
+    "release_tag": "",
+    "created_at": "",
+    "pushed_at": "",
+    "install_cmd": "",
+    "is_peer_reviewed": false,
+    "domains": [
+      "archives-heritage"
+    ],
+    "subcategories": [
+      "oral-history-av"
+    ],
+    "eras": [
+      "world-wars"
+    ],
+    "regions": [
+      "global"
+    ]
+  },
+  {
+    "id": "academic:densho digital repository",
+    "full_name": "academic:Densho Digital Repository",
+    "platform": "academic-web",
+    "source": "academic",
+    "url": "https://ddr.densho.org/",
+    "github_url": "",
+    "description": "Oral histories, photographs and documents on the Japanese American experience",
+    "stars": 0,
+    "forks": 0,
+    "downloads": 0,
+    "language": "",
+    "license": "",
+    "topics": [],
+    "homepage": "https://ddr.densho.org/",
+    "release_tag": "",
+    "created_at": "",
+    "pushed_at": "",
+    "install_cmd": "",
+    "is_peer_reviewed": false,
+    "domains": [
+      "archives-heritage"
+    ],
+    "subcategories": [
+      "oral-history-av"
+    ],
+    "eras": [
+      "world-wars"
+    ],
+    "regions": [
+      "united-states"
+    ]
+  },
+  {
+    "id": "academic:oral history metadata synchronizer",
+    "full_name": "academic:Oral History Metadata Synchronizer",
+    "platform": "academic-web",
+    "source": "academic",
+    "url": "https://www.oralhistoryonline.org/",
+    "github_url": "",
+    "description": "OHMS: links interview transcripts and indexes to the matching moment in audio or video",
+    "stars": 0,
+    "forks": 0,
+    "downloads": 0,
+    "language": "",
+    "license": "",
+    "topics": [],
+    "homepage": "https://www.oralhistoryonline.org/",
+    "release_tag": "",
+    "created_at": "",
+    "pushed_at": "",
+    "install_cmd": "",
+    "is_peer_reviewed": false,
+    "domains": [
+      "archives-heritage"
+    ],
+    "subcategories": [
+      "oral-history-av"
+    ]
+  },
+  {
+    "id": "academic:veterans history project",
+    "full_name": "academic:Veterans History Project",
+    "platform": "academic-web",
+    "source": "academic",
+    "url": "https://www.loc.gov/programs/veterans-history-project/about-this-program/",
+    "github_url": "",
+    "description": "Library of Congress collection of first-hand accounts by U.S. veterans",
+    "stars": 0,
+    "forks": 0,
+    "downloads": 0,
+    "language": "",
+    "license": "",
+    "topics": [],
+    "homepage": "https://www.loc.gov/programs/veterans-history-project/about-this-program/",
+    "release_tag": "",
+    "created_at": "",
+    "pushed_at": "",
+    "install_cmd": "",
+    "is_peer_reviewed": false,
+    "domains": [
+      "archives-heritage"
+    ],
+    "subcategories": [
+      "oral-history-av"
+    ],
+    "eras": [
+      "world-wars",
+      "cold-war",
+      "contemporary"
+    ],
+    "regions": [
+      "united-states"
+    ]
+  },
+  {
+    "id": "academic:david rumsey map collection",
+    "full_name": "academic:David Rumsey Map Collection",
+    "platform": "academic-web",
+    "source": "academic",
+    "url": "https://www.davidrumsey.com/",
+    "github_url": "",
+    "description": "High-resolution historical maps with georeferencing and viewer tools",
+    "stars": 0,
+    "forks": 0,
+    "downloads": 0,
+    "language": "",
+    "license": "",
+    "topics": [],
+    "homepage": "https://www.davidrumsey.com/",
+    "release_tag": "",
+    "created_at": "",
+    "pushed_at": "",
+    "install_cmd": "",
+    "is_peer_reviewed": false,
+    "domains": [
+      "spatial-history"
+    ],
+    "subcategories": [
+      "historical-maps"
+    ],
+    "eras": [
+      "early-modern",
+      "nineteenth"
+    ],
+    "regions": [
+      "global"
+    ]
+  },
+  {
+    "id": "academic:oldmapsonline",
+    "full_name": "academic:OldMapsOnline",
+    "platform": "academic-web",
+    "source": "academic",
+    "url": "https://www.oldmapsonline.org/",
+    "github_url": "",
+    "description": "Geographic search portal for historical maps held by libraries around the world",
+    "stars": 0,
+    "forks": 0,
+    "downloads": 0,
+    "language": "",
+    "license": "",
+    "topics": [],
+    "homepage": "https://www.oldmapsonline.org/",
+    "release_tag": "",
+    "created_at": "",
+    "pushed_at": "",
+    "install_cmd": "",
+    "is_peer_reviewed": false,
+    "domains": [
+      "spatial-history"
+    ],
+    "subcategories": [
+      "historical-maps"
+    ],
+    "regions": [
+      "global"
+    ]
+  },
+  {
+    "id": "academic:orbis",
+    "full_name": "academic:ORBIS",
+    "platform": "academic-web",
+    "source": "academic",
+    "url": "https://orbis.stanford.edu/",
+    "github_url": "",
+    "description": "Geospatial network model of travel time and cost in the Roman world",
+    "stars": 0,
+    "forks": 0,
+    "downloads": 0,
+    "language": "",
+    "license": "",
+    "topics": [],
+    "homepage": "https://orbis.stanford.edu/",
+    "release_tag": "",
+    "created_at": "",
+    "pushed_at": "",
+    "install_cmd": "",
+    "is_peer_reviewed": false,
+    "domains": [
+      "spatial-history"
+    ],
+    "subcategories": [
+      "historical-boundaries",
+      "spatiotemporal-viz"
+    ],
+    "eras": [
+      "ancient"
+    ],
+    "regions": [
+      "europe",
+      "middle-east"
+    ]
+  },
+  {
+    "id": "academic:itiner-e",
+    "full_name": "academic:Itiner-e",
+    "platform": "academic-web",
+    "source": "academic",
+    "url": "https://itiner-e.org/",
+    "github_url": "",
+    "description": "Open dataset of the roads of the Roman Empire",
+    "stars": 0,
+    "forks": 0,
+    "downloads": 0,
+    "language": "",
+    "license": "",
+    "topics": [],
+    "homepage": "https://itiner-e.org/",
+    "release_tag": "",
+    "created_at": "",
+    "pushed_at": "",
+    "install_cmd": "",
+    "is_peer_reviewed": false,
+    "domains": [
+      "spatial-history"
+    ],
+    "subcategories": [
+      "historical-boundaries"
+    ],
+    "eras": [
+      "ancient"
+    ],
+    "regions": [
+      "europe",
+      "middle-east"
+    ]
+  },
+  {
+    "id": "academic:nhgis",
+    "full_name": "academic:NHGIS",
+    "platform": "academic-web",
+    "source": "academic",
+    "url": "https://www.nhgis.org/",
+    "github_url": "",
+    "description": "U.S. census summary tables and historical boundary files since 1790",
+    "stars": 0,
+    "forks": 0,
+    "downloads": 0,
+    "language": "",
+    "license": "",
+    "topics": [],
+    "homepage": "https://www.nhgis.org/",
+    "release_tag": "",
+    "created_at": "",
+    "pushed_at": "",
+    "install_cmd": "",
+    "is_peer_reviewed": false,
+    "domains": [
+      "quantitative-history",
+      "spatial-history"
+    ],
+    "subcategories": [
+      "census-demography",
+      "historical-boundaries"
+    ],
+    "eras": [
+      "early-modern",
+      "nineteenth",
+      "world-wars",
+      "cold-war",
+      "contemporary"
+    ],
+    "regions": [
+      "united-states"
+    ]
+  },
+  {
+    "id": "academic:cshapes 2.0",
+    "full_name": "academic:CShapes 2.0",
+    "platform": "academic-web",
+    "source": "academic",
+    "url": "https://icr.ethz.ch/data/cshapes/",
+    "github_url": "",
+    "description": "Historical maps of state borders and capitals since 1886",
+    "stars": 0,
+    "forks": 0,
+    "downloads": 0,
+    "language": "",
+    "license": "",
+    "topics": [],
+    "homepage": "https://icr.ethz.ch/data/cshapes/",
+    "release_tag": "",
+    "created_at": "",
+    "pushed_at": "",
+    "install_cmd": "",
+    "is_peer_reviewed": false,
+    "domains": [
+      "spatial-history"
+    ],
+    "subcategories": [
+      "historical-boundaries"
+    ],
+    "eras": [
+      "nineteenth",
+      "world-wars",
+      "cold-war",
+      "contemporary"
+    ],
+    "regions": [
+      "global"
+    ]
+  },
+  {
+    "id": "academic:atlas of historical county boundaries",
+    "full_name": "academic:Atlas of Historical County Boundaries",
+    "platform": "academic-web",
+    "source": "academic",
+    "url": "https://publications.newberry.org/ahcb/",
+    "github_url": "",
+    "description": "Boundaries of U.S. counties and states from the colonial period to 2000",
+    "stars": 0,
+    "forks": 0,
+    "downloads": 0,
+    "language": "",
+    "license": "",
+    "topics": [],
+    "homepage": "https://publications.newberry.org/ahcb/",
+    "release_tag": "",
+    "created_at": "",
+    "pushed_at": "",
+    "install_cmd": "",
+    "is_peer_reviewed": false,
+    "domains": [
+      "spatial-history"
+    ],
+    "subcategories": [
+      "historical-boundaries"
+    ],
+    "eras": [
+      "early-modern",
+      "nineteenth",
+      "world-wars",
+      "cold-war"
+    ],
+    "regions": [
+      "united-states"
+    ]
+  },
+  {
+    "id": "academic:open context",
+    "full_name": "academic:Open Context",
+    "platform": "academic-web",
+    "source": "academic",
+    "url": "https://opencontext.org/",
+    "github_url": "",
+    "description": "Reviewed, linked open data from archaeological projects",
+    "stars": 0,
+    "forks": 0,
+    "downloads": 0,
+    "language": "",
+    "license": "",
+    "topics": [],
+    "homepage": "https://opencontext.org/",
+    "release_tag": "",
+    "created_at": "",
+    "pushed_at": "",
+    "install_cmd": "",
+    "is_peer_reviewed": false,
+    "domains": [
+      "spatial-history"
+    ],
+    "subcategories": [
+      "archaeology"
+    ],
+    "regions": [
+      "global"
+    ]
+  },
+  {
+    "id": "academic:archaeology data service",
+    "full_name": "academic:Archaeology Data Service",
+    "platform": "academic-web",
+    "source": "academic",
+    "url": "https://archaeologydataservice.ac.uk/",
+    "github_url": "",
+    "description": "Digital repository for archaeology and the historic environment in the UK",
+    "stars": 0,
+    "forks": 0,
+    "downloads": 0,
+    "language": "",
+    "license": "",
+    "topics": [],
+    "homepage": "https://archaeologydataservice.ac.uk/",
+    "release_tag": "",
+    "created_at": "",
+    "pushed_at": "",
+    "install_cmd": "",
+    "is_peer_reviewed": false,
+    "domains": [
+      "spatial-history",
+      "archives-heritage"
+    ],
+    "subcategories": [
+      "archaeology",
+      "digital-preservation"
+    ],
+    "regions": [
+      "britain-ireland"
+    ]
+  },
+  {
+    "id": "academic:nomisma.org",
+    "full_name": "academic:Nomisma.org",
+    "platform": "academic-web",
+    "source": "academic",
+    "url": "https://nomisma.org/",
+    "github_url": "",
+    "description": "Linked open data identifiers for numismatic concepts",
+    "stars": 0,
+    "forks": 0,
+    "downloads": 0,
+    "language": "",
+    "license": "",
+    "topics": [],
+    "homepage": "https://nomisma.org/",
+    "release_tag": "",
+    "created_at": "",
+    "pushed_at": "",
+    "install_cmd": "",
+    "is_peer_reviewed": false,
+    "domains": [
+      "spatial-history",
+      "networks-prosopography"
+    ],
+    "subcategories": [
+      "archaeology",
+      "knowledge-graphs"
+    ],
+    "eras": [
+      "ancient",
+      "medieval"
+    ],
+    "regions": [
+      "global"
+    ]
+  },
+  {
+    "id": "academic:eamena",
+    "full_name": "academic:EAMENA",
+    "platform": "academic-web",
+    "source": "academic",
+    "url": "https://eamena.org/",
+    "github_url": "",
+    "description": "Database of endangered archaeological sites in the Middle East and North Africa",
+    "stars": 0,
+    "forks": 0,
+    "downloads": 0,
+    "language": "",
+    "license": "",
+    "topics": [],
+    "homepage": "https://eamena.org/",
+    "release_tag": "",
+    "created_at": "",
+    "pushed_at": "",
+    "install_cmd": "",
+    "is_peer_reviewed": false,
+    "domains": [
+      "spatial-history"
+    ],
+    "subcategories": [
+      "archaeology"
+    ],
+    "regions": [
+      "middle-east"
+    ]
+  },
+  {
+    "id": "academic:human mortality database",
+    "full_name": "academic:Human Mortality Database",
+    "platform": "academic-web",
+    "source": "academic",
+    "url": "https://www.mortality.org/",
+    "github_url": "",
+    "description": "Detailed mortality and population data for national populations",
+    "stars": 0,
+    "forks": 0,
+    "downloads": 0,
+    "language": "",
+    "license": "",
+    "topics": [],
+    "homepage": "https://www.mortality.org/",
+    "release_tag": "",
+    "created_at": "",
+    "pushed_at": "",
+    "install_cmd": "",
+    "is_peer_reviewed": false,
+    "domains": [
+      "quantitative-history"
+    ],
+    "subcategories": [
+      "census-demography"
+    ],
+    "eras": [
+      "nineteenth",
+      "world-wars",
+      "cold-war",
+      "contemporary"
+    ],
+    "regions": [
+      "global"
+    ]
+  },
+  {
+    "id": "academic:history of work (hisco)",
+    "full_name": "academic:History of Work (HISCO)",
+    "platform": "academic-web",
+    "source": "academic",
+    "url": "https://historyofwork.iisg.nl/",
+    "github_url": "",
+    "description": "Historical international classification of occupations with multilingual job titles",
+    "stars": 0,
+    "forks": 0,
+    "downloads": 0,
+    "language": "",
+    "license": "",
+    "topics": [],
+    "homepage": "https://historyofwork.iisg.nl/",
+    "release_tag": "",
+    "created_at": "",
+    "pushed_at": "",
+    "install_cmd": "",
+    "is_peer_reviewed": false,
+    "domains": [
+      "quantitative-history"
+    ],
+    "subcategories": [
+      "census-demography"
+    ],
+    "eras": [
+      "early-modern",
+      "nineteenth"
+    ],
+    "regions": [
+      "global"
+    ]
+  },
+  {
+    "id": "academic:eh.net databases",
+    "full_name": "academic:EH.net Databases",
+    "platform": "academic-web",
+    "source": "academic",
+    "url": "https://eh.net/databases/",
+    "github_url": "",
+    "description": "Datasets contributed by economic historians",
+    "stars": 0,
+    "forks": 0,
+    "downloads": 0,
+    "language": "",
+    "license": "",
+    "topics": [],
+    "homepage": "https://eh.net/databases/",
+    "release_tag": "",
+    "created_at": "",
+    "pushed_at": "",
+    "install_cmd": "",
+    "is_peer_reviewed": false,
+    "domains": [
+      "quantitative-history"
+    ],
+    "subcategories": [
+      "economic-history"
+    ],
+    "regions": [
+      "global"
+    ]
+  },
+  {
+    "id": "academic:measuringworth",
+    "full_name": "academic:MeasuringWorth",
+    "platform": "academic-web",
+    "source": "academic",
+    "url": "https://www.measuringworth.com/",
+    "github_url": "",
+    "description": "Long-run series of prices, wages, interest rates, exchange rates and GDP, with calculators",
+    "stars": 0,
+    "forks": 0,
+    "downloads": 0,
+    "language": "",
+    "license": "",
+    "topics": [],
+    "homepage": "https://www.measuringworth.com/",
+    "release_tag": "",
+    "created_at": "",
+    "pushed_at": "",
+    "install_cmd": "",
+    "is_peer_reviewed": false,
+    "domains": [
+      "quantitative-history"
+    ],
+    "subcategories": [
+      "economic-history"
+    ],
+    "regions": [
+      "united-states",
+      "britain-ireland"
+    ]
+  },
+  {
+    "id": "academic:jordà-schularick-taylor macrohistory database",
+    "full_name": "academic:Jordà-Schularick-Taylor Macrohistory Database",
+    "platform": "academic-web",
+    "source": "academic",
+    "url": "https://www.macrohistory.net/database/",
+    "github_url": "",
+    "description": "Annual macro-financial data for advanced economies since 1870",
+    "stars": 0,
+    "forks": 0,
+    "downloads": 0,
+    "language": "",
+    "license": "",
+    "topics": [],
+    "homepage": "https://www.macrohistory.net/database/",
+    "release_tag": "",
+    "created_at": "",
+    "pushed_at": "",
+    "install_cmd": "",
+    "is_peer_reviewed": false,
+    "domains": [
+      "quantitative-history"
+    ],
+    "subcategories": [
+      "economic-history",
+      "cliometrics-macrohistory"
+    ],
+    "eras": [
+      "nineteenth",
+      "world-wars",
+      "cold-war",
+      "contemporary"
+    ],
+    "regions": [
+      "global"
+    ]
+  },
+  {
+    "id": "academic:world inequality database",
+    "full_name": "academic:World Inequality Database",
+    "platform": "academic-web",
+    "source": "academic",
+    "url": "https://wid.world/",
+    "github_url": "",
+    "description": "Historical series on the distribution of income and wealth",
+    "stars": 0,
+    "forks": 0,
+    "downloads": 0,
+    "language": "",
+    "license": "",
+    "topics": [],
+    "homepage": "https://wid.world/",
+    "release_tag": "",
+    "created_at": "",
+    "pushed_at": "",
+    "install_cmd": "",
+    "is_peer_reviewed": false,
+    "domains": [
+      "quantitative-history",
+      "comparative-governance"
+    ],
+    "subcategories": [
+      "economic-history",
+      "country-panels"
+    ],
+    "regions": [
+      "global"
+    ]
+  },
+  {
+    "id": "academic:our world in data",
+    "full_name": "academic:Our World in Data",
+    "platform": "academic-web",
+    "source": "academic",
+    "url": "https://ourworldindata.org/",
+    "github_url": "",
+    "description": "Long-run data and charts on global living conditions, openly licensed",
+    "stars": 0,
+    "forks": 0,
+    "downloads": 0,
+    "language": "",
+    "license": "",
+    "topics": [],
+    "homepage": "https://ourworldindata.org/",
+    "release_tag": "",
+    "created_at": "",
+    "pushed_at": "",
+    "install_cmd": "",
+    "is_peer_reviewed": false,
+    "domains": [
+      "quantitative-history",
+      "comparative-governance"
+    ],
+    "subcategories": [
+      "cliometrics-macrohistory",
+      "country-panels"
+    ],
+    "regions": [
+      "global"
+    ]
+  },
+  {
+    "id": "academic:penn world table",
+    "full_name": "academic:Penn World Table",
+    "platform": "academic-web",
+    "source": "academic",
+    "url": "https://www.rug.nl/ggdc/productivity/pwt/",
+    "github_url": "",
+    "description": "Relative levels of income, output, inputs and productivity across countries since 1950",
+    "stars": 0,
+    "forks": 0,
+    "downloads": 0,
+    "language": "",
+    "license": "",
+    "topics": [],
+    "homepage": "https://www.rug.nl/ggdc/productivity/pwt/",
+    "release_tag": "",
+    "created_at": "",
+    "pushed_at": "",
+    "install_cmd": "",
+    "is_peer_reviewed": false,
+    "domains": [
+      "comparative-governance",
+      "quantitative-history"
+    ],
+    "subcategories": [
+      "country-panels",
+      "economic-history"
+    ],
+    "eras": [
+      "cold-war",
+      "contemporary"
+    ],
+    "regions": [
+      "global"
+    ]
+  },
+  {
+    "id": "academic:world development indicators",
+    "full_name": "academic:World Development Indicators",
+    "platform": "academic-web",
+    "source": "academic",
+    "url": "https://databank.worldbank.org/source/world-development-indicators",
+    "github_url": "",
+    "description": "World Bank compilation of cross-country development indicators",
+    "stars": 0,
+    "forks": 0,
+    "downloads": 0,
+    "language": "",
+    "license": "",
+    "topics": [],
+    "homepage": "https://databank.worldbank.org/source/world-development-indicators",
+    "release_tag": "",
+    "created_at": "",
+    "pushed_at": "",
+    "install_cmd": "",
+    "is_peer_reviewed": false,
+    "domains": [
+      "comparative-governance"
+    ],
+    "subcategories": [
+      "country-panels"
+    ],
+    "eras": [
+      "cold-war",
+      "contemporary"
+    ],
+    "regions": [
+      "global"
+    ]
+  },
+  {
+    "id": "academic:sound toll registers online",
+    "full_name": "academic:Sound Toll Registers Online",
+    "platform": "academic-web",
+    "source": "academic",
+    "url": "https://www.soundtoll.nl/",
+    "github_url": "",
+    "description": "Database of ship passages through the Danish Sound, 1497 to 1857",
+    "stars": 0,
+    "forks": 0,
+    "downloads": 0,
+    "language": "",
+    "license": "",
+    "topics": [],
+    "homepage": "https://www.soundtoll.nl/",
+    "release_tag": "",
+    "created_at": "",
+    "pushed_at": "",
+    "install_cmd": "",
+    "is_peer_reviewed": false,
+    "domains": [
+      "quantitative-history"
+    ],
+    "subcategories": [
+      "economic-history"
+    ],
+    "eras": [
+      "early-modern",
+      "nineteenth"
+    ],
+    "regions": [
+      "europe"
+    ]
+  },
+  {
+    "id": "academic:periodo",
+    "full_name": "academic:PeriodO",
+    "platform": "academic-web",
+    "source": "academic",
+    "url": "https://perio.do/",
+    "github_url": "",
+    "description": "Gazetteer of scholarly definitions of historical, art-historical and archaeological periods",
+    "stars": 0,
+    "forks": 0,
+    "downloads": 0,
+    "language": "",
+    "license": "",
+    "topics": [],
+    "homepage": "https://perio.do/",
+    "release_tag": "",
+    "created_at": "",
+    "pushed_at": "",
+    "install_cmd": "",
+    "is_peer_reviewed": false,
+    "domains": [
+      "quantitative-history"
+    ],
+    "subcategories": [
+      "chronology-calendars"
+    ],
+    "regions": [
+      "global"
+    ]
+  },
+  {
+    "id": "academic:sinica sino-western calendar converter",
+    "full_name": "academic:Sinica Sino-Western Calendar Converter",
+    "platform": "academic-web",
+    "source": "academic",
+    "url": "https://sinocal.sinica.edu.tw/",
+    "github_url": "",
+    "description": "Academia Sinica converter between Chinese and Western dates over two thousand years",
+    "stars": 0,
+    "forks": 0,
+    "downloads": 0,
+    "language": "",
+    "license": "",
+    "topics": [],
+    "homepage": "https://sinocal.sinica.edu.tw/",
+    "release_tag": "",
+    "created_at": "",
+    "pushed_at": "",
+    "install_cmd": "",
+    "is_peer_reviewed": false,
+    "domains": [
+      "quantitative-history"
+    ],
+    "subcategories": [
+      "chronology-calendars"
+    ],
+    "regions": [
+      "sinophone"
+    ]
+  },
+  {
+    "id": "academic:dila buddhist studies authority database",
+    "full_name": "academic:DILA Buddhist Studies Authority Database",
+    "platform": "academic-web",
+    "source": "academic",
+    "url": "https://authority.dila.edu.tw/",
+    "github_url": "",
+    "description": "Authority data for times, places and people in Chinese Buddhist studies",
+    "stars": 0,
+    "forks": 0,
+    "downloads": 0,
+    "language": "",
+    "license": "",
+    "topics": [],
+    "homepage": "https://authority.dila.edu.tw/",
+    "release_tag": "",
+    "created_at": "",
+    "pushed_at": "",
+    "install_cmd": "",
+    "is_peer_reviewed": false,
+    "domains": [
+      "quantitative-history",
+      "networks-prosopography"
+    ],
+    "subcategories": [
+      "chronology-calendars",
+      "prosopography"
+    ],
+    "eras": [
+      "medieval",
+      "early-modern"
+    ],
+    "regions": [
+      "sinophone"
+    ]
+  },
+  {
+    "id": "academic:prosopography of anglo-saxon england",
+    "full_name": "academic:Prosopography of Anglo-Saxon England",
+    "platform": "academic-web",
+    "source": "academic",
+    "url": "https://pase.ac.uk/",
+    "github_url": "",
+    "description": "Database of recorded inhabitants of England from the late sixth to the late eleventh century",
+    "stars": 0,
+    "forks": 0,
+    "downloads": 0,
+    "language": "",
+    "license": "",
+    "topics": [],
+    "homepage": "https://pase.ac.uk/",
+    "release_tag": "",
+    "created_at": "",
+    "pushed_at": "",
+    "install_cmd": "",
+    "is_peer_reviewed": false,
+    "domains": [
+      "networks-prosopography"
+    ],
+    "subcategories": [
+      "prosopography"
+    ],
+    "eras": [
+      "medieval"
+    ],
+    "regions": [
+      "britain-ireland"
+    ]
+  },
+  {
+    "id": "academic:digital prosopography of the roman republic",
+    "full_name": "academic:Digital Prosopography of the Roman Republic",
+    "platform": "academic-web",
+    "source": "academic",
+    "url": "https://romanrepublic.ac.uk/",
+    "github_url": "",
+    "description": "Searchable database of the Roman Republican elite with career and family data",
+    "stars": 0,
+    "forks": 0,
+    "downloads": 0,
+    "language": "",
+    "license": "",
+    "topics": [],
+    "homepage": "https://romanrepublic.ac.uk/",
+    "release_tag": "",
+    "created_at": "",
+    "pushed_at": "",
+    "install_cmd": "",
+    "is_peer_reviewed": false,
+    "domains": [
+      "networks-prosopography"
+    ],
+    "subcategories": [
+      "prosopography"
+    ],
+    "eras": [
+      "ancient"
+    ],
+    "regions": [
+      "europe"
+    ]
+  },
+  {
+    "id": "academic:people of medieval scotland",
+    "full_name": "academic:People of Medieval Scotland",
+    "platform": "academic-web",
+    "source": "academic",
+    "url": "https://www.poms.ac.uk/",
+    "github_url": "",
+    "description": "People mentioned in over 8,600 documents from Scotland, 1093 to 1371",
+    "stars": 0,
+    "forks": 0,
+    "downloads": 0,
+    "language": "",
+    "license": "",
+    "topics": [],
+    "homepage": "https://www.poms.ac.uk/",
+    "release_tag": "",
+    "created_at": "",
+    "pushed_at": "",
+    "install_cmd": "",
+    "is_peer_reviewed": false,
+    "domains": [
+      "networks-prosopography"
+    ],
+    "subcategories": [
+      "prosopography",
+      "historical-networks"
+    ],
+    "eras": [
+      "medieval"
+    ],
+    "regions": [
+      "britain-ireland"
+    ]
+  },
+  {
+    "id": "academic:early modern letters online",
+    "full_name": "academic:Early Modern Letters Online",
+    "platform": "academic-web",
+    "source": "academic",
+    "url": "https://emlo.bodleian.ox.ac.uk/",
+    "github_url": "",
+    "description": "Union catalogue of 16th to 18th-century correspondence",
+    "stars": 0,
+    "forks": 0,
+    "downloads": 0,
+    "language": "",
+    "license": "",
+    "topics": [],
+    "homepage": "https://emlo.bodleian.ox.ac.uk/",
+    "release_tag": "",
+    "created_at": "",
+    "pushed_at": "",
+    "install_cmd": "",
+    "is_peer_reviewed": false,
+    "domains": [
+      "networks-prosopography"
+    ],
+    "subcategories": [
+      "correspondence",
+      "historical-networks"
+    ],
+    "eras": [
+      "early-modern"
+    ],
+    "regions": [
+      "europe",
+      "britain-ireland"
+    ]
+  },
+  {
+    "id": "academic:correspsearch",
+    "full_name": "academic:correspSearch",
+    "platform": "academic-web",
+    "source": "academic",
+    "url": "https://correspsearch.net/",
+    "github_url": "",
+    "description": "Search across letter editions through the CMI format, with an API",
+    "stars": 0,
+    "forks": 0,
+    "downloads": 0,
+    "language": "",
+    "license": "",
+    "topics": [],
+    "homepage": "https://correspsearch.net/",
+    "release_tag": "",
+    "created_at": "",
+    "pushed_at": "",
+    "install_cmd": "",
+    "is_peer_reviewed": false,
+    "domains": [
+      "networks-prosopography"
+    ],
+    "subcategories": [
+      "correspondence"
+    ],
+    "regions": [
+      "europe"
+    ]
+  },
+  {
+    "id": "academic:six degrees of francis bacon",
+    "full_name": "academic:Six Degrees of Francis Bacon",
+    "platform": "academic-web",
+    "source": "academic",
+    "url": "https://sixdegreesoffrancisbacon.com/",
+    "github_url": "",
+    "description": "Reconstructed social network of early modern Britain",
+    "stars": 0,
+    "forks": 0,
+    "downloads": 0,
+    "language": "",
+    "license": "",
+    "topics": [],
+    "homepage": "https://sixdegreesoffrancisbacon.com/",
+    "release_tag": "",
+    "created_at": "",
+    "pushed_at": "",
+    "install_cmd": "",
+    "is_peer_reviewed": false,
+    "domains": [
+      "networks-prosopography"
+    ],
+    "subcategories": [
+      "historical-networks",
+      "prosopography"
+    ],
+    "eras": [
+      "early-modern"
+    ],
+    "regions": [
+      "britain-ireland"
+    ]
+  },
+  {
+    "id": "academic:enslaved.org",
+    "full_name": "academic:Enslaved.org",
+    "platform": "academic-web",
+    "source": "academic",
+    "url": "https://enslaved.org/",
+    "github_url": "",
+    "description": "Linked open data about people of the historical slave trade",
+    "stars": 0,
+    "forks": 0,
+    "downloads": 0,
+    "language": "",
+    "license": "",
+    "topics": [],
+    "homepage": "https://enslaved.org/",
+    "release_tag": "",
+    "created_at": "",
+    "pushed_at": "",
+    "install_cmd": "",
+    "is_peer_reviewed": false,
+    "domains": [
+      "networks-prosopography",
+      "quantitative-history"
+    ],
+    "subcategories": [
+      "prosopography",
+      "economic-history"
+    ],
+    "eras": [
+      "early-modern",
+      "nineteenth"
+    ],
+    "regions": [
+      "global"
+    ]
+  },
+  {
+    "id": "academic:factgrid",
+    "full_name": "academic:FactGrid",
+    "platform": "academic-web",
+    "source": "academic",
+    "url": "https://database.factgrid.de/",
+    "github_url": "",
+    "description": "Wikibase instance for historical research projects",
+    "stars": 0,
+    "forks": 0,
+    "downloads": 0,
+    "language": "",
+    "license": "",
+    "topics": [],
+    "homepage": "https://database.factgrid.de/",
+    "release_tag": "",
+    "created_at": "",
+    "pushed_at": "",
+    "install_cmd": "",
+    "is_peer_reviewed": false,
+    "domains": [
+      "networks-prosopography"
+    ],
+    "subcategories": [
+      "knowledge-graphs",
+      "prosopography"
+    ],
+    "regions": [
+      "europe"
+    ]
+  },
+  {
+    "id": "academic:snac",
+    "full_name": "academic:SNAC",
+    "platform": "academic-web",
+    "source": "academic",
+    "url": "https://snaccooperative.org/",
+    "github_url": "",
+    "description": "Biographical descriptions of people, families and organisations linked to archival collections",
+    "stars": 0,
+    "forks": 0,
+    "downloads": 0,
+    "language": "",
+    "license": "",
+    "topics": [],
+    "homepage": "https://snaccooperative.org/",
+    "release_tag": "",
+    "created_at": "",
+    "pushed_at": "",
+    "install_cmd": "",
+    "is_peer_reviewed": false,
+    "domains": [
+      "networks-prosopography",
+      "archives-heritage"
+    ],
+    "subcategories": [
+      "prosopography",
+      "archival-metadata"
+    ],
+    "regions": [
+      "united-states"
+    ]
+  },
+  {
+    "id": "academic:palladio",
+    "full_name": "academic:Palladio",
+    "platform": "academic-web",
+    "source": "academic",
+    "url": "https://hdlab.stanford.edu/palladio/",
+    "github_url": "",
+    "description": "Browser tool for exploring historical data as maps, networks and tables",
+    "stars": 0,
+    "forks": 0,
+    "downloads": 0,
+    "language": "",
+    "license": "",
+    "topics": [],
+    "homepage": "https://hdlab.stanford.edu/palladio/",
+    "release_tag": "",
+    "created_at": "",
+    "pushed_at": "",
+    "install_cmd": "",
+    "is_peer_reviewed": false,
+    "domains": [
+      "networks-prosopography",
+      "spatial-history"
+    ],
+    "subcategories": [
+      "historical-networks",
+      "spatiotemporal-viz"
+    ]
+  },
+  {
+    "id": "academic:getty vocabularies",
+    "full_name": "academic:Getty Vocabularies",
+    "platform": "academic-web",
+    "source": "academic",
+    "url": "https://www.getty.edu/research-conservation/tools-databases/vocabularies/",
+    "github_url": "",
+    "description": "AAT, TGN, ULAN and CONA controlled vocabularies for art and architecture, as linked open data",
+    "stars": 0,
+    "forks": 0,
+    "downloads": 0,
+    "language": "",
+    "license": "",
+    "topics": [],
+    "homepage": "https://www.getty.edu/research-conservation/tools-databases/vocabularies/",
+    "release_tag": "",
+    "created_at": "",
+    "pushed_at": "",
+    "install_cmd": "",
+    "is_peer_reviewed": false,
+    "domains": [
+      "archives-heritage"
+    ],
+    "subcategories": [
+      "archival-metadata"
+    ]
+  },
+  {
+    "id": "academic:parlamint",
+    "full_name": "academic:ParlaMint",
+    "platform": "academic-web",
+    "source": "academic",
+    "url": "https://www.clarin.eu/parlamint",
+    "github_url": "",
+    "description": "Comparable, uniformly encoded corpora of parliamentary debates from European countries",
+    "stars": 0,
+    "forks": 0,
+    "downloads": 0,
+    "language": "",
+    "license": "",
+    "topics": [],
+    "homepage": "https://www.clarin.eu/parlamint",
+    "release_tag": "",
+    "created_at": "",
+    "pushed_at": "",
+    "install_cmd": "",
+    "is_peer_reviewed": false,
+    "domains": [
+      "political-text"
+    ],
+    "subcategories": [
+      "parliamentary-speech"
+    ],
+    "eras": [
+      "contemporary"
+    ],
+    "regions": [
+      "europe"
+    ]
+  },
+  {
+    "id": "academic:american presidency project",
+    "full_name": "academic:American Presidency Project",
+    "platform": "academic-web",
+    "source": "academic",
+    "url": "https://www.presidency.ucsb.edu/",
+    "github_url": "",
+    "description": "Archive of U.S. presidential documents, speeches and party platforms",
+    "stars": 0,
+    "forks": 0,
+    "downloads": 0,
+    "language": "",
+    "license": "",
+    "topics": [],
+    "homepage": "https://www.presidency.ucsb.edu/",
+    "release_tag": "",
+    "created_at": "",
+    "pushed_at": "",
+    "install_cmd": "",
+    "is_peer_reviewed": false,
+    "domains": [
+      "political-text",
+      "legislatures-parties"
+    ],
+    "subcategories": [
+      "parliamentary-speech",
+      "political-elites"
+    ],
+    "regions": [
+      "united-states"
+    ]
+  },
+  {
+    "id": "academic:claimreview fact check explorer",
+    "full_name": "academic:ClaimReview Fact Check Explorer",
+    "platform": "academic-web",
+    "source": "academic",
+    "url": "https://toolbox.google.com/factcheck/explorer",
+    "github_url": "",
+    "description": "Search engine over fact checks published with ClaimReview markup",
+    "stars": 0,
+    "forks": 0,
+    "downloads": 0,
+    "language": "",
+    "license": "",
+    "topics": [],
+    "homepage": "https://toolbox.google.com/factcheck/explorer",
+    "release_tag": "",
+    "created_at": "",
+    "pushed_at": "",
+    "install_cmd": "",
+    "is_peer_reviewed": false,
+    "domains": [
+      "political-text"
+    ],
+    "subcategories": [
+      "misinformation-factcheck"
+    ],
+    "eras": [
+      "contemporary"
+    ],
+    "regions": [
+      "global"
+    ]
+  },
+  {
+    "id": "academic:media cloud",
+    "full_name": "academic:Media Cloud",
+    "platform": "academic-web",
+    "source": "academic",
+    "url": "https://www.mediacloud.org/",
+    "github_url": "",
+    "description": "Open platform for studying online news ecosystems",
+    "stars": 0,
+    "forks": 0,
+    "downloads": 0,
+    "language": "",
+    "license": "",
+    "topics": [],
+    "homepage": "https://www.mediacloud.org/",
+    "release_tag": "",
+    "created_at": "",
+    "pushed_at": "",
+    "install_cmd": "",
+    "is_peer_reviewed": false,
+    "domains": [
+      "political-text"
+    ],
+    "subcategories": [
+      "political-communication"
+    ],
+    "eras": [
+      "contemporary"
+    ],
+    "regions": [
+      "global"
+    ]
+  },
+  {
+    "id": "academic:meta ad library",
+    "full_name": "academic:Meta Ad Library",
+    "platform": "academic-web",
+    "source": "academic",
+    "url": "https://www.facebook.com/ads/library/",
+    "github_url": "",
+    "description": "Searchable archive of ads on Meta platforms, including political ads",
+    "stars": 0,
+    "forks": 0,
+    "downloads": 0,
+    "language": "",
+    "license": "",
+    "topics": [],
+    "homepage": "https://www.facebook.com/ads/library/",
+    "release_tag": "",
+    "created_at": "",
+    "pushed_at": "",
+    "install_cmd": "",
+    "is_peer_reviewed": false,
+    "domains": [
+      "political-text"
+    ],
+    "subcategories": [
+      "political-communication"
+    ],
+    "eras": [
+      "contemporary"
+    ],
+    "regions": [
+      "global"
+    ]
+  },
+  {
+    "id": "academic:constituency-level elections archive",
+    "full_name": "academic:Constituency-Level Elections Archive",
+    "platform": "academic-web",
+    "source": "academic",
+    "url": "https://electiondataarchive.org/",
+    "github_url": "",
+    "description": "CLEA: constituency-level results of legislative elections around the world",
+    "stars": 0,
+    "forks": 0,
+    "downloads": 0,
+    "language": "",
+    "license": "",
+    "topics": [],
+    "homepage": "https://electiondataarchive.org/",
+    "release_tag": "",
+    "created_at": "",
+    "pushed_at": "",
+    "install_cmd": "",
+    "is_peer_reviewed": false,
+    "domains": [
+      "elections-voting"
+    ],
+    "subcategories": [
+      "election-results"
+    ],
+    "regions": [
+      "global"
+    ]
+  },
+  {
+    "id": "academic:european nuts-level election database",
+    "full_name": "academic:European NUTS-Level Election Database",
+    "platform": "academic-web",
+    "source": "academic",
+    "url": "https://eu-ned.com/",
+    "github_url": "",
+    "description": "Subnational results of national and European parliamentary elections",
+    "stars": 0,
+    "forks": 0,
+    "downloads": 0,
+    "language": "",
+    "license": "",
+    "topics": [],
+    "homepage": "https://eu-ned.com/",
+    "release_tag": "",
+    "created_at": "",
+    "pushed_at": "",
+    "install_cmd": "",
+    "is_peer_reviewed": false,
+    "domains": [
+      "elections-voting"
+    ],
+    "subcategories": [
+      "election-results"
+    ],
+    "eras": [
+      "contemporary"
+    ],
+    "regions": [
+      "europe"
+    ]
+  },
+  {
+    "id": "academic:international idea voter turnout database",
+    "full_name": "academic:International IDEA Voter Turnout Database",
+    "platform": "academic-web",
+    "source": "academic",
+    "url": "https://www.idea.int/data-tools/data/voter-turnout-database",
+    "github_url": "",
+    "description": "Turnout figures for presidential and parliamentary elections since 1945",
+    "stars": 0,
+    "forks": 0,
+    "downloads": 0,
+    "language": "",
+    "license": "",
+    "topics": [],
+    "homepage": "https://www.idea.int/data-tools/data/voter-turnout-database",
+    "release_tag": "",
+    "created_at": "",
+    "pushed_at": "",
+    "install_cmd": "",
+    "is_peer_reviewed": false,
+    "domains": [
+      "elections-voting"
+    ],
+    "subcategories": [
+      "election-results"
+    ],
+    "eras": [
+      "cold-war",
+      "contemporary"
+    ],
+    "regions": [
+      "global"
+    ]
+  },
+  {
+    "id": "academic:electoral integrity project",
+    "full_name": "academic:Electoral Integrity Project",
+    "platform": "academic-web",
+    "source": "academic",
+    "url": "https://www.electoralintegrityproject.com/",
+    "github_url": "",
+    "description": "Expert surveys on the quality of elections worldwide",
+    "stars": 0,
+    "forks": 0,
+    "downloads": 0,
+    "language": "",
+    "license": "",
+    "topics": [],
+    "homepage": "https://www.electoralintegrityproject.com/",
+    "release_tag": "",
+    "created_at": "",
+    "pushed_at": "",
+    "install_cmd": "",
+    "is_peer_reviewed": false,
+    "domains": [
+      "elections-voting",
+      "comparative-governance"
+    ],
+    "subcategories": [
+      "election-administration",
+      "governance-indicators"
+    ],
+    "eras": [
+      "contemporary"
+    ],
+    "regions": [
+      "global"
+    ]
+  },
+  {
+    "id": "academic:ace electoral knowledge network",
+    "full_name": "academic:ACE Electoral Knowledge Network",
+    "platform": "academic-web",
+    "source": "academic",
+    "url": "https://aceproject.org/",
+    "github_url": "",
+    "description": "Encyclopaedia and comparative data on running elections",
+    "stars": 0,
+    "forks": 0,
+    "downloads": 0,
+    "language": "",
+    "license": "",
+    "topics": [],
+    "homepage": "https://aceproject.org/",
+    "release_tag": "",
+    "created_at": "",
+    "pushed_at": "",
+    "install_cmd": "",
+    "is_peer_reviewed": false,
+    "domains": [
+      "elections-voting"
+    ],
+    "subcategories": [
+      "election-administration",
+      "electoral-systems"
+    ],
+    "regions": [
+      "global"
+    ]
+  },
+  {
+    "id": "academic:redistricting data hub",
+    "full_name": "academic:Redistricting Data Hub",
+    "platform": "academic-web",
+    "source": "academic",
+    "url": "https://redistrictingdatahub.org/",
+    "github_url": "",
+    "description": "Shapefiles, precinct results and demographic data for U.S. redistricting",
+    "stars": 0,
+    "forks": 0,
+    "downloads": 0,
+    "language": "",
+    "license": "",
+    "topics": [],
+    "homepage": "https://redistrictingdatahub.org/",
+    "release_tag": "",
+    "created_at": "",
+    "pushed_at": "",
+    "install_cmd": "",
+    "is_peer_reviewed": false,
+    "domains": [
+      "elections-voting"
+    ],
+    "subcategories": [
+      "redistricting"
+    ],
+    "eras": [
+      "contemporary"
+    ],
+    "regions": [
+      "united-states"
+    ]
+  },
+  {
+    "id": "academic:preflib",
+    "full_name": "academic:PrefLib",
+    "platform": "academic-web",
+    "source": "academic",
+    "url": "https://preflib.github.io/PrefLib-Jekyll/",
+    "github_url": "",
+    "description": "Library of preference data for social-choice research",
+    "stars": 0,
+    "forks": 0,
+    "downloads": 0,
+    "language": "",
+    "license": "",
+    "topics": [],
+    "homepage": "https://preflib.github.io/PrefLib-Jekyll/",
+    "release_tag": "",
+    "created_at": "",
+    "pushed_at": "",
+    "install_cmd": "",
+    "is_peer_reviewed": false,
+    "domains": [
+      "elections-voting"
+    ],
+    "subcategories": [
+      "electoral-systems"
+    ]
+  },
+  {
+    "id": "academic:ipu parline",
+    "full_name": "academic:IPU Parline",
+    "platform": "academic-web",
+    "source": "academic",
+    "url": "https://data.ipu.org/",
+    "github_url": "",
+    "description": "Inter-Parliamentary Union data on the structure and work of national parliaments",
+    "stars": 0,
+    "forks": 0,
+    "downloads": 0,
+    "language": "",
+    "license": "",
+    "topics": [],
+    "homepage": "https://data.ipu.org/",
+    "release_tag": "",
+    "created_at": "",
+    "pushed_at": "",
+    "install_cmd": "",
+    "is_peer_reviewed": false,
+    "domains": [
+      "legislatures-parties"
+    ],
+    "subcategories": [
+      "legislative-data",
+      "parties-manifestos"
+    ],
+    "regions": [
+      "global"
+    ]
+  },
+  {
+    "id": "academic:howtheyvote.eu",
+    "full_name": "academic:HowTheyVote.eu",
+    "platform": "academic-web",
+    "source": "academic",
+    "url": "https://howtheyvote.eu/",
+    "github_url": "",
+    "description": "Roll-call votes of the European Parliament in open formats",
+    "stars": 0,
+    "forks": 0,
+    "downloads": 0,
+    "language": "",
+    "license": "",
+    "topics": [],
+    "homepage": "https://howtheyvote.eu/",
+    "release_tag": "",
+    "created_at": "",
+    "pushed_at": "",
+    "install_cmd": "",
+    "is_peer_reviewed": false,
+    "domains": [
+      "legislatures-parties"
+    ],
+    "subcategories": [
+      "roll-call-ideal-points",
+      "legislative-data"
+    ],
+    "eras": [
+      "contemporary"
+    ],
+    "regions": [
+      "europe"
+    ]
+  },
+  {
+    "id": "academic:congress.gov",
+    "full_name": "academic:Congress.gov",
+    "platform": "academic-web",
+    "source": "academic",
+    "url": "https://www.congress.gov/",
+    "github_url": "",
+    "description": "Official source for U.S. federal legislation, with an API",
+    "stars": 0,
+    "forks": 0,
+    "downloads": 0,
+    "language": "",
+    "license": "",
+    "topics": [],
+    "homepage": "https://www.congress.gov/",
+    "release_tag": "",
+    "created_at": "",
+    "pushed_at": "",
+    "install_cmd": "",
+    "is_peer_reviewed": false,
+    "domains": [
+      "legislatures-parties"
+    ],
+    "subcategories": [
+      "legislative-data"
+    ],
+    "regions": [
+      "united-states"
+    ]
+  },
+  {
+    "id": "academic:eur-lex",
+    "full_name": "academic:EUR-Lex",
+    "platform": "academic-web",
+    "source": "academic",
+    "url": "https://eur-lex.europa.eu/",
+    "github_url": "",
+    "description": "Official access to European Union law and legislative procedures",
+    "stars": 0,
+    "forks": 0,
+    "downloads": 0,
+    "language": "",
+    "license": "",
+    "topics": [],
+    "homepage": "https://eur-lex.europa.eu/",
+    "release_tag": "",
+    "created_at": "",
+    "pushed_at": "",
+    "install_cmd": "",
+    "is_peer_reviewed": false,
+    "domains": [
+      "policy-law-government",
+      "legislatures-parties"
+    ],
+    "subcategories": [
+      "law-legal-text",
+      "legislative-data"
+    ],
+    "regions": [
+      "europe"
+    ]
+  },
+  {
+    "id": "academic:openparliament.ca",
+    "full_name": "academic:openparliament.ca",
+    "platform": "academic-web",
+    "source": "academic",
+    "url": "https://openparliament.ca/",
+    "github_url": "",
+    "description": "Debates, votes and bills of the Canadian House of Commons, with an API",
+    "stars": 0,
+    "forks": 0,
+    "downloads": 0,
+    "language": "",
+    "license": "",
+    "topics": [],
+    "homepage": "https://openparliament.ca/",
+    "release_tag": "",
+    "created_at": "",
+    "pushed_at": "",
+    "install_cmd": "",
+    "is_peer_reviewed": false,
+    "domains": [
+      "legislatures-parties",
+      "political-text"
+    ],
+    "subcategories": [
+      "legislative-data",
+      "parliamentary-speech"
+    ],
+    "eras": [
+      "contemporary"
+    ],
+    "regions": [
+      "canada"
+    ]
+  },
+  {
+    "id": "academic:represent civic information api",
+    "full_name": "academic:Represent Civic Information API",
+    "platform": "academic-web",
+    "source": "academic",
+    "url": "https://represent.opennorth.ca/",
+    "github_url": "",
+    "description": "Find elected officials and electoral districts in Canada by postal code or location",
+    "stars": 0,
+    "forks": 0,
+    "downloads": 0,
+    "language": "",
+    "license": "",
+    "topics": [],
+    "homepage": "https://represent.opennorth.ca/",
+    "release_tag": "",
+    "created_at": "",
+    "pushed_at": "",
+    "install_cmd": "",
+    "is_peer_reviewed": false,
+    "domains": [
+      "legislatures-parties"
+    ],
+    "subcategories": [
+      "political-elites"
+    ],
+    "eras": [
+      "contemporary"
+    ],
+    "regions": [
+      "canada"
+    ]
+  },
+  {
+    "id": "academic:party facts",
+    "full_name": "academic:Party Facts",
+    "platform": "academic-web",
+    "source": "academic",
+    "url": "https://partyfacts.herokuapp.com/",
+    "github_url": "",
+    "description": "Links party identifiers across comparative politics datasets",
+    "stars": 0,
+    "forks": 0,
+    "downloads": 0,
+    "language": "",
+    "license": "",
+    "topics": [],
+    "homepage": "https://partyfacts.herokuapp.com/",
+    "release_tag": "",
+    "created_at": "",
+    "pushed_at": "",
+    "install_cmd": "",
+    "is_peer_reviewed": false,
+    "domains": [
+      "legislatures-parties"
+    ],
+    "subcategories": [
+      "parties-manifestos"
+    ],
+    "regions": [
+      "global"
+    ]
+  },
+  {
+    "id": "academic:supreme court database",
+    "full_name": "academic:Supreme Court Database",
+    "platform": "academic-web",
+    "source": "academic",
+    "url": "http://scdb.wustl.edu/",
+    "github_url": "",
+    "description": "Coded data on every case decided by the U.S. Supreme Court since 1791",
+    "stars": 0,
+    "forks": 0,
+    "downloads": 0,
+    "language": "",
+    "license": "",
+    "topics": [],
+    "homepage": "http://scdb.wustl.edu/",
+    "release_tag": "",
+    "created_at": "",
+    "pushed_at": "",
+    "install_cmd": "",
+    "is_peer_reviewed": false,
+    "domains": [
+      "legislatures-parties"
+    ],
+    "subcategories": [
+      "courts-judicial"
+    ],
+    "regions": [
+      "united-states"
+    ]
+  },
+  {
+    "id": "academic:canlii",
+    "full_name": "academic:CanLII",
+    "platform": "academic-web",
+    "source": "academic",
+    "url": "https://www.canlii.org/",
+    "github_url": "",
+    "description": "Free access to Canadian court judgments, statutes and regulations",
+    "stars": 0,
+    "forks": 0,
+    "downloads": 0,
+    "language": "",
+    "license": "",
+    "topics": [],
+    "homepage": "https://www.canlii.org/",
+    "release_tag": "",
+    "created_at": "",
+    "pushed_at": "",
+    "install_cmd": "",
+    "is_peer_reviewed": false,
+    "domains": [
+      "legislatures-parties",
+      "policy-law-government"
+    ],
+    "subcategories": [
+      "courts-judicial",
+      "law-legal-text"
+    ],
+    "regions": [
+      "canada"
+    ]
+  },
+  {
+    "id": "academic:hudoc",
+    "full_name": "academic:HUDOC",
+    "platform": "academic-web",
+    "source": "academic",
+    "url": "https://hudoc.echr.coe.int/",
+    "github_url": "",
+    "description": "Case law of the European Court of Human Rights",
+    "stars": 0,
+    "forks": 0,
+    "downloads": 0,
+    "language": "",
+    "license": "",
+    "topics": [],
+    "homepage": "https://hudoc.echr.coe.int/",
+    "release_tag": "",
+    "created_at": "",
+    "pushed_at": "",
+    "install_cmd": "",
+    "is_peer_reviewed": false,
+    "domains": [
+      "legislatures-parties"
+    ],
+    "subcategories": [
+      "courts-judicial"
+    ],
+    "eras": [
+      "cold-war",
+      "contemporary"
+    ],
+    "regions": [
+      "europe"
+    ]
+  },
+  {
+    "id": "academic:national diet proceedings search",
+    "full_name": "academic:National Diet Proceedings Search",
+    "platform": "academic-web",
+    "source": "academic",
+    "url": "https://kokkai.ndl.go.jp/",
+    "github_url": "",
+    "description": "Full text of Japanese Diet proceedings since 1947, with an API",
+    "stars": 0,
+    "forks": 0,
+    "downloads": 0,
+    "language": "",
+    "license": "",
+    "topics": [],
+    "homepage": "https://kokkai.ndl.go.jp/",
+    "release_tag": "",
+    "created_at": "",
+    "pushed_at": "",
+    "install_cmd": "",
+    "is_peer_reviewed": false,
+    "domains": [
+      "political-text",
+      "legislatures-parties"
+    ],
+    "subcategories": [
+      "parliamentary-speech",
+      "legislative-data"
+    ],
+    "eras": [
+      "cold-war",
+      "contemporary"
+    ],
+    "regions": [
+      "japan-korea"
+    ]
+  },
+  {
+    "id": "academic:e-gov law search",
+    "full_name": "academic:e-Gov Law Search",
+    "platform": "academic-web",
+    "source": "academic",
+    "url": "https://laws.e-gov.go.jp/",
+    "github_url": "",
+    "description": "Japanese laws and ordinances in force, with an API",
+    "stars": 0,
+    "forks": 0,
+    "downloads": 0,
+    "language": "",
+    "license": "",
+    "topics": [],
+    "homepage": "https://laws.e-gov.go.jp/",
+    "release_tag": "",
+    "created_at": "",
+    "pushed_at": "",
+    "install_cmd": "",
+    "is_peer_reviewed": false,
+    "domains": [
+      "policy-law-government"
+    ],
+    "subcategories": [
+      "law-legal-text"
+    ],
+    "eras": [
+      "contemporary"
+    ],
+    "regions": [
+      "japan-korea"
+    ]
+  },
+  {
+    "id": "academic:general social survey",
+    "full_name": "academic:General Social Survey",
+    "platform": "academic-web",
+    "source": "academic",
+    "url": "https://gss.norc.org/",
+    "github_url": "",
+    "description": "Survey of attitudes and behaviour of adults in the United States since 1972",
+    "stars": 0,
+    "forks": 0,
+    "downloads": 0,
+    "language": "",
+    "license": "",
+    "topics": [],
+    "homepage": "https://gss.norc.org/",
+    "release_tag": "",
+    "created_at": "",
+    "pushed_at": "",
+    "install_cmd": "",
+    "is_peer_reviewed": false,
+    "domains": [
+      "public-opinion"
+    ],
+    "subcategories": [
+      "survey-datasets"
+    ],
+    "eras": [
+      "cold-war",
+      "contemporary"
+    ],
+    "regions": [
+      "united-states"
+    ]
+  },
+  {
+    "id": "academic:pew research center datasets",
+    "full_name": "academic:Pew Research Center Datasets",
+    "platform": "academic-web",
+    "source": "academic",
+    "url": "https://www.pewresearch.org/datasets/",
+    "github_url": "",
+    "description": "Survey microdata released by the Pew Research Center",
+    "stars": 0,
+    "forks": 0,
+    "downloads": 0,
+    "language": "",
+    "license": "",
+    "topics": [],
+    "homepage": "https://www.pewresearch.org/datasets/",
+    "release_tag": "",
+    "created_at": "",
+    "pushed_at": "",
+    "install_cmd": "",
+    "is_peer_reviewed": false,
+    "domains": [
+      "public-opinion"
+    ],
+    "subcategories": [
+      "survey-datasets"
+    ],
+    "eras": [
+      "contemporary"
+    ],
+    "regions": [
+      "united-states",
+      "global"
+    ]
+  },
+  {
+    "id": "academic:roper center",
+    "full_name": "academic:Roper Center",
+    "platform": "academic-web",
+    "source": "academic",
+    "url": "https://ropercenter.cornell.edu/",
+    "github_url": "",
+    "description": "Archive of public opinion polls since the 1930s",
+    "stars": 0,
+    "forks": 0,
+    "downloads": 0,
+    "language": "",
+    "license": "",
+    "topics": [],
+    "homepage": "https://ropercenter.cornell.edu/",
+    "release_tag": "",
+    "created_at": "",
+    "pushed_at": "",
+    "install_cmd": "",
+    "is_peer_reviewed": false,
+    "domains": [
+      "public-opinion"
+    ],
+    "subcategories": [
+      "survey-datasets"
+    ],
+    "eras": [
+      "world-wars",
+      "cold-war",
+      "contemporary"
+    ],
+    "regions": [
+      "united-states"
+    ]
+  },
+  {
+    "id": "academic:eurobarometer",
+    "full_name": "academic:Eurobarometer",
+    "platform": "academic-web",
+    "source": "academic",
+    "url": "https://europa.eu/eurobarometer/",
+    "github_url": "",
+    "description": "Public opinion surveys for the European institutions",
+    "stars": 0,
+    "forks": 0,
+    "downloads": 0,
+    "language": "",
+    "license": "",
+    "topics": [],
+    "homepage": "https://europa.eu/eurobarometer/",
+    "release_tag": "",
+    "created_at": "",
+    "pushed_at": "",
+    "install_cmd": "",
+    "is_peer_reviewed": false,
+    "domains": [
+      "public-opinion"
+    ],
+    "subcategories": [
+      "survey-datasets"
+    ],
+    "eras": [
+      "cold-war",
+      "contemporary"
+    ],
+    "regions": [
+      "europe"
+    ]
+  },
+  {
+    "id": "academic:asian barometer survey",
+    "full_name": "academic:Asian Barometer Survey",
+    "platform": "academic-web",
+    "source": "academic",
+    "url": "https://www.asianbarometer.org/",
+    "github_url": "",
+    "description": "Comparative survey of attitudes towards politics and governance in Asia",
+    "stars": 0,
+    "forks": 0,
+    "downloads": 0,
+    "language": "",
+    "license": "",
+    "topics": [],
+    "homepage": "https://www.asianbarometer.org/",
+    "release_tag": "",
+    "created_at": "",
+    "pushed_at": "",
+    "install_cmd": "",
+    "is_peer_reviewed": false,
+    "domains": [
+      "public-opinion"
+    ],
+    "subcategories": [
+      "survey-datasets"
+    ],
+    "eras": [
+      "contemporary"
+    ],
+    "regions": [
+      "sinophone",
+      "japan-korea",
+      "south-southeast-asia"
+    ]
+  },
+  {
+    "id": "academic:arab barometer",
+    "full_name": "academic:Arab Barometer",
+    "platform": "academic-web",
+    "source": "academic",
+    "url": "https://www.arabbarometer.org/",
+    "github_url": "",
+    "description": "Nationally representative surveys in the Middle East and North Africa",
+    "stars": 0,
+    "forks": 0,
+    "downloads": 0,
+    "language": "",
+    "license": "",
+    "topics": [],
+    "homepage": "https://www.arabbarometer.org/",
+    "release_tag": "",
+    "created_at": "",
+    "pushed_at": "",
+    "install_cmd": "",
+    "is_peer_reviewed": false,
+    "domains": [
+      "public-opinion"
+    ],
+    "subcategories": [
+      "survey-datasets"
+    ],
+    "eras": [
+      "contemporary"
+    ],
+    "regions": [
+      "middle-east"
+    ]
+  },
+  {
+    "id": "academic:canadian election study",
+    "full_name": "academic:Canadian Election Study",
+    "platform": "academic-web",
+    "source": "academic",
+    "url": "http://www.ces-eec.ca/",
+    "github_url": "",
+    "description": "Surveys of Canadian voters around each federal election since 1965",
+    "stars": 0,
+    "forks": 0,
+    "downloads": 0,
+    "language": "",
+    "license": "",
+    "topics": [],
+    "homepage": "http://www.ces-eec.ca/",
+    "release_tag": "",
+    "created_at": "",
+    "pushed_at": "",
+    "install_cmd": "",
+    "is_peer_reviewed": false,
+    "domains": [
+      "public-opinion"
+    ],
+    "subcategories": [
+      "survey-datasets"
+    ],
+    "eras": [
+      "cold-war",
+      "contemporary"
+    ],
+    "regions": [
+      "canada"
+    ]
+  },
+  {
+    "id": "academic:british election study",
+    "full_name": "academic:British Election Study",
+    "platform": "academic-web",
+    "source": "academic",
+    "url": "https://www.britishelectionstudy.com/",
+    "github_url": "",
+    "description": "Surveys of British voters at every general election since 1964",
+    "stars": 0,
+    "forks": 0,
+    "downloads": 0,
+    "language": "",
+    "license": "",
+    "topics": [],
+    "homepage": "https://www.britishelectionstudy.com/",
+    "release_tag": "",
+    "created_at": "",
+    "pushed_at": "",
+    "install_cmd": "",
+    "is_peer_reviewed": false,
+    "domains": [
+      "public-opinion"
+    ],
+    "subcategories": [
+      "survey-datasets"
+    ],
+    "eras": [
+      "cold-war",
+      "contemporary"
+    ],
+    "regions": [
+      "britain-ireland"
+    ]
+  },
+  {
+    "id": "academic:international social survey programme",
+    "full_name": "academic:International Social Survey Programme",
+    "platform": "academic-web",
+    "source": "academic",
+    "url": "https://issp.org/",
+    "github_url": "",
+    "description": "Annual cross-national surveys on rotating social science topics",
+    "stars": 0,
+    "forks": 0,
+    "downloads": 0,
+    "language": "",
+    "license": "",
+    "topics": [],
+    "homepage": "https://issp.org/",
+    "release_tag": "",
+    "created_at": "",
+    "pushed_at": "",
+    "install_cmd": "",
+    "is_peer_reviewed": false,
+    "domains": [
+      "public-opinion"
+    ],
+    "subcategories": [
+      "survey-datasets"
+    ],
+    "eras": [
+      "cold-war",
+      "contemporary"
+    ],
+    "regions": [
+      "global"
+    ]
+  },
+  {
+    "id": "academic:sipri databases",
+    "full_name": "academic:SIPRI Databases",
+    "platform": "academic-web",
+    "source": "academic",
+    "url": "https://www.sipri.org/databases",
+    "github_url": "",
+    "description": "Data on arms transfers, military expenditure, arms industry and embargoes",
+    "stars": 0,
+    "forks": 0,
+    "downloads": 0,
+    "language": "",
+    "license": "",
+    "topics": [],
+    "homepage": "https://www.sipri.org/databases",
+    "release_tag": "",
+    "created_at": "",
+    "pushed_at": "",
+    "install_cmd": "",
+    "is_peer_reviewed": false,
+    "domains": [
+      "conflict-ir"
+    ],
+    "subcategories": [
+      "interstate-relations"
+    ],
+    "eras": [
+      "cold-war",
+      "contemporary"
+    ],
+    "regions": [
+      "global"
+    ]
+  },
+  {
+    "id": "academic:global terrorism database",
+    "full_name": "academic:Global Terrorism Database",
+    "platform": "academic-web",
+    "source": "academic",
+    "url": "https://www.start.umd.edu/gtd/",
+    "github_url": "",
+    "description": "Event data on terrorist attacks worldwide since 1970",
+    "stars": 0,
+    "forks": 0,
+    "downloads": 0,
+    "language": "",
+    "license": "",
+    "topics": [],
+    "homepage": "https://www.start.umd.edu/gtd/",
+    "release_tag": "",
+    "created_at": "",
+    "pushed_at": "",
+    "install_cmd": "",
+    "is_peer_reviewed": false,
+    "domains": [
+      "conflict-ir"
+    ],
+    "subcategories": [
+      "conflict-events"
+    ],
+    "eras": [
+      "cold-war",
+      "contemporary"
+    ],
+    "regions": [
+      "global"
+    ]
+  },
+  {
+    "id": "academic:pa-x peace agreements database",
+    "full_name": "academic:PA-X Peace Agreements Database",
+    "platform": "academic-web",
+    "source": "academic",
+    "url": "https://www.peaceagreements.org/",
+    "github_url": "",
+    "description": "Peace agreements since 1990, coded and in full text",
+    "stars": 0,
+    "forks": 0,
+    "downloads": 0,
+    "language": "",
+    "license": "",
+    "topics": [],
+    "homepage": "https://www.peaceagreements.org/",
+    "release_tag": "",
+    "created_at": "",
+    "pushed_at": "",
+    "install_cmd": "",
+    "is_peer_reviewed": false,
+    "domains": [
+      "conflict-ir"
+    ],
+    "subcategories": [
+      "diplomacy-treaties"
+    ],
+    "eras": [
+      "contemporary"
+    ],
+    "regions": [
+      "global"
+    ]
+  },
+  {
+    "id": "academic:un digital library",
+    "full_name": "academic:UN Digital Library",
+    "platform": "academic-web",
+    "source": "academic",
+    "url": "https://digitallibrary.un.org/",
+    "github_url": "",
+    "description": "United Nations documents, voting data and speeches",
+    "stars": 0,
+    "forks": 0,
+    "downloads": 0,
+    "language": "",
+    "license": "",
+    "topics": [],
+    "homepage": "https://digitallibrary.un.org/",
+    "release_tag": "",
+    "created_at": "",
+    "pushed_at": "",
+    "install_cmd": "",
+    "is_peer_reviewed": false,
+    "domains": [
+      "conflict-ir"
+    ],
+    "subcategories": [
+      "diplomacy-treaties"
+    ],
+    "eras": [
+      "cold-war",
+      "contemporary"
+    ],
+    "regions": [
+      "global"
+    ]
+  },
+  {
+    "id": "academic:united nations treaty collection",
+    "full_name": "academic:United Nations Treaty Collection",
+    "platform": "academic-web",
+    "source": "academic",
+    "url": "https://treaties.un.org/",
+    "github_url": "",
+    "description": "Status and text of multilateral treaties deposited with the UN",
+    "stars": 0,
+    "forks": 0,
+    "downloads": 0,
+    "language": "",
+    "license": "",
+    "topics": [],
+    "homepage": "https://treaties.un.org/",
+    "release_tag": "",
+    "created_at": "",
+    "pushed_at": "",
+    "install_cmd": "",
+    "is_peer_reviewed": false,
+    "domains": [
+      "conflict-ir"
+    ],
+    "subcategories": [
+      "diplomacy-treaties"
+    ],
+    "eras": [
+      "cold-war",
+      "contemporary"
+    ],
+    "regions": [
+      "global"
+    ]
+  },
+  {
+    "id": "academic:desta",
+    "full_name": "academic:DESTA",
+    "platform": "academic-web",
+    "source": "academic",
+    "url": "https://www.designoftradeagreements.org/",
+    "github_url": "",
+    "description": "Design of preferential trade agreements since 1945, coded by content",
+    "stars": 0,
+    "forks": 0,
+    "downloads": 0,
+    "language": "",
+    "license": "",
+    "topics": [],
+    "homepage": "https://www.designoftradeagreements.org/",
+    "release_tag": "",
+    "created_at": "",
+    "pushed_at": "",
+    "install_cmd": "",
+    "is_peer_reviewed": false,
+    "domains": [
+      "conflict-ir"
+    ],
+    "subcategories": [
+      "diplomacy-treaties"
+    ],
+    "eras": [
+      "cold-war",
+      "contemporary"
+    ],
+    "regions": [
+      "global"
+    ]
+  },
+  {
+    "id": "academic:foreign relations of the united states",
+    "full_name": "academic:Foreign Relations of the United States",
+    "platform": "academic-web",
+    "source": "academic",
+    "url": "https://history.state.gov/historicaldocuments",
+    "github_url": "",
+    "description": "Official documentary record of major U.S. foreign policy decisions, encoded in TEI",
+    "stars": 0,
+    "forks": 0,
+    "downloads": 0,
+    "language": "",
+    "license": "",
+    "topics": [],
+    "homepage": "https://history.state.gov/historicaldocuments",
+    "release_tag": "",
+    "created_at": "",
+    "pushed_at": "",
+    "install_cmd": "",
+    "is_peer_reviewed": false,
+    "domains": [
+      "conflict-ir",
+      "texts-editions"
+    ],
+    "subcategories": [
+      "diplomacy-treaties",
+      "scholarly-editions"
+    ],
+    "eras": [
+      "nineteenth",
+      "world-wars",
+      "cold-war"
+    ],
+    "regions": [
+      "united-states"
+    ]
+  },
+  {
+    "id": "academic:wilson center digital archive",
+    "full_name": "academic:Wilson Center Digital Archive",
+    "platform": "academic-web",
+    "source": "academic",
+    "url": "https://digitalarchive.umd.edu/",
+    "github_url": "",
+    "description": "Declassified documents on international history, many translated",
+    "stars": 0,
+    "forks": 0,
+    "downloads": 0,
+    "language": "",
+    "license": "",
+    "topics": [],
+    "homepage": "https://digitalarchive.umd.edu/",
+    "release_tag": "",
+    "created_at": "",
+    "pushed_at": "",
+    "install_cmd": "",
+    "is_peer_reviewed": false,
+    "domains": [
+      "conflict-ir"
+    ],
+    "subcategories": [
+      "diplomacy-treaties"
+    ],
+    "eras": [
+      "cold-war"
+    ],
+    "regions": [
+      "global"
+    ]
+  },
+  {
+    "id": "academic:international crisis behavior project",
+    "full_name": "academic:International Crisis Behavior Project",
+    "platform": "academic-web",
+    "source": "academic",
+    "url": "https://sites.duke.edu/icbdata/",
+    "github_url": "",
+    "description": "Data on interstate crises and the actors in them since 1918",
+    "stars": 0,
+    "forks": 0,
+    "downloads": 0,
+    "language": "",
+    "license": "",
+    "topics": [],
+    "homepage": "https://sites.duke.edu/icbdata/",
+    "release_tag": "",
+    "created_at": "",
+    "pushed_at": "",
+    "install_cmd": "",
+    "is_peer_reviewed": false,
+    "domains": [
+      "conflict-ir"
+    ],
+    "subcategories": [
+      "interstate-relations"
+    ],
+    "eras": [
+      "world-wars",
+      "cold-war",
+      "contemporary"
+    ],
+    "regions": [
+      "global"
+    ]
+  },
+  {
+    "id": "academic:opensanctions",
+    "full_name": "academic:OpenSanctions",
+    "platform": "academic-web",
+    "source": "academic",
+    "url": "https://www.opensanctions.org/",
+    "github_url": "",
+    "description": "Open database of sanctioned persons, companies and politically exposed persons",
+    "stars": 0,
+    "forks": 0,
+    "downloads": 0,
+    "language": "",
+    "license": "",
+    "topics": [],
+    "homepage": "https://www.opensanctions.org/",
+    "release_tag": "",
+    "created_at": "",
+    "pushed_at": "",
+    "install_cmd": "",
+    "is_peer_reviewed": false,
+    "domains": [
+      "conflict-ir",
+      "legislatures-parties"
+    ],
+    "subcategories": [
+      "interstate-relations",
+      "political-elites"
+    ],
+    "eras": [
+      "contemporary"
+    ],
+    "regions": [
+      "global"
+    ]
+  },
+  {
+    "id": "academic:aiddata",
+    "full_name": "academic:AidData",
+    "platform": "academic-web",
+    "source": "academic",
+    "url": "https://www.aiddata.org/",
+    "github_url": "",
+    "description": "Datasets on development finance, including geocoded projects",
+    "stars": 0,
+    "forks": 0,
+    "downloads": 0,
+    "language": "",
+    "license": "",
+    "topics": [],
+    "homepage": "https://www.aiddata.org/",
+    "release_tag": "",
+    "created_at": "",
+    "pushed_at": "",
+    "install_cmd": "",
+    "is_peer_reviewed": false,
+    "domains": [
+      "conflict-ir",
+      "comparative-governance"
+    ],
+    "subcategories": [
+      "interstate-relations",
+      "country-panels"
+    ],
+    "eras": [
+      "contemporary"
+    ],
+    "regions": [
+      "global"
+    ]
+  },
+  {
+    "id": "academic:freedom in the world",
+    "full_name": "academic:Freedom in the World",
+    "platform": "academic-web",
+    "source": "academic",
+    "url": "https://freedomhouse.org/report/freedom-world",
+    "github_url": "",
+    "description": "Annual ratings of political rights and civil liberties by Freedom House",
+    "stars": 0,
+    "forks": 0,
+    "downloads": 0,
+    "language": "",
+    "license": "",
+    "topics": [],
+    "homepage": "https://freedomhouse.org/report/freedom-world",
+    "release_tag": "",
+    "created_at": "",
+    "pushed_at": "",
+    "install_cmd": "",
+    "is_peer_reviewed": false,
+    "domains": [
+      "comparative-governance"
+    ],
+    "subcategories": [
+      "democracy-indices"
+    ],
+    "eras": [
+      "cold-war",
+      "contemporary"
+    ],
+    "regions": [
+      "global"
+    ]
+  },
+  {
+    "id": "academic:global state of democracy indices",
+    "full_name": "academic:Global State of Democracy Indices",
+    "platform": "academic-web",
+    "source": "academic",
+    "url": "https://www.idea.int/gsod-indices/",
+    "github_url": "",
+    "description": "International IDEA indices of democratic performance since 1975",
+    "stars": 0,
+    "forks": 0,
+    "downloads": 0,
+    "language": "",
+    "license": "",
+    "topics": [],
+    "homepage": "https://www.idea.int/gsod-indices/",
+    "release_tag": "",
+    "created_at": "",
+    "pushed_at": "",
+    "install_cmd": "",
+    "is_peer_reviewed": false,
+    "domains": [
+      "comparative-governance"
+    ],
+    "subcategories": [
+      "democracy-indices"
+    ],
+    "eras": [
+      "cold-war",
+      "contemporary"
+    ],
+    "regions": [
+      "global"
+    ]
+  },
+  {
+    "id": "academic:worldwide governance indicators",
+    "full_name": "academic:Worldwide Governance Indicators",
+    "platform": "academic-web",
+    "source": "academic",
+    "url": "https://www.worldbank.org/en/publication/worldwide-governance-indicators",
+    "github_url": "",
+    "description": "Aggregate indicators of six dimensions of governance since 1996",
+    "stars": 0,
+    "forks": 0,
+    "downloads": 0,
+    "language": "",
+    "license": "",
+    "topics": [],
+    "homepage": "https://www.worldbank.org/en/publication/worldwide-governance-indicators",
+    "release_tag": "",
+    "created_at": "",
+    "pushed_at": "",
+    "install_cmd": "",
+    "is_peer_reviewed": false,
+    "domains": [
+      "comparative-governance"
+    ],
+    "subcategories": [
+      "governance-indicators"
+    ],
+    "eras": [
+      "contemporary"
+    ],
+    "regions": [
+      "global"
+    ]
+  },
+  {
+    "id": "academic:corruption perceptions index",
+    "full_name": "academic:Corruption Perceptions Index",
+    "platform": "academic-web",
+    "source": "academic",
+    "url": "https://www.transparency.org/en/cpi",
+    "github_url": "",
+    "description": "Annual index of perceived public-sector corruption by Transparency International",
+    "stars": 0,
+    "forks": 0,
+    "downloads": 0,
+    "language": "",
+    "license": "",
+    "topics": [],
+    "homepage": "https://www.transparency.org/en/cpi",
+    "release_tag": "",
+    "created_at": "",
+    "pushed_at": "",
+    "install_cmd": "",
+    "is_peer_reviewed": false,
+    "domains": [
+      "comparative-governance"
+    ],
+    "subcategories": [
+      "governance-indicators"
+    ],
+    "eras": [
+      "contemporary"
+    ],
+    "regions": [
+      "global"
+    ]
+  },
+  {
+    "id": "academic:bertelsmann transformation index",
+    "full_name": "academic:Bertelsmann Transformation Index",
+    "platform": "academic-web",
+    "source": "academic",
+    "url": "https://bti-project.org/",
+    "github_url": "",
+    "description": "Expert assessments of political and economic transformation and governance",
+    "stars": 0,
+    "forks": 0,
+    "downloads": 0,
+    "language": "",
+    "license": "",
+    "topics": [],
+    "homepage": "https://bti-project.org/",
+    "release_tag": "",
+    "created_at": "",
+    "pushed_at": "",
+    "install_cmd": "",
+    "is_peer_reviewed": false,
+    "domains": [
+      "comparative-governance"
+    ],
+    "subcategories": [
+      "governance-indicators",
+      "democracy-indices"
+    ],
+    "eras": [
+      "contemporary"
+    ],
+    "regions": [
+      "global"
+    ]
+  },
+  {
+    "id": "academic:fragile states index",
+    "full_name": "academic:Fragile States Index",
+    "platform": "academic-web",
+    "source": "academic",
+    "url": "https://fragilestatesindex.org/",
+    "github_url": "",
+    "description": "Annual assessment of pressures on states by the Fund for Peace",
+    "stars": 0,
+    "forks": 0,
+    "downloads": 0,
+    "language": "",
+    "license": "",
+    "topics": [],
+    "homepage": "https://fragilestatesindex.org/",
+    "release_tag": "",
+    "created_at": "",
+    "pushed_at": "",
+    "install_cmd": "",
+    "is_peer_reviewed": false,
+    "domains": [
+      "comparative-governance"
+    ],
+    "subcategories": [
+      "governance-indicators"
+    ],
+    "eras": [
+      "contemporary"
+    ],
+    "regions": [
+      "global"
+    ]
+  },
+  {
+    "id": "academic:icij offshore leaks database",
+    "full_name": "academic:ICIJ Offshore Leaks Database",
+    "platform": "academic-web",
+    "source": "academic",
+    "url": "https://offshoreleaks.icij.org/",
+    "github_url": "",
+    "description": "Searchable data on offshore companies from ICIJ investigations",
+    "stars": 0,
+    "forks": 0,
+    "downloads": 0,
+    "language": "",
+    "license": "",
+    "topics": [],
+    "homepage": "https://offshoreleaks.icij.org/",
+    "release_tag": "",
+    "created_at": "",
+    "pushed_at": "",
+    "install_cmd": "",
+    "is_peer_reviewed": false,
+    "domains": [
+      "policy-law-government",
+      "comparative-governance"
+    ],
+    "subcategories": [
+      "money-in-politics",
+      "governance-indicators"
+    ],
+    "eras": [
+      "contemporary"
+    ],
+    "regions": [
+      "global"
+    ]
+  },
+  {
+    "id": "academic:opensecrets",
+    "full_name": "academic:OpenSecrets",
+    "platform": "academic-web",
+    "source": "academic",
+    "url": "https://www.opensecrets.org/",
+    "github_url": "",
+    "description": "Data on campaign finance, lobbying and personal finances in U.S. politics",
+    "stars": 0,
+    "forks": 0,
+    "downloads": 0,
+    "language": "",
+    "license": "",
+    "topics": [],
+    "homepage": "https://www.opensecrets.org/",
+    "release_tag": "",
+    "created_at": "",
+    "pushed_at": "",
+    "install_cmd": "",
+    "is_peer_reviewed": false,
+    "domains": [
+      "policy-law-government"
+    ],
+    "subcategories": [
+      "money-in-politics"
+    ],
+    "eras": [
+      "contemporary"
+    ],
+    "regions": [
+      "united-states"
+    ]
+  },
+  {
+    "id": "academic:lobbyfacts",
+    "full_name": "academic:LobbyFacts",
+    "platform": "academic-web",
+    "source": "academic",
+    "url": "https://www.lobbyfacts.eu/",
+    "github_url": "",
+    "description": "Searchable data from the EU Transparency Register",
+    "stars": 0,
+    "forks": 0,
+    "downloads": 0,
+    "language": "",
+    "license": "",
+    "topics": [],
+    "homepage": "https://www.lobbyfacts.eu/",
+    "release_tag": "",
+    "created_at": "",
+    "pushed_at": "",
+    "install_cmd": "",
+    "is_peer_reviewed": false,
+    "domains": [
+      "policy-law-government"
+    ],
+    "subcategories": [
+      "money-in-politics"
+    ],
+    "eras": [
+      "contemporary"
+    ],
+    "regions": [
+      "europe"
+    ]
+  },
+  {
+    "id": "academic:muckrock",
+    "full_name": "academic:MuckRock",
+    "platform": "academic-web",
+    "source": "academic",
+    "url": "https://www.muckrock.com/",
+    "github_url": "",
+    "description": "Platform for filing, tracking and sharing public records requests",
+    "stars": 0,
+    "forks": 0,
+    "downloads": 0,
+    "language": "",
+    "license": "",
+    "topics": [],
+    "homepage": "https://www.muckrock.com/",
+    "release_tag": "",
+    "created_at": "",
+    "pushed_at": "",
+    "install_cmd": "",
+    "is_peer_reviewed": false,
+    "domains": [
+      "policy-law-government"
+    ],
+    "subcategories": [
+      "open-government-data"
+    ],
+    "eras": [
+      "contemporary"
+    ],
+    "regions": [
+      "united-states"
+    ]
+  },
+  {
+    "id": "academic:usaspending",
+    "full_name": "academic:USAspending",
+    "platform": "academic-web",
+    "source": "academic",
+    "url": "https://www.usaspending.gov/",
+    "github_url": "",
+    "description": "Official open data on U.S. federal spending",
+    "stars": 0,
+    "forks": 0,
+    "downloads": 0,
+    "language": "",
+    "license": "",
+    "topics": [],
+    "homepage": "https://www.usaspending.gov/",
+    "release_tag": "",
+    "created_at": "",
+    "pushed_at": "",
+    "install_cmd": "",
+    "is_peer_reviewed": false,
+    "domains": [
+      "policy-law-government"
+    ],
+    "subcategories": [
+      "public-finance"
+    ],
+    "eras": [
+      "contemporary"
+    ],
+    "regions": [
+      "united-states"
+    ]
+  },
+  {
+    "id": "academic:tenders electronic daily",
+    "full_name": "academic:Tenders Electronic Daily",
+    "platform": "academic-web",
+    "source": "academic",
+    "url": "https://ted.europa.eu/",
+    "github_url": "",
+    "description": "Public procurement notices of the European Union, with bulk data",
+    "stars": 0,
+    "forks": 0,
+    "downloads": 0,
+    "language": "",
+    "license": "",
+    "topics": [],
+    "homepage": "https://ted.europa.eu/",
+    "release_tag": "",
+    "created_at": "",
+    "pushed_at": "",
+    "install_cmd": "",
+    "is_peer_reviewed": false,
+    "domains": [
+      "policy-law-government"
+    ],
+    "subcategories": [
+      "public-finance"
+    ],
+    "eras": [
+      "contemporary"
+    ],
+    "regions": [
+      "europe"
+    ]
+  },
+  {
+    "id": "academic:open government portal of canada",
+    "full_name": "academic:Open Government Portal of Canada",
+    "platform": "academic-web",
+    "source": "academic",
+    "url": "https://open.canada.ca/",
+    "github_url": "",
+    "description": "Open data and information published by the Government of Canada",
+    "stars": 0,
+    "forks": 0,
+    "downloads": 0,
+    "language": "",
+    "license": "",
+    "topics": [],
+    "homepage": "https://open.canada.ca/",
+    "release_tag": "",
+    "created_at": "",
+    "pushed_at": "",
+    "install_cmd": "",
+    "is_peer_reviewed": false,
+    "domains": [
+      "policy-law-government"
+    ],
+    "subcategories": [
+      "open-government-data"
+    ],
+    "eras": [
+      "contemporary"
+    ],
+    "regions": [
+      "canada"
+    ]
+  },
+  {
+    "id": "academic:caselaw access project",
+    "full_name": "academic:Caselaw Access Project",
+    "platform": "academic-web",
+    "source": "academic",
+    "url": "https://case.law/",
+    "github_url": "",
+    "description": "U.S. state and federal case law digitised by the Harvard Law School Library",
+    "stars": 0,
+    "forks": 0,
+    "downloads": 0,
+    "language": "",
+    "license": "",
+    "topics": [],
+    "homepage": "https://case.law/",
+    "release_tag": "",
+    "created_at": "",
+    "pushed_at": "",
+    "install_cmd": "",
+    "is_peer_reviewed": false,
+    "domains": [
+      "legislatures-parties",
+      "policy-law-government"
+    ],
+    "subcategories": [
+      "courts-judicial",
+      "law-legal-text"
+    ],
+    "regions": [
+      "united-states"
+    ]
+  },
+  {
+    "id": "academic:icpsr",
+    "full_name": "academic:ICPSR",
+    "platform": "academic-web",
+    "source": "academic",
+    "url": "https://www.icpsr.umich.edu/",
+    "github_url": "",
+    "description": "Archive of social and behavioural science research data",
+    "stars": 0,
+    "forks": 0,
+    "downloads": 0,
+    "language": "",
+    "license": "",
+    "topics": [],
+    "homepage": "https://www.icpsr.umich.edu/",
+    "release_tag": "",
+    "created_at": "",
+    "pushed_at": "",
+    "install_cmd": "",
+    "is_peer_reviewed": false,
+    "domains": [
+      "infrastructure-education",
+      "public-opinion"
+    ],
+    "subcategories": [
+      "data-repositories",
+      "survey-datasets"
+    ],
+    "regions": [
+      "global"
+    ]
+  },
+  {
+    "id": "academic:uk data service",
+    "full_name": "academic:UK Data Service",
+    "platform": "academic-web",
+    "source": "academic",
+    "url": "https://ukdataservice.ac.uk/",
+    "github_url": "",
+    "description": "UK collection of social, economic and population data",
+    "stars": 0,
+    "forks": 0,
+    "downloads": 0,
+    "language": "",
+    "license": "",
+    "topics": [],
+    "homepage": "https://ukdataservice.ac.uk/",
+    "release_tag": "",
+    "created_at": "",
+    "pushed_at": "",
+    "install_cmd": "",
+    "is_peer_reviewed": false,
+    "domains": [
+      "infrastructure-education",
+      "public-opinion"
+    ],
+    "subcategories": [
+      "data-repositories",
+      "survey-datasets"
+    ],
+    "regions": [
+      "britain-ireland"
+    ]
+  },
+  {
+    "id": "academic:cessda data catalogue",
+    "full_name": "academic:CESSDA Data Catalogue",
+    "platform": "academic-web",
+    "source": "academic",
+    "url": "https://datacatalogue.cessda.eu/",
+    "github_url": "",
+    "description": "Union catalogue of European social science data archives",
+    "stars": 0,
+    "forks": 0,
+    "downloads": 0,
+    "language": "",
+    "license": "",
+    "topics": [],
+    "homepage": "https://datacatalogue.cessda.eu/",
+    "release_tag": "",
+    "created_at": "",
+    "pushed_at": "",
+    "install_cmd": "",
+    "is_peer_reviewed": false,
+    "domains": [
+      "infrastructure-education"
+    ],
+    "subcategories": [
+      "data-repositories"
+    ],
+    "regions": [
+      "europe"
+    ]
+  },
+  {
+    "id": "academic:open science framework",
+    "full_name": "academic:Open Science Framework",
+    "platform": "academic-web",
+    "source": "academic",
+    "url": "https://osf.io/",
+    "github_url": "",
+    "description": "Platform for preregistration, sharing materials and managing research projects",
+    "stars": 0,
+    "forks": 0,
+    "downloads": 0,
+    "language": "",
+    "license": "",
+    "topics": [],
+    "homepage": "https://osf.io/",
+    "release_tag": "",
+    "created_at": "",
+    "pushed_at": "",
+    "install_cmd": "",
+    "is_peer_reviewed": false,
+    "domains": [
+      "methods-css",
+      "infrastructure-education"
+    ],
+    "subcategories": [
+      "replication-reproducibility",
+      "data-repositories"
+    ]
+  },
+  {
+    "id": "academic:dariah-campus",
+    "full_name": "academic:DARIAH-Campus",
+    "platform": "academic-web",
+    "source": "academic",
+    "url": "https://campus.dariah.eu/",
+    "github_url": "",
+    "description": "Open learning resources for the arts and humanities",
+    "stars": 0,
+    "forks": 0,
+    "downloads": 0,
+    "language": "",
+    "license": "",
+    "topics": [],
+    "homepage": "https://campus.dariah.eu/",
+    "release_tag": "",
+    "created_at": "",
+    "pushed_at": "",
+    "install_cmd": "",
+    "is_peer_reviewed": false,
+    "domains": [
+      "infrastructure-education"
+    ],
+    "subcategories": [
+      "tutorials-courses"
+    ],
+    "regions": [
+      "europe"
+    ]
+  },
+  {
+    "id": "academic:fromthepage",
+    "full_name": "academic:FromThePage",
+    "platform": "academic-web",
+    "source": "academic",
+    "url": "https://fromthepage.com/",
+    "github_url": "",
+    "description": "Collaborative transcription platform for archives and libraries",
+    "stars": 0,
+    "forks": 0,
+    "downloads": 0,
+    "language": "",
+    "license": "",
+    "topics": [],
+    "homepage": "https://fromthepage.com/",
+    "release_tag": "",
+    "created_at": "",
+    "pushed_at": "",
+    "install_cmd": "",
+    "is_peer_reviewed": false,
+    "domains": [
+      "texts-editions",
+      "infrastructure-education"
+    ],
+    "subcategories": [
+      "ocr-htr",
+      "annotation-curation"
+    ]
+  },
+  {
+    "id": "academic:zooniverse",
+    "full_name": "academic:Zooniverse",
+    "platform": "academic-web",
+    "source": "academic",
+    "url": "https://www.zooniverse.org/",
+    "github_url": "",
+    "description": "Volunteer research platform with many history and archive transcription projects",
+    "stars": 0,
+    "forks": 0,
+    "downloads": 0,
+    "language": "",
+    "license": "",
+    "topics": [],
+    "homepage": "https://www.zooniverse.org/",
+    "release_tag": "",
+    "created_at": "",
+    "pushed_at": "",
+    "install_cmd": "",
+    "is_peer_reviewed": false,
+    "domains": [
+      "infrastructure-education",
+      "policy-law-government"
+    ],
+    "subcategories": [
+      "annotation-curation",
+      "civic-participation"
+    ]
+  },
+  {
+    "id": "academic:heurist",
+    "full_name": "academic:Heurist",
+    "platform": "academic-web",
+    "source": "academic",
+    "url": "https://heuristnetwork.org/",
+    "github_url": "",
+    "description": "Database builder for humanities research with maps, timelines and web publishing",
+    "stars": 0,
+    "forks": 0,
+    "downloads": 0,
+    "language": "",
+    "license": "",
+    "topics": [],
+    "homepage": "https://heuristnetwork.org/",
+    "release_tag": "",
+    "created_at": "",
+    "pushed_at": "",
+    "install_cmd": "",
+    "is_peer_reviewed": false,
+    "domains": [
+      "networks-prosopography",
+      "spatial-history"
+    ],
+    "subcategories": [
+      "knowledge-graphs",
+      "spatiotemporal-viz"
+    ]
+  },
+  {
+    "id": "academic:perma.cc",
+    "full_name": "academic:Perma.cc",
+    "platform": "academic-web",
+    "source": "academic",
+    "url": "https://perma.cc/",
+    "github_url": "",
+    "description": "Creates permanent archived links for citations in scholarship and court documents",
+    "stars": 0,
+    "forks": 0,
+    "downloads": 0,
+    "language": "",
+    "license": "",
+    "topics": [],
+    "homepage": "https://perma.cc/",
+    "release_tag": "",
+    "created_at": "",
+    "pushed_at": "",
+    "install_cmd": "",
+    "is_peer_reviewed": false,
+    "domains": [
+      "archives-heritage"
+    ],
+    "subcategories": [
+      "web-archiving"
+    ],
+    "eras": [
+      "contemporary"
+    ]
   }
 ]
