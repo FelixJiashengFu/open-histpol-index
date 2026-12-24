@@ -4,7 +4,7 @@
 
 [English](METHODOLOGY_AND_ARCHITECTURE.md) · **简体中文** · [← 返回 README](../README.zh-CN.md)
 
-OpenHistPolIndex 是一个确定性的历史学与政治学开源工具、代码与公开数据的发现、去重与检索系统，覆盖 **13 个托管平台**、**24 条发现通道**、**14 大领域**与 **72 个子方向**。排序不依赖 GitHub 原始星标数，也不依赖单一话题检索。[`public/data/repos.json`](../public/data/repos.json) 中的每条记录都通过了 [`scripts/`](../scripts/) 与 [`src/`](../src/) 实现的统计、位掩码与去重不变量。
+OpenHistPolIndex 是一个确定性的历史学与政治学开源工具、代码与公开数据的发现、去重与检索系统，覆盖 **13 个托管平台**、**24 条发现通道**、**14 大领域**与 **75 个子方向**。排序不依赖 GitHub 原始星标数，也不依赖单一话题检索。[`public/data/repos.json`](../public/data/repos.json) 中的每条记录都通过了 [`scripts/`](../scripts/) 与 [`src/`](../src/) 实现的统计、位掩码与去重不变量。
 
 下文所有公式、阈值与实测数据都由 [`scripts/verify_methodology.py`](../scripts/verify_methodology.py) 的 **20 项自动核验**检查；[`scripts/check_math.mjs`](../scripts/check_math.mjs) 用 MathJax 解析每一个数学表达式。
 
@@ -44,10 +44,10 @@ OpenHistPolIndex 是一个确定性的历史学与政治学开源工具、代码
 c_i = \operatorname{popcount}(\sigma_i) \ge 1.
 ```
 
-当前目录共有 **48,157** 个已核验工具：GitHub 上 **36,507** 个，GitHub 之外 **11,650** 个。捕获-再捕获重数 $`c_i`$ 衡量各通道的互补程度：
+当前目录共有 **48,539** 个已核验工具：GitHub 上 **36,873** 个，GitHub 之外 **11,666** 个。捕获-再捕获重数 $`c_i`$ 衡量各通道的互补程度：
 
-- **44,358 条记录（`92.1%`）** 只被单一通道发现（$`c_i = 1`$），少了这个通道就会漏掉。例如只在 CRAN 发布的 R 包、Stata 模块、Dataverse 复现数据，以及只有项目网页的数据集。
-- **3,799 个工具（`7.9%`）** 被两个或更多通道确认：$`c_i=2`$ 的 3,236 个，$`c_i=3`$ 的 431 个，$`c_i \ge 4`$ 的 132 个。
+- **44,629 条记录（`91.9%`）** 只被单一通道发现（$`c_i = 1`$），少了这个通道就会漏掉。例如只在 CRAN 发布的 R 包、Stata 模块、Dataverse 复现数据，以及只有项目网页的数据集。
+- **3,910 个工具（`8.1%`）** 被两个或更多通道确认：$`c_i=2`$ 的 3,298 个，$`c_i=3`$ 的 471 个，$`c_i \ge 4`$ 的 141 个。
 
 外部爬虫找到的 GitHub 链接还会回流给 GitHub 爬虫（`channel_external_links`）。因此被 SSH Open Marketplace、CRAN、PyPI 或 Zenodo 链接的 GitHub 仓库，会在其规范卡片上保留这些来源位。
 
@@ -64,6 +64,9 @@ c_i = \operatorname{popcount}(\sigma_i) \ge 1.
 - 历史题材的电子游戏与模组、`party` 聚会策划、`court` 球场预订应用
 - 历史股价与交易回测
 - 顺带提到某个历史数据集的通用计算机视觉或聊天机器人项目
+- 核对大模型输出是否「属实」的工具：它们自称 fact-checking，却与政治信息核查无关
+- 中文等语言里的日常用法：浏览历史、历史天气、考研政治、`historia clínica`（病历）。[`EVERYDAY_PHRASES_RE`](../scripts/taxonomy.py) 先把这些短语从文字里去掉，再数领域词
+- 借热门话题标签传播的假安装包仓库（`is_malware_lure`）
 
 [`score_relevance`](../scripts/taxonomy.py) 累加几类证据：
 
@@ -90,15 +93,17 @@ m_i^{\mathrm{dom}} = \sum_{d \in D_i} 2^d \neq 0,
 \bigl(m_i^{\mathrm{dom}} \mathbin{\&} 2^{d_i^\star}\bigr) \neq 0.
 ```
 
-全部 **48,157** 条记录与 **72 个子方向**中，学科归属总数为 $`\sum_{d} N_d = 68{,}277`$，即平均每个工具 **1.418** 个学科。记学科占比 $`p_d = N_d / \sum_{k} N_k`$，香农熵为：
+全部 **48,539** 条记录与 **75 个子方向**中，学科归属总数为 $`\sum_{d} N_d = 69{,}690`$，即平均每个工具 **1.436** 个学科。记学科占比 $`p_d = N_d / \sum_{k} N_k`$，香农熵为：
 
 ```math
-H(D) = -\sum_{d} p_d \log_2 p_d = 3.460\text{ bits}
+H(D) = -\sum_{d} p_d \log_2 p_d = 3.481\text{ bits}
 \qquad
-\left(\frac{H(D)}{\log_2 14} = 90.9\%\text{ of maximum uniformity}\right).
+\left(\frac{H(D)}{\log_2 14} = 91.4\%\text{ of maximum uniformity}\right).
 ```
 
-归一化熵达到 $`90.9\%`$，说明各领域覆盖均衡：从数字文本、档案与历史地理信息，到计量史学与人物志、政治文本、选举、立法机构、民意调查、冲突、比较治理、政策与法律、研究方法，再到研究基础设施与教学。
+归一化熵达到 $`91.4\%`$，说明各领域覆盖均衡：从数字文本、档案与历史地理信息，到计量史学与人物志、政治文本、选举、立法机构、民意调查、冲突、比较治理、政策与法律、研究方法，再到研究基础设施与教学。
+
+**时期与地区。** [`facets.py`](../scripts/facets.py) 另外给每条记录两个掩码：`eraMask`（8 个历史时期）与 `regionMask`（13 个世界地区）。只有名称、简介或话题明确写出时期、朝代、年代或地名时才标注，不作推断，所以没有标注只表示「文字里没写」。目前 5,830 条（`12.0%`）有时期，19,100 条（`39.3%`）有地区。种子文件里手工填写的 `eras` 与 `regions` 优先于自动识别。
 
 ---
 
@@ -140,19 +145,19 @@ R(365) = \frac{22}{e} \approx 8.093.
 - **来源分 $`P_{\mathrm{prov}} \in [0, 13]`$**：$`\min(13.0, S_{\mathrm{rel}} / 10.0)`$。
 - **归档扣分**：`is_archived` 为真时扣 `18.0` 分，第 4 项核验检查该值是否精确。
 
-全部 48,157 条记录的质量分范围为 $`[1.0, 99.4]`$，中位数 **34.5**，均值 **33.82**。
+全部 48,539 条记录的质量分范围为 $`[1.0, 99.4]`$，中位数 **34.2**，均值 **33.58**。
 
 ---
 
 ## 5. 星标长尾集中度（洛伦兹曲线、基尼系数）与小众宝藏
 
-把 GitHub 仓库按星标从小到大排列为 $`s_{(1)} \le s_{(2)} \le \dots \le s_{(N)}`$（$`N = 36{,}507`$），基尼系数为：
+把 GitHub 仓库按星标从小到大排列为 $`s_{(1)} \le s_{(2)} \le \dots \le s_{(N)}`$（$`N = 36{,}873`$），基尼系数为：
 
 ```math
-G = \frac{\sum_{i=1}^{N} (2i - N - 1)\,s_{(i)}}{N \sum_{i=1}^{N} s_{(i)}} = 0.9497.
+G = \frac{\sum_{i=1}^{N} (2i - N - 1)\,s_{(i)}}{N \sum_{i=1}^{N} s_{(i)}} = 0.9461.
 ```
 
-分布极度偏斜（$`G = 0.9497`$）：**前 1% 的仓库拥有 69.9% 的星标**，而 **96.8% 的 GitHub 仓库不足 60 星**。因此 OpenHistPolIndex 设有**小众宝藏**识别（`flags & 4`）：
+分布极度偏斜（$`G = 0.9461`$）：**前 1% 的仓库拥有 68.8% 的星标**，而 **96.7% 的 GitHub 仓库不足 60 星**。因此 OpenHistPolIndex 设有**小众宝藏**识别（`flags & 4`）：
 
 ```math
 \begin{aligned}
@@ -161,7 +166,7 @@ G = \frac{\sum_{i=1}^{N} (2i - N - 1)\,s_{(i)}}{N \sum_{i=1}^{N} s_{(i)}} = 0.94
 \end{aligned}
 ```
 
-人工信号指种子、JOSS 论文、研究机构成员身份，或 arXiv 代码链接。对 GitHub 之外的记录，活跃窗口放宽到 $`\Delta t \le 540`$ 天；CRAN、Stata、软件目录、Programming Historian、Dataverse 与 Zenodo 视为活跃，引用类平台（期刊）不参与；下载量须低于 $`d < 50{,}000`$。当前目录中共有 **23,726 条记录（`49.3%`）** 属于活跃小众宝藏。
+人工信号指种子、JOSS 论文、研究机构成员身份，或 arXiv 代码链接。对 GitHub 之外的记录，活跃窗口放宽到 $`\Delta t \le 540`$ 天；CRAN、Stata、软件目录、Programming Historian、Dataverse 与 Zenodo 视为活跃，引用类平台（期刊）不参与；下载量须低于 $`d < 50{,}000`$。当前目录中共有 **23,786 条记录（`49.0%`）** 属于活跃小众宝藏。
 
 ---
 
@@ -176,22 +181,24 @@ G = \frac{\sum_{i=1}^{N} (2i - N - 1)\,s_{(i)}}{N \sum_{i=1}^{N} s_{(i)}} = 0.94
    - 项目的专属主页
    - `(platform, id)` 二元组
 
-   [`normalizers.py`](../scripts/normalizers.py) 还会规范 SPDX 许可证（不区分大小写）、语言别名与 URL。因此全部 $`48{,}157`$ 条记录中 **`full_name` 重复数为零**（第 15 项核验）。
+   [`normalizers.py`](../scripts/normalizers.py) 还会规范 SPDX 许可证（不区分大小写）、语言别名与 URL。因此全部 $`48{,}539`$ 条记录中 **`full_name` 重复数为零**（第 15 项核验）。
+
+**软件包只算自己的星标。** 软件包仓库会把包链接到它的源码仓库。如果包只是某个大仓库里的一个插件，那个仓库的星标与它无关。[`is_own_repo`](../scripts/normalizers.py) 比对两者的名字：只有当包就是仓库的主体时才继承星标；如果该仓库已在目录中，这个包就变成仓库的安装命令，而不是第二张卡片（`settle_registry_packages`）。
 
 ---
 
 ## 7. 列式位掩码编码与前端检索（`loadCatalog.ts`、`searchEngine.ts`）
 
-浏览器无需后端服务器即可即时筛选全部 48,157 条记录。`public/data/repos.json` 把每条记录压成 **21 元组**：语言（`langIdx`）与许可证（`licIdx`）用字典编码，`flags`、`domMask`、`srcMask` 是整数位掩码。在当前目录上实测：
+浏览器无需后端服务器即可即时筛选全部 48,539 条记录。`public/data/repos.json` 把每条记录压成 **23 元组**：语言（`langIdx`）与许可证（`licIdx`）用字典编码，`flags`、`domMask`、`srcMask` 是整数位掩码。在当前目录上实测：
 
-- 列式 `repos.json` 为 **`15.64 MB`**，键值对象 JSON 则为 **`25.8 MB`**，压缩比 **1.66×**（体积减少 **39.7%**，gzip 传输约 `5.3 MB`）。
+- 列式 `repos.json` 为 **`15.84 MB`**，键值对象 JSON 则为 **`27.1 MB`**，压缩比 **1.73×**（体积减少 **42.1%**，gzip 传输约 `5.4 MB`）。
 - 前端加载（[`hydrateCatalog`](../src/data/loadCatalog.ts)）依次完成：
   - 一次性转小写
-  - 把每条记录自身的文本（名称、简介、话题、人工中文简介）按约 1,024 条一组打包。含中日韩或其他宽字符的记录单独成组，其余文本在 V8 中保持单字节存储
+  - 把每条记录自身的文本（名称、简介、话题、精选中文简介）按约 1,024 条一组打包。含中日韩或其他宽字符的记录单独成组，其余文本在 V8 中保持单字节存储
   - 清洗 URL（`safeHttpUrl`）
   - 缓存掩码展开结果
-  - 合并 `public/data/desc_zh.json`（`322` 条人工中文简介）
-- 查询（[`filterAndSortRepos`](../src/data/searchEngine.ts)）解析 `lang:`、`license:`、`platform:`、`domain:`、`stars:>`、`-排除词`、`"精确短语"` 等结构化运算符，展开中英同义词组（选举 ↔ election、议会 ↔ parliament、手写识别 ↔ HTR……），再执行按位 `AND` 过滤（`domMask & domBit`、`srcMask & srcBit`）。每个检索词每次查询只编译一次：命中学科、子方向、平台、登记源与语言标签的部分转成位掩码；命中记录文本的部分对每个分组做一次原生 `indexOf` 扫描，而不是对每条记录各调用一次 `includes`。若某个同义词包含另一个更短的同义词，其命中必为子集，直接跳过。[`verify_frontend.mjs`](../scripts/verify_frontend.mjs) 为每条基准查询与学科过滤计时，任何单次查询达到 60 ms 即判构建失败。
+  - 合并 `public/data/desc_zh.json`（`541` 条精选中文简介）
+- 查询（[`filterAndSortRepos`](../src/data/searchEngine.ts)）解析 `lang:`、`license:`、`platform:`、`domain:`、`era:`、`region:`、`stars:>`、`-排除词`、`"精确短语"` 等结构化运算符，展开中英同义词组（选举 ↔ election、议会 ↔ parliament、手写识别 ↔ HTR……），再执行按位 `AND` 过滤（`domMask & domBit`、`srcMask & srcBit`）。每个检索词每次查询只编译一次：命中学科、子方向、平台、登记源与语言标签的部分转成位掩码；命中记录文本的部分对每个分组做一次原生 `indexOf` 扫描，而不是对每条记录各调用一次 `includes`。若某个同义词包含另一个更短的同义词，其命中必为子集，直接跳过。[`verify_frontend.mjs`](../scripts/verify_frontend.mjs) 为每条基准查询与学科过滤计时，任何单次查询达到 60 ms 即判构建失败。
 
 ---
 
@@ -218,7 +225,7 @@ G = \frac{\sum_{i=1}^{N} (2i - N - 1)\,s_{(i)}}{N \sum_{i=1}^{N} s_{(i)}} = 0.94
 | 多标签位掩码 | $`m_i^{\mathrm{dom}} \neq 0`$，$`(m_i^{\mathrm{dom}} \mathbin{\&} 2^{d_i^\star}) \neq 0`$ | [`taxonomy.py`](../scripts/taxonomy.py) | [`verify_methodology.py`](../scripts/verify_methodology.py) #9、#17 |
 | 影响力饱和 | $`I_{\mathrm{GH}} = \min(45, 13.5\log_{10}(s+1))`$（$`s^\star = 2{,}153`$） | [`taxonomy.py`](../scripts/taxonomy.py) | [`verify_methodology.py`](../scripts/verify_methodology.py) #1、#3 |
 | 活跃度半衰期 | $`R(\Delta t) = 22 e^{-\Delta t/365}`$（$`t_{1/2} = 253\text{ d}`$） | [`taxonomy.py`](../scripts/taxonomy.py) | [`verify_methodology.py`](../scripts/verify_methodology.py) #2、#4 |
-| 星标洛伦兹曲线与基尼系数 | $`G = \frac{\sum (2i-N-1)s_{(i)}}{N\sum s_{(i)}} = 0.9497`$ | [`InsightsView.tsx`](../src/components/InsightsView.tsx) | [`verify_methodology.py`](../scripts/verify_methodology.py) #11、#12 |
-| 划分守恒 | 平台 = 语言 = 许可证 = $`48{,}157`$ | [`merge_all_platforms.py`](../scripts/merge_all_platforms.py) | [`verify_methodology.py`](../scripts/verify_methodology.py) #5–#7、#15 |
+| 星标洛伦兹曲线与基尼系数 | $`G = \frac{\sum (2i-N-1)s_{(i)}}{N\sum s_{(i)}} = 0.9461`$ | [`InsightsView.tsx`](../src/components/InsightsView.tsx) | [`verify_methodology.py`](../scripts/verify_methodology.py) #11、#12 |
+| 划分守恒 | 平台 = 语言 = 许可证 = $`48{,}539`$ | [`merge_all_platforms.py`](../scripts/merge_all_platforms.py) | [`verify_methodology.py`](../scripts/verify_methodology.py) #5–#7、#15 |
 | 规范去重 | `extract_github_slug` + DOI + 规范 URL/主页 | [`normalizers.py`](../scripts/normalizers.py)、[`merge_all_platforms.py`](../scripts/merge_all_platforms.py) | [`test_merge_dedup.py`](../scripts/tests/test_merge_dedup.py)、#13 |
-| 列式检索 | 21 列元组（`1.66×`），运算符 + 位掩码过滤（单次 < 60 ms） | [`loadCatalog.ts`](../src/data/loadCatalog.ts)、[`searchEngine.ts`](../src/data/searchEngine.ts) | [`verify_frontend.mjs`](../scripts/verify_frontend.mjs)、#19 |
+| 列式检索 | 23 列元组（`1.73×`），运算符 + 位掩码过滤（单次 < 60 ms） | [`loadCatalog.ts`](../src/data/loadCatalog.ts)、[`searchEngine.ts`](../src/data/searchEngine.ts) | [`verify_frontend.mjs`](../scripts/verify_frontend.mjs)、#19 |
