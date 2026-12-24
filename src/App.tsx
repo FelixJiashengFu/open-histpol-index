@@ -60,15 +60,16 @@ export function App() {
 
   const [searchController] = useState(createInputController);
   const searchAnchorRef = useRef<HTMLDivElement>(null);
+  const isModalOpen = mobileFiltersOpen || inspectedRepo !== null;
 
   const openSearch = () => {
     searchAnchorRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
     searchController.focus();
   };
 
-  // "/" or Ctrl/Cmd+K focuses the hero search when no drawer is open
+  // "/" or Ctrl/Cmd+K focuses the hero search from anywhere when no modal drawer is open
   useEffect(() => {
-    if (inspectedRepo || mobileFiltersOpen) return;
+    if (isModalOpen) return;
     const onKey = (e: KeyboardEvent) => {
       const el = document.activeElement as HTMLElement | null;
       const editable = el?.tagName === 'INPUT' || el?.tagName === 'TEXTAREA' || el?.tagName === 'SELECT' || el?.isContentEditable;
@@ -82,7 +83,8 @@ export function App() {
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [inspectedRepo, mobileFiltersOpen, searchController]);
+  }, [isModalOpen, searchController]);
+
   const handleInspectRepo = useCallback(
     (repo: RepoRecord) => {
       setRepoParam(repo.fullName);
