@@ -1,5 +1,6 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createInputController } from '@ui-sdk/react/input';
+import { Info, X } from 'lucide-react';
 import { DomainAtlas } from './components/DomainAtlas';
 import { FilterSidebar } from './components/FilterSidebar';
 import { Divider, Rails } from './components/Frame';
@@ -39,7 +40,7 @@ function triggerDownload(content: string, filename: string, mime: string) {
 export function App() {
   const { dark, toggleTheme } = useTheme();
   const { catalog, changelog, loading, error, reload } = useCatalog();
-  const { filters, activeTab, setActiveTab, updateFilters, resetFilters } = useUrlFilters();
+  const { filters, activeTab, repoParam, setActiveTab, setRepoParam, updateFilters, resetFilters } = useUrlFilters();
 
   const [lang, setLang] = useState<Lang>(() => {
     try {
@@ -52,7 +53,11 @@ export function App() {
     return new URLSearchParams(window.location.search).get('ui') === 'en' ? 'en' : 'zh';
   });
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
-  const [inspectedRepo, setInspectedRepo] = useState<RepoRecord | null>(null);
+  const inspectedRepo = useMemo<RepoRecord | null>(() => {
+    if (!catalog || !repoParam) return null;
+    return catalog.repoByNameLower.get(repoParam.toLowerCase()) ?? null;
+  }, [catalog, repoParam]);
+
   const [searchController] = useState(createInputController);
   const searchAnchorRef = useRef<HTMLDivElement>(null);
 
@@ -76,6 +81,49 @@ export function App() {
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [inspectedRepo, mobileFiltersOpen, searchController]);
+  const handleInspectRepo = useCallback(
+    (repo: RepoRecord) => {
+      setRepoParam(repo.fullName);
+    },
+    [setRepoParam]
+  );
+
+  const handleCloseDrawer = useCallback(() => {
+    setRepoParam('');
+  }, [setRepoParam]);
+
+  const [exportNotice, setExportNotice] = useState<{ format: 'CSV' | 'JSON'; exported: number; total: number } | null>(
+    null
+  );
+  const exportNoticeTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (exportNoticeTimerRef.current !== null) {
+        window.clearTimeout(exportNoticeTimerRef.current);
+      }
+    };
+  }, []);
+
+  const showCappedExportNotice = useCallback((format: 'CSV' | 'JSON', total: number) => {
+    if (total <= EXPORT_LIMIT) return;
+    setExportNotice({ format, exported: EXPORT_LIMIT, total });
+    if (exportNoticeTimerRef.current !== null) {
+      window.clearTimeout(exportNoticeTimerRef.current);
+    }
+    exportNoticeTimerRef.current = window.setTimeout(() => {
+      setExportNotice(null);
+      exportNoticeTimerRef.current = null;
+    }, 8000);
+  }, []);
+
+  const dismissExportNotice = useCallback(() => {
+    if (exportNoticeTimerRef.current !== null) {
+      window.clearTimeout(exportNoticeTimerRef.current);
+      exportNoticeTimerRef.current = null;
+    }
+    setExportNotice(null);
+  }, []);
   const [bilingualDesc, setBilingualDesc] = useState<boolean>(() => {
     try {
       const saved = localStorage.getItem('ohp_bilingual');
@@ -125,6 +173,7 @@ export function App() {
   const handleExportCsv = () => {
     if (!catalog) return;
     triggerDownload(exportReposAsCsv(catalog, filteredRepos.slice(0, EXPORT_LIMIT)), 'openhistpolindex-filtered.csv', 'text/csv;charset=utf-8');
+    showCappedExportNotice('CSV', filteredRepos.length);
   };
 
   const handleExportJson = () => {
@@ -133,6 +182,7 @@ export function App() {
       platform: r.platformId,
       url: r.url,
       stars: r.stars,
+      metric: r.metric,
       forks: r.forks,
       language: r.language,
       license: r.license,
@@ -143,12 +193,13 @@ export function App() {
       topics: r.topics,
     }));
     triggerDownload(JSON.stringify(payload, null, 2), 'openhistpolindex-filtered.json', 'application/json');
+    showCappedExportNotice('JSON', filteredRepos.length);
   };
 
   const handleJumpToRepo = (fullName: string) => {
     const found = catalog?.repoByNameLower.get(fullName.toLowerCase());
     if (found) {
-      setInspectedRepo(found);
+      setRepoParam(found.fullName);
     } else {
       setActiveTab('catalog');
       updateFilters({ q: fullName });
@@ -157,6 +208,7 @@ export function App() {
 
   const goHome = () => {
     setActiveTab('catalog');
+    setRepoParam('');
     resetFilters();
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
@@ -274,7 +326,7 @@ export function App() {
                           lang={lang}
                           bilingualDesc={bilingualDesc}
                           query={filters.q}
-                          onInspect={setInspectedRepo}
+                          onInspect={handleInspectRepo}
                           onSelectDomain={(domId) => updateFilters({ domain: domId, sub: '' })}
                           onSelectPlatform={(platformId) => updateFilters({ platform: platformId })}
                         />
@@ -290,7 +342,7 @@ export function App() {
                           lang={lang}
                           bilingualDesc={bilingualDesc}
                           query={filters.q}
-                          onInspect={setInspectedRepo}
+                          onInspect={handleInspectRepo}
                           onSelectDomain={(domId) => updateFilters({ domain: domId, sub: '' })}
                           onSelectPlatform={(platformId) => updateFilters({ platform: platformId })}
                         />
@@ -359,8 +411,8 @@ export function App() {
             repo={inspectedRepo}
             catalog={catalog}
             lang={lang}
-            onClose={() => setInspectedRepo(null)}
-            onInspect={setInspectedRepo}
+            onClose={handleCloseDrawer}
+            onInspect={handleInspectRepo}
             onSelectDomain={(domId) => {
               setActiveTab('catalog');
               updateFilters({ domain: domId, sub: '' });
@@ -371,6 +423,38 @@ export function App() {
             }}
           />
         </>
+      )}
+
+      {exportNotice && (
+        <div
+          role="status"
+          aria-live="polite"
+          className="fixed bottom-4 right-4 left-4 sm:left-auto z-40 sm:max-w-md flex items-start gap-2.5 px-4 py-3 rounded-2xl border text-xs leading-relaxed"
+          style={{
+            backgroundColor: 'var(--bg-elevated)',
+            borderColor: 'var(--border-strong)',
+            color: 'var(--text-primary)',
+            boxShadow: 'var(--shadow-pop)',
+          }}
+        >
+          <Info className="w-4 h-4 shrink-0 mt-0.5" style={{ color: 'var(--accent-amber)' }} aria-hidden="true" />
+          <p className="flex-1 min-w-0">
+            {t(lang, 'exportTruncatedToast', {
+              limit: exportNotice.exported,
+              total: exportNotice.total,
+              format: exportNotice.format,
+            })}
+          </p>
+          <button
+            type="button"
+            onClick={dismissExportNotice}
+            aria-label={t(lang, 'dismiss')}
+            className="press p-1 -m-1 rounded-full cursor-pointer hover:bg-[var(--accent-primary-soft)] shrink-0"
+            style={{ color: 'var(--text-muted)' }}
+          >
+            <X className="w-3.5 h-3.5" aria-hidden="true" />
+          </button>
+        </div>
       )}
 
       <SiteFooter
