@@ -1,5 +1,7 @@
-import type { FilterState, RepoRecord } from '../types/catalog';
+import type { FacetMeta, FilterState, RepoRecord } from '../types/catalog';
 import type { LoadedCatalog, SearchCorpus } from './loadCatalog';
+import { safeHttpUrl } from './safeUrl';
+import { LICENSE_FILTER_ANY } from './metadataDisplay';
 
 const SYSTEMS_LANGS = new Set(['rust', 'julia', 'c++', 'c', 'zig', 'fortran']);
 
@@ -60,6 +62,7 @@ const SYNONYM_GROUPS: string[][] = [
   ['conjoint', 'survey experiment', '联合分析', '调查实验'],
   ['ideology', 'scaling', 'polarization', '意识形态', '极化'],
   ['conflict', 'armed conflict', 'civil war', '冲突', '武装冲突', '战争', '内战'],
+  ['conflict event', 'political violence', '冲突事件', '政治暴力'],
   ['protest', 'protests', 'social movements', '抗议', '社会运动'],
   ['event data', 'event coding', '事件数据', '事件编码'],
   ['international relations', 'diplomacy', 'foreign policy', '国际关系', '外交'],
@@ -106,6 +109,8 @@ interface ParsedQuery {
   opPlatform: string;
   opDomainBit: number;
   opDomainImpossible: boolean;
+  opEraBits: number;
+  opRegionBits: number;
   starsMin: number;
   starsMax: number;
   excludeArchivedOp: boolean;
@@ -173,6 +178,17 @@ function pruneVariants(variants: string[]): string[] {
   return kept.includes(head) ? [head, ...kept.filter((v) => v !== head)] : [head, ...kept];
 }
 
+/** Bits of every period or region whose id or name contains the typed value ("era:medieval", "region:日本"). */
+export function facetBits(facets: FacetMeta[], value: string): number {
+  const exact = facets.findIndex((f) => f.id === value);
+  if (exact >= 0) return 1 << exact;
+  let bits = 0;
+  facets.forEach((f, i) => {
+    if (f.id.includes(value) || f.name_en.toLowerCase().includes(value) || f.name_zh.includes(value)) bits |= 1 << i;
+  });
+  return bits;
+}
+
 function parseSearchQuery(rawQ: string, catalog: LoadedCatalog): ParsedQuery {
   const parsed: ParsedQuery = {
     termGroups: [],
@@ -182,12 +198,25 @@ function parseSearchQuery(rawQ: string, catalog: LoadedCatalog): ParsedQuery {
     opPlatform: '',
     opDomainBit: 0,
     opDomainImpossible: false,
+    opEraBits: 0,
+    opRegionBits: 0,
     starsMin: -1,
     starsMax: Infinity,
     excludeArchivedOp: false,
   };
   const trimmed = rawQ.trim();
   if (!trimmed) return parsed;
+
+  // A whole query that is a known phrase ("ideal point", "historical network analysis") is searched as one
+  // term with its synonyms, not as separate words
+  const wholeQuery = trimmed.toLowerCase().replace(/\s+/g, ' ');
+  if (wholeQuery.includes(' ')) {
+    const syns = SYNONYM_MAP.get(wholeQuery);
+    if (syns) {
+      parsed.termGroups.push(pruneVariants([wholeQuery, ...syns]));
+      return parsed;
+    }
+  }
 
   const tokens: string[] = [];
   const tokenRe = /"([^"]+)"|(\S+)/g;
@@ -234,6 +263,18 @@ function parseSearchQuery(rawQ: string, catalog: LoadedCatalog): ParsedQuery {
           }
           continue;
         }
+        if (op === 'era' || op === 'period' || op === '时期') {
+          const bits = facetBits(catalog.eras, val);
+          if (bits) parsed.opEraBits |= bits;
+          else parsed.opDomainImpossible = true;
+          continue;
+        }
+        if (op === 'region' || op === 'place' || op === '地区') {
+          const bits = facetBits(catalog.regions, val);
+          if (bits) parsed.opRegionBits |= bits;
+          else parsed.opDomainImpossible = true;
+          continue;
+        }
         if (op === 'stars' || op === 'star') {
           const sm = /^(>=|<=|>|<)?(\d+)$/.exec(val);
           if (sm) {
@@ -265,6 +306,8 @@ export const DEFAULT_FILTERS: FilterState = {
   q: '',
   domain: '',
   sub: '',
+  era: '',
+  region: '',
   platform: '',
   preset: 'all',
   lang: '',
@@ -288,6 +331,11 @@ export function filterAndSortRepos(catalog: LoadedCatalog, filters: FilterState)
 
   const subIdx = filters.sub ? catalog.subIdxById[filters.sub] : undefined;
 
+  const eraIdx = filters.era ? catalog.eras.findIndex((e) => e.id === filters.era) : -1;
+  const regionIdx = filters.region ? catalog.regions.findIndex((g) => g.id === filters.region) : -1;
+  const eraBit = eraIdx >= 0 ? 1 << eraIdx : 0;
+  const regionBit = regionIdx >= 0 ? 1 << regionIdx : 0;
+
   let platIdx: number | undefined;
   if (filters.platform) {
     platIdx = catalog.platformIdxById[filters.platform];
@@ -309,6 +357,9 @@ export function filterAndSortRepos(catalog: LoadedCatalog, filters: FilterState)
 
   const langFilter = filters.lang ? filters.lang.toLowerCase() : '';
   const licFilter = filters.license ? filters.license.toLowerCase() : '';
+  const licFilterAny = licFilter === LICENSE_FILTER_ANY;
+  const licFilterUnspecified = licFilter === 'unspecified';
+  const opLicUnspecified = pq.opLicense === 'unspecified';
 
   const out: RepoRecord[] = [];
   const list = catalog.repos;
@@ -421,13 +472,31 @@ export function filterAndSortRepos(catalog: LoadedCatalog, filters: FilterState)
     if (domBit && (r.domMask & domBit) === 0) continue;
     if (pq.opDomainBit && (r.domMask & pq.opDomainBit) === 0) continue;
     if (subIdx !== undefined && !r.subIdxs.includes(subIdx)) continue;
+    if (eraBit && (r.eraMask & eraBit) === 0) continue;
+    if (regionBit && (r.regionMask & regionBit) === 0) continue;
+    if (pq.opEraBits && (r.eraMask & pq.opEraBits) === 0) continue;
+    if (pq.opRegionBits && (r.regionMask & pq.opRegionBits) === 0) continue;
     if (platIdx !== undefined && r.platformIdx !== platIdx) continue;
     if (opPlatIdx !== undefined && r.platformIdx !== opPlatIdx) continue;
     if (srcBit && (r.srcMask & srcBit) === 0) continue;
     if (langFilter && r.langLower !== langFilter) continue;
     if (pq.opLang && (pq.opLang.length < 3 ? r.langLower !== pq.opLang : !r.langLower.includes(pq.opLang))) continue;
-    if (licFilter && r.licenseLower !== licFilter) continue;
-    if (pq.opLicense && r.licenseLower !== pq.opLicense && !r.licenseLower.includes(pq.opLicense)) continue;
+    if (licFilter) {
+      if (licFilterAny) {
+        if (!r.licenseLower || r.licenseLower === 'unspecified') continue;
+      } else if (licFilterUnspecified) {
+        if (r.licenseLower && r.licenseLower !== 'unspecified') continue;
+      } else if (r.licenseLower !== licFilter) {
+        continue;
+      }
+    }
+    if (pq.opLicense) {
+      if (opLicUnspecified) {
+        if (r.licenseLower && r.licenseLower !== 'unspecified') continue;
+      } else if (r.licenseLower !== pq.opLicense && !r.licenseLower.includes(pq.opLicense)) {
+        continue;
+      }
+    }
     // `stars` holds citations for papers: star filters only apply to repository stars / likes.
     const sv = r.metric === 'citations' ? -1 : r.stars;
     if (hasStarOp && (sv < 0 || sv < pq.starsMin || sv > pq.starsMax)) continue;
@@ -554,9 +623,10 @@ export function filterAndSortRepos(catalog: LoadedCatalog, filters: FilterState)
   } else if (filters.sort === 'rising') {
     out.sort((a, b) => b.starsDelta - a.starsDelta || a.pushedDays - b.pushedDays || b.stars - a.stars);
   } else if (filters.sort === 'created') {
-    out.sort((a, b) => b.createdDate.localeCompare(a.createdDate) || b.stars - a.stars);
+    out.sort((a, b) => b.createdDateNum - a.createdDateNum || b.stars - a.stars);
   } else if (filters.sort === 'name') {
-    out.sort((a, b) => a.fullNameLower.localeCompare(b.fullNameLower));
+    // Plain code-unit order: localeCompare costs ~100+ ms on large catalogs
+    out.sort((a, b) => (a.fullNameLower < b.fullNameLower ? -1 : a.fullNameLower > b.fullNameLower ? 1 : 0));
   }
 
   return out;
@@ -574,12 +644,18 @@ export function findSimilarRepos(catalog: LoadedCatalog, target: RepoRecord, lim
       if (targetSubSet.has(s)) sim += 4;
     }
     if (sim > 0) {
+      if (target.eraMask & r.eraMask) sim += 2;
+      if (target.regionMask & r.regionMask) sim += 2;
       scored.push({ repo: r, sim: sim * 10 + Math.min(10, Math.log10(r.stars + 1) * 2) });
     }
   }
 
   scored.sort((a, b) => b.sim - a.sim);
   return scored.slice(0, limit).map((x) => x.repo);
+}
+
+function facetNames(facets: FacetMeta[], mask: number): string {
+  return facets.filter((_, i) => (mask >> i) & 1).map((f) => f.id).join('; ');
 }
 
 /**
@@ -593,7 +669,7 @@ export function exportReposAsCsv(catalog: LoadedCatalog, repos: RepoRecord[]): s
     return `"${v.replace(/"/g, '""')}"`;
   };
   const lines = [
-    'full_name,platform,url,stars,forks,language,license,primary_domain,release_tag,install_cmd,pushed_days_ago,description',
+    'full_name,platform,url,stars,metric,forks,language,license,primary_domain,release_tag,install_cmd,pushed_days_ago,periods,regions,description',
   ];
   for (const r of repos) {
     const dom = catalog.domainIdByIdx[r.primaryDomIdx] || '';
@@ -601,8 +677,9 @@ export function exportReposAsCsv(catalog: LoadedCatalog, repos: RepoRecord[]): s
       [
         esc(r.fullName),
         esc(r.platformId),
-        esc(r.url),
+        esc(safeHttpUrl(r.url)),
         r.stars,
+        esc(r.metric),
         r.forks,
         esc(r.language),
         esc(r.license),
@@ -610,6 +687,8 @@ export function exportReposAsCsv(catalog: LoadedCatalog, repos: RepoRecord[]): s
         esc(r.releaseTag),
         esc(r.installCmd),
         r.pushedDays,
+        esc(facetNames(catalog.eras, r.eraMask)),
+        esc(facetNames(catalog.regions, r.regionMask)),
         esc(r.desc),
       ].join(',')
     );
