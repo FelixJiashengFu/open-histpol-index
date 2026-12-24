@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { DEFAULT_FILTERS } from '../data/searchEngine';
 import type {
   FilterState,
@@ -12,6 +12,27 @@ import type {
 
 export { DEFAULT_FILTERS };
 
+export type HistoryMode = 'push' | 'replace';
+
+const MANAGED_PARAMS = [
+  'tab',
+  'q',
+  'domain',
+  'sub',
+  'plat',
+  'preset',
+  'lang',
+  'stars',
+  'fresh',
+  'arch',
+  'src',
+  'lic',
+  'sort',
+  'view',
+  'page',
+  'ps',
+] as const;
+
 const VALID_PRESETS = new Set<QuickPreset>([
   'all',
   'beyond-github',
@@ -24,7 +45,7 @@ const VALID_PRESETS = new Set<QuickPreset>([
 ]);
 const VALID_STARS = new Set<StarBucket>(['all', '500+', '100-499', '20-99', '1-19']);
 const VALID_FRESHNESS = new Set<FreshnessFilter>(['all', '30d', '180d', '365d']);
-const VALID_SORTS = new Set<SortKey>(['quality', 'stars', 'pushed', 'rising', 'created', 'name']);
+const VALID_SORTS = new Set<SortKey>(['quality', 'stars', 'citations', 'pushed', 'rising', 'created', 'name']);
 const VALID_VIEWS = new Set<ViewMode>(['list', 'grid']);
 const VALID_TABS = new Set<ViewTab>(['catalog', 'weekly', 'insights']);
 
@@ -62,9 +83,11 @@ function readStateFromUrl(): { filters: FilterState; tab: ViewTab } {
 export function useUrlFilters() {
   const [urlState, setUrlState] = useState<{ filters: FilterState; tab: ViewTab }>(() => readStateFromUrl());
   const { filters, tab } = urlState;
+  const historyModeRef = useRef<HistoryMode>('replace');
 
   useEffect(() => {
     const onPopState = () => {
+      historyModeRef.current = 'replace';
       setUrlState(readStateFromUrl());
     };
     window.addEventListener('popstate', onPopState);
@@ -72,7 +95,13 @@ export function useUrlFilters() {
   }, []);
 
   useEffect(() => {
-    const sp = new URLSearchParams();
+    const mode = historyModeRef.current;
+    historyModeRef.current = 'replace';
+
+    const sp = new URLSearchParams(window.location.search);
+    for (const key of MANAGED_PARAMS) {
+      sp.delete(key);
+    }
     if (tab !== 'catalog') sp.set('tab', tab);
     if (filters.q) sp.set('q', filters.q);
     if (filters.domain) sp.set('domain', filters.domain);
@@ -94,26 +123,39 @@ export function useUrlFilters() {
     const nextUrl = `${window.location.pathname}${qs ? `?${qs}` : ''}${window.location.hash}`;
     const currentUrl = `${window.location.pathname}${window.location.search}${window.location.hash}`;
     if (nextUrl !== currentUrl) {
-      window.history.replaceState(null, '', nextUrl);
+      if (mode === 'push') {
+        window.history.pushState(null, '', nextUrl);
+      } else {
+        window.history.replaceState(null, '', nextUrl);
+      }
     }
   }, [filters, tab]);
 
-  const updateFilters = useCallback((patch: Partial<FilterState>, resetPage = true) => {
-    setUrlState((prev) => ({
-      ...prev,
-      filters: {
-        ...prev.filters,
-        ...patch,
-        page: resetPage ? 1 : patch.page ?? prev.filters.page,
-      },
-    }));
-  }, []);
+  const updateFilters = useCallback(
+    (patch: Partial<FilterState>, resetPage = true, historyMode: HistoryMode = 'push') => {
+      historyModeRef.current = historyMode;
+      setUrlState((prev) => ({
+        ...prev,
+        filters: {
+          ...prev.filters,
+          ...patch,
+          page: resetPage ? 1 : patch.page ?? prev.filters.page,
+        },
+      }));
+    },
+    []
+  );
 
   const setActiveTab = useCallback((nextTab: ViewTab) => {
-    setUrlState((prev) => (prev.tab === nextTab ? prev : { ...prev, tab: nextTab }));
+    setUrlState((prev) => {
+      if (prev.tab === nextTab) return prev;
+      historyModeRef.current = 'push';
+      return { ...prev, tab: nextTab };
+    });
   }, []);
 
   const resetFilters = useCallback(() => {
+    historyModeRef.current = 'push';
     setUrlState((prev) => ({ ...prev, filters: DEFAULT_FILTERS }));
   }, []);
 

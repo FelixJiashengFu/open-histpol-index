@@ -111,7 +111,7 @@ export function App() {
 
   useEffect(() => {
     if (catalog && filters.page > totalPages) {
-      updateFilters({ page: totalPages }, false);
+      updateFilters({ page: totalPages }, false, 'replace');
     }
   }, [catalog, filters.page, totalPages, updateFilters]);
 
@@ -202,7 +202,7 @@ export function App() {
             activeTab={activeTab}
             onChangeTab={setActiveTab}
             query={filters.q}
-            onQueryChange={(q) => updateFilters({ q })}
+            onQueryChange={(q) => updateFilters({ q }, true, 'replace')}
             searchController={searchController}
             searchAnchorRef={searchAnchorRef}
             onSelectNiche={() => {
