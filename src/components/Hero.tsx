@@ -7,20 +7,22 @@ import type { CatalogMeta, Lang, PlatformMeta, ViewTab } from '../types/catalog'
 import { Column } from './Frame';
 
 /*
- * The one place colour lives in the chrome: a flat mosaic of element tiles for the glass search
- * field and the view switch to bend. Plain DOM and flat colour only (the glass engine's DOM
- * snapshot cannot see gradients, masks or filters); each tile fades by its own opacity.
+ * The one place colour lives in the chrome: a flat mosaic of history and politics tiles for the
+ * glass search field and the view switch to bend. Plain DOM and flat colour only (the glass
+ * engine's DOM snapshot cannot see gradients, masks or filters); each tile fades by its own
+ * opacity.
  */
 const COLS = 17;
 const ROWS = 5;
-const ELEMENTS: [string, string][] = [
-  ['H', '#30d158'], ['Li', '#ff9f0a'], ['C', '#30d158'], ['N', '#30d158'], ['O', '#30d158'], ['F', '#64d2ff'],
-  ['Na', '#ff9f0a'], ['Mg', '#ffd60a'], ['Al', '#5e5ce6'], ['Si', '#ff375f'], ['P', '#30d158'], ['S', '#30d158'],
-  ['Cl', '#64d2ff'], ['K', '#ff9f0a'], ['Ca', '#ffd60a'], ['Ti', '#0a84ff'], ['Fe', '#0a84ff'], ['Co', '#0a84ff'],
-  ['Ni', '#0a84ff'], ['Cu', '#0a84ff'], ['Zn', '#0a84ff'], ['Ga', '#5e5ce6'], ['Ge', '#ff375f'], ['Br', '#64d2ff'],
-  ['Kr', '#bf5af2'], ['Ru', '#0a84ff'], ['Pd', '#0a84ff'], ['Ag', '#0a84ff'], ['Sn', '#5e5ce6'], ['I', '#64d2ff'],
-  ['Xe', '#bf5af2'], ['La', '#ff6482'], ['Ce', '#ff6482'], ['Ir', '#0a84ff'], ['Pt', '#0a84ff'], ['Au', '#0a84ff'],
-  ['Pb', '#5e5ce6'], ['U', '#ff6482'], ['He', '#bf5af2'], ['Ne', '#bf5af2'], ['B', '#ff375f'], ['Se', '#30d158'],
+const TILES: [string, string][] = [
+  ['Ⅰ', '#ff9f0a'], ['§', '#0a84ff'], ['¶', '#bf5af2'], ['✓', '#30d158'],
+  ['AD', '#ff9f0a'], ['LEX', '#0a84ff'], ['TXT', '#bf5af2'], ['VOTE', '#30d158'],
+  ['TEI', '#bf5af2'], ['IIIF', '#5e5ce6'], ['OCR', '#5e5ce6'], ['HTR', '#bf5af2'],
+  ['GIS', '#30d158'], ['MAP', '#30d158'], ['ARC', '#ff9f0a'], ['XML', '#5e5ce6'],
+  ['RDF', '#5e5ce6'], ['LOD', '#64d2ff'], ['HIS', '#ff9f0a'], ['BC', '#ff9f0a'],
+  ['ERA', '#ff9f0a'], ['DOC', '#bf5af2'], ['MSS', '#ff6482'], ['POL', '#0a84ff'],
+  ['LAW', '#0a84ff'], ['IR', '#64d2ff'], ['DiD', '#ff375f'], ['MRP', '#ff375f'],
+  ['GOV', '#0a84ff'],
 ];
 
 const fade = (col: number, row: number) => {
@@ -36,7 +38,7 @@ function Mosaic() {
       style={{ gridTemplateColumns: `repeat(${COLS}, 44px)` }}
     >
       {Array.from({ length: COLS * ROWS }, (_, i) => {
-        const [sym, color] = ELEMENTS[(i * 7 + Math.floor(i / COLS) * 3) % ELEMENTS.length];
+        const [sym, color] = TILES[(i * 7 + Math.floor(i / COLS) * 3) % TILES.length];
         const o = fade(i % COLS, Math.floor(i / COLS));
         return (
           <span
@@ -112,7 +114,7 @@ export function Hero({
           {intro}
         </p>
 
-        {/* Glass over the mosaic: the search field bends the element tiles behind it */}
+        {/* Glass over the mosaic: the search field bends the domain tiles behind it */}
         <div className="relative isolate mx-auto mt-10 flex h-[15.5rem] max-w-3xl items-center justify-center overflow-hidden sm:overflow-visible">
           <Mosaic />
           <div ref={searchAnchorRef} className="w-full max-w-xl px-1 scroll-mt-28">
