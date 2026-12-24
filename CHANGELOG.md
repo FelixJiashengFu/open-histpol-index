@@ -2,7 +2,7 @@
 
 All notable releases and catalog milestones of **OpenHistPolIndex** are documented here.
 
-## [v1.1.0] — unreleased
+## [v1.1.0] — 2026-12-24
 
 ### Catalog
 - 1,546 new entries and 1,164 removed. New ones come from 281 targeted multilingual searches (17,783 repositories seen, 1,431 kept) and from 121 more GitHub seeds and 137 more project websites, all with Chinese summaries.
@@ -22,7 +22,7 @@ All notable releases and catalog milestones of **OpenHistPolIndex** are document
 - Search operator menu; negated operators (`-lang:r`, `-platform:github`), star ranges (`stars:100..500`) and quoted values (`lang:"jupyter notebook"`).
 - When something fails, the page says what and offers a retry: a failed download, missing weekly data, or one broken section no longer blanks the page. Counts and exports wait for the full catalog and are never worked out from the first 200 entries.
 - A true percentage while the full catalog downloads.
-- The glass redraws only when something behind it changes. Its light still follows the cursor, but only a cursor near the glass; moving the mouse elsewhere on the page no longer costs anything.
+- The glass redraws only when something behind it changes. Its light still follows the cursor, but only a cursor near the glass; moving the mouse elsewhere on the page no longer redraws it.
 - Descriptions carry their language for screen readers. About 400 Korean, Japanese, Russian, Arabic and other descriptions were labelled "EN".
 - A navigation menu on phones, a "clear all" button, and a visible message when copying fails.
 
