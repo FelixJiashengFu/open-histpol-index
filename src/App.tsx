@@ -384,12 +384,12 @@ function AppContent() {
       />
 
       {loading && (
-        <main id="main-content" className="relative flex-1 scroll-mt-[var(--header-offset)]">
+        <main id="main-content" tabIndex={-1} className="relative flex-1 scroll-mt-[var(--header-offset)]">
           <LoadingView lang={lang} announceOnMount={retryingLoad} />
         </main>
       )}
       {!loading && error && (
-        <main id="main-content" className="relative flex-1 scroll-mt-[var(--header-offset)]">
+        <main id="main-content" tabIndex={-1} className="relative flex-1 scroll-mt-[var(--header-offset)]">
           <ErrorView lang={lang} message={error} onRetry={handleRetry} />
         </main>
       )}
@@ -430,10 +430,7 @@ function AppContent() {
                 onSelectSub={(subId) => updateFilters({ sub: subId })}
               />
 
-              <main
-                id="main-content"
-                className="relative max-w-[1360px] w-full mx-auto px-4 sm:px-8 py-6 flex gap-8 flex-1 min-w-0 scroll-mt-[var(--header-offset)]"
-              >
+              <div className="relative max-w-[1360px] w-full mx-auto px-4 sm:px-8 py-6 flex gap-8 flex-1 min-w-0">
                 <FilterSidebar
                   meta={catalog.meta}
                   platforms={catalog.platforms}
@@ -447,7 +444,8 @@ function AppContent() {
                   onCloseMobile={() => setMobileFiltersOpen(false)}
                 />
 
-                <div className="flex-1 min-w-0">
+                <main id="main-content" tabIndex={-1} className="flex-1 min-w-0 scroll-mt-[var(--header-offset)]">
+                  <h2 className="sr-only">{t(lang, 'catalogResults')}</h2>
                   <RepoListToolbar
                     totalMatches={displayTotalMatches}
                     exportLimit={EXPORT_LIMIT}
@@ -521,13 +519,13 @@ function AppContent() {
                       onPageSizeChange={(pageSize) => updateFilters({ pageSize })}
                     />
                   )}
-                </div>
-              </main>
+                </main>
+              </div>
             </>
           )}
 
           {activeTab === 'guides' && (
-            <main id="main-content" className="relative flex-1 min-w-0 scroll-mt-[var(--header-offset)]">
+            <main id="main-content" tabIndex={-1} className="relative flex-1 min-w-0 scroll-mt-[var(--header-offset)]">
               <GuidesView
                 catalog={catalog}
                 lang={lang}
@@ -542,7 +540,7 @@ function AppContent() {
           )}
 
           {activeTab === 'weekly' && (
-            <main id="main-content" className="relative flex-1 min-w-0 scroll-mt-[var(--header-offset)]">
+            <main id="main-content" tabIndex={-1} className="relative flex-1 min-w-0 scroll-mt-[var(--header-offset)]">
               <WeeklyView
                 changelog={changelog}
                 catalog={catalog}
@@ -554,10 +552,11 @@ function AppContent() {
           )}
 
           {activeTab === 'insights' && (
-            <main id="main-content" className="relative flex-1 min-w-0 scroll-mt-[var(--header-offset)]">
+            <main id="main-content" tabIndex={-1} className="relative flex-1 min-w-0 scroll-mt-[var(--header-offset)]">
               {/* Every figure here is about the whole catalog: the 200-entry first shard would give wrong ones */}
               {isHydratingFull ? (
                 <div className="max-w-[1360px] mx-auto px-4 sm:px-8 py-10">
+                  <h2 className="sr-only">{t(lang, 'insightsTitle')}</h2>
                   <HydratingListView lang={lang} />
                 </div>
               ) : (
