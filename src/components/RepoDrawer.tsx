@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { ArrowUpRight, Check, Copy, ExternalLink, GitFork, Link2, Star, Terminal, X } from 'lucide-react';
+import { AlertCircle, ArrowUpRight, Check, Copy, ExternalLink, GitFork, Link2, Star, Terminal, X } from 'lucide-react';
 import { useModalDialog } from '../hooks/useModalDialog';
-import { MetricIcon, metricGlyph, metricLabel } from './MetricValue';
+import { MetricCounter, MetricIcon, metricLabel } from './MetricValue';
+import { resolveDisplayDescription } from '../data/bilingualDesc';
 import { buildEntryCitations, buildRepoPermalink } from '../data/citations';
 import { buildEntryCommands } from '../data/commands';
 import type { LoadedCatalog } from '../data/loadCatalog';
@@ -10,9 +11,10 @@ import { getVisibleLanguage } from '../data/metadataDisplay';
 import { GlassButton } from '@/components/liquid-glass/glass-button';
 import { safeHttpUrl } from '../data/safeUrl';
 import { findSimilarRepos } from '../data/searchEngine';
-import { SOURCE_LABELS, t } from '../i18n/translations';
+import { SOURCE_LABELS, t, toBcp47 } from '../i18n/translations';
 import type { FacetMeta, FilterState, Lang, RepoRecord } from '../types/catalog';
-import { BilingualDescription } from './BilingualDescription';
+import { BilingualDescription, detectDisplayLineLang } from './BilingualDescription';
+import { DescTag } from './DescTag';
 import { SaveButton } from './SaveButton';
 import { PlatformBadge } from './PlatformBadge';
 import { RepoName } from './RepoRow';
@@ -50,7 +52,15 @@ export function RepoDrawer({
   const panelRef = useRef<HTMLDivElement>(null);
   const copyTimerRef = useRef<number | null>(null);
   const [copiedCmd, setCopiedCmd] = useState<string | null>(null);
+  const [copyFailedCmd, setCopyFailedCmd] = useState<string | null>(null);
   const isOpen = repo !== null;
+
+  const clearCopyTimer = () => {
+    if (copyTimerRef.current !== null) {
+      window.clearTimeout(copyTimerRef.current);
+      copyTimerRef.current = null;
+    }
+  };
 
   useModalDialog({
     isOpen,
@@ -61,21 +71,13 @@ export function RepoDrawer({
 
   useEffect(() => {
     if (!repo) return;
-    if (copyTimerRef.current !== null) {
-      window.clearTimeout(copyTimerRef.current);
-      copyTimerRef.current = null;
-    }
+    clearCopyTimer();
     setCopiedCmd(null);
+    setCopyFailedCmd(null);
     panelRef.current?.scrollTo({ top: 0 });
   }, [repo?.id]);
 
-  useEffect(() => {
-    return () => {
-      if (copyTimerRef.current !== null) {
-        window.clearTimeout(copyTimerRef.current);
-      }
-    };
-  }, []);
+  useEffect(() => () => clearCopyTimer(), []);
 
   const similar = useMemo(
     () => (repo && !isHydratingFull ? findSimilarRepos(catalog, repo, 6) : []),
@@ -93,20 +95,32 @@ export function RepoDrawer({
   const commands = buildEntryCommands(repo);
 
   const copy = async (text: string, kind: string) => {
+    clearCopyTimer();
     try {
-      await navigator.clipboard.writeText(text);
-      setCopiedCmd(kind);
-      if (copyTimerRef.current !== null) {
-        window.clearTimeout(copyTimerRef.current);
+      if (!navigator.clipboard?.writeText) {
+        throw new Error('Clipboard API unavailable');
       }
-      copyTimerRef.current = window.setTimeout(() => {
-        setCopiedCmd(null);
-        copyTimerRef.current = null;
-      }, 1500);
+      await navigator.clipboard.writeText(text);
+      setCopyFailedCmd(null);
+      setCopiedCmd(kind);
     } catch {
-      // ignore
+      setCopiedCmd(null);
+      setCopyFailedCmd(kind);
     }
+    copyTimerRef.current = window.setTimeout(() => {
+      setCopiedCmd(null);
+      setCopyFailedCmd(null);
+      copyTimerRef.current = null;
+    }, 1500);
   };
+
+  const copyIcon = (kind: string, Idle: typeof Copy, size: string) => {
+    if (copyFailedCmd === kind) return <AlertCircle className={size} style={{ color: 'var(--danger)' }} aria-hidden="true" />;
+    const Icon = copiedCmd === kind ? Check : Idle;
+    return <Icon className={size} aria-hidden="true" />;
+  };
+  const copyText = (kind: string, idle: 'copy' | 'copyLink') =>
+    t(lang, copiedCmd === kind ? 'copied' : copyFailedCmd === kind ? 'copyFailed' : idle);
 
   const matchedDomains = catalog.meta.domains.filter((_, i) => (repo.domMask & (1 << i)) !== 0);
   const matchedSources = catalog.meta.sources.filter((_, i) => (repo.srcMask & (1 << i)) !== 0);
@@ -125,10 +139,14 @@ export function RepoDrawer({
           boxShadow: 'var(--shadow-pop)',
         }}
       >
+        {/* Inside the dialog on purpose: everything outside an open drawer is inert, live regions included */}
+        <span role="status" aria-live="polite" className="sr-only">
+          {copiedCmd ? t(lang, 'copied') : copyFailedCmd ? t(lang, 'copyErrorAnnouncement') : ''}
+        </span>
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
-              <h2 className="font-display text-2xl break-all">
+              <h2 className="font-display text-2xl break-words">
                 <RepoName fullName={repo.fullName} query="" />
               </h2>
               {repo.isNonGithub && (
@@ -193,12 +211,8 @@ export function RepoDrawer({
             className="press inline-flex items-center gap-1.5 h-10 px-4 rounded-full text-[13px] font-semibold border cursor-pointer hover:bg-[var(--accent-primary-soft)]"
             style={{ borderColor: 'var(--border-default)', color: 'var(--text-primary)', backgroundColor: 'var(--bg-surface)' }}
           >
-            {copiedCmd === 'permalink' ? (
-              <Check className="w-3.5 h-3.5" aria-hidden="true" />
-            ) : (
-              <Link2 className="w-3.5 h-3.5" aria-hidden="true" />
-            )}
-            <span>{copiedCmd === 'permalink' ? t(lang, 'copied') : t(lang, 'copyLink')}</span>
+            {copyIcon('permalink', Link2, 'w-3.5 h-3.5')}
+            <span>{copyText('permalink', 'copyLink')}</span>
           </button>
 
           <SaveButton labelled saved={saved} name={repo.fullName} lang={lang} onToggle={() => onToggleSaved(repo.fullNameLower)} />
@@ -319,12 +333,8 @@ export function RepoDrawer({
                     color: 'var(--text-secondary)',
                   }}
                 >
-                  {copiedCmd === 'bibtex' ? (
-                    <Check className="w-3 h-3" aria-hidden="true" />
-                  ) : (
-                    <Copy className="w-3 h-3" aria-hidden="true" />
-                  )}
-                  <span>{copiedCmd === 'bibtex' ? t(lang, 'copied') : t(lang, 'copy')}</span>
+                  {copyIcon('bibtex', Copy, 'w-3 h-3')}
+                  <span>{copyText('bibtex', 'copy')}</span>
                 </button>
               </div>
 
@@ -362,12 +372,8 @@ export function RepoDrawer({
                     color: 'var(--text-secondary)',
                   }}
                 >
-                  {copiedCmd === 'apa' ? (
-                    <Check className="w-3 h-3" aria-hidden="true" />
-                  ) : (
-                    <Copy className="w-3 h-3" aria-hidden="true" />
-                  )}
-                  <span>{copiedCmd === 'apa' ? t(lang, 'copied') : t(lang, 'copy')}</span>
+                  {copyIcon('apa', Copy, 'w-3 h-3')}
+                  <span>{copyText('apa', 'copy')}</span>
                 </button>
               </div>
 
@@ -406,12 +412,8 @@ export function RepoDrawer({
                       color: 'var(--text-secondary)',
                     }}
                   >
-                    {copiedCmd === 'ref' ? (
-                      <Check className="w-3 h-3" aria-hidden="true" />
-                    ) : (
-                      <Copy className="w-3 h-3" aria-hidden="true" />
-                    )}
-                    <span>{copiedCmd === 'ref' ? t(lang, 'copied') : t(lang, 'copy')}</span>
+                    {copyIcon('ref', Copy, 'w-3 h-3')}
+                    <span>{copyText('ref', 'copy')}</span>
                   </button>
                 </div>
               )}
@@ -437,17 +439,13 @@ export function RepoDrawer({
                 </div>
                 <button
                   type="button"
-                  aria-label={`${t(lang, 'copy')}: ${item.cmd}`}
+                  aria-label={`${copyText(item.kind, 'copy')}: ${item.cmd}`}
                   onClick={() => copy(item.cmd, item.kind)}
                   className="press shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-full border text-[11px] cursor-pointer hover:bg-[var(--accent-primary-soft)]"
                   style={{ borderColor: 'var(--border-control)', color: 'var(--text-secondary)' }}
                 >
-                  {copiedCmd === item.kind ? (
-                    <Check className="w-3 h-3" aria-hidden="true" />
-                  ) : (
-                    <Copy className="w-3 h-3" aria-hidden="true" />
-                  )}
-                  <span>{copiedCmd === item.kind ? t(lang, 'copied') : t(lang, 'copy')}</span>
+                  {copyIcon(item.kind, Copy, 'w-3 h-3')}
+                  <span>{copyText(item.kind, 'copy')}</span>
                 </button>
               </div>
             ))}
@@ -567,36 +565,49 @@ export function RepoDrawer({
               </p>
             ) : (
             <div className="space-y-2">
-              {similar.map((sim) => (
-                <button
-                  key={sim.fullName}
-                  type="button"
-                  onClick={() => onInspect(sim)}
-                  className="press w-full text-left p-3 rounded-xl border hover:border-[var(--border-strong)] cursor-pointer"
-                  style={{ backgroundColor: 'var(--bg-canvas)', borderColor: 'var(--border-default)' }}
-                >
-                  <div className="flex items-center justify-between gap-2 min-w-0">
-                    <span className="text-[13px] font-semibold truncate">
-                      <RepoName fullName={sim.fullName} query="" />
-                    </span>
-                    <span className="font-mono-num text-[11px] shrink-0" style={{ color: 'var(--text-muted)' }}>
-                      {[
-                        !sim.isNonGithub || sim.stars > 0
-                          ? `${metricGlyph(sim.metric)} ${sim.stars.toLocaleString()}`
-                          : lang === 'zh'
-                            ? sim.platformNameZh
-                            : sim.platformNameEn,
-                        getVisibleLanguage(sim.language, sim.platformId),
-                      ]
-                        .filter(Boolean)
-                        .join(' · ')}
-                    </span>
-                  </div>
-                  <p className="mt-1 text-xs line-clamp-1" style={{ color: 'var(--text-secondary)' }}>
-                    {sim.desc}
-                  </p>
-                </button>
-              ))}
+              {similar.map((sim) => {
+                const simDesc = resolveDisplayDescription(sim, catalog, lang, false);
+                const simPrimaryLang = simDesc.primary ? detectDisplayLineLang(simDesc.primary, lang) : lang;
+                const simPrimaryLangAttr = simDesc.primary && simPrimaryLang !== lang ? toBcp47(simPrimaryLang) : undefined;
+                const simLang = getVisibleLanguage(sim.language, sim.platformId);
+                return (
+                  <button
+                    key={sim.fullName}
+                    type="button"
+                    onClick={() => onInspect(sim)}
+                    className="press w-full text-left p-3 rounded-xl border hover:border-[var(--border-strong)] cursor-pointer"
+                    style={{ backgroundColor: 'var(--bg-canvas)', borderColor: 'var(--border-default)' }}
+                  >
+                    <div className="flex items-center justify-between gap-2 min-w-0">
+                      <span className="text-[13px] font-semibold truncate">
+                        <RepoName fullName={sim.fullName} query="" />
+                      </span>
+                      <span className="font-mono-num text-[11px] shrink-0" style={{ color: 'var(--text-muted)' }}>
+                        {!sim.isNonGithub || sim.stars > 0 ? (
+                          <MetricCounter metric={sim.metric} value={sim.stars} lang={lang} display="glyph" />
+                        ) : lang === 'zh' ? (
+                          sim.platformNameZh
+                        ) : (
+                          sim.platformNameEn
+                        )}
+                        {simLang ? ` · ${simLang}` : ''}
+                      </span>
+                    </div>
+                    <p lang={simPrimaryLangAttr} className="mt-1 text-xs line-clamp-1" style={{ color: 'var(--text-secondary)' }}>
+                      {simDesc.primary ? (
+                        <>
+                          {simDesc.primary.tag && (
+                            <DescTag tag={simDesc.primary.tag} isSynthetic={simDesc.primary.isSynthetic} />
+                          )}
+                          {simDesc.primary.text}
+                        </>
+                      ) : (
+                        t(lang, 'noDescription')
+                      )}
+                    </p>
+                  </button>
+                );
+              })}
             </div>
             )}
           </div>

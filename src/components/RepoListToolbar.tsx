@@ -1,3 +1,4 @@
+import { useId } from 'react';
 import { Download, LayoutGrid, List, SlidersHorizontal, X } from 'lucide-react';
 import { GlassTabs } from '@/components/liquid-glass/glass-tabs';
 import type { LoadedCatalog } from '../data/loadCatalog';
@@ -17,6 +18,7 @@ interface RepoListToolbarProps {
   onToggleBilingualDesc: () => void;
   mobileFiltersOpen: boolean;
   onUpdate: (patch: Partial<FilterState>, resetPage?: boolean) => void;
+  onReset: () => void;
   onOpenMobileFilters: () => void;
   onExportCsv: () => void;
   onExportJson: () => void;
@@ -46,11 +48,14 @@ export function RepoListToolbar({
   onToggleBilingualDesc,
   mobileFiltersOpen,
   onUpdate,
+  onReset,
   onOpenMobileFilters,
   onExportCsv,
   onExportJson,
   onExportBibtex,
 }: RepoListToolbarProps) {
+  const exportCapId = useId();
+  const isExportCapped = totalMatches > exportLimit;
   const chips: { key: string; label: string; clear: () => void }[] = [];
   if (filters.q) chips.push({ key: 'q', label: `"${filters.q}"`, clear: () => onUpdate({ q: '' }) });
   if (filters.domain) {
@@ -115,8 +120,6 @@ export function RepoListToolbar({
     chips.push({ key: 'lic', label: licChipLabel, clear: () => onUpdate({ license: '' }) });
   }
 
-  const isExportCapped = totalMatches > exportLimit;
-
   return (
     <div className="space-y-2.5 mb-4 min-w-0">
       <div className="flex flex-wrap items-center justify-between gap-2 py-1">
@@ -131,9 +134,22 @@ export function RepoListToolbar({
           >
             <SlidersHorizontal className="w-3.5 h-3.5" aria-hidden="true" />
             <span>{t(lang, 'filtersBtn')}</span>
+            {chips.length > 0 && (
+              <span
+                className="inline-flex min-w-5 h-5 items-center justify-center rounded-full px-1.5 font-mono-num text-[11px] font-semibold"
+                style={{ backgroundColor: 'var(--accent-primary)', color: 'var(--accent-primary-fg)' }}
+              >
+                {chips.length}
+              </span>
+            )}
           </button>
 
-          <p aria-live="polite" className="text-[13px] sm:text-sm truncate" style={{ color: 'var(--text-muted)' }}>
+          <p
+            aria-live="polite"
+            aria-atomic="true"
+            className="text-[13px] sm:text-sm truncate"
+            style={{ color: 'var(--text-muted)' }}
+          >
             {isHydratingCount ? (
               <span>{t(lang, 'hydratingFullCount')}</span>
             ) : (
@@ -200,10 +216,11 @@ export function RepoListToolbar({
           <div className="flex flex-wrap items-center gap-1">
             <button
               type="button"
+              disabled={totalMatches === 0 && !isHydratingCount}
               onClick={onExportCsv}
-              title={isExportCapped ? t(lang, 'exportTruncatedInline', { limit: exportLimit, total: totalMatches }) : undefined}
+              aria-describedby={isExportCapped ? exportCapId : undefined}
               aria-busy={exportPending || undefined}
-              className="press inline-flex h-8 items-center gap-1.5 px-3 rounded-full border text-[13px] font-medium hover:bg-[var(--accent-primary-soft)] cursor-pointer"
+              className="press inline-flex h-8 items-center gap-1.5 px-3 rounded-full border text-[13px] font-medium enabled:hover:bg-[var(--accent-primary-soft)] cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
               style={{ borderColor: 'var(--border-control)', color: 'var(--text-secondary)', backgroundColor: 'var(--bg-surface)' }}
             >
               <Download className="w-3.5 h-3.5" aria-hidden="true" />
@@ -211,10 +228,11 @@ export function RepoListToolbar({
             </button>
             <button
               type="button"
+              disabled={totalMatches === 0 && !isHydratingCount}
               onClick={onExportJson}
-              title={isExportCapped ? t(lang, 'exportTruncatedInline', { limit: exportLimit, total: totalMatches }) : undefined}
+              aria-describedby={isExportCapped ? exportCapId : undefined}
               aria-busy={exportPending || undefined}
-              className="press inline-flex h-8 items-center gap-1.5 px-3 rounded-full border text-[13px] font-medium hover:bg-[var(--accent-primary-soft)] cursor-pointer"
+              className="press inline-flex h-8 items-center gap-1.5 px-3 rounded-full border text-[13px] font-medium enabled:hover:bg-[var(--accent-primary-soft)] cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
               style={{ borderColor: 'var(--border-control)', color: 'var(--text-secondary)', backgroundColor: 'var(--bg-surface)' }}
             >
               <Download className="w-3.5 h-3.5" aria-hidden="true" />
@@ -222,15 +240,21 @@ export function RepoListToolbar({
             </button>
             <button
               type="button"
+              disabled={totalMatches === 0 && !isHydratingCount}
               onClick={onExportBibtex}
-              title={isExportCapped ? t(lang, 'exportTruncatedInline', { limit: exportLimit, total: totalMatches }) : undefined}
+              aria-describedby={isExportCapped ? exportCapId : undefined}
               aria-busy={exportPending || undefined}
-              className="press inline-flex h-8 items-center gap-1.5 px-3 rounded-full border text-[13px] font-medium hover:bg-[var(--accent-primary-soft)] cursor-pointer"
+              className="press inline-flex h-8 items-center gap-1.5 px-3 rounded-full border text-[13px] font-medium enabled:hover:bg-[var(--accent-primary-soft)] cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
               style={{ borderColor: 'var(--border-control)', color: 'var(--text-secondary)', backgroundColor: 'var(--bg-surface)' }}
             >
               <Download className="w-3.5 h-3.5" aria-hidden="true" />
               <span>{t(lang, 'exportBibtex')}</span>
             </button>
+            {isExportCapped && (
+              <span id={exportCapId} className="sr-only">
+                {t(lang, 'exportTruncatedInline', { limit: exportLimit, total: totalMatches })}
+              </span>
+            )}
           </div>
         </div>
       </div>
@@ -254,6 +278,18 @@ export function RepoListToolbar({
               <X className="w-3 h-3 shrink-0" aria-hidden="true" />
             </button>
           ))}
+          <button
+            type="button"
+            onClick={onReset}
+            className="press inline-flex items-center px-2.5 py-1 rounded-full text-[12px] font-medium border cursor-pointer hover:bg-[var(--accent-primary-soft)]"
+            style={{
+              borderColor: 'var(--border-control)',
+              color: 'var(--text-secondary)',
+              backgroundColor: 'var(--bg-surface)',
+            }}
+          >
+            {t(lang, 'clearAll')}
+          </button>
         </div>
       )}
     </div>

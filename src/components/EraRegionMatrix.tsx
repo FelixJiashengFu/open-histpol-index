@@ -47,7 +47,7 @@ export function EraRegionMatrix({ catalog, lang, onSelect }: EraRegionMatrixProp
         <table className="border-separate border-spacing-1 table-fixed text-[11px] w-full min-w-[980px]">
           <thead>
             <tr>
-              <td className="w-36" />
+              <td className="w-44" />
               {regions.map((g) => (
                 <th key={g.id} scope="col" className="align-bottom font-medium px-0.5 pb-1 leading-tight" style={{ color: 'var(--text-secondary)' }}>
                   {name(g)}

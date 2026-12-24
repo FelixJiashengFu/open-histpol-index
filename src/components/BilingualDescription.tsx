@@ -6,16 +6,13 @@ import {
   type DisplayDescriptionLine,
 } from '../data/bilingualDesc';
 import type { LoadedCatalog } from '../data/loadCatalog';
+import { extractHighlightTerms } from '../data/searchEngine';
 import { t, toBcp47 } from '../i18n/translations';
 import type { Lang, RepoRecord } from '../types/catalog';
 import { DescTag } from './DescTag';
 
 export function highlightText(text: string, query: string): ReactNode {
-  const terms = query
-    .trim()
-    .split(/\s+/)
-    .filter((w) => w.length >= 2)
-    .slice(0, 8);
+  const terms = extractHighlightTerms(query);
   if (terms.length === 0 || !text) return text;
   const escaped = terms.map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
   const re = new RegExp(`(${escaped.join('|')})`, 'gi');

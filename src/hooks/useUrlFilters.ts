@@ -12,6 +12,8 @@ import type {
 
 export { DEFAULT_FILTERS };
 
+const QUERY_URL_DEBOUNCE_MS = 300;
+
 export type HistoryMode = 'push' | 'replace';
 
 const MANAGED_PARAMS = [
@@ -98,15 +100,57 @@ function readStateFromUrl(): UrlState {
   };
 }
 
+function syncUrlState(state: UrlState, mode: HistoryMode) {
+  const { filters, tab, repo, guide } = state;
+  const sp = new URLSearchParams(window.location.search);
+  for (const key of MANAGED_PARAMS) {
+    sp.delete(key);
+  }
+  if (tab !== 'catalog') sp.set('tab', tab);
+  if (filters.q) sp.set('q', filters.q);
+  if (filters.domain) sp.set('domain', filters.domain);
+  if (filters.sub) sp.set('sub', filters.sub);
+  if (filters.era) sp.set('era', filters.era);
+  if (filters.region) sp.set('region', filters.region);
+  if (filters.platform) sp.set('plat', filters.platform);
+  if (filters.preset !== 'all') sp.set('preset', filters.preset);
+  if (filters.lang) sp.set('lang', filters.lang);
+  if (filters.stars !== 'all') sp.set('stars', filters.stars);
+  if (filters.freshness !== 'all') sp.set('fresh', filters.freshness);
+  if (!filters.hideArchived) sp.set('arch', '0');
+  if (filters.source) sp.set('src', filters.source);
+  if (filters.license) sp.set('lic', filters.license);
+  if (filters.sort !== 'quality') sp.set('sort', filters.sort);
+  if (filters.viewMode !== 'list') sp.set('view', filters.viewMode);
+  if (filters.page > 1) sp.set('page', String(filters.page));
+  if (filters.pageSize !== 30) sp.set('ps', String(filters.pageSize));
+  if (tab === 'guides' && guide) sp.set('guide', guide);
+  if (repo) sp.set('repo', repo);
+
+  const qs = sp.toString();
+  const nextUrl = `${window.location.pathname}${qs ? `?${qs}` : ''}${window.location.hash}`;
+  const currentUrl = `${window.location.pathname}${window.location.search}${window.location.hash}`;
+  if (nextUrl !== currentUrl) {
+    if (mode === 'push') {
+      window.history.pushState(null, '', nextUrl);
+    } else {
+      window.history.replaceState(null, '', nextUrl);
+    }
+  }
+}
+
 export function useUrlFilters() {
   const [urlState, setUrlState] = useState<UrlState>(() => readStateFromUrl());
   const { filters, tab, repo, guide } = urlState;
   const historyModeRef = useRef<HistoryMode>('replace');
+  const prevStateRef = useRef<UrlState>(urlState);
 
   useEffect(() => {
     const onPopState = () => {
       historyModeRef.current = 'replace';
-      setUrlState(readStateFromUrl());
+      const next = readStateFromUrl();
+      prevStateRef.current = next;
+      setUrlState(next);
     };
     window.addEventListener('popstate', onPopState);
     return () => window.removeEventListener('popstate', onPopState);
@@ -116,41 +160,40 @@ export function useUrlFilters() {
     const mode = historyModeRef.current;
     historyModeRef.current = 'replace';
 
-    const sp = new URLSearchParams(window.location.search);
-    for (const key of MANAGED_PARAMS) {
-      sp.delete(key);
-    }
-    if (tab !== 'catalog') sp.set('tab', tab);
-    if (filters.q) sp.set('q', filters.q);
-    if (filters.domain) sp.set('domain', filters.domain);
-    if (filters.sub) sp.set('sub', filters.sub);
-    if (filters.era) sp.set('era', filters.era);
-    if (filters.region) sp.set('region', filters.region);
-    if (filters.platform) sp.set('plat', filters.platform);
-    if (filters.preset !== 'all') sp.set('preset', filters.preset);
-    if (filters.lang) sp.set('lang', filters.lang);
-    if (filters.stars !== 'all') sp.set('stars', filters.stars);
-    if (filters.freshness !== 'all') sp.set('fresh', filters.freshness);
-    if (!filters.hideArchived) sp.set('arch', '0');
-    if (filters.source) sp.set('src', filters.source);
-    if (filters.license) sp.set('lic', filters.license);
-    if (filters.sort !== 'quality') sp.set('sort', filters.sort);
-    if (filters.viewMode !== 'list') sp.set('view', filters.viewMode);
-    if (filters.page > 1) sp.set('page', String(filters.page));
-    if (filters.pageSize !== 30) sp.set('ps', String(filters.pageSize));
-    if (tab === 'guides' && guide) sp.set('guide', guide);
-    if (repo) sp.set('repo', repo);
+    const prev = prevStateRef.current;
+    const qChanged = prev.filters.q !== filters.q;
+    const otherFilterChanged =
+      prev.tab !== tab ||
+      prev.repo !== repo ||
+      prev.guide !== guide ||
+      prev.filters.domain !== filters.domain ||
+      prev.filters.sub !== filters.sub ||
+      prev.filters.era !== filters.era ||
+      prev.filters.region !== filters.region ||
+      prev.filters.platform !== filters.platform ||
+      prev.filters.preset !== filters.preset ||
+      prev.filters.lang !== filters.lang ||
+      prev.filters.stars !== filters.stars ||
+      prev.filters.freshness !== filters.freshness ||
+      prev.filters.hideArchived !== filters.hideArchived ||
+      prev.filters.source !== filters.source ||
+      prev.filters.license !== filters.license ||
+      prev.filters.sort !== filters.sort ||
+      prev.filters.viewMode !== filters.viewMode ||
+      prev.filters.pageSize !== filters.pageSize;
 
-    const qs = sp.toString();
-    const nextUrl = `${window.location.pathname}${qs ? `?${qs}` : ''}${window.location.hash}`;
-    const currentUrl = `${window.location.pathname}${window.location.search}${window.location.hash}`;
-    if (nextUrl !== currentUrl) {
-      if (mode === 'push') {
-        window.history.pushState(null, '', nextUrl);
-      } else {
-        window.history.replaceState(null, '', nextUrl);
-      }
+    const nextState: UrlState = { filters, tab, repo, guide };
+    prevStateRef.current = nextState;
+
+    if (qChanged && !otherFilterChanged) {
+      const timer = window.setTimeout(() => {
+        syncUrlState(nextState, mode);
+      }, QUERY_URL_DEBOUNCE_MS);
+      return () => window.clearTimeout(timer);
     }
+
+    syncUrlState(nextState, mode);
+    return undefined;
   }, [filters, tab, repo, guide]);
 
   const updateFilters = useCallback(
