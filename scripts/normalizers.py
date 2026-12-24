@@ -528,3 +528,117 @@ def normalize_url(url: str | None) -> str:
         return f"https://{host}{path.lower()}{query}"
     except Exception:
         return raw.lower().rstrip("/")
+
+
+_INSTALL_CMD_CTRL_RE = re.compile(r"[\x00-\x1f\x7f]")
+_INSTALL_CMD_SHELL_META_RE = re.compile(r"[;&|`$><\\]")
+_INSTALL_CMD_EXACT_TEMPLATES = (
+    re.compile(r"""^julia -e 'using Pkg; Pkg\.add\("[A-Za-z][A-Za-z0-9_.-]*"\)'$"""),
+    re.compile(r"""^using Pkg; Pkg\.add\("[A-Za-z][A-Za-z0-9_.-]*"\)$"""),
+    re.compile(r"""^PackageManager: InstallPackage\("[A-Za-z0-9_.-]+"\);$"""),
+    re.compile(r"""^isabelle build -d '\$AFP' [A-Za-z0-9_.-]+$"""),
+)
+_INSTALL_CMD_GIT_CLONE_RE = re.compile(
+    r"^git clone https://[A-Za-z0-9.-]+(?::\d+)?/[A-Za-z0-9._~/%+-]+(?: --recursive)?$"
+)
+_INSTALL_CMD_SAFE_PREFIXES = (
+    "pip install ",
+    "pip3 install ",
+    "conda install ",
+    "spack install ",
+    "sudo apt install ",
+    "apt-get install ",
+    "apt install ",
+    "cargo add ",
+    "cargo install ",
+    "npm install ",
+    "go get ",
+    "gem install ",
+    "cabal install ",
+    "dotnet add package ",
+    "Install-Package ",
+    "ssc install ",
+    "opam install ",
+    "pkg install ",
+    "hf download ",
+    "huggingface-cli download ",
+    "nextflow run ",
+    "shed-tools install ",
+    "curl -O https://",
+    "darcs get https://",
+    "darcs get http://",
+    "install.packages(",
+    "BiocManager::install(",
+    "] add ",
+    "Pkg.add(",
+    "implementation '",
+    'implementation "',
+    'require "',
+    'needsPackage "',
+    "DOI:",
+    "Cite: https://",
+    "Download from https://",
+    "Download from http://",
+    "Install from ",
+    "Add-On Explorer",
+    "See https://",
+)
+
+
+def sanitize_install_cmd(raw: str | None) -> str:
+    """Validate and sanitize an install command string against clipboard shell injection.
+
+    Rejects ASCII control characters (including CR/LF), disallowed shell metacharacters,
+    and strings outside the known safe command prefix / template allowlist.
+    """
+    if not raw:
+        return ""
+    raw_str = str(raw)
+    if _INSTALL_CMD_CTRL_RE.search(raw_str):
+        return ""
+    s = raw_str.strip()
+    if not s or len(s) > 140:
+        return ""
+    for pat in _INSTALL_CMD_EXACT_TEMPLATES:
+        if pat.fullmatch(s):
+            return s
+    if _INSTALL_CMD_SHELL_META_RE.search(s):
+        return ""
+    if s.startswith("git clone "):
+        return s if _INSTALL_CMD_GIT_CLONE_RE.fullmatch(s) else ""
+    if any(s.startswith(prefix) for prefix in _INSTALL_CMD_SAFE_PREFIXES):
+        return s
+    return ""
+
+
+
+_PKG_AFFIX_RE = re.compile(r"^(?:python|node|py|js|go|r)[-_.]|[-_.](?:python|py|js|ts|node|rs|go|r|cli|lib|core|desktop|client|sdk)$")
+
+
+def _pkg_key(name: str) -> str:
+    base = str(name or "").strip().lower()
+    base = base.split(":", 1)[1] if ":" in base else base
+    base = re.sub(r"[/.]v\d+$", "", base.rstrip("/"))
+    base = base.split("/")[-1]
+    prev = ""
+    while prev != base:
+        prev, base = base, _PKG_AFFIX_RE.sub("", base)
+    return re.sub(r"[^a-z0-9]", "", base)
+
+
+def is_own_repo(package_name: str, repo_slug: str | None) -> bool:
+    """True when a registry package is what its linked repository is about.
+
+    Registries link a package to the repository it is built from. For a plugin in a monorepo
+    ("@corsair-dev/geocodio" in "corsairdev/corsair") that repository's stars say nothing about the
+    package, so the package must not inherit them.
+    """
+    if not repo_slug or "/" not in repo_slug:
+        return False
+    pkg, repo = _pkg_key(package_name), _pkg_key(repo_slug)
+    if not pkg or not repo:
+        return False
+    if pkg == repo:
+        return True
+    short, long_ = sorted((pkg, repo), key=len)
+    return len(short) >= 5 and short in long_ and len(long_) - len(short) <= 8

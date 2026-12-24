@@ -82,7 +82,7 @@ export function Header({ lang, onToggleLang, dark, onToggleTheme, activeTab, onC
           className="press flex items-center text-[16px] max-[360px]:text-[14px] lg:text-[19px] tracking-tight cursor-pointer shrink-0"
           style={{ color: 'var(--text-primary)' }}
         >
-          <img src="./favicon.svg?v=elements" alt="" width="32" height="32" className="mr-2 size-7 max-[360px]:mr-1.5 max-[360px]:size-6 lg:size-8" />
+          <img src="./favicon.svg?v=histpol" alt="" width="32" height="32" className="mr-2 size-7 max-[360px]:mr-1.5 max-[360px]:size-6 lg:size-8" />
           <span className="font-light">Open</span>
           <span className="font-semibold">HistPolIndex</span>
         </button>

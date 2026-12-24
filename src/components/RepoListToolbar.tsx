@@ -1,6 +1,7 @@
 import { Download, LayoutGrid, List, SlidersHorizontal, X } from 'lucide-react';
 import { GlassTabs } from '@/components/liquid-glass/glass-tabs';
 import type { LoadedCatalog } from '../data/loadCatalog';
+import { LICENSE_FILTER_ANY } from '../data/metadataDisplay';
 import { SOURCE_LABELS, t } from '../i18n/translations';
 import type { FilterState, Lang, QuickPreset, SortKey, ViewMode } from '../types/catalog';
 
@@ -11,6 +12,8 @@ interface RepoListToolbarProps {
   catalog: LoadedCatalog;
   lang: Lang;
   bilingualDesc: boolean;
+  isHydratingCount?: boolean;
+  exportPending?: boolean;
   onToggleBilingualDesc: () => void;
   mobileFiltersOpen: boolean;
   onUpdate: (patch: Partial<FilterState>, resetPage?: boolean) => void;
@@ -18,6 +21,7 @@ interface RepoListToolbarProps {
   onOpenMobileFilters: () => void;
   onExportCsv: () => void;
   onExportJson: () => void;
+  onExportBibtex: () => void;
 }
 
 const PRESET_LABEL_KEYS: Record<Exclude<QuickPreset, 'all'>, Parameters<typeof t>[1]> = {
@@ -28,6 +32,7 @@ const PRESET_LABEL_KEYS: Record<Exclude<QuickPreset, 'all'>, Parameters<typeof t
   joss: 'presetJoss',
   systems: 'presetSystems',
   awesome: 'presetAwesome',
+  saved: 'presetSaved',
 };
 
 export function RepoListToolbar({
@@ -37,6 +42,8 @@ export function RepoListToolbar({
   catalog,
   lang,
   bilingualDesc,
+  isHydratingCount = false,
+  exportPending = false,
   onToggleBilingualDesc,
   mobileFiltersOpen,
   onUpdate,
@@ -44,6 +51,7 @@ export function RepoListToolbar({
   onOpenMobileFilters,
   onExportCsv,
   onExportJson,
+  onExportBibtex,
 }: RepoListToolbarProps) {
   const chips: { key: string; label: string; clear: () => void }[] = [];
   if (filters.q) chips.push({ key: 'q', label: `"${filters.q}"`, clear: () => onUpdate({ q: '' }) });
@@ -59,6 +67,12 @@ export function RepoListToolbar({
     const subLabel = subMeta ? (lang === 'zh' ? subMeta.name_zh : subMeta.name_en) : filters.sub;
     chips.push({ key: 'sub', label: subLabel, clear: () => onUpdate({ sub: '' }) });
   }
+  const era = filters.era ? catalog.eras.find((e) => e.id === filters.era) : undefined;
+  if (era) chips.push({ key: 'era', label: lang === 'zh' ? era.name_zh : era.name_en, clear: () => onUpdate({ era: '' }) });
+  const region = filters.region ? catalog.regions.find((g) => g.id === filters.region) : undefined;
+  if (region) {
+    chips.push({ key: 'region', label: lang === 'zh' ? region.name_zh : region.name_en, clear: () => onUpdate({ region: '' }) });
+  }
   if (filters.platform) {
     const platIdx = catalog.platformIdxById[filters.platform];
     const platMeta = platIdx !== undefined ? catalog.platforms[platIdx] : undefined;
@@ -72,7 +86,10 @@ export function RepoListToolbar({
       clear: () => onUpdate({ preset: 'all' }),
     });
   }
-  if (filters.lang) chips.push({ key: 'lang', label: filters.lang, clear: () => onUpdate({ lang: '' }) });
+  if (filters.lang) {
+    const langChipLabel = filters.lang.toLowerCase() === 'other' ? t(lang, 'otherNonCode') : filters.lang;
+    chips.push({ key: 'lang', label: langChipLabel, clear: () => onUpdate({ lang: '' }) });
+  }
   if (filters.stars !== 'all') chips.push({ key: 'stars', label: `${filters.stars}★`, clear: () => onUpdate({ stars: 'all' }) });
   if (filters.freshness !== 'all') chips.push({ key: 'fresh', label: `≤${filters.freshness}`, clear: () => onUpdate({ freshness: 'all' }) });
   if (!filters.hideArchived) {
@@ -89,7 +106,18 @@ export function RepoListToolbar({
       clear: () => onUpdate({ source: '' }),
     });
   }
-  if (filters.license) chips.push({ key: 'lic', label: filters.license, clear: () => onUpdate({ license: '' }) });
+  if (filters.license) {
+    const licLower = filters.license.toLowerCase();
+    const licChipLabel =
+      licLower === LICENSE_FILTER_ANY
+        ? t(lang, 'anyOpenSourceLicense')
+        : licLower === 'unspecified'
+          ? t(lang, 'unspecifiedLicense')
+          : filters.license;
+    chips.push({ key: 'lic', label: licChipLabel, clear: () => onUpdate({ license: '' }) });
+  }
+
+  const isExportCapped = totalMatches > exportLimit;
 
   return (
     <div className="space-y-2.5 mb-4 min-w-0">
@@ -101,7 +129,7 @@ export function RepoListToolbar({
             aria-controls="mobile-filter-drawer"
             onClick={onOpenMobileFilters}
             className="press lg:hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border text-[13px] font-medium cursor-pointer shrink-0"
-            style={{ borderColor: 'var(--border-default)', color: 'var(--text-primary)' }}
+            style={{ borderColor: 'var(--border-control)', color: 'var(--text-primary)' }}
           >
             <SlidersHorizontal className="w-3.5 h-3.5" aria-hidden="true" />
             <span>{t(lang, 'filtersBtn')}</span>
@@ -116,11 +144,17 @@ export function RepoListToolbar({
           </button>
 
           <p aria-live="polite" className="text-[13px] sm:text-sm truncate" style={{ color: 'var(--text-muted)' }}>
-            {t(lang, 'matchingPrefix')}{' '}
-            <strong className="font-mono-num" style={{ color: 'var(--text-primary)' }}>
-              {totalMatches.toLocaleString()}
-            </strong>{' '}
-            {t(lang, 'reposUnit')}
+            {isHydratingCount ? (
+              <span>{t(lang, 'hydratingFullCount')}</span>
+            ) : (
+              <>
+                {t(lang, 'matchingPrefix')}{' '}
+                <strong className="font-mono-num" style={{ color: 'var(--text-primary)' }}>
+                  {totalMatches.toLocaleString()}
+                </strong>{' '}
+                {t(lang, 'reposUnit')}
+              </>
+            )}
           </p>
         </div>
 
@@ -134,7 +168,7 @@ export function RepoListToolbar({
               className="pill-select h-8 px-3 rounded-full border text-[13px] font-medium max-w-full cursor-pointer"
               style={{
                 backgroundColor: 'var(--bg-canvas)',
-                borderColor: 'var(--border-default)',
+                borderColor: 'var(--border-control)',
                 color: 'var(--text-primary)',
               }}
             >
@@ -155,7 +189,7 @@ export function RepoListToolbar({
             className="press h-8 px-3 rounded-full border text-[13px] font-medium cursor-pointer transition-colors"
             style={{
               backgroundColor: bilingualDesc ? 'var(--accent-primary)' : 'var(--bg-surface)',
-              borderColor: bilingualDesc ? 'var(--accent-primary)' : 'var(--border-default)',
+              borderColor: bilingualDesc ? 'var(--accent-primary)' : 'var(--border-control)',
               color: bilingualDesc ? 'var(--accent-primary-fg)' : 'var(--text-secondary)',
             }}
           >
@@ -173,14 +207,15 @@ export function RepoListToolbar({
             ]}
           />
 
-          <div className="flex items-center gap-1">
+          <div className="flex flex-wrap items-center gap-1">
             <button
               type="button"
               disabled={totalMatches === 0}
               onClick={onExportCsv}
-              title={totalMatches > exportLimit ? t(lang, 'exportCapped') : undefined}
+              title={isExportCapped ? t(lang, 'exportTruncatedInline', { limit: exportLimit, total: totalMatches }) : undefined}
+              aria-busy={exportPending || undefined}
               className="press inline-flex h-8 items-center gap-1.5 px-3 rounded-full border text-[13px] font-medium enabled:hover:bg-[var(--accent-primary-soft)] cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
-              style={{ borderColor: 'var(--border-default)', color: 'var(--text-secondary)', backgroundColor: 'var(--bg-surface)' }}
+              style={{ borderColor: 'var(--border-control)', color: 'var(--text-secondary)', backgroundColor: 'var(--bg-surface)' }}
             >
               <Download className="w-3.5 h-3.5" aria-hidden="true" />
               <span>{t(lang, 'exportCsv')}</span>
@@ -189,12 +224,25 @@ export function RepoListToolbar({
               type="button"
               disabled={totalMatches === 0}
               onClick={onExportJson}
-              title={totalMatches > exportLimit ? t(lang, 'exportCapped') : undefined}
+              title={isExportCapped ? t(lang, 'exportTruncatedInline', { limit: exportLimit, total: totalMatches }) : undefined}
+              aria-busy={exportPending || undefined}
               className="press inline-flex h-8 items-center gap-1.5 px-3 rounded-full border text-[13px] font-medium enabled:hover:bg-[var(--accent-primary-soft)] cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
-              style={{ borderColor: 'var(--border-default)', color: 'var(--text-secondary)', backgroundColor: 'var(--bg-surface)' }}
+              style={{ borderColor: 'var(--border-control)', color: 'var(--text-secondary)', backgroundColor: 'var(--bg-surface)' }}
             >
               <Download className="w-3.5 h-3.5" aria-hidden="true" />
               <span>{t(lang, 'exportJson')}</span>
+            </button>
+            <button
+              type="button"
+              disabled={totalMatches === 0}
+              onClick={onExportBibtex}
+              title={isExportCapped ? t(lang, 'exportTruncatedInline', { limit: exportLimit, total: totalMatches }) : undefined}
+              aria-busy={exportPending || undefined}
+              className="press inline-flex h-8 items-center gap-1.5 px-3 rounded-full border text-[13px] font-medium enabled:hover:bg-[var(--accent-primary-soft)] cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
+              style={{ borderColor: 'var(--border-control)', color: 'var(--text-secondary)', backgroundColor: 'var(--bg-surface)' }}
+            >
+              <Download className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>{t(lang, 'exportBibtex')}</span>
             </button>
           </div>
         </div>
@@ -224,7 +272,7 @@ export function RepoListToolbar({
             onClick={onReset}
             className="press inline-flex items-center px-2.5 py-1 rounded-full text-[12px] font-medium border cursor-pointer hover:bg-[var(--accent-primary-soft)]"
             style={{
-              borderColor: 'var(--border-default)',
+              borderColor: 'var(--border-control)',
               color: 'var(--text-secondary)',
               backgroundColor: 'var(--bg-surface)',
             }}

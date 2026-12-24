@@ -121,6 +121,18 @@ def compute_doc_stats() -> dict[str, str]:
         s[f"plat_{k}"] = fmt_int(p["count"])
         s[f"plat_{k}_pct"] = f"{100.0 * p['count'] / total:.1f}"
 
+    # Periods, regions and research guides
+    s["eras_n"] = str(len(meta["eras"]))
+    s["regions_n"] = str(len(meta["regions"]))
+    era_n = sum(1 for r in rows if r[21])
+    region_n = sum(1 for r in rows if r[22])
+    s["era_tagged"], s["era_tagged_pct"] = fmt_int(era_n), f"{100.0 * era_n / total:.1f}"
+    s["region_tagged"], s["region_tagged_pct"] = fmt_int(region_n), f"{100.0 * region_n / total:.1f}"
+    guides = json.loads((Path(__file__).resolve().parents[1] / "public/data/guides.json").read_text(encoding="utf-8"))["guides"]
+    s["guides_n"] = str(len(guides))
+    s["guides_items_n"] = fmt_int(sum(len(st["items"]) for g in guides for st in g["steps"]))
+    s["targeted_n"] = str(len(sources_cfg.get("targeted_queries", [])))
+
     # Domains, multi-label density & Shannon entropy (same definitions as verify_methodology.py #17)
     dom_counts = [d["count"] for d in meta["domains"]]
     dom_tot = sum(dom_counts)
