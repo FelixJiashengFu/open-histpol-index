@@ -62,6 +62,9 @@ c_i = \operatorname{popcount}(\sigma_i) \ge 1.
 - 历史题材的电子游戏与模组、`party` 聚会策划、`court` 球场预订应用
 - 历史股价与交易回测
 - 顺带提到某个历史数据集的通用计算机视觉或聊天机器人项目
+- 核对大模型输出是否「属实」的工具：它们自称 fact-checking，却与政治信息核查无关
+- 中文等语言里的日常用法：浏览历史、历史天气、考研政治、`historia clínica`（病历）。[`EVERYDAY_PHRASES_RE`](../scripts/taxonomy.py) 先把这些短语从文字里去掉，再数领域词
+- 借热门话题标签传播的假安装包仓库（`is_malware_lure`）
 
 [`score_relevance`](../scripts/taxonomy.py) 累加几类证据：
 
@@ -97,6 +100,8 @@ H(D) = -\sum_{d} p_d \log_2 p_d = {{entropy}}\text{ bits}
 ```
 
 归一化熵达到 $`{{entropy_pct}}\%`$，说明各领域覆盖均衡：从数字文本、档案与历史地理信息，到计量史学与人物志、政治文本、选举、立法机构、民意调查、冲突、比较治理、政策与法律、研究方法，再到研究基础设施与教学。
+
+**时期与地区。** [`facets.py`](../scripts/facets.py) 另外给每条记录两个掩码：`eraMask`（{{eras_n}} 个历史时期）与 `regionMask`（{{regions_n}} 个世界地区）。只有名称、简介或话题明确写出时期、朝代、年代或地名时才标注，不作推断，所以没有标注只表示「文字里没写」。目前 {{era_tagged}} 条（`{{era_tagged_pct}}%`）有时期，{{region_tagged}} 条（`{{region_tagged_pct}}%`）有地区。种子文件里手工填写的 `eras` 与 `regions` 优先于自动识别。
 
 ---
 
@@ -176,6 +181,8 @@ G = \frac{\sum_{i=1}^{N} (2i - N - 1)\,s_{(i)}}{N \sum_{i=1}^{N} s_{(i)}} = {{gi
 
    [`normalizers.py`](../scripts/normalizers.py) 还会规范 SPDX 许可证（不区分大小写）、语言别名与 URL。因此全部 $`{{total_tex}}`$ 条记录中 **`full_name` 重复数为零**（第 15 项核验）。
 
+**软件包只算自己的星标。** 软件包仓库会把包链接到它的源码仓库。如果包只是某个大仓库里的一个插件，那个仓库的星标与它无关。[`is_own_repo`](../scripts/normalizers.py) 比对两者的名字：只有当包就是仓库的主体时才继承星标；如果该仓库已在目录中，这个包就变成仓库的安装命令，而不是第二张卡片（`settle_registry_packages`）。
+
 ---
 
 ## 7. 列式位掩码编码与前端检索（`loadCatalog.ts`、`searchEngine.ts`）
@@ -185,11 +192,11 @@ G = \frac{\sum_{i=1}^{N} (2i - N - 1)\,s_{(i)}}{N \sum_{i=1}^{N} s_{(i)}} = {{gi
 - 列式 `repos.json` 为 **`{{repos_mb}} MB`**，键值对象 JSON 则为 **`{{keyed_mb}} MB`**，压缩比 **{{compression}}×**（体积减少 **{{savings_pct}}%**，gzip 传输约 `{{repos_gz_mb}} MB`）。
 - 前端加载（[`hydrateCatalog`](../src/data/loadCatalog.ts)）依次完成：
   - 一次性转小写
-  - 把每条记录自身的文本（名称、简介、话题、人工中文简介）按约 1,024 条一组打包。含中日韩或其他宽字符的记录单独成组，其余文本在 V8 中保持单字节存储
+  - 把每条记录自身的文本（名称、简介、话题、精选中文简介）按约 1,024 条一组打包。含中日韩或其他宽字符的记录单独成组，其余文本在 V8 中保持单字节存储
   - 清洗 URL（`safeHttpUrl`）
   - 缓存掩码展开结果
-  - 合并 `public/data/desc_zh.json`（`{{desc_zh_n}}` 条人工中文简介）
-- 查询（[`filterAndSortRepos`](../src/data/searchEngine.ts)）解析 `lang:`、`license:`、`platform:`、`domain:`、`stars:>`、`-排除词`、`"精确短语"` 等结构化运算符，展开中英同义词组（选举 ↔ election、议会 ↔ parliament、手写识别 ↔ HTR……），再执行按位 `AND` 过滤（`domMask & domBit`、`srcMask & srcBit`）。每个检索词每次查询只编译一次：命中学科、子方向、平台、登记源与语言标签的部分转成位掩码；命中记录文本的部分对每个分组做一次原生 `indexOf` 扫描，而不是对每条记录各调用一次 `includes`。若某个同义词包含另一个更短的同义词，其命中必为子集，直接跳过。[`verify_frontend.mjs`](../scripts/verify_frontend.mjs) 为每条基准查询与学科过滤计时，任何单次查询达到 60 ms 即判构建失败。
+  - 合并 `public/data/desc_zh.json`（`{{desc_zh_n}}` 条精选中文简介）
+- 查询（[`filterAndSortRepos`](../src/data/searchEngine.ts)）解析 `lang:`、`license:`、`platform:`、`domain:`、`era:`、`region:`、`stars:>`、`-排除词`、`"精确短语"` 等结构化运算符，展开中英同义词组（选举 ↔ election、议会 ↔ parliament、手写识别 ↔ HTR……），再执行按位 `AND` 过滤（`domMask & domBit`、`srcMask & srcBit`）。每个检索词每次查询只编译一次：命中学科、子方向、平台、登记源与语言标签的部分转成位掩码；命中记录文本的部分对每个分组做一次原生 `indexOf` 扫描，而不是对每条记录各调用一次 `includes`。若某个同义词包含另一个更短的同义词，其命中必为子集，直接跳过。[`verify_frontend.mjs`](../scripts/verify_frontend.mjs) 为每条基准查询与学科过滤计时，任何单次查询达到 60 ms 即判构建失败。
 
 ---
 

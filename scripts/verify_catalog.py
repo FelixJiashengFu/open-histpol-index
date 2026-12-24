@@ -3,7 +3,7 @@ Verification gate for the OpenHistPolIndex multi-platform catalog.
 
 Ensures:
   - Scale >= MIN_TOTAL verified entries & repos.json < 32 MB raw and < 12 MB gzip
-  - Valid v2 schema (21 fields, 13 platforms with >= 10 populated, 24 sources, 14 domains / 72 subfields)
+  - Valid v2 schema (23 fields, 13 platforms with >= 10 populated, 24 sources, 14 domains / 75 subfields)
   - All GitHub benchmark repos across every history & political-science domain
   - Non-GitHub benchmarks (V-Dem and Correlates of War as academic projects, MatchIt on CRAN,
     Programming Historian lessons, SSH Open Marketplace entries) plus per-platform volume floors
@@ -22,13 +22,16 @@ ROOT_DIR = Path(__file__).resolve().parents[1]
 PUBLIC_DATA = ROOT_DIR / "public" / "data"
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from normalizers import normalize_homepage  # noqa: E402
+from normalizers import normalize_homepage, sanitize_install_cmd  # noqa: E402
 from taxonomy import DOMAINS, PLATFORMS, PLATFORM_INDEX, SOURCES, SUBCATEGORY_LIST  # noqa: E402
 SOURCE_INDEX = {(s["id"] if isinstance(s, dict) else s): i for i, s in enumerate(SOURCES)}
 
 MIN_TOTAL = 8000
 MAX_RAW_MB = 32.0
 MAX_GZIP_MB = 12.0
+TOP_SHARD_ROWS = 200
+MAX_TOP_RAW_KB = 150.0
+MAX_TOP_GZIP_KB = 50.0
 
 # Landmark open-source projects across the 14 domains (all curated seeds)
 REQUIRED_BENCHMARKS = [
@@ -102,9 +105,10 @@ def _has(rows: list[list], platform: str, needle: str) -> bool:
 def main() -> int:
     meta_path = PUBLIC_DATA / "meta.json"
     repos_path = PUBLIC_DATA / "repos.json"
+    repos_top_path = PUBLIC_DATA / "repos_top.json"
     changelog_path = PUBLIC_DATA / "weekly_changelog.json"
 
-    for p in (meta_path, repos_path, changelog_path):
+    for p in (meta_path, repos_path, repos_top_path, changelog_path):
         if not p.exists():
             print(f"FAIL: Missing required output file {p}")
             return 1
@@ -118,8 +122,8 @@ def main() -> int:
     if meta.get("v") != 2 or repos_data.get("v") != 2:
         print(f"FAIL: Expected v2 schema, got meta.v={meta.get('v')}, repos.v={repos_data.get('v')}")
         return 1
-    if len(fields) != 21:
-        print(f"FAIL: Expected 21 fields in v2 repos.json, got {len(fields)}")
+    if len(fields) != 23:
+        print(f"FAIL: Expected 23 fields in v2 repos.json, got {len(fields)}")
         return 1
     if meta.get("sources") != SOURCES:
         print(f"FAIL: meta.sources mismatch (expected {len(SOURCES)} canonical sources)")
@@ -145,6 +149,34 @@ def main() -> int:
     print(f"repos.json size: {size_mb:.2f} MB raw, {gz_mb:.2f} MB gzip")
     if size_mb > MAX_RAW_MB or gz_mb > MAX_GZIP_MB:
         print(f"FAIL: repos.json too large ({size_mb:.2f} MB raw / {gz_mb:.2f} MB gzip; limits {MAX_RAW_MB} / {MAX_GZIP_MB} MB)")
+        return 1
+
+    # 2b. Progressive Stage 1 shard (repos_top.json)
+    top_raw_bytes = repos_top_path.read_bytes()
+    top_raw_kb = len(top_raw_bytes) / 1024
+    top_gz_kb = len(gzip.compress(top_raw_bytes, compresslevel=6, mtime=0)) / 1024
+    print(f"repos_top.json size: {top_raw_kb:.2f} KiB raw, {top_gz_kb:.2f} KiB gzip")
+    if top_raw_kb > MAX_TOP_RAW_KB or top_gz_kb > MAX_TOP_GZIP_KB:
+        print(
+            f"FAIL: repos_top.json too large ({top_raw_kb:.2f} KiB raw / {top_gz_kb:.2f} KiB gzip; "
+            f"limits {MAX_TOP_RAW_KB:.0f} / {MAX_TOP_GZIP_KB:.0f} KiB)"
+        )
+        return 1
+    top_data = json.loads(top_raw_bytes.decode("utf-8"))
+    top_rows = top_data.get("rows") or []
+    top_fields = top_data.get("fields") or []
+    if top_data.get("v") != 2 or top_fields != fields:
+        print(f"FAIL: repos_top.json schema mismatch (v={top_data.get('v')}, fields={len(top_fields)})")
+        return 1
+    expected_top_rows = [r for r in rows if (int(r[8]) & 1) == 0][:TOP_SHARD_ROWS]
+    if len(top_rows) != TOP_SHARD_ROWS:
+        print(f"FAIL: Expected {TOP_SHARD_ROWS} non-archived rows in repos_top.json, got {len(top_rows)}")
+        return 1
+    if any((int(r[8]) & 1) != 0 for r in top_rows):
+        print("FAIL: repos_top.json contains archived rows")
+        return 1
+    if top_rows != expected_top_rows:
+        print("FAIL: repos_top.json rows do not match the top non-archived prefix of repos.json")
         return 1
 
     # 3. Platform coverage & floors
@@ -231,6 +263,14 @@ def main() -> int:
     bad_homepages = [r[0] for r in rows if r[14] and not normalize_homepage(r[14])]
     if bad_homepages:
         print(f"FAIL: Found {len(bad_homepages)} malformed homepages: {bad_homepages[:10]}")
+        return 1
+    bad_install_cmds = [
+        (r[0], r[20])
+        for r in rows
+        if len(r) > 20 and r[20] and sanitize_install_cmd(str(r[20])) != str(r[20])
+    ]
+    if bad_install_cmds:
+        print(f"FAIL: Found {len(bad_install_cmds)} unsafe installCmd value(s): {bad_install_cmds[:10]}")
         return 1
     lic_names = [str(x.get("name") or "") for x in (meta.get("licenses") or []) if x.get("name")]
     if len(lic_names) != len({n.lower() for n in lic_names}):
