@@ -260,7 +260,9 @@ jobs:
 
   deploy:
     needs: build
-    if: needs.build.outputs.pages_enabled == 'true'
+    # On a push the crawl jobs are skipped. Without always(), GitHub skips every job further down the chain as well,
+    # so a merge to main would build the site and never publish it.
+    if: always() && !cancelled() && needs.build.result == 'success' && needs.build.outputs.pages_enabled == 'true'
     runs-on: ubuntu-latest
     permissions:
       pages: write
