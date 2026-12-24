@@ -11,12 +11,6 @@ import { t, type TextKey } from '../i18n/translations';
 import type { Lang, ViewMode } from '../types/catalog';
 import { useLiveAnnouncer } from './LiveAnnouncer';
 
-const MB = 1024 * 1024;
-
-function formatMb(bytes: number): string {
-  return (bytes / MB).toFixed(1);
-}
-
 const ERROR_KIND_TO_KEY: Record<CatalogErrorKind, TextKey> = {
   'http-4xx': 'errorHttp4xx',
   'http-5xx': 'errorHttp5xx',
@@ -160,32 +154,24 @@ export function CatalogLoadingPanel({
   const isHydrating = progress.phase === 'hydrating';
   const isDeterminate = !isHydrating && progress.percent !== null;
 
-  let progressLabel: string;
-  if (isHydrating) {
-    progressLabel = t(lang, 'loadingIndexHydrating');
-  } else if (isDeterminate && progress.totalBytes !== null) {
-    const withinTotal = progress.loadedBytes <= progress.totalBytes;
-    progressLabel = withinTotal
-      ? `${progress.percent}% · ${formatMb(progress.loadedBytes)} / ${formatMb(progress.totalBytes)} MB`
-      : `${progress.percent}% · ${formatMb(progress.loadedBytes)} MB`;
-  } else if (progress.loadedBytes > 0) {
-    progressLabel = `${t(lang, 'loadingIndexIndeterminate')} · ${formatMb(progress.loadedBytes)} MB`;
-  } else {
-    progressLabel = t(lang, 'loadingIndexIndeterminate');
-  }
+  // No megabytes: the reader counts unpacked bytes, about three times what is really transferred
+  const progressLabel = isHydrating
+    ? t(lang, 'loadingIndexHydrating')
+    : isDeterminate
+      ? `${progress.percent}%`
+      : t(lang, 'loadingIndexIndeterminate');
 
   return (
     <div className="space-y-4" aria-busy="true">
       <div
-        role="status"
-        aria-live="polite"
         data-purpose="index-download-progress"
         className="rounded-2xl border p-5"
         style={{ backgroundColor: 'var(--bg-surface)', borderColor: 'var(--border-default)' }}
       >
         <div className="flex flex-wrap items-center justify-between gap-3 mb-2.5">
+          {/* Only the title is a live region: the percentage changes several times a second */}
           <h2 className="text-[14px] font-semibold" style={{ color: 'var(--text-primary)' }}>
-            {t(lang, 'loadingIndexTitle')}
+            <span role="status">{t(lang, 'loadingIndexTitle')}</span>
           </h2>
           <span
             className="text-[13px] font-medium font-mono-num"
@@ -369,36 +355,6 @@ export function PartialDataBanner({
         >
           <X className="w-4 h-4" aria-hidden="true" />
         </button>
-      </div>
-    </div>
-  );
-}
-
-export function HydratingListView({ lang }: { lang: Lang }) {
-  return (
-    <div
-      role="status"
-      aria-busy="true"
-      className="space-y-4"
-    >
-      <div
-        className="p-6 sm:p-8 rounded-3xl border text-center space-y-2"
-        style={{ backgroundColor: 'var(--bg-surface)', borderColor: 'var(--border-default)' }}
-      >
-        <BookOpen className="w-7 h-7 mx-auto animate-pulse" style={{ color: 'var(--accent-primary)' }} aria-hidden="true" />
-        <h3 className="text-sm font-semibold">{t(lang, 'hydratingFullTitle')}</h3>
-        <p className="text-xs" style={{ color: 'var(--text-muted)' }}>
-          {t(lang, 'hydratingFullDesc')}
-        </p>
-      </div>
-      <div className="space-y-3">
-        {Array.from({ length: 4 }).map((_, i) => (
-          <div
-            key={i}
-            className="h-24 rounded-2xl border animate-pulse"
-            style={{ backgroundColor: 'var(--bg-surface)', borderColor: 'var(--border-default)' }}
-          />
-        ))}
       </div>
     </div>
   );

@@ -395,7 +395,7 @@ function classifyHttpStatus(res: Response, url: string): CatalogLoadError {
       kind: 'http-4xx',
       url,
       status: res.status,
-      retryable: false,
+      retryable: [408, 425, 429].includes(res.status),
       technicalDetail: detail,
     });
   }
@@ -421,9 +421,9 @@ async function readResponseJson<T>(
     }
   }
 
-  const rawLength = res.headers.get('content-length');
-  const parsedLength = rawLength ? Number.parseInt(rawLength, 10) : NaN;
-  const totalBytes = Number.isFinite(parsedLength) && parsedLength > 0 ? parsedLength : null;
+  // The reader counts unpacked bytes, while Content-Length counts compressed ones, so the total comes from the build
+  // (scripts bundle this file without Vite, hence the typeof check)
+  const totalBytes = typeof __CATALOG_BYTES__ === 'number' && __CATALOG_BYTES__ > 0 ? __CATALOG_BYTES__ : null;
 
   if (!res.body || typeof res.body.getReader !== 'function') {
     onProgress({ phase: 'downloading', loadedBytes: 0, totalBytes: null, percent: null });
@@ -441,15 +441,13 @@ async function readResponseJson<T>(
   const chunks: Uint8Array[] = [];
   let loadedBytes = 0;
   let lastEmitAt = 0;
-  let lastEmitBytes = 0;
 
   const emitProgress = (force: boolean) => {
     const now = typeof performance !== 'undefined' ? performance.now() : Date.now();
-    if (!force && now - lastEmitAt < 50 && loadedBytes - lastEmitBytes < 65_536) {
+    if (!force && now - lastEmitAt < 200) {
       return;
     }
     lastEmitAt = now;
-    lastEmitBytes = loadedBytes;
     const percent =
       totalBytes !== null
         ? Math.min(99, Math.round((loadedBytes / totalBytes) * 100))
@@ -574,21 +572,7 @@ async function fetchOptionalShard<T>(url: string, signal?: AbortSignal): Promise
   }
 }
 
-/** Stage 1: fetch 26 KB meta.json to render Hero, DomainAtlas, and FilterSidebar immediately. */
-export async function fetchCatalogMeta(signal?: AbortSignal): Promise<CatalogShell> {
-  const meta = await fetchJsonWithRetry<CatalogMeta>('./data/meta.json', { signal });
-  if (!meta || !Array.isArray(meta.domains)) {
-    throw new CatalogLoadError({
-      kind: 'parse',
-      url: './data/meta.json',
-      retryable: false,
-      technicalDetail: 'Invalid catalog metadata structure (./data/meta.json)',
-    });
-  }
-  return buildCatalogShell(meta);
-}
-
-/** Stage 1 (with top shard): fetch meta.json + repos_top.json + optional files; falls back to repos.json if shard is missing. */
+/** Stage 1: fetch meta.json + repos_top.json + optional files; falls back to repos.json if shard is missing. */
 export async function fetchInitialCatalogData(
   signal?: AbortSignal,
   onProgress?: (progress: DownloadProgress) => void,
@@ -689,73 +673,4 @@ export async function fetchFullCatalogData(
   });
 
   return catalog;
-}
-
-/** Stage 2: stream repos.json with progress while fetching optional changelog and Chinese descriptions in parallel. */
-export async function fetchCatalogRecords(
-  meta: CatalogMeta,
-  options?: {
-    signal?: AbortSignal;
-    onProgress?: (progress: DownloadProgress) => void;
-  },
-): Promise<{
-  catalog: LoadedCatalog;
-  changelog: WeeklyChangelog | null;
-  warnings: CatalogWarning[];
-}> {
-  const signal = options?.signal;
-  const [rawRepos, changelogRes, descZhRes] = await Promise.all([
-    fetchJsonWithRetry<RawReposJson>('./data/repos.json', {
-      signal,
-      onProgress: options?.onProgress,
-    }),
-    fetchOptionalJson<WeeklyChangelog>('./data/weekly_changelog.json', 'weekly_changelog', signal),
-    fetchOptionalJson<Record<string, string>>('./data/desc_zh.json', 'desc_zh', signal),
-  ]);
-
-  if (!rawRepos || !Array.isArray(rawRepos.rows)) {
-    throw new CatalogLoadError({
-      kind: 'parse',
-      url: './data/repos.json',
-      retryable: false,
-      technicalDetail: 'Invalid repository rows structure (./data/repos.json)',
-    });
-  }
-
-  options?.onProgress?.({
-    phase: 'hydrating',
-    loadedBytes: 0,
-    totalBytes: null,
-    percent: 100,
-  });
-
-  const warnings: CatalogWarning[] = [];
-  if (changelogRes.warning) warnings.push(changelogRes.warning);
-  if (descZhRes.warning) warnings.push(descZhRes.warning);
-
-  const catalog = hydrateCatalog(meta, rawRepos, descZhRes.data ?? {});
-  options?.onProgress?.({
-    phase: 'ready',
-    loadedBytes: 0,
-    totalBytes: null,
-    percent: 100,
-  });
-
-  return {
-    catalog,
-    changelog: changelogRes.data,
-    warnings,
-  };
-}
-
-export async function fetchCatalogData(
-  signal?: AbortSignal,
-  onProgress?: (progress: DownloadProgress) => void,
-): Promise<{
-  catalog: LoadedCatalog;
-  changelog: WeeklyChangelog | null;
-  warnings: CatalogWarning[];
-}> {
-  const shell = await fetchCatalogMeta(signal);
-  return fetchCatalogRecords(shell.meta, { signal, onProgress });
 }

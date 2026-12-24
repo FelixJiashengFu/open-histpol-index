@@ -78,6 +78,38 @@ export function detectDisplayLineLang(line: DisplayDescriptionLine, pageLang: La
   return pageLang;
 }
 
+const OTHER_SCRIPT_RE = /[\u0370-\u05ff\u0600-\u06ff\u0900-\u0e7f\u10a0-\u10ff]/g;
+
+/**
+ * Some 400 original descriptions are neither English nor Chinese. Korean and Japanese can be told from their
+ * letters; for the rest (Russian or Ukrainian, Arabic or Persian) '' says "unknown", which is better than a wrong name.
+ */
+export function detectForeignLang(text: string): 'ko' | 'ja' | '' | null {
+  const letters = text.match(/\p{L}/gu)?.length ?? 0;
+  if (letters === 0) return null;
+  const share = (re: RegExp) => (text.match(re)?.length ?? 0) / letters;
+  if (share(/[\uac00-\ud7af]/g) > 0.3) return 'ko';
+  if (share(/[\u3041-\u3096\u30a1-\u30fa]/g) > 0.2) return 'ja';
+  if (share(OTHER_SCRIPT_RE) > 0.3) return '';
+  return null;
+}
+
+/** The lang attribute for one description line: undefined when it is simply the page language. */
+export function lineLangAttr(line: DisplayDescriptionLine | null, pageLang: Lang): string | undefined {
+  if (!line) return undefined;
+  const foreign = line.isSynthetic ? null : detectForeignLang(line.text);
+  if (foreign !== null) return foreign;
+  const own = detectDisplayLineLang(line, pageLang);
+  return own === pageLang ? undefined : toBcp47(own);
+}
+
+/** The badge in front of a line: "EN" would be wrong on a Korean or Russian description. */
+export function lineTag(line: DisplayDescriptionLine, pageLang: Lang): string | null {
+  const foreign = line.isSynthetic ? null : detectForeignLang(line.text);
+  if (foreign === null) return line.tag;
+  return foreign ? foreign.toUpperCase() : t(pageLang, 'originalLangBadge');
+}
+
 export interface BilingualDescriptionProps {
   repo?: RepoRecord;
   fallbackDesc?: string;
@@ -110,10 +142,8 @@ export function BilingualDescription({
     : resolveFallbackDescription(fallbackDesc, lang);
   const renderText = (text: string) => (query ? highlightText(text, query) : text);
 
-  const primaryLang = primary ? detectDisplayLineLang(primary, lang) : lang;
-  const secondaryLang = secondary ? detectDisplayLineLang(secondary, lang) : lang;
-  const primaryLangAttr = primary && primaryLang !== lang ? toBcp47(primaryLang) : undefined;
-  const secondaryLangAttr = secondary && secondaryLang !== lang ? toBcp47(secondaryLang) : undefined;
+  const primaryTag = primary && lineTag(primary, lang);
+  const secondaryTag = secondary && lineTag(secondary, lang);
 
   const fallbackNode =
     emptyFallback !== undefined ? (
@@ -124,11 +154,11 @@ export function BilingualDescription({
 
   const content = (
     <>
-      <p lang={primaryLangAttr} className={primaryClassName} style={{ color: 'var(--text-primary)' }}>
+      <p lang={lineLangAttr(primary, lang)} className={primaryClassName} style={{ color: 'var(--text-primary)' }}>
         {primary ? (
           <>
-            {showBadge && primary.tag && (
-              <DescTag tag={primary.tag} isSynthetic={primary.isSynthetic} />
+            {showBadge && primaryTag && (
+              <DescTag tag={primaryTag} isSynthetic={primary.isSynthetic} />
             )}
             {renderText(primary.text)}
           </>
@@ -137,9 +167,9 @@ export function BilingualDescription({
         )}
       </p>
       {secondary && (
-        <p lang={secondaryLangAttr} className={secondaryClassName} style={{ color: 'var(--text-muted)' }}>
-          {showBadge && secondary.tag && (
-            <DescTag tag={secondary.tag} isSynthetic={secondary.isSynthetic} />
+        <p lang={lineLangAttr(secondary, lang)} className={secondaryClassName} style={{ color: 'var(--text-muted)' }}>
+          {showBadge && secondaryTag && (
+            <DescTag tag={secondaryTag} isSynthetic={secondary.isSynthetic} />
           )}
           {renderText(secondary.text)}
         </p>

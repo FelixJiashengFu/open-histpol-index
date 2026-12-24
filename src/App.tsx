@@ -248,7 +248,10 @@ function AppContent() {
     filters.page === 1 &&
     filters.pageSize <= 100;
 
-  const waitingForFullCatalog = isHydratingFull && !isDefaultLandingQuery;
+  // Only the top shard is here: still downloading, or the full index failed. Counts, pages and exports must
+  // never be worked out from those 200 rows as if they were the whole catalog.
+  const isPartialCatalog = isHydratingFull || recordsError !== null;
+  const waitingForFullCatalog = isPartialCatalog && !isDefaultLandingQuery;
 
   // Typing stays responsive on 50,000 entries: the list follows the query one render later
   const deferredQuery = useDeferredValue(filters.q);
@@ -265,7 +268,7 @@ function AppContent() {
   }, [catalog, deferredFilters, savedNames, waitingForFullCatalog]);
 
   const displayTotalMatches =
-    isHydratingFull && isDefaultLandingQuery && catalog
+    isPartialCatalog && isDefaultLandingQuery && catalog
       ? catalog.meta.total_repos
       : filteredRepos.length;
 
@@ -273,10 +276,10 @@ function AppContent() {
   const safePage = waitingForFullCatalog ? filters.page : Math.min(filters.page, totalPages);
 
   useEffect(() => {
-    if (catalog && !isHydratingFull && filters.page > totalPages) {
+    if (catalog && !isPartialCatalog && filters.page > totalPages) {
       updateFilters({ page: totalPages }, false, 'replace');
     }
-  }, [catalog, isHydratingFull, filters.page, totalPages, updateFilters]);
+  }, [catalog, isPartialCatalog, filters.page, totalPages, updateFilters]);
 
   const pageSlice = useMemo(() => {
     if (waitingForFullCatalog) return [];
@@ -381,6 +384,7 @@ function AppContent() {
     if (!pendingExport || isHydratingFull || !catalog) return;
     const kind = pendingExport;
     setPendingExport(null);
+    if (recordsError) return; // the full index did not arrive: no file is better than a partial one
     if (kind === 'csv') {
       runExportCsv();
     } else if (kind === 'bibtex') {
@@ -388,7 +392,7 @@ function AppContent() {
     } else {
       runExportJson();
     }
-  }, [pendingExport, isHydratingFull, catalog, filteredRepos]);
+  }, [pendingExport, isHydratingFull, recordsError, catalog, filteredRepos]);
 
   const handleJumpToRepo = (fullName: string) => {
     const found = catalog?.repoByNameLower.get(fullName.toLowerCase());
@@ -538,9 +542,9 @@ function AppContent() {
                     filters={filters}
                     catalog={catalog}
                     lang={lang}
-                    loading={waitingForFullCatalog && !recordsError}
+                    loadFailed={recordsError !== null}
                     bilingualDesc={bilingualDesc}
-                    isHydratingCount={waitingForFullCatalog}
+                    countPending={isPartialCatalog}
                     exportPending={pendingExport !== null}
                     onToggleBilingualDesc={() => setBilingualDesc((v) => !v)}
                     mobileFiltersOpen={mobileFiltersOpen}
@@ -556,16 +560,17 @@ function AppContent() {
                     scope="panel"
                     lang={lang}
                     sectionName={t(lang, 'sectionCatalog')}
-                    resetKey={`${filters.viewMode}-${safePage}`}
+                    resetKey={JSON.stringify(filters)}
                   >
-                    {recordsError ? (
-                      <ErrorView lang={lang} error={recordsError} onRetry={retryRecords} inline />
-                    ) : waitingForFullCatalog ? (
-                      <CatalogLoadingPanel
-                        lang={lang}
-                        progress={progress}
-                        viewMode={filters.viewMode}
-                      />
+                    {recordsError && (
+                      <div className="mb-3">
+                        <ErrorView lang={lang} error={recordsError} onRetry={retryRecords} inline />
+                      </div>
+                    )}
+                    {waitingForFullCatalog ? (
+                      !recordsError && (
+                        <CatalogLoadingPanel lang={lang} progress={progress} viewMode={filters.viewMode} />
+                      )
                     ) : pageSlice.length === 0 ? (
                       <EmptyView lang={lang} onReset={resetFilters} />
                     ) : (
@@ -636,6 +641,11 @@ function AppContent() {
                 sectionName={t(lang, 'sectionGuides')}
                 resetKey={activeTab}
               >
+                {recordsError && (
+                  <div className="max-w-[1360px] mx-auto px-4 sm:px-8 pt-8">
+                    <ErrorView lang={lang} error={recordsError} onRetry={retryRecords} inline />
+                  </div>
+                )}
                 <GuidesView
                   catalog={catalog}
                   lang={lang}
@@ -725,7 +735,7 @@ function AppContent() {
           )}
 
           <ErrorBoundary
-            scope="panel"
+            scope="overlay"
             lang={lang}
             sectionName={t(lang, 'sectionDrawer')}
             resetKey={inspectedRepo?.id ?? 'closed'}

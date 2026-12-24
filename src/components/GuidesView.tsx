@@ -4,6 +4,7 @@ import { resolveDisplayDescription } from '../data/bilingualDesc';
 import type { LoadedCatalog } from '../data/loadCatalog';
 import { t } from '../i18n/translations';
 import type { Guide, Lang } from '../types/catalog';
+import { lineLangAttr } from './BilingualDescription';
 import { Column } from './Frame';
 import { PlatformBadge } from './PlatformBadge';
 import { SaveButton } from './SaveButton';
@@ -150,7 +151,8 @@ export function GuidesView({ catalog, lang, isHydratingFull, selected, savedName
                 <ul className="mt-4 divide-y rounded-2xl border" style={{ borderColor: 'var(--border-default)', backgroundColor: 'var(--bg-surface)' }}>
                   {step.items.map((name) => {
                     const repo = catalog.repoByNameLower.get(name.toLowerCase());
-                    const desc = repo ? resolveDisplayDescription(repo, catalog, lang, false).primary?.text : '';
+                    const line = repo ? resolveDisplayDescription(repo, catalog, lang, false).primary : null;
+                    const desc = line?.text ?? '';
                     return (
                       <li key={name} className="flex items-start gap-2 px-4 py-3" style={{ borderColor: 'var(--border-default)' }}>
                         <div className="min-w-0 flex-1">
@@ -169,7 +171,7 @@ export function GuidesView({ catalog, lang, isHydratingFull, selected, savedName
                             )}
                           </div>
                           {(desc || (isHydratingFull && !repo)) && (
-                            <p className="mt-0.5 text-[13px] leading-relaxed line-clamp-2" style={{ color: 'var(--text-secondary)' }}>
+                            <p lang={lineLangAttr(line, lang)} className="mt-0.5 text-[13px] leading-relaxed line-clamp-2" style={{ color: 'var(--text-secondary)' }}>
                               {desc || t(lang, 'hydratingFullCount')}
                             </p>
                           )}

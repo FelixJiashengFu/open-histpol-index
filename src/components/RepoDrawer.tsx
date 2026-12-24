@@ -11,9 +11,9 @@ import { getVisibleLanguage } from '../data/metadataDisplay';
 import { GlassButton } from '@/components/liquid-glass/glass-button';
 import { safeHttpUrl } from '../data/safeUrl';
 import { findSimilarRepos } from '../data/searchEngine';
-import { SOURCE_LABELS, t, toBcp47 } from '../i18n/translations';
+import { SOURCE_LABELS, t } from '../i18n/translations';
 import type { FacetMeta, FilterState, Lang, RepoRecord } from '../types/catalog';
-import { BilingualDescription, detectDisplayLineLang } from './BilingualDescription';
+import { BilingualDescription, lineLangAttr, lineTag } from './BilingualDescription';
 import { DescTag } from './DescTag';
 import { SaveButton } from './SaveButton';
 import { PlatformBadge } from './PlatformBadge';
@@ -567,8 +567,7 @@ export function RepoDrawer({
             <div className="space-y-2">
               {similar.map((sim) => {
                 const simDesc = resolveDisplayDescription(sim, catalog, lang, false);
-                const simPrimaryLang = simDesc.primary ? detectDisplayLineLang(simDesc.primary, lang) : lang;
-                const simPrimaryLangAttr = simDesc.primary && simPrimaryLang !== lang ? toBcp47(simPrimaryLang) : undefined;
+                const simTag = simDesc.primary && lineTag(simDesc.primary, lang);
                 const simLang = getVisibleLanguage(sim.language, sim.platformId);
                 return (
                   <button
@@ -593,11 +592,11 @@ export function RepoDrawer({
                         {simLang ? ` · ${simLang}` : ''}
                       </span>
                     </div>
-                    <p lang={simPrimaryLangAttr} className="mt-1 text-xs line-clamp-1" style={{ color: 'var(--text-secondary)' }}>
+                    <p lang={lineLangAttr(simDesc.primary, lang)} className="mt-1 text-xs line-clamp-1" style={{ color: 'var(--text-secondary)' }}>
                       {simDesc.primary ? (
                         <>
-                          {simDesc.primary.tag && (
-                            <DescTag tag={simDesc.primary.tag} isSynthetic={simDesc.primary.isSynthetic} />
+                          {simTag && (
+                            <DescTag tag={simTag} isSynthetic={simDesc.primary.isSynthetic} />
                           )}
                           {simDesc.primary.text}
                         </>

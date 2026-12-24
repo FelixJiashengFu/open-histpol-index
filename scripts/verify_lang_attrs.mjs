@@ -12,7 +12,7 @@ const entrySource = `
 export { hydrateCatalog } from './src/data/loadCatalog.ts';
 export { getBilingualDescription } from './src/data/bilingualDesc.ts';
 export { t, toBcp47 } from './src/i18n/translations.ts';
-export { BilingualDescription, resolveBilingualDescription } from './src/components/BilingualDescription.tsx';
+export { BilingualDescription, detectForeignLang, lineLangAttr, lineTag, resolveBilingualDescription } from './src/components/BilingualDescription.tsx';
 export { RepoRow } from './src/components/RepoRow.tsx';
 export { RepoCard } from './src/components/RepoCard.tsx';
 export { RepoDrawer } from './src/components/RepoDrawer.tsx';
@@ -73,6 +73,9 @@ export async function verifyLangAttributes() {
       getBilingualDescription,
       toBcp47,
       BilingualDescription,
+      detectForeignLang,
+      lineLangAttr,
+      lineTag,
       RepoRow,
       RepoCard,
       RepoDrawer,
@@ -85,6 +88,21 @@ export async function verifyLangAttributes() {
     assert(toBcp47('zh') === 'zh-CN', `Expected toBcp47('zh') === 'zh-CN', got ${toBcp47('zh')}`);
     assert(toBcp47('en') === 'en', `Expected toBcp47('en') === 'en', got ${toBcp47('en')}`);
 
+    // 1b. Descriptions that are neither English nor Chinese must not be announced as either
+    const foreign = [
+      ['국회 회의록과 법안 자료를 수집하는 도구', 'ko', 'KO'],
+      ['くずし字の翻刻を支援するツールとデータセット', 'ja', 'JA'],
+      ['Каталог архивных документов и метрических книг', '', null],
+      ['MCP server for Korean law: statutes and precedents (법령)', null, 'EN'],
+      ['Σ-notation helpers for election forecasts', null, 'EN'],
+    ];
+    for (const [text, expected, tag] of foreign) {
+      const line = { text, tag: 'EN', isSynthetic: false };
+      assert(detectForeignLang(text) === expected, `detectForeignLang("${text}") gave ${detectForeignLang(text)}, expected ${expected}`);
+      assert(lineLangAttr(line, 'zh') === (expected ?? 'en'), `lineLangAttr("${text}") gave ${lineLangAttr(line, 'zh')}`);
+      assert(lineTag(line, 'zh') === (tag ?? '原文'), `lineTag("${text}") gave ${lineTag(line, 'zh')}`);
+    }
+
     const meta = JSON.parse(fs.readFileSync(path.join(root, 'public/data/meta.json'), 'utf8'));
     const raw = JSON.parse(fs.readFileSync(path.join(root, 'public/data/repos.json'), 'utf8'));
     const descZhMap = JSON.parse(fs.readFileSync(path.join(root, 'public/data/desc_zh.json'), 'utf8'));
@@ -94,7 +112,7 @@ export async function verifyLangAttributes() {
     const bilingualRepo = catalog.repos.find((r) => {
       if (r.isNonGithub || !r.desc.trim()) return false;
       const bi = getBilingualDescription(r, catalog, catalog.descZhMap);
-      return bi.hasCuratedZh && bi.zh && bi.en && bi.zh !== bi.en;
+      return bi.hasCuratedZh && bi.zh && bi.en && bi.zh !== bi.en && detectForeignLang(bi.en) === null;
     });
     assert(Boolean(bilingualRepo), 'Could not find a curated GitHub repo with distinct zh and en descriptions');
 

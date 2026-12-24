@@ -5,7 +5,8 @@ import type { Lang } from '../types/catalog';
 interface ErrorBoundaryProps {
   children: ReactNode;
   lang?: Lang;
-  scope?: 'root' | 'panel';
+  /** overlay: the failed part was a drawer or dialog, so the message floats where the reader is looking. */
+  scope?: 'root' | 'panel' | 'overlay';
   contained?: boolean;
   sectionName?: string;
   resetKey?: string | number;
@@ -62,15 +63,8 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
   };
 
   private handleResetAndReload = () => {
-    if (this.props.scope === 'root') {
-      try {
-        window.location.assign(window.location.pathname);
-        return;
-      } catch {
-        // fall through to reload
-      }
-    }
-    window.location.reload();
+    // Without the query string: a filter or entry in the URL may be what broke the page
+    window.location.assign(window.location.pathname);
   };
 
   render() {
@@ -228,6 +222,14 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
             justifyContent: 'center',
           }}
         >
+          {card}
+        </div>
+      );
+    }
+
+    if (this.props.scope === 'overlay') {
+      return (
+        <div style={{ position: 'fixed', right: '16px', bottom: '16px', zIndex: 60, width: 'min(420px, calc(100vw - 32px))' }}>
           {card}
         </div>
       );

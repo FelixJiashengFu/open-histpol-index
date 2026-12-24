@@ -12,9 +12,10 @@ interface RepoListToolbarProps {
   filters: FilterState;
   catalog: CatalogShell;
   lang: Lang;
-  loading?: boolean;
+  /** The full index could not be downloaded: no counts and no exports. */
+  loadFailed?: boolean;
   bilingualDesc: boolean;
-  isHydratingCount?: boolean;
+  countPending?: boolean;
   exportPending?: boolean;
   onToggleBilingualDesc: () => void;
   mobileFiltersOpen: boolean;
@@ -43,9 +44,9 @@ export function RepoListToolbar({
   filters,
   catalog,
   lang,
-  loading = false,
+  loadFailed = false,
   bilingualDesc,
-  isHydratingCount = false,
+  countPending = false,
   exportPending = false,
   onToggleBilingualDesc,
   mobileFiltersOpen,
@@ -152,10 +153,8 @@ export function RepoListToolbar({
             className="text-[13px] sm:text-sm truncate"
             style={{ color: 'var(--text-muted)' }}
           >
-            {loading ? (
-              t(lang, 'loadingIndexToolbar')
-            ) : isHydratingCount ? (
-              <span>{t(lang, 'hydratingFullCount')}</span>
+            {countPending ? (
+              t(lang, loadFailed ? 'errorTitle' : 'loadingIndexToolbar')
             ) : (
               <>
                 {t(lang, 'matchingPrefix')}{' '}
@@ -220,7 +219,7 @@ export function RepoListToolbar({
           <div className="flex flex-wrap items-center gap-1">
             <button
               type="button"
-              disabled={loading || (totalMatches === 0 && !isHydratingCount)}
+              disabled={loadFailed || (totalMatches === 0 && !countPending)}
               onClick={onExportCsv}
               aria-describedby={isExportCapped ? exportCapId : undefined}
               aria-busy={exportPending || undefined}
@@ -232,7 +231,7 @@ export function RepoListToolbar({
             </button>
             <button
               type="button"
-              disabled={loading || (totalMatches === 0 && !isHydratingCount)}
+              disabled={loadFailed || (totalMatches === 0 && !countPending)}
               onClick={onExportJson}
               aria-describedby={isExportCapped ? exportCapId : undefined}
               aria-busy={exportPending || undefined}
@@ -244,7 +243,7 @@ export function RepoListToolbar({
             </button>
             <button
               type="button"
-              disabled={loading || (totalMatches === 0 && !isHydratingCount)}
+              disabled={loadFailed || (totalMatches === 0 && !countPending)}
               onClick={onExportBibtex}
               aria-describedby={isExportCapped ? exportCapId : undefined}
               aria-busy={exportPending || undefined}
