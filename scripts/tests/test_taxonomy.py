@@ -29,7 +29,7 @@ def accepted(repo, signals=("topic",), **kw):
 class TaxonomyContractTests(unittest.TestCase):
     def test_fourteen_domains_seventy_two_subfields(self):
         self.assertEqual(len(DOMAINS), 14)
-        self.assertEqual(len(SUBCATEGORY_LIST), 72)
+        self.assertEqual(len(SUBCATEGORY_LIST), 75)
         ids = [s["id"] for s in SUBCATEGORY_LIST]
         self.assertEqual(len(ids), len(set(ids)), "subcategory ids must be unique")
         for d in DOMAINS:
@@ -143,6 +143,118 @@ class QualityTests(unittest.TestCase):
     def test_days_since_accepts_date_only(self):
         self.assertGreater(days_since("2020-01-01"), 365)
         self.assertGreaterEqual(days_since(""), 0)
+
+
+class _ForbiddenSubcategoryPatterns:
+    def items(self):
+        raise AssertionError("classify_repo must use the inverted index, not SUBCATEGORY_PATTERNS")
+
+    def __iter__(self):
+        raise AssertionError("classify_repo must use the inverted index, not SUBCATEGORY_PATTERNS")
+
+    def __getitem__(self, key):
+        raise AssertionError("classify_repo must use the inverted index, not SUBCATEGORY_PATTERNS")
+
+
+class InvertedIndexParityAndRegressionTests(unittest.TestCase):
+    @staticmethod
+    def _reference_score_subcategories(taxonomy_mod, topic_set, name_text, desc, query_hints, readme):
+        sub_scores = {}
+        for sub_id, pat_list in taxonomy_mod.SUBCATEGORY_PATTERNS.items():
+            pts = 0.0
+            for kw, pat in pat_list:
+                if kw in topic_set:
+                    pts += 5
+                    continue
+                if kw in taxonomy_mod.TOPIC_ONLY_KEYWORDS:
+                    if pat.search(name_text):
+                        pts += 2
+                    continue
+                if pat.search(name_text):
+                    pts += 4
+                elif pat.search(desc) or pat.search(query_hints):
+                    pts += 3
+                elif pat.search(readme):
+                    pts += 1.5
+            if pts > 0:
+                if sub_id in taxonomy_mod.GENERIC_SUBCATEGORIES:
+                    pts *= 0.4
+                sub_scores[sub_id] = pts
+        return sub_scores
+
+    def test_inverted_index_parity_with_reference_loop_on_catalog_and_edge_cases(self):
+        import json
+        import re
+        import taxonomy as taxonomy_mod
+
+        repos_path = Path(__file__).resolve().parents[2] / "public" / "data" / "repos.json"
+        with repos_path.open("r", encoding="utf-8") as f:
+            payload = json.load(f)
+        fields = payload["fields"]
+        idx = {name: i for i, name in enumerate(fields)}
+        rows = payload["rows"][:500]
+        self.assertGreaterEqual(len(rows), 500)
+
+        cases = [
+            (
+                {
+                    "full_name": row[idx["fullName"]],
+                    "description": row[idx["desc"]],
+                    "topics": row[idx["topics"]] or [],
+                    "url": row[idx["url"]],
+                    "readme_snippet": "",
+                },
+                set(),
+            )
+            for row in rows
+        ]
+        # Edge cases: duplicate keywords (veraPDF/verapdf, correspSearch/correspsearch), mixed-case TOPIC_ONLY_KEYWORDS (conText), non-ASCII, trailing punct, #sat, Chinese text
+        cases.extend([
+            (
+                {"full_name": "org/verapdf-correspsearch-context", "description": "veraPDF and correspSearch with leiden+ and jordà-schularick-taylor #sat 数学建模",
+                 "topics": ["verapdf", "correspsearch", "context", "tei"], "readme_snippet": "eiCompare and democracyData tools"},
+                {"topic:digital-humanities"},
+            ),
+            (
+                {"full_name": "org/tei-edition", "description": "context analysis in tei manuscripts and leiden+2",
+                 "topics": [], "readme_snippet": "correspsearch scholarly editions"},
+                {"query:scholarly-editions"},
+            ),
+        ])
+
+        for repo, signals in cases:
+            full_name = (repo.get("full_name") or "").lower()
+            desc = (repo.get("description") or "").lower()
+            topic_set = {t.lower() for t in (repo.get("topics") or [])}
+            readme = (repo.get("readme_snippet") or "").lower()
+            query_hints = " ".join(s for s in signals if ":" in s).lower()
+            name_text = re.sub(r"[/_.:]", " ", full_name)
+
+            got = taxonomy_mod._score_subcategories(topic_set, name_text, desc, query_hints, readme)
+            want = self._reference_score_subcategories(taxonomy_mod, topic_set, name_text, desc, query_hints, readme)
+            self.assertEqual(got, want, f"Subcategory score mismatch for {repo['full_name']}")
+
+    def test_classify_repo_uses_inverted_index_not_linear_patterns_loop(self):
+        from unittest import mock
+        import taxonomy as taxonomy_mod
+
+        self.assertTrue(taxonomy_mod._SUBCATEGORY_TOKEN_INDEX)
+        self.assertTrue(taxonomy_mod._TOPIC_TO_ENTRIES)
+        self.assertEqual(set(taxonomy_mod.SUBCATEGORY_PATTERNS.keys()), set(taxonomy_mod.SUBCATEGORY_RULES.keys()))
+
+        with mock.patch.object(taxonomy_mod, "SUBCATEGORY_PATTERNS", _ForbiddenSubcategoryPatterns()):
+            primary, doms, subs, _ = classify_repo(
+                {
+                    "full_name": "org/iiif-viewer",
+                    "description": "IIIF manifest viewer for digital archives and manuscripts",
+                    "topics": ["iiif"],
+                    "readme_snippet": "Supports TEI scholarly editions",
+                },
+                {"topic:iiif"},
+            )
+        self.assertEqual(primary, "archives-heritage")
+        self.assertIn("archives-heritage", doms)
+        self.assertTrue(subs)
 
 
 if __name__ == "__main__":

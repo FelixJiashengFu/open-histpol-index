@@ -1,11 +1,13 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 import { createInputController } from '@ui-sdk/react/input';
+import { Info, X } from 'lucide-react';
 import { DomainAtlas } from './components/DomainAtlas';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { FilterSidebar } from './components/FilterSidebar';
 import { Divider, Rails } from './components/Frame';
 import { Header } from './components/Header';
 import { Hero } from './components/Hero';
+import { GuidesView } from './components/GuidesView';
 import { InsightsView, WeeklyView } from './components/InsightsView';
 import { Pagination } from './components/Pagination';
 import { RepoCard } from './components/RepoCard';
@@ -20,8 +22,11 @@ import {
   LoadingView,
   PartialDataBanner,
 } from './components/StatusViews';
+import { safeHttpUrl } from './data/safeUrl';
+import { buildEntryCitations } from './data/citations';
 import { exportReposAsCsv, filterAndSortRepos } from './data/searchEngine';
 import { useCatalog } from './hooks/useCatalog';
+import { useSaved } from './hooks/useSaved';
 import { useTheme } from './hooks/useTheme';
 import { useUrlFilters } from './hooks/useUrlFilters';
 import { t } from './i18n/translations';
@@ -29,6 +34,8 @@ import type { Lang, RepoRecord } from './types/catalog';
 
 const APP_VERSION = __APP_VERSION__;
 const EXPORT_LIMIT = 5000;
+
+type ExportFormat = 'CSV' | 'JSON' | 'BibTeX';
 
 function triggerDownload(content: string, filename: string, mime: string) {
   const blob = new Blob([content], { type: mime });
@@ -49,8 +56,8 @@ export function App() {
     shell,
     catalog,
     changelog,
-    metaLoading,
-    recordsLoading,
+    loading,
+    isHydratingFull,
     progress,
     metaError,
     recordsError,
@@ -58,7 +65,10 @@ export function App() {
     reload,
     retryRecords,
   } = useCatalog();
-  const { filters, activeTab, setActiveTab, updateFilters, resetFilters } = useUrlFilters();
+  const { filters, activeTab, repoParam, guideParam, setActiveTab, setRepoParam, setGuide, updateFilters, resetFilters } =
+    useUrlFilters();
+  const { names: savedList, toggle: toggleSaved } = useSaved();
+  const savedNames = useMemo(() => new Set(savedList), [savedList]);
   const [dismissedWarningsKey, setDismissedWarningsKey] = useState('');
 
   const [lang, setLang] = useState<Lang>(() => {
@@ -72,28 +82,83 @@ export function App() {
     return new URLSearchParams(window.location.search).get('ui') === 'en' ? 'en' : 'zh';
   });
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
+  const inspectedRepo = useMemo<RepoRecord | null>(() => {
+    if (!catalog || !repoParam) return null;
+    return catalog.repoByNameLower.get(repoParam.toLowerCase()) ?? null;
+  }, [catalog, repoParam]);
+
   const [searchController] = useState(createInputController);
   const searchAnchorRef = useRef<HTMLDivElement>(null);
+  const isModalOpen = mobileFiltersOpen || inspectedRepo !== null;
 
   const openSearch = () => {
     searchAnchorRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
     searchController.focus();
   };
 
-  // "/" or Ctrl/Cmd+K focuses the hero search from anywhere
+  // "/" or Ctrl/Cmd+K focuses the hero search from anywhere when no modal drawer is open
   useEffect(() => {
+    if (isModalOpen) return;
     const onKey = (e: KeyboardEvent) => {
       const el = document.activeElement as HTMLElement | null;
       const editable = el?.tagName === 'INPUT' || el?.tagName === 'TEXTAREA' || el?.tagName === 'SELECT' || el?.isContentEditable;
-      if (!editable && (e.key === '/' || (e.key.toLowerCase() === 'k' && (e.ctrlKey || e.metaKey)))) {
+      const slash = e.key === '/' && !e.ctrlKey && !e.metaKey;
+      const chord = e.key.toLowerCase() === 'k' && (e.ctrlKey || e.metaKey);
+      if (!editable && !e.altKey && (slash || chord)) {
         e.preventDefault();
-        openSearch();
+        searchAnchorRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        searchController.focus();
       }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  });
-  const [inspectedRepo, setInspectedRepo] = useState<RepoRecord | null>(null);
+  }, [isModalOpen, searchController]);
+
+  const handleInspectRepo = useCallback(
+    (repo: RepoRecord) => {
+      setRepoParam(repo.fullName);
+    },
+    [setRepoParam]
+  );
+
+  const handleCloseDrawer = useCallback(() => {
+    setRepoParam('');
+  }, [setRepoParam]);
+
+  const [exportNotice, setExportNotice] = useState<{ format: ExportFormat; exported: number; total: number } | null>(
+    null
+  );
+  const exportNoticeTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (exportNoticeTimerRef.current !== null) {
+        window.clearTimeout(exportNoticeTimerRef.current);
+      }
+    };
+  }, []);
+
+  const showCappedExportNotice = useCallback((format: ExportFormat, total: number) => {
+    if (total <= EXPORT_LIMIT) return;
+    setExportNotice({ format, exported: EXPORT_LIMIT, total });
+    if (exportNoticeTimerRef.current !== null) {
+      window.clearTimeout(exportNoticeTimerRef.current);
+    }
+    exportNoticeTimerRef.current = window.setTimeout(() => {
+      setExportNotice(null);
+      exportNoticeTimerRef.current = null;
+    }, 8000);
+  }, []);
+
+  const dismissExportNotice = useCallback(() => {
+    if (exportNoticeTimerRef.current !== null) {
+      window.clearTimeout(exportNoticeTimerRef.current);
+      exportNoticeTimerRef.current = null;
+    }
+    setExportNotice(null);
+  }, []);
+  const [pendingExport, setPendingExport] = useState<'csv' | 'json' | 'bibtex' | null>(null);
+  const [pendingJumpRepo, setPendingJumpRepo] = useState<string | null>(null);
   const [bilingualDesc, setBilingualDesc] = useState<boolean>(() => {
     try {
       const saved = localStorage.getItem('ohp_bilingual');
@@ -121,60 +186,162 @@ export function App() {
     }
   }, [lang]);
 
+  const isDefaultLandingQuery =
+    filters.q.trim() === '' &&
+    !filters.domain &&
+    !filters.sub &&
+    !filters.era &&
+    !filters.region &&
+    !filters.platform &&
+    filters.preset === 'all' &&
+    !filters.lang &&
+    filters.stars === 'all' &&
+    filters.freshness === 'all' &&
+    filters.hideArchived &&
+    !filters.source &&
+    !filters.license &&
+    filters.sort === 'quality' &&
+    filters.page === 1 &&
+    filters.pageSize <= 100;
+
+  const waitingForFullCatalog = isHydratingFull && !isDefaultLandingQuery;
+
+  // Typing stays responsive on 50,000 entries: the list follows the query one render later
+  const deferredQuery = useDeferredValue(filters.q);
+  const deferredFilters = useMemo(
+    () => (deferredQuery === filters.q ? filters : { ...filters, q: deferredQuery }),
+    [filters, deferredQuery],
+  );
+
   const filteredRepos = useMemo(() => {
     if (!catalog) return [];
-    return filterAndSortRepos(catalog, filters);
-  }, [catalog, filters]);
+    if (waitingForFullCatalog) return [];
+    const matches = filterAndSortRepos(catalog, deferredFilters);
+    return deferredFilters.preset === 'saved' ? matches.filter((r) => savedNames.has(r.fullNameLower)) : matches;
+  }, [catalog, deferredFilters, savedNames, waitingForFullCatalog]);
 
-  const totalPages = Math.max(1, Math.ceil(filteredRepos.length / filters.pageSize));
-  const safePage = Math.min(filters.page, totalPages);
+  const displayTotalMatches =
+    isHydratingFull && isDefaultLandingQuery && catalog
+      ? catalog.meta.total_repos
+      : filteredRepos.length;
+
+  const totalPages = Math.max(1, Math.ceil(displayTotalMatches / filters.pageSize));
+  const safePage = waitingForFullCatalog ? filters.page : Math.min(filters.page, totalPages);
 
   useEffect(() => {
-    if (catalog && filters.page > totalPages) {
-      updateFilters({ page: totalPages }, false);
+    if (catalog && !isHydratingFull && filters.page > totalPages) {
+      updateFilters({ page: totalPages }, false, 'replace');
     }
-  }, [catalog, filters.page, totalPages, updateFilters]);
+  }, [catalog, isHydratingFull, filters.page, totalPages, updateFilters]);
 
   const pageSlice = useMemo(() => {
+    if (waitingForFullCatalog) return [];
     const start = (safePage - 1) * filters.pageSize;
     return filteredRepos.slice(start, start + filters.pageSize);
-  }, [filteredRepos, safePage, filters.pageSize]);
+  }, [filteredRepos, safePage, filters.pageSize, waitingForFullCatalog]);
 
-  const handleExportCsv = () => {
+  const runExportCsv = () => {
     if (!catalog) return;
     triggerDownload(exportReposAsCsv(catalog, filteredRepos.slice(0, EXPORT_LIMIT)), 'openhistpolindex-filtered.csv', 'text/csv;charset=utf-8');
+    showCappedExportNotice('CSV', filteredRepos.length);
   };
 
-  const handleExportJson = () => {
+  const runExportJson = () => {
     const payload = filteredRepos.slice(0, EXPORT_LIMIT).map((r) => ({
       full_name: r.fullName,
       platform: r.platformId,
-      url: r.url,
+      url: safeHttpUrl(r.url),
       stars: r.stars,
+      metric: r.metric,
       forks: r.forks,
       language: r.language,
       license: r.license,
       release_tag: r.releaseTag,
       install_cmd: r.installCmd,
+      periods: catalog?.eras.filter((_, i) => (r.eraMask >> i) & 1).map((e) => e.id) ?? [],
+      regions: catalog?.regions.filter((_, i) => (r.regionMask >> i) & 1).map((g) => g.id) ?? [],
       pushed_days_ago: r.pushedDays,
       description: r.desc,
       topics: r.topics,
     }));
     triggerDownload(JSON.stringify(payload, null, 2), 'openhistpolindex-filtered.json', 'application/json');
+    showCappedExportNotice('JSON', filteredRepos.length);
   };
+
+  const handleExportCsv = () => {
+    if (!catalog) return;
+    if (isHydratingFull) {
+      setPendingExport('csv');
+      return;
+    }
+    runExportCsv();
+  };
+
+  const runExportBibtex = () => {
+    const entries = filteredRepos.slice(0, EXPORT_LIMIT).map((r) => buildEntryCitations(r).bibtex);
+    triggerDownload(entries.join('\n\n') + '\n', 'openhistpolindex-filtered.bib', 'application/x-bibtex;charset=utf-8');
+    showCappedExportNotice('BibTeX', filteredRepos.length);
+  };
+
+  const handleExportBibtex = () => {
+    if (!catalog) return;
+    if (isHydratingFull) {
+      setPendingExport('bibtex');
+      return;
+    }
+    runExportBibtex();
+  };
+
+  const handleExportJson = () => {
+    if (!catalog) return;
+    if (isHydratingFull) {
+      setPendingExport('json');
+      return;
+    }
+    runExportJson();
+  };
+
+  useEffect(() => {
+    if (!pendingExport || isHydratingFull || !catalog) return;
+    const kind = pendingExport;
+    setPendingExport(null);
+    if (kind === 'csv') {
+      runExportCsv();
+    } else if (kind === 'bibtex') {
+      runExportBibtex();
+    } else {
+      runExportJson();
+    }
+  }, [pendingExport, isHydratingFull, catalog, filteredRepos]);
 
   const handleJumpToRepo = (fullName: string) => {
     const found = catalog?.repoByNameLower.get(fullName.toLowerCase());
     if (found) {
-      setInspectedRepo(found);
+      setRepoParam(found.fullName);
+    } else if (isHydratingFull) {
+      setPendingJumpRepo(fullName);
     } else {
       setActiveTab('catalog');
       updateFilters({ q: fullName });
     }
   };
 
+  useEffect(() => {
+    if (!pendingJumpRepo || isHydratingFull || !catalog) return;
+    const target = pendingJumpRepo;
+    setPendingJumpRepo(null);
+    const found = catalog.repoByNameLower.get(target.toLowerCase());
+    if (found) {
+      setRepoParam(found.fullName);
+    } else {
+      setActiveTab('catalog');
+      updateFilters({ q: target });
+    }
+  }, [pendingJumpRepo, isHydratingFull, catalog, setActiveTab, setRepoParam, updateFilters]);
+
   const goHome = () => {
     setActiveTab('catalog');
+    setRepoParam('');
     resetFilters();
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
@@ -204,18 +371,18 @@ export function App() {
         onOpenSearch={openSearch}
       />
 
-      {metaLoading && !shell && (
-        <main id="main-content" className="relative flex-1">
+      {loading && !catalog && (
+        <main id="main-content" className="relative flex-1 scroll-mt-[var(--header-offset)]">
           <LoadingView lang={lang} />
         </main>
       )}
-      {!metaLoading && !shell && metaError && (
-        <main id="main-content" className="relative flex-1">
+      {!loading && !catalog && metaError && (
+        <main id="main-content" className="relative flex-1 scroll-mt-[var(--header-offset)]">
           <ErrorView lang={lang} error={metaError} onRetry={reload} />
         </main>
       )}
 
-      {shell && (
+      {catalog && (
         <>
           <ErrorBoundary
             scope="panel"
@@ -226,13 +393,13 @@ export function App() {
           >
             <Hero
               lang={lang}
-              meta={shell.meta}
-              platforms={shell.platforms}
+              meta={catalog.meta}
+              platforms={catalog.platforms}
               version={APP_VERSION}
               activeTab={activeTab}
               onChangeTab={setActiveTab}
               query={filters.q}
-              onQueryChange={(q) => updateFilters({ q })}
+              onQueryChange={(q) => updateFilters({ q }, true, 'replace')}
               searchController={searchController}
               searchAnchorRef={searchAnchorRef}
               onSelectNiche={() => {
@@ -258,8 +425,8 @@ export function App() {
           {activeTab === 'catalog' && (
             <>
               <DomainAtlas
-                domains={shell.meta.domains}
-                totalRepos={shell.meta.total_repos}
+                domains={catalog.meta.domains}
+                totalRepos={catalog.meta.total_repos}
                 selectedDomain={filters.domain}
                 selectedSub={filters.sub}
                 lang={lang}
@@ -269,15 +436,16 @@ export function App() {
 
               <main
                 id="main-content"
-                className="relative max-w-[1360px] w-full mx-auto px-4 sm:px-8 py-6 flex gap-8 flex-1 min-w-0"
+                className="relative max-w-[1360px] w-full mx-auto px-4 sm:px-8 py-6 flex gap-8 flex-1 min-w-0 scroll-mt-[var(--header-offset)]"
               >
                 <FilterSidebar
-                  meta={shell.meta}
-                  platforms={shell.platforms}
+                  meta={catalog.meta}
+                  platforms={catalog.platforms}
                   filters={filters}
                   lang={lang}
                   version={APP_VERSION}
                   onUpdate={(patch) => updateFilters(patch)}
+                  savedCount={savedList.length}
                   onReset={resetFilters}
                   mobileOpen={mobileFiltersOpen}
                   onCloseMobile={() => setMobileFiltersOpen(false)}
@@ -285,19 +453,22 @@ export function App() {
 
                 <div className="flex-1 min-w-0">
                   <RepoListToolbar
-                    totalMatches={filteredRepos.length}
+                    totalMatches={displayTotalMatches}
                     exportLimit={EXPORT_LIMIT}
                     filters={filters}
-                    catalog={shell}
+                    catalog={catalog}
                     lang={lang}
-                    loading={recordsLoading && !recordsError}
+                    loading={waitingForFullCatalog && !recordsError}
                     bilingualDesc={bilingualDesc}
+                    isHydratingCount={waitingForFullCatalog}
+                    exportPending={pendingExport !== null}
                     onToggleBilingualDesc={() => setBilingualDesc((v) => !v)}
                     mobileFiltersOpen={mobileFiltersOpen}
                     onUpdate={(patch, reset = true) => updateFilters(patch, reset)}
                     onOpenMobileFilters={() => setMobileFiltersOpen(true)}
                     onExportCsv={handleExportCsv}
                     onExportJson={handleExportJson}
+                    onExportBibtex={handleExportBibtex}
                   />
 
                   <ErrorBoundary
@@ -308,7 +479,7 @@ export function App() {
                   >
                     {recordsError ? (
                       <ErrorView lang={lang} error={recordsError} onRetry={retryRecords} inline />
-                    ) : recordsLoading || !catalog ? (
+                    ) : waitingForFullCatalog ? (
                       <CatalogLoadingPanel
                         lang={lang}
                         progress={progress}
@@ -322,13 +493,15 @@ export function App() {
                           <div className="space-y-3">
                             {pageSlice.map((repo) => (
                               <RepoRow
-                                key={repo.id}
+                                key={repo.fullName}
                                 repo={repo}
                                 catalog={catalog}
                                 lang={lang}
                                 bilingualDesc={bilingualDesc}
-                                query={filters.q}
-                                onInspect={setInspectedRepo}
+                                query={deferredQuery}
+                                saved={savedNames.has(repo.fullNameLower)}
+                                onToggleSaved={toggleSaved}
+                                onInspect={handleInspectRepo}
                                 onSelectDomain={(domId) => updateFilters({ domain: domId, sub: '' })}
                                 onSelectPlatform={(platformId) => updateFilters({ platform: platformId })}
                               />
@@ -338,13 +511,15 @@ export function App() {
                           <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
                             {pageSlice.map((repo) => (
                               <RepoCard
-                                key={repo.id}
+                                key={repo.fullName}
                                 repo={repo}
                                 catalog={catalog}
                                 lang={lang}
                                 bilingualDesc={bilingualDesc}
-                                query={filters.q}
-                                onInspect={setInspectedRepo}
+                                query={deferredQuery}
+                                saved={savedNames.has(repo.fullNameLower)}
+                                onToggleSaved={toggleSaved}
+                                onInspect={handleInspectRepo}
                                 onSelectDomain={(domId) => updateFilters({ domain: domId, sub: '' })}
                                 onSelectPlatform={(platformId) => updateFilters({ platform: platformId })}
                               />
@@ -355,7 +530,7 @@ export function App() {
                         <Pagination
                           page={safePage}
                           pageSize={filters.pageSize}
-                          totalItems={filteredRepos.length}
+                          totalItems={displayTotalMatches}
                           lang={lang}
                           onPageChange={(page) => {
                             updateFilters({ page }, false);
@@ -371,8 +546,31 @@ export function App() {
             </>
           )}
 
+          {activeTab === 'guides' && (
+            <main id="main-content" className="relative flex-1 min-w-0 scroll-mt-[var(--header-offset)]">
+              <ErrorBoundary
+                scope="panel"
+                contained
+                lang={lang}
+                sectionName={t(lang, 'sectionGuides')}
+                resetKey={activeTab}
+              >
+                <GuidesView
+                  catalog={catalog}
+                  lang={lang}
+                  isHydratingFull={isHydratingFull}
+                  selected={guideParam}
+                  savedNames={savedNames}
+                  onSelect={setGuide}
+                  onInspect={handleJumpToRepo}
+                  onToggleSaved={toggleSaved}
+                />
+              </ErrorBoundary>
+            </main>
+          )}
+
           {activeTab === 'weekly' && (
-            <main id="main-content" className="relative flex-1 min-w-0">
+            <main id="main-content" className="relative flex-1 min-w-0 scroll-mt-[var(--header-offset)]">
               <ErrorBoundary
                 scope="panel"
                 contained
@@ -380,29 +578,19 @@ export function App() {
                 sectionName={t(lang, 'sectionWeekly')}
                 resetKey={activeTab}
               >
-                {recordsError ? (
-                  <div className="max-w-[1360px] mx-auto px-4 sm:px-8 py-8">
-                    <ErrorView lang={lang} error={recordsError} onRetry={retryRecords} inline />
-                  </div>
-                ) : recordsLoading || !catalog ? (
-                  <div className="max-w-[1360px] mx-auto px-4 sm:px-8 py-8">
-                    <CatalogLoadingPanel lang={lang} progress={progress} viewMode="list" />
-                  </div>
-                ) : (
-                  <WeeklyView
-                    changelog={changelog}
-                    catalog={catalog}
-                    lang={lang}
-                    bilingualDesc={bilingualDesc}
-                    onJumpToRepo={handleJumpToRepo}
-                  />
-                )}
+                <WeeklyView
+                  changelog={changelog}
+                  catalog={catalog}
+                  lang={lang}
+                  bilingualDesc={bilingualDesc}
+                  onJumpToRepo={handleJumpToRepo}
+                />
               </ErrorBoundary>
             </main>
           )}
 
           {activeTab === 'insights' && (
-            <main id="main-content" className="relative flex-1 min-w-0">
+            <main id="main-content" className="relative flex-1 min-w-0 scroll-mt-[var(--header-offset)]">
               <ErrorBoundary
                 scope="panel"
                 contained
@@ -410,11 +598,12 @@ export function App() {
                 sectionName={t(lang, 'sectionInsights')}
                 resetKey={activeTab}
               >
+                {/* Every figure here is about the whole catalog: the 200-entry first shard would give wrong ones */}
                 {recordsError ? (
                   <div className="max-w-[1360px] mx-auto px-4 sm:px-8 py-8">
                     <ErrorView lang={lang} error={recordsError} onRetry={retryRecords} inline />
                   </div>
-                ) : recordsLoading || !catalog ? (
+                ) : isHydratingFull ? (
                   <div className="max-w-[1360px] mx-auto px-4 sm:px-8 py-8">
                     <CatalogLoadingPanel lang={lang} progress={progress} viewMode="grid" />
                   </div>
@@ -422,6 +611,10 @@ export function App() {
                   <InsightsView
                     catalog={catalog}
                     lang={lang}
+                    onFilterFacets={(era, region) => {
+                      setActiveTab('catalog');
+                      updateFilters({ era, region });
+                    }}
                     onFilterPlatform={(platform) => {
                       setActiveTab('catalog');
                       updateFilters({ platform });
@@ -448,32 +641,70 @@ export function App() {
             </main>
           )}
 
-          {catalog && (
-            <ErrorBoundary
-              scope="panel"
+          <ErrorBoundary
+            scope="panel"
+            lang={lang}
+            sectionName={t(lang, 'sectionDrawer')}
+            resetKey={inspectedRepo?.id ?? 'closed'}
+            onReset={handleCloseDrawer}
+          >
+            <RepoDrawer
+              repo={inspectedRepo}
+              catalog={catalog}
               lang={lang}
-              sectionName={t(lang, 'sectionDrawer')}
-              resetKey={inspectedRepo?.id ?? 'closed'}
-              onReset={() => setInspectedRepo(null)}
-            >
-              <RepoDrawer
-                repo={inspectedRepo}
-                catalog={catalog}
-                lang={lang}
-                onClose={() => setInspectedRepo(null)}
-                onInspect={setInspectedRepo}
-                onSelectDomain={(domId) => {
-                  setActiveTab('catalog');
-                  updateFilters({ domain: domId, sub: '' });
-                }}
-                onSelectPlatform={(platformId) => {
-                  setActiveTab('catalog');
-                  updateFilters({ platform: platformId });
-                }}
-              />
-            </ErrorBoundary>
-          )}
+              isHydratingFull={isHydratingFull}
+              bilingualDesc={bilingualDesc}
+              saved={inspectedRepo ? savedNames.has(inspectedRepo.fullNameLower) : false}
+              onToggleSaved={toggleSaved}
+              onSelectFacet={(patch) => {
+                setActiveTab('catalog');
+                updateFilters(patch);
+              }}
+              onClose={handleCloseDrawer}
+              onInspect={handleInspectRepo}
+              onSelectDomain={(domId) => {
+                setActiveTab('catalog');
+                updateFilters({ domain: domId, sub: '' });
+              }}
+              onSelectPlatform={(platformId) => {
+                setActiveTab('catalog');
+                updateFilters({ platform: platformId });
+              }}
+            />
+          </ErrorBoundary>
         </>
+      )}
+
+      {exportNotice && (
+        <div
+          role="status"
+          aria-live="polite"
+          className="fixed bottom-4 right-4 left-4 sm:left-auto z-40 sm:max-w-md flex items-start gap-2.5 px-4 py-3 rounded-2xl border text-xs leading-relaxed"
+          style={{
+            backgroundColor: 'var(--bg-elevated)',
+            borderColor: 'var(--border-strong)',
+            color: 'var(--text-primary)',
+            boxShadow: 'var(--shadow-pop)',
+          }}
+        >
+          <Info className="w-4 h-4 shrink-0 mt-0.5" style={{ color: 'var(--accent-amber)' }} aria-hidden="true" />
+          <p className="flex-1 min-w-0">
+            {t(lang, 'exportTruncatedToast', {
+              limit: exportNotice.exported,
+              total: exportNotice.total,
+              format: exportNotice.format,
+            })}
+          </p>
+          <button
+            type="button"
+            onClick={dismissExportNotice}
+            aria-label={t(lang, 'dismiss')}
+            className="press p-1 -m-1 rounded-full cursor-pointer hover:bg-[var(--accent-primary-soft)] shrink-0"
+            style={{ color: 'var(--text-muted)' }}
+          >
+            <X className="w-3.5 h-3.5" aria-hidden="true" />
+          </button>
+        </div>
       )}
 
       <SiteFooter

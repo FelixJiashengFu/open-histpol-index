@@ -1,14 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   CatalogLoadError,
-  fetchCatalogMeta,
-  fetchCatalogRecords,
-  type CatalogShell,
+  fetchFullCatalogData,
+  fetchInitialCatalogData,
   type CatalogWarning,
   type DownloadProgress,
   type LoadedCatalog,
 } from '../data/loadCatalog';
-import type { WeeklyChangelog } from '../types/catalog';
+import type { CatalogMeta, WeeklyChangelog } from '../types/catalog';
 
 const INITIAL_PROGRESS: DownloadProgress = {
   phase: 'meta',
@@ -28,90 +27,101 @@ function normalizeError(e: unknown, fallbackUrl: string): CatalogLoadError {
 }
 
 export function useCatalog() {
-  const [shell, setShell] = useState<CatalogShell | null>(null);
   const [catalog, setCatalog] = useState<LoadedCatalog | null>(null);
   const [changelog, setChangelog] = useState<WeeklyChangelog | null>(null);
-  const [metaLoading, setMetaLoading] = useState(true);
-  const [recordsLoading, setRecordsLoading] = useState(true);
+  const [loading, setLoading] = useState(true);
+  const [isHydratingFull, setIsHydratingFull] = useState(false);
   const [progress, setProgress] = useState<DownloadProgress>(INITIAL_PROGRESS);
   const [metaError, setMetaError] = useState<CatalogLoadError | null>(null);
   const [recordsError, setRecordsError] = useState<CatalogLoadError | null>(null);
   const [warnings, setWarnings] = useState<CatalogWarning[]>([]);
   const abortRef = useRef<AbortController | null>(null);
-  const shellRef = useRef<CatalogShell | null>(null);
+  const metaRef = useRef<{ meta: CatalogMeta; descZhMap: Record<string, string> } | null>(null);
 
-  const loadStage2 = useCallback(async (loadedShell: CatalogShell, controller: AbortController) => {
-    setRecordsLoading(true);
-    setRecordsError(null);
-    setWarnings([]);
-    setProgress({ phase: 'downloading', loadedBytes: 0, totalBytes: null, percent: null });
+  const loadFull = useCallback(
+    async (
+      meta: CatalogMeta,
+      descZhMap: Record<string, string>,
+      controller: AbortController,
+    ) => {
+      setIsHydratingFull(true);
+      setRecordsError(null);
+      setProgress({ phase: 'downloading', loadedBytes: 0, totalBytes: null, percent: null });
 
-    try {
-      const data = await fetchCatalogRecords(loadedShell.meta, {
-        signal: controller.signal,
-        onProgress: (next) => {
-          if (!controller.signal.aborted) {
-            setProgress(next);
-          }
-        },
-      });
-      if (controller.signal.aborted) return;
-      setCatalog(data.catalog);
-      setChangelog(data.changelog);
-      setWarnings(data.warnings);
-    } catch (e) {
-      if (controller.signal.aborted) return;
-      setRecordsError(normalizeError(e, './data/repos.json'));
-    } finally {
-      if (!controller.signal.aborted) {
-        setRecordsLoading(false);
+      try {
+        const fullCatalog = await fetchFullCatalogData(
+          meta,
+          descZhMap,
+          controller.signal,
+          (next) => {
+            if (!controller.signal.aborted) {
+              setProgress(next);
+            }
+          },
+        );
+        if (controller.signal.aborted) return;
+        setCatalog(fullCatalog);
+      } catch (e) {
+        if (controller.signal.aborted) return;
+        setRecordsError(normalizeError(e, './data/repos.json'));
+      } finally {
+        if (!controller.signal.aborted) {
+          setIsHydratingFull(false);
+        }
       }
-    }
-  }, []);
+    },
+    [],
+  );
 
   const load = useCallback(async () => {
     abortRef.current?.abort();
     const controller = new AbortController();
     abortRef.current = controller;
 
-    setMetaLoading(true);
-    setRecordsLoading(true);
+    setLoading(true);
+    setIsHydratingFull(false);
     setMetaError(null);
     setRecordsError(null);
     setWarnings([]);
-    setCatalog(null);
-    setChangelog(null);
     setProgress(INITIAL_PROGRESS);
 
-    let loadedShell: CatalogShell;
     try {
-      loadedShell = await fetchCatalogMeta(controller.signal);
+      const initial = await fetchInitialCatalogData(controller.signal, (next) => {
+        if (!controller.signal.aborted) {
+          setProgress(next);
+        }
+      });
       if (controller.signal.aborted) return;
-      shellRef.current = loadedShell;
-      setShell(loadedShell);
-      setMetaLoading(false);
+      metaRef.current = {
+        meta: initial.catalog.meta,
+        descZhMap: initial.catalog.descZhMap,
+      };
+      setCatalog(initial.catalog);
+      setChangelog(initial.changelog);
+      setWarnings(initial.warnings);
+      setLoading(false);
+
+      if (initial.isPartial) {
+        await loadFull(initial.catalog.meta, initial.catalog.descZhMap, controller);
+      }
     } catch (e) {
       if (controller.signal.aborted) return;
       setMetaError(normalizeError(e, './data/meta.json'));
-      setMetaLoading(false);
-      setRecordsLoading(false);
-      return;
+      setLoading(false);
     }
-
-    await loadStage2(loadedShell, controller);
-  }, [loadStage2]);
+  }, [loadFull]);
 
   const retryRecords = useCallback(async () => {
-    const existingShell = shellRef.current;
-    if (!existingShell) {
+    const existing = metaRef.current;
+    if (!existing) {
       await load();
       return;
     }
     abortRef.current?.abort();
     const controller = new AbortController();
     abortRef.current = controller;
-    await loadStage2(existingShell, controller);
-  }, [load, loadStage2]);
+    await loadFull(existing.meta, existing.descZhMap, controller);
+  }, [load, loadFull]);
 
   useEffect(() => {
     load();
@@ -121,12 +131,11 @@ export function useCatalog() {
   }, [load]);
 
   return {
-    shell,
+    shell: catalog,
     catalog,
     changelog,
-    metaLoading,
-    recordsLoading,
-    loading: metaLoading || recordsLoading,
+    loading,
+    isHydratingFull,
     progress,
     metaError,
     recordsError,
