@@ -2,7 +2,7 @@ import { FieldError } from '@ui-sdk/react/field'
 import { Input, InputGroup, createInputController } from '@ui-sdk/react/input'
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ComponentProps, type MouseEvent, type ReactNode } from 'react'
 
-import { GlassLayer, type GlassMaterial, type GlassOptics } from './glass-layer'
+import { GlassLayer, type GlassLayerProps, type GlassMaterial, type GlassOptics } from './glass-layer'
 
 export type GlassInputSize = 'sm' | 'md' | 'lg'
 
@@ -25,10 +25,12 @@ export type GlassInputProps = {
   tint?: number
   /** Clear glass: how much the backdrop is frosted, in px like CSS `blur()` (default 3.5, as Search's). */
   blur?: number
+  /** Clear glass: CSS selector of the ancestor whose content is refracted (default: the page). */
+  backdrop?: GlassLayerProps['backdrop']
+  /** Clear glass: extra snapshot margin around the host so static backdrops do not repaint on small shifts. */
+  slack?: GlassLayerProps['slack']
   /** Fine-tuning of the glass (see GlassOptics). */
   optics?: GlassOptics
-  /** CSS selector for the ancestor element to snapshot as the backdrop (defaults to `document.body`). */
-  backdrop?: string
   /** On the glass: its width (`w-80`, `w-full`; 18rem by default) and, for tinted glass, its `bg-*`. */
   className?: string
   /** On the native input inside. */
@@ -139,8 +141,9 @@ export function GlassInput({
   material = 'clear',
   tint = 0.74,
   blur = 3.5,
-  optics,
   backdrop,
+  slack,
+  optics,
   className = '',
   inputClassName = '',
   controller,
@@ -215,7 +218,7 @@ export function GlassInput({
       className={`group/glass relative inline-flex shrink-0 cursor-text items-center gap-2 rounded-full has-[input:disabled]:cursor-not-allowed has-[input:disabled]:opacity-40 ${s.text} ${s.icon} ${width} ${fallback[material]} ${className}`}
     >
       {/* The glass layer must be the host's first child. Still under the pointer, as a field is. */}
-      <GlassLayer material={material} tint={tint} blur={blur} swell={false} droplet={clearable ? (out ? 'apart' : 'merged') : 'none'} optics={glass} backdrop={backdrop} />
+      <GlassLayer material={material} tint={tint} blur={blur} backdrop={backdrop} slack={slack} swell={false} droplet={clearable ? (out ? 'apart' : 'merged') : 'none'} optics={glass} />
       {start && <span className="flex shrink-0 items-center whitespace-nowrap opacity-60 select-none">{start}</span>}
       <Input
         controller={field}

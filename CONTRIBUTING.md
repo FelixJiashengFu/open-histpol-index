@@ -46,6 +46,7 @@ node scripts/check_math.mjs README.md README.zh-CN.md docs/METHODOLOGY_AND_ARCHI
 # 6. TypeScript build & search latency gate (< 60 ms per query)
 npm ci && npm run build
 node scripts/verify_frontend.mjs
+node scripts/verify_liquid_glass.mjs
 ```
 
 All PRs are automatically validated by [`.github/workflows/ci.yml`](.github/workflows/ci.yml).

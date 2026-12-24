@@ -1769,8 +1769,6 @@ function createEngine(): GlassEngine | null {
   gl.activeTexture(gl.TEXTURE3)
   gl.bindTexture(gl.TEXTURE_2D, blank.front)
   gl.activeTexture(gl.TEXTURE0)
-  /** The page behind a still lens is read again this often while only the light moves (ms). */
-  const REPAINT_EVERY = 120
   gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true)
   gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true)
   gl.uniform1i(gl.getUniformLocation(program, 'uBack'), 0)
@@ -1852,7 +1850,7 @@ function createEngine(): GlassEngine | null {
     }
   }
   /** What a view's canvas shows now: its uniforms (empty = nothing usable) and its CSS box. */
-  const shown = new WeakMap<GlassView, { sent: number[]; box: string }>()
+  const shown = new WeakMap<GlassView, { sent: number[]; box: string; cursorLight: boolean }>()
 
   const views = new Set<GlassView>()
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)')
@@ -2130,6 +2128,8 @@ function createEngine(): GlassEngine | null {
     return moving
   }
 
+  /** How far from a glass's edge the cursor still turns its light (px): fully up to `full`, not at all from `none`. */
+  const CURSOR_REACH = { full: 40, none: 140 }
   /** The way the cursor light comes from for a lens (uLightDir, as an angle), and how much the rim leans to it (uLightMix). */
   const aimOf = (m: GlassLens) => {
     const dx = pointer.x - m.screenX
@@ -2138,7 +2138,11 @@ function createEngine(): GlassEngine | null {
     // The light turns in half-degree steps (one step is less than a level of rim light on an
     // 8-bit screen), and stays put while it is off: a cursor moving far away, or over glass
     // without cursor light, leaves the frame as it is.
-    const mix = m.cursorLight ? pointer.mix : 0
+    // Only a cursor near the glass turns it (CURSOR_REACH). One elsewhere on the page then leaves the frame
+    // as it is, instead of having every glass in view drawn anew on each move.
+    const off = Math.hypot(Math.max(0, Math.abs(dx) - m.hx), Math.max(0, Math.abs(dy) - m.hy))
+    const near = 1 - smooth(CURSOR_REACH.full, CURSOR_REACH.none, off)
+    const mix = m.cursorLight ? Math.round(pointer.mix * near * 32) / 32 : 0
     const aim = mix > 0 && d > 0.5 ? (Math.round(Math.atan2(dy, dx) * (360 / Math.PI)) * Math.PI) / 360 : -Math.PI / 2
     return { aim, mix }
   }
@@ -2393,12 +2397,14 @@ function createEngine(): GlassEngine | null {
   const draw = (v: GlassView, refresh: boolean, repaint: boolean, read?: GlassLens | null) => {
     const m = read !== undefined ? read : v.lens(refresh)
     let on = shown.get(v)
-    if (!on) shown.set(v, (on = { sent: [], box: '' }))
+    if (!on) shown.set(v, (on = { sent: [], box: '', cursorLight: false }))
     if (!m || m.width < 2 || m.height < 2) {
+      on.cursorLight = false
       v.ctx.clearRect(0, 0, v.canvas.width, v.canvas.height)
       on.sent.length = 0
       return
     }
+    on.cursorLight = m.cursorLight === true
     // The canvas's box is written only when it changes.
     const box = `${m.left}|${m.top}|${m.width}|${m.height}`
     if (box !== on.box) {
@@ -2439,7 +2445,7 @@ function createEngine(): GlassEngine | null {
       const sized = p.w === devW && p.h === devH && p.skip === skip
       // (A texture that holds only a part of the picture is painted again once the glass reads past it.)
       const held = holds(p.held, part)
-      fresh = !repaint && sized && held && now - p.at < REPAINT_EVERY
+      fresh = !repaint && sized && held
       if (!fresh) {
         // The page's picture, smaller where the frost never reads it at full size (BACK_SKIP),
         // and fitted to its canvas, so that it covers the glass's canvas exactly as before.
@@ -2777,6 +2783,13 @@ function createEngine(): GlassEngine | null {
 
   let raf = 0
   let last = 0
+  let beamMoved = false
+  const hasCursorLight = () => {
+    for (const v of views) {
+      if (v.visible && shown.get(v)?.cursorLight) return true
+    }
+    return false
+  }
   const frame = (now: number) => {
     raf = 0
     if (dead) return
@@ -2789,6 +2802,8 @@ function createEngine(): GlassEngine | null {
     if (Math.abs(pointer.mix - target) < 0.002) pointer.mix = target
     const relight = pointer.moved || pointer.mix !== before
     pointer.moved = false
+    const rebeam = beamMoved
+    beamMoved = false
     let running = pointer.mix !== target
     busy = ranLast || running
     // Motion from outside the engine first: the glass it moves is measured and drawn after it, on this frame.
@@ -2820,7 +2835,7 @@ function createEngine(): GlassEngine | null {
       if (melts && v.visible !== shownButtons.has(v)) regroup = true
       if (!v.visible) continue
       const again = v.repaint === true
-      if (moving || glowing || v.dirty || again || relight) {
+      if (moving || glowing || v.dirty || again || rebeam || (relight && shown.get(v)?.cursorLight)) {
         const refresh = v.dirty
         v.dirty = false
         v.repaint = false
@@ -2882,6 +2897,7 @@ function createEngine(): GlassEngine | null {
       if (e.pointerType !== 'mouse') return
       pointer.x = e.clientX
       pointer.y = e.clientY
+      if (!hasCursorLight()) return
       pointer.active = true
       pointer.moved = true
       wake()
@@ -2891,6 +2907,7 @@ function createEngine(): GlassEngine | null {
   document.documentElement.addEventListener(
     'pointerleave',
     () => {
+      if (!pointer.active && !hasCursorLight()) return
       pointer.active = false
       pointer.moved = true
       wake()
@@ -2953,7 +2970,7 @@ function createEngine(): GlassEngine | null {
   // Pointer light (LIGHT): where the lighting pointer is, what it is over and whether it is held.
   // Which glass that lights is decided when each glass is drawn, so every change asks for a frame.
   const lightMoved = () => {
-    pointer.moved = true
+    beamMoved = true
     wake()
   }
   window.addEventListener(
@@ -3092,11 +3109,11 @@ function createEngine(): GlassEngine | null {
     },
     { capture: true, signal },
   )
-  // Theme switches (class="dark", data-theme, color-scheme) re-read every colour.
+  // Theme and language switches (class="dark", data-theme, color-scheme, lang) re-read every colour and snapshot.
   const docObserver = new MutationObserver(invalidateAll)
   docObserver.observe(document.documentElement, {
     attributes: true,
-    attributeFilter: ['class', 'data-theme', 'style'],
+    attributeFilter: ['class', 'data-theme', 'style', 'lang'],
   })
   const bodyObserver = new MutationObserver(invalidateAll)
   bodyObserver.observe(document.body, { attributes: true, attributeFilter: ['data-theme'], subtree: true })
