@@ -170,7 +170,7 @@ export function Hero({
         >
           {/* Glass over the mosaic: the search field bends the domain tiles behind it */}
           <div
-            data-glass-backdrop=""
+            data-glass-backdrop="hero-mosaic"
             className={
               compact
                 ? 'relative z-20 flex-1 min-w-[220px] max-w-xl'
@@ -199,7 +199,8 @@ export function Hero({
               }}
             >
               <GlassInput
-                backdrop="[data-glass-backdrop]"
+                backdrop='[data-glass-backdrop="hero-mosaic"]'
+                slack={{ x: 32, y: 32, fixedWidth: true }}
                 size={compact ? 'md' : 'lg'}
                 type="text"
                 inputMode="search"
@@ -341,6 +342,7 @@ export function Hero({
 
           {/* The view switch: a glass lens that travels between the views */}
           <div
+            data-glass-backdrop="hero-tabs"
             className={
               compact
                 ? 'hero-tabs flex items-center gap-1.5 sm:gap-3 flex-wrap max-w-full'
@@ -350,6 +352,7 @@ export function Hero({
             <GlassTabs<ViewTab>
               aria-label={t(lang, 'viewSwitchLabel')}
               size={compact ? 'md' : 'lg'}
+              backdrop='[data-glass-backdrop="hero-tabs"]'
               value={activeTab}
               onValueChange={onChangeTab}
               options={[
