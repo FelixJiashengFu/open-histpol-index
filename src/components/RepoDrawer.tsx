@@ -3,9 +3,10 @@ import { ArrowUpRight, Check, Copy, ExternalLink, GitFork, Link2, Star, Terminal
 import { MetricIcon, metricGlyph, metricLabel } from './MetricValue';
 import { getBilingualDescription } from '../data/bilingualDesc';
 import { buildEntryCitations, buildRepoPermalink } from '../data/citations';
+import { buildEntryCommands } from '../data/commands';
 import type { LoadedCatalog } from '../data/loadCatalog';
 import { GlassButton } from '@/components/liquid-glass/glass-button';
-import { safeGitCloneUrl, safeHttpUrl, safeInstallCmd } from '../data/safeUrl';
+import { safeHttpUrl } from '../data/safeUrl';
 import { findSimilarRepos } from '../data/searchEngine';
 import { SOURCE_LABELS, t } from '../i18n/translations';
 import type { Lang, RepoRecord } from '../types/catalog';
@@ -16,6 +17,7 @@ interface RepoDrawerProps {
   repo: RepoRecord | null;
   catalog: LoadedCatalog;
   lang: Lang;
+  isHydratingFull?: boolean;
   onClose: () => void;
   onInspect: (repo: RepoRecord) => void;
   onSelectDomain: (domId: string) => void;
@@ -26,6 +28,7 @@ export function RepoDrawer({
   repo,
   catalog,
   lang,
+  isHydratingFull = false,
   onClose,
   onInspect,
   onSelectDomain,
@@ -91,7 +94,10 @@ export function RepoDrawer({
     };
   }, []);
 
-  const similar = useMemo(() => (repo ? findSimilarRepos(catalog, repo, 6) : []), [catalog, repo]);
+  const similar = useMemo(
+    () => (repo && !isHydratingFull ? findSimilarRepos(catalog, repo, 6) : []),
+    [catalog, repo, isHydratingFull]
+  );
   const citations = useMemo(() => (repo ? buildEntryCitations(repo) : null), [repo]);
 
   if (!repo) return null;
@@ -99,33 +105,9 @@ export function RepoDrawer({
   const platformLabel = lang === 'zh' ? repo.platformNameZh : repo.platformNameEn;
   const openPlatformLabel = `${t(lang, 'openOnPlatformPrefix')}${platformLabel}${t(lang, 'openOnPlatformSuffix')}`;
 
-  const commands: { kind: string; cmd: string }[] = [];
-  const cleanInstallCmd = safeInstallCmd(repo.installCmd);
-  if (!repo.isNonGithub) {
-    const ghClone = safeInstallCmd(`git clone https://github.com/${repo.fullName}.git`);
-    if (ghClone) {
-      commands.push({ kind: 'git', cmd: ghClone });
-    }
-    if (/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(repo.fullName)) {
-      commands.push({ kind: 'gh', cmd: `gh repo clone ${repo.fullName}` });
-    }
-    if (cleanInstallCmd) {
-      commands.push({ kind: 'install', cmd: cleanInstallCmd });
-    }
-  } else {
-    if (cleanInstallCmd) {
-      commands.push({ kind: 'install', cmd: cleanInstallCmd });
-    } else if (repo.platformId === 'gitlab' && repo.url) {
-      const cloneUrl = safeGitCloneUrl(repo.url);
-      const cloneCmd = cloneUrl ? safeInstallCmd(`git clone ${cloneUrl}`) : '';
-      if (cloneCmd) {
-        commands.push({ kind: 'git', cmd: cloneCmd });
-      }
-    }
-  }
+  const commands = buildEntryCommands(repo);
 
   const copy = async (text: string, kind: string) => {
-    if (/[\x00-\x1f\x7f]/.test(text)) return;
     try {
       await navigator.clipboard.writeText(text);
       setCopiedCmd(kind);
@@ -140,8 +122,6 @@ export function RepoDrawer({
       // ignore
     }
   };
-
-  const permalink = buildRepoPermalink(repo.fullName, window.location.origin, window.location.pathname);
 
   const matchedDomains = catalog.meta.domains.filter((_, i) => (repo.domMask & (1 << i)) !== 0);
   const matchedSources = catalog.meta.sources.filter((_, i) => (repo.srcMask & (1 << i)) !== 0);
@@ -234,7 +214,7 @@ export function RepoDrawer({
 
           <button
             type="button"
-            onClick={() => copy(permalink, 'permalink')}
+            onClick={() => copy(buildRepoPermalink(repo.fullName, window.location.origin, window.location.pathname), 'permalink')}
             className="press inline-flex items-center gap-1.5 h-10 px-4 rounded-full text-[13px] font-semibold border cursor-pointer hover:bg-[var(--accent-primary-soft)]"
             style={{ borderColor: 'var(--border-default)', color: 'var(--text-primary)', backgroundColor: 'var(--bg-surface)' }}
           >
@@ -572,11 +552,16 @@ export function RepoDrawer({
         )}
 
         {/* Similar Repos */}
-        {similar.length > 0 && (
+        {(isHydratingFull || similar.length > 0) && (
           <div>
             <h3 className="eyebrow mb-2.5">
               {t(lang, 'similarRepos')}
             </h3>
+            {isHydratingFull ? (
+              <p className="text-xs" style={{ color: 'var(--text-muted)' }}>
+                {t(lang, 'hydratingSimilar')}
+              </p>
+            ) : (
             <div className="space-y-2">
               {similar.map((sim) => (
                 <button
@@ -602,6 +587,7 @@ export function RepoDrawer({
                 </button>
               ))}
             </div>
+            )}
           </div>
         )}
       </div>
