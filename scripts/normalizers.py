@@ -610,3 +610,35 @@ def sanitize_install_cmd(raw: str | None) -> str:
         return s
     return ""
 
+
+
+_PKG_AFFIX_RE = re.compile(r"^(?:python|node|py|js|go|r)[-_.]|[-_.](?:python|py|js|ts|node|rs|go|r|cli|lib|core|desktop|client|sdk)$")
+
+
+def _pkg_key(name: str) -> str:
+    base = str(name or "").strip().lower()
+    base = base.split(":", 1)[1] if ":" in base else base
+    base = re.sub(r"[/.]v\d+$", "", base.rstrip("/"))
+    base = base.split("/")[-1]
+    prev = ""
+    while prev != base:
+        prev, base = base, _PKG_AFFIX_RE.sub("", base)
+    return re.sub(r"[^a-z0-9]", "", base)
+
+
+def is_own_repo(package_name: str, repo_slug: str | None) -> bool:
+    """True when a registry package is what its linked repository is about.
+
+    Registries link a package to the repository it is built from. For a plugin in a monorepo
+    ("@corsair-dev/geocodio" in "corsairdev/corsair") that repository's stars say nothing about the
+    package, so the package must not inherit them.
+    """
+    if not repo_slug or "/" not in repo_slug:
+        return False
+    pkg, repo = _pkg_key(package_name), _pkg_key(repo_slug)
+    if not pkg or not repo:
+        return False
+    if pkg == repo:
+        return True
+    short, long_ = sorted((pkg, repo), key=len)
+    return len(short) >= 5 and short in long_ and len(long_) - len(short) <= 8

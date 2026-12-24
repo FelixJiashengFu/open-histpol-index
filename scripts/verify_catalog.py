@@ -3,7 +3,7 @@ Verification gate for the OpenHistPolIndex multi-platform catalog.
 
 Ensures:
   - Scale >= MIN_TOTAL verified entries & repos.json < 32 MB raw and < 12 MB gzip
-  - Valid v2 schema (21 fields, 13 platforms with >= 10 populated, 24 sources, 14 domains / 72 subfields)
+  - Valid v2 schema (23 fields, 13 platforms with >= 10 populated, 24 sources, 14 domains / 75 subfields)
   - All GitHub benchmark repos across every history & political-science domain
   - Non-GitHub benchmarks (V-Dem and Correlates of War as academic projects, MatchIt on CRAN,
     Programming Historian lessons, SSH Open Marketplace entries) plus per-platform volume floors
@@ -122,8 +122,8 @@ def main() -> int:
     if meta.get("v") != 2 or repos_data.get("v") != 2:
         print(f"FAIL: Expected v2 schema, got meta.v={meta.get('v')}, repos.v={repos_data.get('v')}")
         return 1
-    if len(fields) != 21:
-        print(f"FAIL: Expected 21 fields in v2 repos.json, got {len(fields)}")
+    if len(fields) != 23:
+        print(f"FAIL: Expected 23 fields in v2 repos.json, got {len(fields)}")
         return 1
     if meta.get("sources") != SOURCES:
         print(f"FAIL: meta.sources mismatch (expected {len(SOURCES)} canonical sources)")

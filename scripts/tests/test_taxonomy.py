@@ -29,7 +29,7 @@ def accepted(repo, signals=("topic",), **kw):
 class TaxonomyContractTests(unittest.TestCase):
     def test_fourteen_domains_seventy_two_subfields(self):
         self.assertEqual(len(DOMAINS), 14)
-        self.assertEqual(len(SUBCATEGORY_LIST), 72)
+        self.assertEqual(len(SUBCATEGORY_LIST), 75)
         ids = [s["id"] for s in SUBCATEGORY_LIST]
         self.assertEqual(len(ids), len(set(ids)), "subcategory ids must be unique")
         for d in DOMAINS:
