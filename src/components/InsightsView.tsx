@@ -556,7 +556,19 @@ export function InsightsView({
           className="rounded-3xl border p-5 sm:p-6 space-y-4 min-w-0 atlas-panel"
           style={{ backgroundColor: 'var(--bg-surface)', borderColor: 'var(--border-default)' }}
         >
-          <h2 className="text-sm font-semibold">{t(lang, 'platformDistTitle')}</h2>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="text-sm font-semibold">{t(lang, 'platformDistTitle')}</h2>
+            <span
+              className="inline-flex items-center rounded-full border px-2.5 py-0.5 text-[11px] font-medium font-mono-num shrink-0"
+              style={{
+                backgroundColor: 'var(--bg-surface-alt)',
+                borderColor: 'var(--border-default)',
+                color: 'var(--text-muted)',
+              }}
+            >
+              {t(lang, 'logScaleLabel')}
+            </span>
+          </div>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-2.5">
             {activePlatforms.map((p) => {
               const rawPct = meta.total_repos > 0 ? (p.count / meta.total_repos) * 100 : 0;
@@ -637,12 +649,12 @@ export function InsightsView({
           </div>
         </div>
 
-        <div className="space-y-5 min-w-0">
-          {/* Languages */}
-          <div
-            className="rounded-3xl border p-5 sm:p-6 space-y-4 min-w-0 atlas-panel"
-            style={{ backgroundColor: 'var(--bg-surface)', borderColor: 'var(--border-default)' }}
-          >
+        {/* Languages */}
+        <div
+          className="rounded-3xl border p-5 sm:p-6 flex flex-col justify-between gap-4 min-w-0 atlas-panel"
+          style={{ backgroundColor: 'var(--bg-surface)', borderColor: 'var(--border-default)' }}
+        >
+          <div className="space-y-4">
             <h2 className="text-sm font-semibold">{t(lang, 'langDistTitle')}</h2>
             <div className="space-y-2">
               {topLangs.map((l) => (
@@ -674,67 +686,69 @@ export function InsightsView({
                 </button>
               ))}
             </div>
-            {otherLang && otherLang.count > 0 && (
-              <div className="pt-3 border-t" style={{ borderColor: 'var(--border-default)' }}>
-                <button
-                  type="button"
-                  onClick={() => onFilterLang(otherLang.name)}
-                  className="w-full flex items-center justify-between gap-2 text-xs group cursor-pointer transition-colors"
-                  style={{ color: 'var(--text-muted)' }}
-                >
-                  <span className="truncate group-hover:underline group-hover:text-[var(--text-primary)]">
-                    {t(lang, 'otherNonCode')}
-                  </span>
-                  <span className="font-mono-num shrink-0 group-hover:text-[var(--text-primary)]">
-                    {otherLang.count.toLocaleString()} →
-                  </span>
-                </button>
-              </div>
-            )}
           </div>
-
-          {/* Multi-Channel Coverage */}
-          <div
-            className="rounded-3xl border p-5 sm:p-6 space-y-4 min-w-0 atlas-panel"
-            style={{ backgroundColor: 'var(--bg-surface)', borderColor: 'var(--border-default)' }}
-          >
-            <h2 className="text-sm font-semibold">{t(lang, 'channelDistTitle')}</h2>
-            <div className="space-y-2">
-              {activeSources.map((src) => {
-                const cnt = meta.channel_stats?.[src] || 0;
-                return (
-                  <button
-                    key={src}
-                    type="button"
-                    onClick={() => onFilterSource(src)}
-                    className="w-full text-left group cursor-pointer"
-                  >
-                    <div className="flex justify-between gap-2 text-xs mb-1">
-                      <span className="group-hover:underline truncate">{SOURCE_LABELS[src]?.[lang] || src}</span>
-                      <span className="font-mono-num shrink-0" style={{ color: 'var(--text-muted)' }}>
-                        {cnt.toLocaleString()}
-                      </span>
-                    </div>
-                    <div
-                      aria-hidden="true"
-                      className="h-2 rounded-full overflow-hidden"
-                      style={{ backgroundColor: 'var(--bg-surface-alt)' }}
-                    >
-                      <div
-                        className="h-full rounded-full"
-                        style={{
-                          width: `${Math.max(2, (cnt / maxSrc) * 100)}%`,
-                          backgroundColor: 'var(--accent-amber)',
-                        }}
-                      />
-                    </div>
-                  </button>
-                );
-              })}
+          {otherLang && otherLang.count > 0 && (
+            <div className="pt-3 border-t" style={{ borderColor: 'var(--border-default)' }}>
+              <button
+                type="button"
+                onClick={() => onFilterLang(otherLang.name)}
+                className="w-full flex items-center justify-between gap-2 text-xs group cursor-pointer transition-colors"
+                style={{ color: 'var(--text-muted)' }}
+              >
+                <span className="truncate group-hover:underline group-hover:text-[var(--text-primary)]">
+                  {t(lang, 'otherNonCode')}
+                </span>
+                <span className="font-mono-num shrink-0 group-hover:text-[var(--text-primary)]">
+                  {otherLang.count.toLocaleString()} →
+                </span>
+              </button>
             </div>
-          </div>
+          )}
         </div>
       </div>
+
+      {/* Multi-Channel Coverage */}
+      {activeSources.length > 0 && (
+        <div
+          className="rounded-3xl border p-5 sm:p-6 space-y-4 min-w-0 atlas-panel"
+          style={{ backgroundColor: 'var(--bg-surface)', borderColor: 'var(--border-default)' }}
+        >
+          <h2 className="text-sm font-semibold">{t(lang, 'channelDistTitle')}</h2>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-2.5">
+            {activeSources.map((src) => {
+              const cnt = meta.channel_stats?.[src] || 0;
+              return (
+                <button
+                  key={src}
+                  type="button"
+                  onClick={() => onFilterSource(src)}
+                  className="w-full text-left group cursor-pointer"
+                >
+                  <div className="flex justify-between gap-2 text-xs mb-1">
+                    <span className="group-hover:underline truncate">{SOURCE_LABELS[src]?.[lang] || src}</span>
+                    <span className="font-mono-num shrink-0" style={{ color: 'var(--text-muted)' }}>
+                      {cnt.toLocaleString()}
+                    </span>
+                  </div>
+                  <div
+                    aria-hidden="true"
+                    className="h-2 rounded-full overflow-hidden"
+                    style={{ backgroundColor: 'var(--bg-surface-alt)' }}
+                  >
+                    <div
+                      className="h-full rounded-full"
+                      style={{
+                        width: `${Math.max(2, (cnt / maxSrc) * 100)}%`,
+                        backgroundColor: 'var(--accent-amber)',
+                      }}
+                    />
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      )}
 
       {/* Quantitative Ecosystem Analytics: Lorenz Curve, Quality Distribution & Licenses */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">

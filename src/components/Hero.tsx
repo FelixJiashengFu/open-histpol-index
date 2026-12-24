@@ -38,13 +38,16 @@ function Mosaic() {
       style={{ gridTemplateColumns: `repeat(${COLS}, 44px)` }}
     >
       {Array.from({ length: COLS * ROWS }, (_, i) => {
-        const [sym, color] = TILES[(i * 7 + Math.floor(i / COLS) * 3) % TILES.length];
-        const o = fade(i % COLS, Math.floor(i / COLS));
+        const col = i % COLS;
+        const row = Math.floor(i / COLS);
+        const [sym, color] = TILES[(i * 7 + row * 3) % TILES.length];
+        const o = fade(col, row);
+        const isBehindSearch = row === 2 && col >= 3 && col <= 13;
         return (
           <span
             key={i}
             className="flex size-11 items-center justify-center rounded-[11px] text-[13px] font-semibold text-white"
-            style={{ backgroundColor: color, opacity: o * 0.92 }}
+            style={{ backgroundColor: color, opacity: o * (isBehindSearch ? 0.28 : 0.92) }}
           >
             {o > 0.05 ? sym : ''}
           </span>
@@ -121,7 +124,7 @@ export function Hero({
         {/* Glass over the mosaic: the search field bends the domain tiles behind it */}
         <div className="relative isolate mx-auto mt-10 flex h-[15.5rem] max-w-3xl items-center justify-center overflow-hidden sm:overflow-visible">
           <Mosaic />
-          <div ref={searchAnchorRef} className="w-full max-w-xl px-1 scroll-mt-[calc(var(--header-offset)+2rem)]">
+          <div ref={searchAnchorRef} className="relative w-full max-w-xl px-1 scroll-mt-[calc(var(--header-offset)+2rem)]">
             <GlassInput
               size="lg"
               type="text"
@@ -153,6 +156,7 @@ export function Hero({
               }
               autoComplete="off"
               spellCheck={false}
+              inputClassName="placeholder:text-neutral-600 dark:placeholder:text-neutral-300"
               className="w-full"
             />
           </div>
@@ -176,7 +180,8 @@ export function Hero({
 
         {/* Figures */}
         <div className="mx-auto mt-10 grid max-w-5xl grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 lg:grid-cols-5">
-          {figures.map((f) => {
+          {figures.map((f, idx) => {
+            const spanClass = idx === figures.length - 1 ? 'col-span-2 sm:col-span-1' : '';
             const body = (
               <>
                 <span className="eyebrow block">{f.fig}</span>
@@ -189,11 +194,11 @@ export function Hero({
               </>
             );
             return f.onClick ? (
-              <button key={f.id} type="button" onClick={f.onClick} className="press group cursor-pointer rounded-2xl px-2 py-1 hover:bg-[var(--accent-primary-soft)]">
+              <button key={f.id} type="button" onClick={f.onClick} className={`press group cursor-pointer rounded-2xl px-2 py-1 hover:bg-[var(--accent-primary-soft)] ${spanClass}`}>
                 {body}
               </button>
             ) : (
-              <div key={f.id} className="px-2 py-1">
+              <div key={f.id} className={`px-2 py-1 ${spanClass}`}>
                 {body}
               </div>
             );
