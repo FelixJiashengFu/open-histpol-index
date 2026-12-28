@@ -12,6 +12,7 @@ import html
 import json
 import re
 import sys
+import threading
 import time
 import urllib.error
 import urllib.parse
@@ -26,6 +27,7 @@ from http_utils import (  # noqa: E402
     DEFAULT_USER_AGENT,
     ResponseTooLargeError,
     UnsafeURLError,
+    close_pooled_connections,
     read_response_bytes,
     safe_urlopen,
     write_json_atomic,
@@ -232,19 +234,25 @@ def make_record(
 
 
 # ---------------------------------------------------------------------------
-# HTTP (stdlib urllib, polite retries)
+# HTTP (stdlib keep-alive pool via safe_urlopen, thread-safe polite pacing)
 # ---------------------------------------------------------------------------
 
+_last_hit_lock = threading.Lock()
 _last_hit: dict[str, float] = {}
 
 
 def _pace(url: str, min_interval: float) -> None:
+    if min_interval <= 0:
+        return
     host = urllib.parse.urlparse(url).netloc.lower()
-    now = time.monotonic()
-    wait = _last_hit.get(host, 0.0) + min_interval - now
+    with _last_hit_lock:
+        now = time.monotonic()
+        last = _last_hit.get(host)
+        target = now if last is None else max(now, last + min_interval)
+        wait = target - now
+        _last_hit[host] = target
     if wait > 0:
         time.sleep(wait)
-    _last_hit[host] = time.monotonic()
 
 
 def http_get_text(

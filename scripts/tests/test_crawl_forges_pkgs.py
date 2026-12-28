@@ -53,6 +53,40 @@ class CrawlForgesTests(unittest.TestCase):
         self.assertEqual(recs[0]["downloads"], 1234)
         self.assertIn("family history", recs[0]["description"])
 
+    def test_institutional_gitlabs_concurrent_preserves_order_and_isolates_failures(self):
+        fake_hosts = {
+            "gitlab.alpha.example": ("Alpha", 4, False),
+            "gitlab.broken.example": ("Broken", 4, False),
+            "gitlab.beta.example": ("Beta", 4, False),
+        }
+
+        def fake_get_json(url, **kwargs):
+            if "gitlab.broken.example" in url:
+                raise RuntimeError("host timeout")
+            if "gitlab.alpha.example" in url:
+                return [{
+                    "path_with_namespace": "grp/tool-a",
+                    "description": "Historical archive corpus analysis toolkit",
+                    "web_url": "https://gitlab.alpha.example/grp/tool-a",
+                    "star_count": 10,
+                    "forks_count": 3,
+                }]
+            return [{
+                "path_with_namespace": "grp/tool-b",
+                "description": "Political science parliamentary roll-call analyzer",
+                "web_url": "https://gitlab.beta.example/grp/tool-b",
+                "star_count": 7,
+                "forks_count": 2,
+            }]
+
+        with mock.patch.object(cfp, "INSTITUTIONAL_GITLABS", fake_hosts), \
+             mock.patch.object(cfp, "http_get_json", side_effect=fake_get_json):
+            recs = cfp.crawl_institutional_gitlabs("weekly")
+        self.assertEqual(
+            [r["id"] for r in recs],
+            ["gitlab.alpha.example:grp/tool-a", "gitlab.beta.example:grp/tool-b"],
+        )
+
 
 if __name__ == "__main__":
     unittest.main()
