@@ -1,417 +1,214 @@
-import { fastHttpUrl, safeInstallCmd } from './safeUrl';
-import type {
-  CatalogMeta,
-  FacetMeta,
-  PlatformMeta,
-  RepoMetric,
-  RepoRecord,
-  SubcategoryMeta,
-  WeeklyChangelog,
-} from '../types/catalog';
+import {
+  buildCatalogShell,
+  CatalogLoadError,
+  classifyHttpStatus,
+  CORPUS_SEP,
+  hydrateCatalog,
+  hydrateCatalogTimeSliced,
+  parseCreatedDateNum,
+  toCatalogLoadError,
+  type CatalogErrorKind,
+  type CatalogShell,
+  type CatalogWarning,
+  type DownloadProgress,
+  type InitialCatalogData,
+  type LoadedCatalog,
+  type OptionalDataSource,
+  type RawReposJson,
+  type SearchCorpus,
+  type SearchFacets,
+} from './catalogHydration';
+import type { WorkerOutboundMessage } from './catalogWorker';
+import type { CatalogMeta, RepoRecord, WeeklyChangelog } from '../types/catalog';
 
-const NON_LATIN1_RE = /[^\u0000-\u00ff]/;
-
-/** Row separator inside a search corpus; Latin-1, so a Latin-1 corpus stays one-byte. */
-export const CORPUS_SEP = '\u0001';
-
-export interface SearchCorpus {
-  text: string;
-  starts: Int32Array;
-}
-
-function buildCorpus(texts: string[]): SearchCorpus {
-  const starts = new Int32Array(texts.length + 1);
-  let off = 0;
-  for (let i = 0; i < texts.length; i++) {
-    starts[i] = off;
-    off += (texts[i] || '').length + 1;
-  }
-  starts[texts.length] = off;
-  return { text: texts.join(CORPUS_SEP), starts };
-}
-
-export interface CatalogShell {
-  meta: CatalogMeta;
-  platforms: PlatformMeta[];
-  subcategories: (SubcategoryMeta & { domainId: string })[];
-  domainIdByIdx: string[];
-  domainIdxById: Record<string, number>;
-  platformIdxById: Record<string, number>;
-  subIdxById: Record<string, number>;
-  sourceIdxById: Record<string, number>;
-  eras: FacetMeta[];
-  regions: FacetMeta[];
-}
-
-export interface LoadedCatalog extends CatalogShell {
-  repos: RepoRecord[];
-  /** Lower-cased full_name -> record, built once at hydration (weekly digest jumps, deep links). */
-  repoByNameLower: Map<string, RepoRecord>;
-  descZhMap: Record<string, string>;
-  /**
-   * Row text (name, description, topics, curated Chinese text) concatenated per script, so a
-   * query scans one long string instead of 40k+ short ones. Row i spans starts[i]..starts[i+1]-1.
-   */
-  searchCorpus: { latin: SearchCorpus; wide: SearchCorpus };
-  /** Lower-cased labels matched once per query; rows refer to them by index / bitmask. */
-  searchFacets: {
-    domains: string[];
-    subs: string[];
-    platforms: string[];
-    /** Indexed like meta.sources; '' for generic discovery channels that are not searchable. */
-    sources: string[];
-  };
-}
-
-export type CatalogErrorKind = 'http-4xx' | 'http-5xx' | 'network' | 'parse' | 'unknown';
-
-export class CatalogLoadError extends Error {
-  readonly kind: CatalogErrorKind;
-  readonly url: string;
-  readonly status?: number;
-  readonly retryable: boolean;
-  readonly technicalDetail: string;
-
-  constructor(params: {
-    kind: CatalogErrorKind;
-    url: string;
-    status?: number;
-    retryable: boolean;
-    technicalDetail: string;
-  }) {
-    super(params.technicalDetail);
-    this.name = 'CatalogLoadError';
-    this.kind = params.kind;
-    this.url = params.url;
-    this.status = params.status;
-    this.retryable = params.retryable;
-    this.technicalDetail = params.technicalDetail;
-  }
-}
-
-export type OptionalDataSource = 'weekly_changelog' | 'desc_zh';
-
-export interface CatalogWarning {
-  source: OptionalDataSource;
-  url: string;
-  kind: CatalogErrorKind;
-  status?: number;
-  technicalDetail: string;
-}
-
-export interface DownloadProgress {
-  phase: 'meta' | 'downloading' | 'hydrating' | 'ready';
-  loadedBytes: number;
-  totalBytes: number | null;
-  percent: number | null;
-}
-
-export interface RawReposJson {
-  v: number;
-  fields: string[];
-  rows: any[][];
-}
-
-export interface InitialCatalogData {
-  catalog: LoadedCatalog;
-  changelog: WeeklyChangelog | null;
-  isPartial: boolean;
-  warnings: CatalogWarning[];
-}
-
-const DEFAULT_GITHUB_PLATFORM: PlatformMeta = {
-  id: 'github',
-  name_zh: 'GitHub',
-  name_en: 'GitHub',
-  count: 0,
+export {
+  buildCatalogShell,
+  CatalogLoadError,
+  CORPUS_SEP,
+  hydrateCatalog,
+  parseCreatedDateNum,
+  type CatalogErrorKind,
+  type CatalogShell,
+  type CatalogWarning,
+  type DownloadProgress,
+  type InitialCatalogData,
+  type LoadedCatalog,
+  type OptionalDataSource,
+  type RawReposJson,
+  type SearchCorpus,
 };
 
-// Generic GitHub discovery channels excluded from keyword searchFacets to avoid noisy hits
-const GENERIC_SOURCES = new Set(['topic', 'readme', 'org', 'seed', 'awesome']);
-
-/** Parse a 10-char YYYY-MM-DD date into a sortable YYYYMMDD integer (0 for empty/malformed). */
-export function parseCreatedDateNum(s: string): number {
-  if (s.length !== 10 || s.charCodeAt(4) !== 45 || s.charCodeAt(7) !== 45) return 0;
-  const y0 = s.charCodeAt(0) - 48;
-  const y1 = s.charCodeAt(1) - 48;
-  const y2 = s.charCodeAt(2) - 48;
-  const y3 = s.charCodeAt(3) - 48;
-  const m0 = s.charCodeAt(5) - 48;
-  const m1 = s.charCodeAt(6) - 48;
-  const d0 = s.charCodeAt(8) - 48;
-  const d1 = s.charCodeAt(9) - 48;
-  if (
-    (y0 | y1 | y2 | y3 | m0 | m1 | d0 | d1) < 0 ||
-    y0 > 9 || y1 > 9 || y2 > 9 || y3 > 9 ||
-    m0 > 9 || m1 > 9 || d0 > 9 || d1 > 9
-  ) {
-    return 0;
-  }
-  return ((y0 * 1000 + y1 * 100 + y2 * 10 + y3) * 100 + (m0 * 10 + m1)) * 100 + (d0 * 10 + d1);
+function canUseCatalogWorker(): boolean {
+  return typeof Worker !== 'undefined' && typeof location !== 'undefined';
 }
 
-export function buildCatalogShell(meta: CatalogMeta, fallbackTotalRepos = 0): CatalogShell {
-  const domainIdByIdx = meta.domains.map((d) => d.id);
-  const domainIdxById: Record<string, number> = {};
-  const subcategories: (SubcategoryMeta & { domainId: string })[] = [];
-  const subIdxById: Record<string, number> = {};
-
-  meta.domains.forEach((d, idx) => {
-    domainIdxById[d.id] = idx;
-    for (const s of d.subcategories) {
-      subIdxById[s.id] = subcategories.length;
-      subcategories.push({ ...s, domainId: d.id });
-    }
-  });
-
-  const platforms: PlatformMeta[] =
-    Array.isArray(meta.platforms) && meta.platforms.length > 0
-      ? meta.platforms
-      : [{ ...DEFAULT_GITHUB_PLATFORM, count: meta.total_repos || fallbackTotalRepos }];
-
-  const platformIdxById: Record<string, number> = {};
-  platforms.forEach((p, idx) => {
-    platformIdxById[p.id] = idx;
-  });
-
-  const sourceIdxById: Record<string, number> = {};
-  meta.sources.forEach((s, idx) => {
-    sourceIdxById[s] = idx;
-  });
-
-  return {
-    meta,
-    platforms,
-    subcategories,
-    domainIdByIdx,
-    domainIdxById,
-    platformIdxById,
-    subIdxById,
-    sourceIdxById,
-    eras: meta.eras ?? [],
-    regions: meta.regions ?? [],
-  };
+function createAbortError(signal?: AbortSignal): unknown {
+  if (signal?.reason !== undefined) return signal.reason;
+  const err = new Error('The operation was aborted.');
+  err.name = 'AbortError';
+  return err;
 }
 
-export function hydrateCatalog(
+function createCatalogWorker(): Worker {
+  return new Worker(new URL('./catalogWorker.ts', import.meta.url), { type: 'module' });
+}
+
+function fetchFullCatalogWithWorker(
   meta: CatalogMeta,
-  raw: RawReposJson,
-  descZhMap: Record<string, string> = {}
-): LoadedCatalog {
-  const shell = buildCatalogShell(meta, raw.rows.length);
-  const { platforms, subcategories } = shell;
+  descZhMap: Record<string, string>,
+  signal?: AbortSignal,
+  onProgress?: (progress: DownloadProgress) => void,
+): Promise<LoadedCatalog> {
+  if (signal?.aborted) {
+    return Promise.reject(createAbortError(signal));
+  }
 
-  const langNames = meta.languages.map((l) => l.name);
-  const langNamesLower = langNames.map((l) => l.toLowerCase());
-  const licNames = meta.licenses.map((l) => l.name);
-  const licNamesLower = licNames.map((l) => l.toLowerCase());
+  const displayUrl = './data/repos.json';
+  const resolvedUrl = new URL(displayUrl, location.href).href;
+  const expectedBytes = typeof __CATALOG_BYTES__ === 'number' && __CATALOG_BYTES__ > 0 ? __CATALOG_BYTES__ : null;
+  const worker = createCatalogWorker();
 
-  const domainSearchStrings = meta.domains.map((d) =>
-    `${d.id} ${d.name_zh} ${d.name_en}`.toLowerCase()
-  );
-  const subSearchStrings = subcategories.map((s) =>
-    `${s.id} ${s.name_zh} ${s.name_en}`.toLowerCase()
-  );
-  const platformSearchStrings = platforms.map((p) =>
-    `${p.id} ${p.name_zh} ${p.name_en}`.toLowerCase()
-  );
-
-  // Text haystacks are split by script: V8 scans one-byte (Latin-1) strings much faster than
-  // two-byte ones, and one CJK character makes a whole concatenation two-byte. Domain, subfield,
-  // platform, source and language labels are not copied into every row; the search engine matches
-  // a query against each label once and then tests the row's bitmasks (see searchFacets).
-  const pushByScript = (latin: string[], wide: string[], s: string) => {
-    if (!s) return;
-    if (NON_LATIN1_RE.test(s)) wide.push(s);
-    else latin.push(s);
-  };
-
-  const latinTexts: string[] = new Array(raw.rows.length);
-  const wideTexts: string[] = new Array(raw.rows.length);
-  const repos: RepoRecord[] = raw.rows.map((row, idx) => {
-    const fullName = String(row[0] || '');
-    const desc = String(row[1] || '');
-    const stars = Number(row[2] || 0);
-    const forks = Number(row[3] || 0);
-    const langIdx = Number(row[4] || 0);
-    const licIdx = Number(row[5] || 0);
-    const pushedDays = Number(row[6] ?? 9999);
-    const createdDate = String(row[7] || '');
-    const createdDateNum = parseCreatedDateNum(createdDate);
-    const flags = Number(row[8] || 0);
-    const primaryDomIdx = Number(row[9] || 0);
-    const domMask = Number(row[10] || 0);
-    const subIdxs = Array.isArray(row[11]) ? (row[11] as number[]) : [];
-    const srcMask = Number(row[12] || 0);
-    const topics = Array.isArray(row[13]) ? (row[13] as string[]) : [];
-    const rawHomepage = String(row[14] || '');
-    const homepage = rawHomepage.trim();
-    const releaseTag = String(row[15] || '');
-    const starsDelta = Number(row[16] || 0);
-    const quality = Number(row[17] || 0);
-
-    // v2 multi-platform fields (backward-compatible with 18-column v1 rows)
-    const rawPlatIdx = row.length > 18 ? Number(row[18] || 0) : 0;
-    const platformIdx = rawPlatIdx >= 0 && rawPlatIdx < platforms.length ? rawPlatIdx : 0;
-    const platformMeta = platforms[platformIdx] || DEFAULT_GITHUB_PLATFORM;
-    const rawUrl = row.length > 19 ? String(row[19] || '') : '';
-    const installCmd = row.length > 20 ? safeInstallCmd(String(row[20] || '')) : '';
-    const eraMask = row.length > 21 ? Number(row[21] || 0) : 0;
-    const regionMask = row.length > 22 ? Number(row[22] || 0) : 0;
-    const url =
-      (rawUrl ? fastHttpUrl(rawUrl) : '') ||
-      (platformIdx === 0 ? `https://github.com/${fullName}` : fastHttpUrl(homepage));
-    const isNonGithub = (flags & 32) !== 0 || platformIdx !== 0;
-    const platformId = platformMeta.id;
-    const metric: RepoMetric =
-      platformId === 'journals'
-        ? 'citations'
-        : platformId === 'huggingface'
-          ? 'likes'
-          : 'stars';
-
-    const language = langNames[langIdx] || 'Other';
-    const langLower = langNamesLower[langIdx] || 'other';
-    const license = licIdx > 0 ? licNames[licIdx] || '' : '';
-    const licenseLower = licIdx > 0 ? licNamesLower[licIdx] || '' : '';
-
-    const fullNameLower = fullName.toLowerCase();
-    const descLower = desc.toLowerCase();
-    const topicsLower = topics.join(' ').toLowerCase();
-    const curatedZh = descZhMap[fullNameLower];
-
-    const latinParts: string[] = [];
-    const wideParts: string[] = [];
-    pushByScript(latinParts, wideParts, fullNameLower);
-    pushByScript(latinParts, wideParts, descLower);
-    pushByScript(latinParts, wideParts, topicsLower);
-    if (curatedZh) pushByScript(latinParts, wideParts, curatedZh.toLowerCase());
-    latinTexts[idx] = latinParts.join(' ');
-    wideTexts[idx] = wideParts.join(' ');
-    const searchDomMask = domMask !== 0 ? domMask : 1 << primaryDomIdx;
-
-    return {
-      id: idx,
-      fullName,
-      fullNameLower,
-      desc,
-      descLower,
-      stars,
-      metric,
-      forks,
-      langIdx,
-      language,
-      langLower,
-      licIdx,
-      license,
-      licenseLower,
-      pushedDays,
-      createdDate,
-      createdDateNum,
-      flags,
-      isArchived: (flags & 1) !== 0,
-      isNew: (flags & 2) !== 0,
-      isNicheGem: (flags & 4) !== 0,
-      isJoss: (flags & 8) !== 0,
-      isAwesome: (flags & 16) !== 0,
-      isNonGithub,
-      primaryDomIdx,
-      domMask,
-      subIdxs,
-      srcMask,
-      topics,
-      topicsLower,
-      searchDomMask,
-      homepage,
-      releaseTag,
-      starsDelta,
-      quality,
-      platformIdx,
-      platformId,
-      platformNameZh: platformMeta.name_zh,
-      platformNameEn: platformMeta.name_en,
-      url,
-      installCmd,
-      eraMask,
-      regionMask,
-    };
-  });
-
-  const searchCorpus = {
-    latin: buildCorpus(latinTexts),
-    wide: buildCorpus(wideTexts),
-  };
-
+  let settled = false;
+  let shell: CatalogShell | null = null;
+  let searchFacets: SearchFacets | null = null;
+  let repos: RepoRecord[] = [];
   const repoByNameLower = new Map<string, RepoRecord>();
-  for (const r of repos) repoByNameLower.set(r.fullNameLower, r);
+  let latinStarts: Int32Array = new Int32Array(1);
+  let wideStarts: Int32Array = new Int32Array(1);
+  const latinSegments: string[] = [];
+  const wideSegments: string[] = [];
 
-  return {
-    ...shell,
-    repos,
-    repoByNameLower,
-    descZhMap,
-    searchFacets: {
-      domains: domainSearchStrings,
-      subs: subSearchStrings,
-      platforms: platformSearchStrings,
-      sources: meta.sources.map((src) => (GENERIC_SOURCES.has(src.toLowerCase()) ? '' : src.toLowerCase())),
-    },
-    searchCorpus,
-  };
-}
+  return new Promise<LoadedCatalog>((resolve, reject) => {
+    const cleanup = () => {
+      worker.onmessage = null;
+      worker.onerror = null;
+      worker.onmessageerror = null;
+      signal?.removeEventListener('abort', onAbort);
+      worker.terminate();
+    };
 
-function toCatalogLoadError(err: unknown, url: string): CatalogLoadError {
-  if (err instanceof CatalogLoadError) return err;
-  if (err instanceof SyntaxError) {
-    return new CatalogLoadError({
-      kind: 'parse',
-      url,
-      retryable: false,
-      technicalDetail: `JSON parse error (${url}): ${err.message}`,
-    });
-  }
-  if (err instanceof TypeError) {
-    return new CatalogLoadError({
-      kind: 'network',
-      url,
-      retryable: true,
-      technicalDetail: `Network error (${url}): ${err.message}`,
-    });
-  }
-  const msg = err instanceof Error ? err.message : String(err);
-  return new CatalogLoadError({
-    kind: 'unknown',
-    url,
-    retryable: true,
-    technicalDetail: `${msg} (${url})`,
-  });
-}
+    const fail = (err: unknown) => {
+      if (settled) return;
+      settled = true;
+      cleanup();
+      reject(err);
+    };
 
-function classifyHttpStatus(res: Response, url: string): CatalogLoadError {
-  const statusText = res.statusText ? ` ${res.statusText}` : '';
-  const detail = `HTTP ${res.status}${statusText} (${url})`;
-  if (res.status >= 400 && res.status < 500) {
-    return new CatalogLoadError({
-      kind: 'http-4xx',
-      url,
-      status: res.status,
-      retryable: [408, 425, 429].includes(res.status),
-      technicalDetail: detail,
+    const onAbort = () => {
+      fail(createAbortError(signal));
+    };
+
+    if (signal) {
+      signal.addEventListener('abort', onAbort, { once: true });
+    }
+
+    worker.onmessage = (event: MessageEvent<WorkerOutboundMessage>) => {
+      if (settled) return;
+      if (signal?.aborted) {
+        onAbort();
+        return;
+      }
+
+      const msg = event.data;
+      switch (msg.type) {
+        case 'progress':
+          onProgress?.(msg.progress);
+          break;
+        case 'meta':
+          shell = msg.shell;
+          searchFacets = msg.searchFacets;
+          repos = new Array<RepoRecord>(msg.totalRows);
+          break;
+        case 'rows': {
+          const { offset, rows } = msg;
+          for (let i = 0; i < rows.length; i++) {
+            const r = rows[i];
+            repos[offset + i] = r;
+            repoByNameLower.set(r.fullNameLower, r);
+          }
+          break;
+        }
+        case 'corpus-starts':
+          latinStarts = msg.latinStarts;
+          wideStarts = msg.wideStarts;
+          break;
+        case 'corpus-segment':
+          if (msg.script === 'latin') latinSegments.push(msg.segment);
+          else wideSegments.push(msg.segment);
+          break;
+        case 'done': {
+          if (!shell || !searchFacets) {
+            fail(new CatalogLoadError({
+              kind: 'unknown',
+              url: displayUrl,
+              retryable: true,
+              technicalDetail: `Catalog worker completed without metadata (${displayUrl})`,
+            }));
+            return;
+          }
+          settled = true;
+          cleanup();
+          const catalog: LoadedCatalog = {
+            ...shell,
+            repos,
+            repoByNameLower,
+            descZhMap,
+            searchFacets,
+            searchCorpus: {
+              latin: { text: latinSegments.join(''), starts: latinStarts },
+              wide: { text: wideSegments.join(''), starts: wideStarts },
+            },
+          };
+          onProgress?.({
+            phase: 'ready',
+            loadedBytes: 0,
+            totalBytes: null,
+            percent: 100,
+          });
+          resolve(catalog);
+          break;
+        }
+        case 'error':
+          fail(new CatalogLoadError(msg.error));
+          break;
+      }
+    };
+
+    worker.onerror = (event) => {
+      fail(new CatalogLoadError({
+        kind: 'unknown',
+        url: displayUrl,
+        retryable: true,
+        technicalDetail: `${event.message || 'Catalog worker failed'} (${displayUrl})`,
+      }));
+    };
+
+    worker.onmessageerror = () => {
+      fail(new CatalogLoadError({
+        kind: 'unknown',
+        url: displayUrl,
+        retryable: true,
+        technicalDetail: `Catalog worker message deserialization failed (${displayUrl})`,
+      }));
+    };
+
+    worker.postMessage({
+      type: 'start',
+      url: resolvedUrl,
+      displayUrl,
+      meta,
+      descZhMap,
+      expectedBytes,
+      trackProgress: Boolean(onProgress),
+      retries: 2,
     });
-  }
-  return new CatalogLoadError({
-    kind: 'http-5xx',
-    url,
-    status: res.status,
-    retryable: true,
-    technicalDetail: detail,
   });
 }
 
 async function readResponseJson<T>(
   res: Response,
   url: string,
-  onProgress?: (progress: DownloadProgress) => void
+  onProgress?: (progress: DownloadProgress) => void,
 ): Promise<T> {
   if (!onProgress) {
     try {
@@ -607,30 +404,7 @@ export async function fetchInitialCatalogData(
     };
   }
 
-  const rawFull = await fetchJsonWithRetry<RawReposJson>('./data/repos.json', { signal, onProgress });
-  if (!rawFull || !Array.isArray(rawFull.rows)) {
-    throw new CatalogLoadError({
-      kind: 'parse',
-      url: './data/repos.json',
-      retryable: false,
-      technicalDetail: 'Invalid repository rows structure (./data/repos.json)',
-    });
-  }
-
-  onProgress?.({
-    phase: 'hydrating',
-    loadedBytes: 0,
-    totalBytes: null,
-    percent: 100,
-  });
-
-  const catalog = hydrateCatalog(meta, rawFull, resolvedDescZh);
-  onProgress?.({
-    phase: 'ready',
-    loadedBytes: 0,
-    totalBytes: null,
-    percent: 100,
-  });
+  const catalog = await fetchFullCatalogData(meta, resolvedDescZh, signal, onProgress);
 
   return {
     catalog,
@@ -647,6 +421,11 @@ export async function fetchFullCatalogData(
   signal?: AbortSignal,
   onProgress?: (progress: DownloadProgress) => void,
 ): Promise<LoadedCatalog> {
+  signal?.throwIfAborted();
+  if (canUseCatalogWorker()) {
+    return fetchFullCatalogWithWorker(meta, descZhMap, signal, onProgress);
+  }
+
   const rawRepos = await fetchJsonWithRetry<RawReposJson>('./data/repos.json', { signal, onProgress });
   if (!rawRepos || !Array.isArray(rawRepos.rows)) {
     throw new CatalogLoadError({
@@ -664,7 +443,8 @@ export async function fetchFullCatalogData(
     percent: 100,
   });
 
-  const catalog = hydrateCatalog(meta, rawRepos, descZhMap);
+  const catalog = await hydrateCatalogTimeSliced(meta, rawRepos, descZhMap, signal);
+  signal?.throwIfAborted();
   onProgress?.({
     phase: 'ready',
     loadedBytes: 0,
