@@ -1,264 +1,125 @@
 {
-  "generated_at": "2026-12-24T00:50:44Z",
+  "generated_at": "2026-12-28T12:11:13Z",
   "mode": "weekly",
-  "reclassified": true,
-  "total_repos": 48539,
-  "github_count": 36873,
-  "non_github_count": 11666,
-  "github_before_reclassify": 37938,
-  "github_purged_count": 1042,
-  "carried_over_non_github": 11501,
-  "carried_over_purged": 114,
-  "filtered_out_count": 1179,
+  "reclassified": false,
+  "total_repos": 50240,
+  "github_count": 38393,
+  "non_github_count": 11847,
+  "github_before_reclassify": 38832,
+  "github_purged_count": 0,
+  "carried_over_non_github": 4634,
+  "carried_over_purged": 0,
+  "filtered_out_count": 2797,
   "top_reject_reasons": {
-    "trap:ai_output_checking": 870,
-    "trap:software_homonym": 200,
-    "hard_blocked": 69,
-    "owner_flood": 23,
-    "trap:malware_lure": 7,
-    "trap:game": 2,
-    "trap:third party": 2,
-    "trap:botnet": 1,
-    "trap:browser extension": 1,
-    "trap:ethereum": 1,
-    "trap:malware": 1,
-    "trap:online voting system": 1,
-    "trap:seo": 1
+    "non_github_no_domain_evidence": 2162,
+    "owner_flood": 439,
+    "trap:software_homonym": 41,
+    "trap:ai_output_checking": 32,
+    "trap:game": 17,
+    "hard_blocked": 13,
+    "trap:generic_ml": 9,
+    "trap:zip archive": 7,
+    "trap:price history": 6,
+    "journal_not_software": 4,
+    "trap:7z": 4,
+    "trap:ohlcv": 4,
+    "trap:backtesting": 3,
+    "trap:decompress": 3,
+    "trap:git history": 3,
+    "trap:q-learning": 3,
+    "trap:unzip": 3,
+    "trap:chat history": 2,
+    "trap:historical stock": 2,
+    "trap:reinforcement_learning": 2,
+    "trap:seo": 2,
+    "trap:version history": 2,
+    "trap:actor-critic": 1,
+    "trap:archive format": 1,
+    "trap:backtest": 1
   },
-  "top_dropped_github_samples": [
-    {
-      "full_name": "questdb/questdb",
-      "stars": 17612,
-      "reason": "hard_blocked"
-    },
-    {
-      "full_name": "tractorjuice/arc-kit",
-      "stars": 2300,
-      "reason": "hard_blocked"
-    },
-    {
-      "full_name": "boyang-hu/website-rebuild-skill",
-      "stars": 1992,
-      "reason": "hard_blocked"
-    },
-    {
-      "full_name": "datamade/usaddress",
-      "stars": 1640,
-      "reason": "hard_blocked"
-    },
-    {
-      "full_name": "UKPLab/EasyNMT",
-      "stars": 1263,
-      "reason": "hard_blocked"
-    },
-    {
-      "full_name": "apache/ofbiz-framework",
-      "stars": 1187,
-      "reason": "hard_blocked"
-    },
-    {
-      "full_name": "duo-labs/parliament",
-      "stars": 1129,
-      "reason": "hard_blocked"
-    },
-    {
-      "full_name": "traildb/traildb",
-      "stars": 1089,
-      "reason": "hard_blocked"
-    },
-    {
-      "full_name": "superwesleyhys-ux/factcircuit",
-      "stars": 812,
-      "reason": "hard_blocked"
-    },
-    {
-      "full_name": "swapniljariwala/nsepy",
-      "stars": 809,
-      "reason": "hard_blocked"
-    },
-    {
-      "full_name": "tor2web/Tor2web",
-      "stars": 766,
-      "reason": "hard_blocked"
-    },
-    {
-      "full_name": "casual-silva/NewsCrawl",
-      "stars": 690,
-      "reason": "hard_blocked"
-    },
-    {
-      "full_name": "datamade/probablepeople",
-      "stars": 625,
-      "reason": "hard_blocked"
-    },
-    {
-      "full_name": "AmbitionEng/django-pghistory",
-      "stars": 552,
-      "reason": "hard_blocked"
-    },
-    {
-      "full_name": "duyunzhoudyz/dyz-med-paper-skills",
-      "stars": 519,
-      "reason": "hard_blocked"
-    },
-    {
-      "full_name": "agamrossen/VolAnti",
-      "stars": 496,
-      "reason": "hard_blocked"
-    },
-    {
-      "full_name": "threeheartsdigital/email-marketing-regulations",
-      "stars": 473,
-      "reason": "hard_blocked"
-    },
-    {
-      "full_name": "mholt/archives",
-      "stars": 459,
-      "reason": "hard_blocked"
-    },
-    {
-      "full_name": "michaelzhang-ai/Text2Video",
-      "stars": 439,
-      "reason": "hard_blocked"
-    },
-    {
-      "full_name": "M-Media-Group/Covid-19-API",
-      "stars": 388,
-      "reason": "hard_blocked"
-    },
-    {
-      "full_name": "vmrp/vmrp",
-      "stars": 359,
-      "reason": "hard_blocked"
-    },
-    {
-      "full_name": "roboflow/dji-aerial-georeferencing",
-      "stars": 348,
-      "reason": "hard_blocked"
-    },
-    {
-      "full_name": "hellohaptik/chatbot_ner",
-      "stars": 336,
-      "reason": "hard_blocked"
-    },
-    {
-      "full_name": "rrrrrredy/research-toolkit",
-      "stars": 301,
-      "reason": "trap:ai_output_checking"
-    },
-    {
-      "full_name": "mailgun/holster",
-      "stars": 297,
-      "reason": "hard_blocked"
-    },
-    {
-      "full_name": "123jjck/cdn-ip-ranges",
-      "stars": 295,
-      "reason": "hard_blocked"
-    },
-    {
-      "full_name": "stereobooster/programming-languages-genealogical-tree",
-      "stars": 294,
-      "reason": "hard_blocked"
-    },
-    {
-      "full_name": "OCA/manufacture",
-      "stars": 290,
-      "reason": "trap:software_homonym"
-    },
-    {
-      "full_name": "Horace-Maxwell/factpack",
-      "stars": 268,
-      "reason": "hard_blocked"
-    },
-    {
-      "full_name": "PKHarsimran/website-downloader",
-      "stars": 255,
-      "reason": "hard_blocked"
-    }
-  ],
+  "top_dropped_github_samples": [],
   "hygiene": {
-    "unspecified_license_count": 28506,
-    "unspecified_license_pct": 58.73,
-    "other_language_count": 14088,
-    "other_language_pct": 29.02,
+    "unspecified_license_count": 29279,
+    "unspecified_license_pct": 58.28,
+    "other_language_count": 14218,
+    "other_language_pct": 28.3,
     "malformed_homepage_count": 0,
     "case_duplicate_licenses": 0,
     "case_duplicate_languages": 0,
-    "unique_full_names": 48539
+    "unique_full_names": 50240
   },
   "platforms": {
-    "github": 36873,
+    "github": 38393,
     "gitlab": 36,
-    "cran": 197,
-    "packages": 1071,
-    "stata": 150,
-    "registries": 1974,
-    "dataverse": 5943,
-    "zenodo": 534,
-    "huggingface": 653,
-    "journals": 477,
-    "lessons": 296,
-    "sourceforge": 163,
+    "cran": 198,
+    "packages": 1116,
+    "stata": 151,
+    "registries": 1975,
+    "dataverse": 5954,
+    "zenodo": 535,
+    "huggingface": 769,
+    "journals": 480,
+    "lessons": 297,
+    "sourceforge": 164,
     "academic-web": 172
   },
   "domains": {
-    "texts-editions": 5973,
-    "archives-heritage": 8348,
-    "spatial-history": 3072,
-    "quantitative-history": 3796,
-    "networks-prosopography": 704,
-    "political-text": 4281,
-    "elections-voting": 4698,
-    "legislatures-parties": 4457,
-    "public-opinion": 1677,
-    "conflict-ir": 2098,
-    "comparative-governance": 1496,
-    "policy-law-government": 6777,
-    "methods-css": 7856,
-    "infrastructure-education": 14457
+    "texts-editions": 6195,
+    "archives-heritage": 8747,
+    "spatial-history": 3193,
+    "quantitative-history": 4010,
+    "networks-prosopography": 754,
+    "political-text": 4481,
+    "elections-voting": 4835,
+    "legislatures-parties": 4586,
+    "public-opinion": 1773,
+    "conflict-ir": 2194,
+    "comparative-governance": 1519,
+    "policy-law-government": 7115,
+    "methods-css": 7957,
+    "infrastructure-education": 14740
   },
   "thinnest_subcategories": [
     {
       "id": "historical-networks",
-      "count": 50
+      "count": 52
     },
     {
       "id": "chronology-calendars",
-      "count": 70
+      "count": 75
     },
     {
       "id": "measurement-scaling",
-      "count": 82
+      "count": 91
     },
     {
       "id": "correspondence",
-      "count": 96
+      "count": 104
     },
     {
       "id": "country-panels",
-      "count": 126
-    },
-    {
-      "id": "influence-operations",
       "count": 136
     },
     {
       "id": "political-nlp-models",
-      "count": 136
+      "count": 146
+    },
+    {
+      "id": "influence-operations",
+      "count": 160
     },
     {
       "id": "governance-indicators",
-      "count": 164
+      "count": 167
     },
     {
       "id": "oral-history-av",
-      "count": 165
+      "count": 175
     },
     {
       "id": "survey-experiments",
-      "count": 173
+      "count": 183
     }
   ],
-  "repos_json_bytes": 16611900
+  "repos_json_bytes": 17239032
 }
