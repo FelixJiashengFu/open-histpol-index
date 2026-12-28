@@ -59,7 +59,7 @@
     <td align="center" width="25%"><h3>48,539</h3><sub>已核验工具与数据<br>36,873 个 GitHub · 11,666 个 GitHub 之外</sub></td>
     <td align="center" width="25%"><h3>13 × 24</h3><sub>有收录的平台<br>× 发现通道</sub></td>
     <td align="center" width="25%"><h3>23,786</h3><sub>活跃小众宝藏（&lt;60★）<br>来自 G = 0.9461 的长尾</sub></td>
-    <td align="center" width="25%"><h3>&lt; 60 ms</h3><sub>CI 检索延迟门槛<br>15.84 MB 列式索引（1.73×）</sub></td>
+    <td align="center" width="25%"><h3>&lt; 60 ms</h3><sub>CI 检索延迟门槛<br>14.11 MB 列式索引（1.85×）</sub></td>
   </tr>
 </table>
 
@@ -70,7 +70,7 @@
 | **让 AI 助手或终端来查** | [`mcp/`](mcp/) | 零依赖的 MCP 服务器与命令行工具，Node 18 以上即可运行 |
 | **订阅更新或取静态 JSON** | [`feed.zh.xml`](https://felixjiashengfu.github.io/open-histpol-index/feed.zh.xml) · [`api/v1/index.json`](https://felixjiashengfu.github.io/open-histpol-index/api/v1/index.json) · [`llms.txt`](https://felixjiashengfu.github.io/open-histpol-index/llms.txt) | 每周更新的 Atom 订阅；按领域、时期、地区切分的 JSON 文件；给语言模型的站点说明 |
 | **阅读 8 章数理与架构说明** | [`docs/METHODOLOGY_AND_ARCHITECTURE.zh-CN.md`](docs/METHODOLOGY_AND_ARCHITECTURE.zh-CN.md) | 从 24 位来源掩码、基尼系数 $`G=0.9461`$ 到 $`s^\star=2{,}153\star`$ 饱和点的推导，附 21 项核验 |
-| **在代码中查询紧凑索引** | [`public/data/repos.json`](public/data/repos.json) · [`meta.json`](public/data/meta.json) | 23 列字典/位掩码结构（比键值 JSON 小 `1.73×`），外加 541 条 [`desc_zh.json`](public/data/desc_zh.json) 中文简介 |
+| **在代码中查询紧凑索引** | [`public/data/repos.json`](public/data/repos.json) · [`meta.json`](public/data/meta.json) | 23 列字典/位掩码结构（比键值 JSON 小 `1.85×`），外加 541 条 [`desc_zh.json`](public/data/desc_zh.json) 中文简介 |
 | **推荐遗漏的工具或数据，或本地同步** | [提交 Issue](https://github.com/FelixJiashengFu/open-histpol-index/issues/new?template=submit-repo.yml) · [`scripts/sync_refresh.py`](scripts/sync_refresh.py) | 接受来自 13 个代码平台或注册表的推荐，并支持批量刷新 |
 
 三项工程保证：
@@ -198,7 +198,7 @@ G = \frac{\sum_{i=1}^{N}(2i - N - 1)\,s_{(i)}}{N\sum_{i=1}^{N} s_{(i)}} = 0.9461
 | [`scripts/merge_all_platforms.py`](scripts/merge_all_platforms.py) · [`normalizers.py`](scripts/normalizers.py) | 跨平台仓库名/DOI/主页去重，SPDX/语言/URL 规范化，生成 23 列 JSON |
 | [`scripts/verify_catalog.py`](scripts/verify_catalog.py) · [`verify_methodology.py`](scripts/verify_methodology.py) | 结构、规范度与基准门禁，以及 21 项数学、守恒与实证核验 |
 | [`scripts/gen_visuals.py`](scripts/gen_visuals.py) · [`render_docs.py`](scripts/render_docs.py) · [`check_math.mjs`](scripts/check_math.mjs) | 确定性中英文 SVG 图（`docs/assets/`）、从模板渲染 README、MathJax 与链接检查 |
-| [`data/`](data/) · [`public/data/`](public/data/) | 331 个 GitHub 种子、172 个非 GitHub 种子、310 个严格话题、`repos.json`（`15.84 MB`）、`meta.json`、`desc_zh.json`（`541` 条精选中文简介） |
+| [`data/`](data/) · [`public/data/`](public/data/) | 331 个 GitHub 种子、172 个非 GitHub 种子、310 个严格话题、`repos.json`（`14.11 MB`）、`meta.json`、`desc_zh.json`（`541` 条精选中文简介） |
 | [`mcp/`](mcp/) · [`scripts/build_site_extras.mjs`](scripts/build_site_extras.mjs) | MCP 服务器与命令行工具；构建时生成静态 JSON API、Atom 订阅、`llms.txt` 与站点地图 |
 | [`src/`](src/) | React 19 + TypeScript + Tailwind v4 网页图谱（研究路线、时期 × 地区热图、洞察视图、洛伦兹曲线与许可证分析、结构化与中英同义词检索）；WebGL2 玻璃控件来自 [Liquid Glass UI](https://github.com/bilalgursen/liquid-glass)（MIT，见 [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md)） |
 | [`.github/workflows/`](.github/workflows/) | [`ci.yml`](.github/workflows/ci.yml)（Python、MathJax、SVG 与 Vite 校验）和 [`weekly-sync.yml`](.github/workflows/weekly-sync.yml)（每周一 `03:00 UTC` 同步并部署 Pages） |

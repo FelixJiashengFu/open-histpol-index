@@ -37,6 +37,22 @@ export function loadAtlas() {
   loading ??= (async () => {
     const [meta, raw, zh, guides, weekly] = (await Promise.all(FILES.map(readFile))).map((t) => JSON.parse(t));
     const col = Object.fromEntries(raw.fields.map((f, i) => [f, i]));
+    const topicsVocab = Array.isArray(raw.topicsVocab) ? raw.topicsVocab : null;
+    const decodeTopics = (rawTopics) => {
+      if (!Array.isArray(rawTopics) || rawTopics.length === 0) return [];
+      if (!topicsVocab) return rawTopics.filter((t) => typeof t === 'string');
+      const out = [];
+      for (const entry of rawTopics) {
+        if (typeof entry === 'number') {
+          if (Number.isInteger(entry) && entry >= 0 && entry < topicsVocab.length && typeof topicsVocab[entry] === 'string') {
+            out.push(topicsVocab[entry]);
+          }
+        } else if (typeof entry === 'string') {
+          out.push(entry);
+        }
+      }
+      return out;
+    };
     const subs = meta.domains.flatMap((d) => d.subcategories.map((s) => ({ ...s, domain: d.id })));
     const pick = (list, mask) => list.filter((_, i) => (mask >> i) & 1).map((x) => x.id);
     const entries = raw.rows.map((r) => {
@@ -56,7 +72,7 @@ export function loadAtlas() {
         subfields: r[col.subIdxs].map((i) => subs[i]?.id).filter(Boolean),
         periods: pick(meta.eras ?? [], r[col.eraMask] ?? 0),
         regions: pick(meta.regions ?? [], r[col.regionMask] ?? 0),
-        topics: r[col.topics],
+        topics: decodeTopics(r[col.topics]),
         homepage: r[col.homepage],
         install: r[col.installCmd],
         created: r[col.createdDate],

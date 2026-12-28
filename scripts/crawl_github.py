@@ -1286,6 +1286,7 @@ def main() -> None:
     if args.mode == "weekly" and existing_repos_file.exists():
         try:
             existing_data = json.loads(existing_repos_file.read_text(encoding="utf-8"))
+            existing_vocab = existing_data.get("topicsVocab") if isinstance(existing_data.get("topicsVocab"), list) else None
             meta_sources = SOURCES
             meta_file = PUBLIC_DATA_DIR / "meta.json"
             if meta_file.exists():
@@ -1299,7 +1300,14 @@ def main() -> None:
                 for si_idx, s_name in enumerate(meta_sources):
                     if src_mask & (1 << si_idx) and s_name in SOURCE_BIT:
                         state.queue_slug(slug, s_name)
-                for t in row[13] or []:
+                for raw_t in row[13] or []:
+                    if isinstance(raw_t, int) and not isinstance(raw_t, bool):
+                        if existing_vocab and 0 <= raw_t < len(existing_vocab):
+                            t = existing_vocab[raw_t]
+                        else:
+                            continue
+                    else:
+                        t = raw_t
                     if str(t).startswith("arxiv-"):
                         # keep arXiv hints across weekly syncs
                         cat = str(t)[6:]
