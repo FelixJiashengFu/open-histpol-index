@@ -1265,11 +1265,13 @@ def _build_subcategory_index(
 ) -> tuple[
     dict[str, list[tuple[int, str, str, int, int, bool, bool]]],
     list[tuple[int, str, re.Pattern[str], bool]],
+    list[tuple[int, str, re.Pattern[str], bool]],
     dict[str, list[tuple[int, str]]],
 ]:
-    """Build first-token inverted index, non-ASCII-alnum fallback list, and O(1) topic map."""
+    """Build first-token inverted index, ASCII/non-ASCII fallback lists, and O(1) topic map."""
     token_index: dict[str, list[tuple[int, str, str, int, int, bool, bool]]] = {}
-    fallback_entries: list[tuple[int, str, re.Pattern[str], bool]] = []
+    ascii_fallback_entries: list[tuple[int, str, re.Pattern[str], bool]] = []
+    non_ascii_fallback_entries: list[tuple[int, str, re.Pattern[str], bool]] = []
     topic_to_entries: dict[str, list[tuple[int, str]]] = {}
 
     entry_id = 0
@@ -1283,7 +1285,11 @@ def _build_subcategory_index(
             m = _TOKEN_RE.search(pat_kw)
             if m is None:
                 pat = re.compile(rf"(?<![a-z0-9]){re.escape(pat_kw)}(?![a-z0-9])")
-                fallback_entries.append((entry_id, sub_id, pat, is_topic_only))
+                entry = (entry_id, sub_id, pat, is_topic_only)
+                if pat_kw.isascii():
+                    ascii_fallback_entries.append(entry)
+                else:
+                    non_ascii_fallback_entries.append(entry)
             else:
                 first_token = m.group(0)
                 token_offset = m.start()
@@ -1294,11 +1300,19 @@ def _build_subcategory_index(
                 )
             entry_id += 1
 
-    return token_index, fallback_entries, topic_to_entries
+    return token_index, ascii_fallback_entries, non_ascii_fallback_entries, topic_to_entries
 
 
-_SUBCATEGORY_TOKEN_INDEX, _SUBCATEGORY_FALLBACK_ENTRIES, _TOPIC_TO_ENTRIES = _build_subcategory_index(
+(
+    _SUBCATEGORY_TOKEN_INDEX,
+    _SUBCATEGORY_ASCII_FALLBACK_ENTRIES,
+    _SUBCATEGORY_NON_ASCII_FALLBACK_ENTRIES,
+    _TOPIC_TO_ENTRIES,
+) = _build_subcategory_index(
     SUBCATEGORY_RULES, TOPIC_ONLY_KEYWORDS, lowercase_patterns=True
+)
+_SUBCATEGORY_FALLBACK_ENTRIES = (
+    _SUBCATEGORY_ASCII_FALLBACK_ENTRIES + _SUBCATEGORY_NON_ASCII_FALLBACK_ENTRIES
 )
 
 
@@ -1341,8 +1355,19 @@ def _scan_field(
             pts = topic_only_weight if is_topic_only else weight
             sub_scores[sub_id] = sub_scores.get(sub_id, 0.0) + pts
 
-    if _SUBCATEGORY_FALLBACK_ENTRIES:
-        for entry_id, sub_id, pat, is_topic_only in _SUBCATEGORY_FALLBACK_ENTRIES:
+    if _SUBCATEGORY_ASCII_FALLBACK_ENTRIES:
+        for entry_id, sub_id, pat, is_topic_only in _SUBCATEGORY_ASCII_FALLBACK_ENTRIES:
+            if entry_id in matched:
+                continue
+            if is_topic_only and not allow_topic_only:
+                continue
+            if pat.search(text):
+                matched.add(entry_id)
+                pts = topic_only_weight if is_topic_only else weight
+                sub_scores[sub_id] = sub_scores.get(sub_id, 0.0) + pts
+
+    if _SUBCATEGORY_NON_ASCII_FALLBACK_ENTRIES and not text.isascii():
+        for entry_id, sub_id, pat, is_topic_only in _SUBCATEGORY_NON_ASCII_FALLBACK_ENTRIES:
             if entry_id in matched:
                 continue
             if is_topic_only and not allow_topic_only:
