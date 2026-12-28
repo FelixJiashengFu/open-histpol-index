@@ -818,6 +818,14 @@ try {
   fail(err instanceof Error ? err.message : String(err));
 }
 
+// 17. Narrowed filteredRepos memo dependencies (0 filterAndSortRepos calls on pagination/layout/bookmarks)
+try {
+  const { verifyFilteredReposMemo } = await import('./verify_filtered_repos_memo.mjs');
+  await verifyFilteredReposMemo(catalog);
+} catch (err) {
+  fail(err instanceof Error ? err.message : String(err));
+}
+
 if (failures.length > 0) {
   console.error(`\nFAILED: ${failures.length} frontend v2 verification check(s) failed.`);
   process.exit(1);

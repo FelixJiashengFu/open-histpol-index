@@ -31,7 +31,8 @@ import { useSaved } from './hooks/useSaved';
 import { useTheme } from './hooks/useTheme';
 import { DEFAULT_FILTERS, useUrlFilters } from './hooks/useUrlFilters';
 import { t, toBcp47 } from './i18n/translations';
-import type { Lang, RepoRecord } from './types/catalog';
+import type { LoadedCatalog } from './data/loadCatalog';
+import type { FilterState, Lang, RepoRecord } from './types/catalog';
 
 const APP_VERSION = __APP_VERSION__;
 const EXPORT_LIMIT = 5000;
@@ -49,6 +50,81 @@ function triggerDownload(content: string, filename: string, mime: string) {
   a.remove();
   // Revoking in the same tick can cancel the download in Safari/Firefox.
   setTimeout(() => URL.revokeObjectURL(url), 30_000);
+}
+
+export function useFilteredRepos(
+  catalog: LoadedCatalog | null,
+  filters: FilterState,
+  savedNames: ReadonlySet<string>,
+  waitingForFullCatalog: boolean,
+) {
+  const {
+    q,
+    domain,
+    sub,
+    era,
+    region,
+    platform,
+    preset,
+    lang,
+    stars,
+    freshness,
+    hideArchived,
+    source,
+    license,
+    sort,
+  } = filters;
+
+  // Typing stays responsive on 50,000 entries: the list follows the query one render later.
+  // Pagination, pageSize, viewMode, and savedNames are excluded so clicking those controls
+  // never re-runs the full catalog filter + sort.
+  const deferredQuery = useDeferredValue(q);
+
+  const baseFilteredRepos = useMemo(() => {
+    if (!catalog) return [];
+    if (waitingForFullCatalog) return [];
+    return filterAndSortRepos(catalog, {
+      ...DEFAULT_FILTERS,
+      q: deferredQuery,
+      domain,
+      sub,
+      era,
+      region,
+      platform,
+      preset,
+      lang,
+      stars,
+      freshness,
+      hideArchived,
+      source,
+      license,
+      sort,
+    });
+  }, [
+    catalog,
+    waitingForFullCatalog,
+    deferredQuery,
+    domain,
+    sub,
+    era,
+    region,
+    platform,
+    preset,
+    lang,
+    stars,
+    freshness,
+    hideArchived,
+    source,
+    license,
+    sort,
+  ]);
+
+  const filteredRepos = useMemo(() => {
+    if (preset !== 'saved') return baseFilteredRepos;
+    return baseFilteredRepos.filter((r) => savedNames.has(r.fullNameLower));
+  }, [baseFilteredRepos, preset, savedNames]);
+
+  return { deferredQuery, filteredRepos };
 }
 
 function AppContent() {
@@ -253,19 +329,12 @@ function AppContent() {
   const isPartialCatalog = isHydratingFull || recordsError !== null;
   const waitingForFullCatalog = isPartialCatalog && !isDefaultLandingQuery;
 
-  // Typing stays responsive on 50,000 entries: the list follows the query one render later
-  const deferredQuery = useDeferredValue(filters.q);
-  const deferredFilters = useMemo(
-    () => (deferredQuery === filters.q ? filters : { ...filters, q: deferredQuery }),
-    [filters, deferredQuery],
+  const { deferredQuery, filteredRepos } = useFilteredRepos(
+    catalog,
+    filters,
+    savedNames,
+    waitingForFullCatalog,
   );
-
-  const filteredRepos = useMemo(() => {
-    if (!catalog) return [];
-    if (waitingForFullCatalog) return [];
-    const matches = filterAndSortRepos(catalog, deferredFilters);
-    return deferredFilters.preset === 'saved' ? matches.filter((r) => savedNames.has(r.fullNameLower)) : matches;
-  }, [catalog, deferredFilters, savedNames, waitingForFullCatalog]);
 
   const displayTotalMatches =
     isPartialCatalog && isDefaultLandingQuery && catalog
