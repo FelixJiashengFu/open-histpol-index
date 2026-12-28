@@ -53,10 +53,33 @@ function triggerDownload(content: string, filename: string, mime: string) {
 
 function AppContent() {
   const { dark, toggleTheme } = useTheme();
+  const { filters, activeTab, repoParam, guideParam, setActiveTab, setRepoParam, setGuide, updateFilters, resetFilters } =
+    useUrlFilters();
+  const previewOnEntry = useRef(
+    activeTab === 'catalog' &&
+      !repoParam &&
+      !guideParam &&
+      filters.q === DEFAULT_FILTERS.q &&
+      filters.domain === DEFAULT_FILTERS.domain &&
+      filters.sub === DEFAULT_FILTERS.sub &&
+      filters.era === DEFAULT_FILTERS.era &&
+      filters.region === DEFAULT_FILTERS.region &&
+      filters.platform === DEFAULT_FILTERS.platform &&
+      filters.preset === DEFAULT_FILTERS.preset &&
+      filters.lang === DEFAULT_FILTERS.lang &&
+      filters.stars === DEFAULT_FILTERS.stars &&
+      filters.freshness === DEFAULT_FILTERS.freshness &&
+      filters.hideArchived === DEFAULT_FILTERS.hideArchived &&
+      filters.source === DEFAULT_FILTERS.source &&
+      filters.license === DEFAULT_FILTERS.license &&
+      filters.sort === DEFAULT_FILTERS.sort &&
+      filters.page === DEFAULT_FILTERS.page,
+  );
   const {
     shell,
     catalog,
     changelog,
+    changelogLoading,
     loading,
     isHydratingFull,
     progress,
@@ -65,9 +88,7 @@ function AppContent() {
     warnings,
     reload,
     retryRecords,
-  } = useCatalog();
-  const { filters, activeTab, repoParam, guideParam, setActiveTab, setRepoParam, setGuide, updateFilters, resetFilters } =
-    useUrlFilters();
+  } = useCatalog(previewOnEntry.current, activeTab === 'weekly');
   const { names: savedList, toggle: toggleSaved } = useSaved();
   const savedNames = useMemo(() => new Set(savedList), [savedList]);
   const [dismissedWarningsKey, setDismissedWarningsKey] = useState('');
@@ -671,6 +692,7 @@ function AppContent() {
               >
                 <WeeklyView
                   changelog={changelog}
+                  loading={changelogLoading}
                   catalog={catalog}
                   lang={lang}
                   bilingualDesc={bilingualDesc}

@@ -29,6 +29,7 @@ function getSyncModeLabel(mode: string, lang: Lang): string {
 
 interface WeeklyViewProps {
   changelog: WeeklyChangelog | null;
+  loading?: boolean;
   catalog: LoadedCatalog;
   lang: Lang;
   bilingualDesc: boolean;
@@ -235,11 +236,11 @@ function DigestColumn({
   );
 }
 
-export function WeeklyView({ changelog, catalog, lang, bilingualDesc, onJumpToRepo }: WeeklyViewProps) {
+export function WeeklyView({ changelog, loading = false, catalog, lang, bilingualDesc, onJumpToRepo }: WeeklyViewProps) {
   if (!changelog) {
     return (
       <div className="relative max-w-[1360px] mx-auto px-4 sm:px-8 py-12 text-center text-sm" style={{ color: 'var(--text-muted)' }}>
-        {t(lang, 'weeklyUnavailable')}
+        <p role="status">{t(lang, loading ? 'weeklyLoading' : 'weeklyUnavailable')}</p>
       </div>
     );
   }
