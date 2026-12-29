@@ -141,15 +141,15 @@ function AppContent() {
     searchController.focus();
   }, [searchController]);
 
-  // "/" or Ctrl/Cmd+K focuses the hero search from anywhere when no modal drawer is open
+  // Ctrl/Cmd+K focuses the hero search from anywhere when no modal drawer is open
   useEffect(() => {
     if (isModalOpen) return;
     const onKey = (e: KeyboardEvent) => {
+      if (e.isComposing) return;
       const el = document.activeElement as HTMLElement | null;
       const editable = el?.tagName === 'INPUT' || el?.tagName === 'TEXTAREA' || el?.tagName === 'SELECT' || el?.isContentEditable;
-      const slash = e.key === '/' && !e.ctrlKey && !e.metaKey;
       const chord = e.key.toLowerCase() === 'k' && (e.ctrlKey || e.metaKey);
-      if (!editable && !e.altKey && (slash || chord)) {
+      if (!editable && !e.altKey && chord) {
         e.preventDefault();
         openSearch();
       }
