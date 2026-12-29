@@ -1,5 +1,5 @@
-import { useId } from 'react';
-import { Download, LayoutGrid, List, SlidersHorizontal, X } from 'lucide-react';
+import { useEffect, useId, useRef, useState } from 'react';
+import { ChevronDown, Download, LayoutGrid, List, SlidersHorizontal, X } from 'lucide-react';
 import { GlassTabs } from '@/components/liquid-glass/glass-tabs';
 import type { CatalogShell } from '../data/loadCatalog';
 import { LICENSE_FILTER_ANY } from '../data/metadataDisplay';
@@ -58,7 +58,72 @@ export function RepoListToolbar({
   onExportBibtex,
 }: RepoListToolbarProps) {
   const exportCapId = useId();
+  const exportMenuId = useId();
+  const exportMenuRef = useRef<HTMLDivElement>(null);
+  const exportTriggerRef = useRef<HTMLButtonElement>(null);
+  const exportItemRefs = useRef<(HTMLButtonElement | null)[]>([]);
+  const [exportMenuOpen, setExportMenuOpen] = useState(false);
   const isExportCapped = totalMatches > exportLimit;
+  const exportDisabled = loadFailed || (totalMatches === 0 && !countPending);
+
+  useEffect(() => {
+    if (exportDisabled && exportMenuOpen) {
+      setExportMenuOpen(false);
+    }
+  }, [exportDisabled, exportMenuOpen]);
+
+  useEffect(() => {
+    if (!exportMenuOpen) return;
+    const onPointerDown = (e: PointerEvent) => {
+      if (exportMenuRef.current && !exportMenuRef.current.contains(e.target as Node)) {
+        setExportMenuOpen(false);
+      }
+    };
+    document.addEventListener('pointerdown', onPointerDown);
+    return () => document.removeEventListener('pointerdown', onPointerDown);
+  }, [exportMenuOpen]);
+
+  const exportActions = [
+    { id: 'csv', label: t(lang, 'exportCsv'), onSelect: onExportCsv },
+    { id: 'json', label: t(lang, 'exportJson'), onSelect: onExportJson },
+    { id: 'bibtex', label: t(lang, 'exportBibtex'), onSelect: onExportBibtex },
+  ];
+
+  const closeExportMenu = (restoreFocus = false) => {
+    setExportMenuOpen(false);
+    if (restoreFocus) {
+      exportTriggerRef.current?.focus();
+    }
+  };
+
+  const handleExportMenuKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      e.stopPropagation();
+      closeExportMenu(true);
+      return;
+    }
+    if (e.key === 'Tab') {
+      setExportMenuOpen(false);
+      return;
+    }
+    const items = exportItemRefs.current.filter((el): el is HTMLButtonElement => el !== null);
+    if (items.length === 0) return;
+    const currentIdx = items.indexOf(document.activeElement as HTMLButtonElement);
+    if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      items[(currentIdx + 1) % items.length]?.focus();
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      items[(currentIdx - 1 + items.length) % items.length]?.focus();
+    } else if (e.key === 'Home') {
+      e.preventDefault();
+      items[0]?.focus();
+    } else if (e.key === 'End') {
+      e.preventDefault();
+      items[items.length - 1]?.focus();
+    }
+  };
   const chips: { key: string; label: string; clear: () => void }[] = [];
   if (filters.q) chips.push({ key: 'q', label: `"${filters.q}"`, clear: () => onUpdate({ q: '' }) });
   if (filters.domain) {
@@ -167,14 +232,14 @@ export function RepoListToolbar({
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2 max-w-full">
+        <div className="flex flex-wrap items-center gap-1 sm:gap-2 max-w-full">
           <label className="flex items-center gap-1.5 text-xs min-w-0" style={{ color: 'var(--text-muted)' }}>
             <span className="hidden sm:inline shrink-0">{t(lang, 'sortLabel')}:</span>
             <select
               aria-label={t(lang, 'sortLabel')}
               value={filters.sort}
               onChange={(e) => onUpdate({ sort: e.target.value as SortKey })}
-              className="pill-select h-8 px-3 rounded-full border text-[13px] font-medium max-w-full cursor-pointer"
+              className="pill-select h-8 px-2 sm:px-3 rounded-full border text-[12px] sm:text-[13px] font-medium max-w-[6.75rem] sm:max-w-full cursor-pointer"
               style={{
                 backgroundColor: 'var(--bg-canvas)',
                 borderColor: 'var(--border-control)',
@@ -195,7 +260,7 @@ export function RepoListToolbar({
             type="button"
             aria-pressed={bilingualDesc}
             onClick={onToggleBilingualDesc}
-            className="press h-8 px-3 rounded-full border text-[13px] font-medium cursor-pointer transition-colors"
+            className="press h-8 px-2 sm:px-3 rounded-full border text-[12px] sm:text-[13px] font-medium cursor-pointer transition-colors"
             style={{
               backgroundColor: bilingualDesc ? 'var(--accent-primary)' : 'var(--bg-surface)',
               borderColor: bilingualDesc ? 'var(--accent-primary)' : 'var(--border-control)',
@@ -219,43 +284,76 @@ export function RepoListToolbar({
             />
           </div>
 
-          <div className="flex flex-wrap items-center gap-1">
+          <div ref={exportMenuRef} className="relative inline-flex items-center">
             <button
+              ref={exportTriggerRef}
               type="button"
-              disabled={loadFailed || (totalMatches === 0 && !countPending)}
-              onClick={onExportCsv}
+              disabled={exportDisabled}
+              aria-expanded={exportMenuOpen}
+              aria-haspopup="menu"
+              aria-controls={exportMenuId}
               aria-describedby={isExportCapped ? exportCapId : undefined}
               aria-busy={exportPending || undefined}
-              className="press inline-flex h-8 items-center gap-1.5 px-3 rounded-full border text-[13px] font-medium enabled:hover:bg-[var(--accent-primary-soft)] cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
-              style={{ borderColor: 'var(--border-control)', color: 'var(--text-secondary)', backgroundColor: 'var(--bg-surface)' }}
+              onClick={() => setExportMenuOpen((v) => !v)}
+              onKeyDown={(e) => {
+                if (e.key === 'ArrowDown' && !exportDisabled) {
+                  e.preventDefault();
+                  setExportMenuOpen(true);
+                  requestAnimationFrame(() => exportItemRefs.current[0]?.focus());
+                } else if (e.key === 'Escape' && exportMenuOpen) {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  closeExportMenu(true);
+                }
+              }}
+              className={`press inline-flex h-8 items-center gap-0.5 sm:gap-1.5 px-2 sm:px-3 rounded-full border text-[12px] sm:text-[13px] font-medium cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed ${exportMenuOpen ? '' : 'enabled:hover:bg-[var(--accent-primary-soft)]'}`}
+              style={{
+                borderColor: exportMenuOpen ? 'var(--accent-primary)' : 'var(--border-control)',
+                color: exportMenuOpen ? 'var(--accent-primary-fg)' : 'var(--text-secondary)',
+                backgroundColor: exportMenuOpen ? 'var(--accent-primary)' : 'var(--bg-surface)',
+              }}
             >
-              <Download className="w-3.5 h-3.5" aria-hidden="true" />
-              <span>{t(lang, 'exportCsv')}</span>
+              <Download className="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0" aria-hidden="true" />
+              <span>{t(lang, 'exportBtn')}</span>
+              <ChevronDown
+                className={`w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0 transition-transform ${exportMenuOpen ? 'rotate-180' : ''}`}
+                aria-hidden="true"
+              />
             </button>
-            <button
-              type="button"
-              disabled={loadFailed || (totalMatches === 0 && !countPending)}
-              onClick={onExportJson}
-              aria-describedby={isExportCapped ? exportCapId : undefined}
-              aria-busy={exportPending || undefined}
-              className="press inline-flex h-8 items-center gap-1.5 px-3 rounded-full border text-[13px] font-medium enabled:hover:bg-[var(--accent-primary-soft)] cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
-              style={{ borderColor: 'var(--border-control)', color: 'var(--text-secondary)', backgroundColor: 'var(--bg-surface)' }}
-            >
-              <Download className="w-3.5 h-3.5" aria-hidden="true" />
-              <span>{t(lang, 'exportJson')}</span>
-            </button>
-            <button
-              type="button"
-              disabled={loadFailed || (totalMatches === 0 && !countPending)}
-              onClick={onExportBibtex}
-              aria-describedby={isExportCapped ? exportCapId : undefined}
-              aria-busy={exportPending || undefined}
-              className="press inline-flex h-8 items-center gap-1.5 px-3 rounded-full border text-[13px] font-medium enabled:hover:bg-[var(--accent-primary-soft)] cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
-              style={{ borderColor: 'var(--border-control)', color: 'var(--text-secondary)', backgroundColor: 'var(--bg-surface)' }}
-            >
-              <Download className="w-3.5 h-3.5" aria-hidden="true" />
-              <span>{t(lang, 'exportBibtex')}</span>
-            </button>
+            {exportMenuOpen && (
+              <div
+                id={exportMenuId}
+                role="menu"
+                aria-label={t(lang, 'exportMenuLabel')}
+                onKeyDown={handleExportMenuKeyDown}
+                className="absolute right-0 top-full mt-1.5 z-30 min-w-[10rem] rounded-2xl border p-1.5 space-y-0.5"
+                style={{
+                  backgroundColor: 'var(--bg-elevated)',
+                  borderColor: 'var(--border-default)',
+                  boxShadow: 'var(--shadow-pop)',
+                }}
+              >
+                {exportActions.map((action, idx) => (
+                  <button
+                    key={action.id}
+                    ref={(el) => {
+                      exportItemRefs.current[idx] = el;
+                    }}
+                    type="button"
+                    role="menuitem"
+                    onClick={() => {
+                      closeExportMenu(true);
+                      action.onSelect();
+                    }}
+                    className="press w-full flex items-center gap-2 px-3 py-1.5 rounded-xl text-left text-[13px] font-medium cursor-pointer hover:bg-[var(--accent-primary-soft)]"
+                    style={{ color: 'var(--text-secondary)' }}
+                  >
+                    <Download className="w-3.5 h-3.5 shrink-0 opacity-75" aria-hidden="true" />
+                    <span>{action.label}</span>
+                  </button>
+                ))}
+              </div>
+            )}
             {isExportCapped && (
               <span id={exportCapId} className="sr-only">
                 {t(lang, 'exportTruncatedInline', { limit: exportLimit, total: totalMatches })}
