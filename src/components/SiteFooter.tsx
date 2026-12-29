@@ -31,9 +31,9 @@ export function SiteFooter({ lang, version, meta, onChangeTab, onToggleLang }: S
     {
       title: t(lang, 'footerData'),
       links: [
-        { label: 'repos.json', href: `${REPO}/blob/main/public/data/repos.json` },
-        { label: 'meta.json', href: `${REPO}/blob/main/public/data/meta.json` },
-        { label: 'desc_zh.json', href: `${REPO}/blob/main/public/data/desc_zh.json` },
+        { label: t(lang, 'footerDataRepos'), href: `${REPO}/blob/main/public/data/repos.json` },
+        { label: t(lang, 'footerDataMeta'), href: `${REPO}/blob/main/public/data/meta.json` },
+        { label: t(lang, 'footerDataDescZh'), href: `${REPO}/blob/main/public/data/desc_zh.json` },
         { label: t(lang, 'methodologyLink'), href: `${REPO}/blob/main/docs/METHODOLOGY_AND_ARCHITECTURE${zh ? '.zh-CN' : ''}.md` },
       ],
     },
@@ -43,7 +43,7 @@ export function SiteFooter({ lang, version, meta, onChangeTab, onToggleLang }: S
         { label: 'GitHub', href: REPO },
         { label: t(lang, 'navChangelog'), href: `${REPO}/releases` },
         { label: t(lang, 'submitRepo'), href: `${REPO}/issues/new?template=submit-repo.yml` },
-        { label: 'CONTRIBUTING', href: `${REPO}/blob/main/CONTRIBUTING.md` },
+        { label: t(lang, 'footerContributing'), href: `${REPO}/blob/main/CONTRIBUTING.md` },
       ],
     },
   ];
@@ -109,7 +109,7 @@ export function SiteFooter({ lang, version, meta, onChangeTab, onToggleLang }: S
           </a>
           {' · '}
           {t(lang, 'footerBuiltBy')}
-          {meta ? ` · ${meta.total_repos.toLocaleString()} ${zh ? '个工具' : 'tools'}` : ''}
+          {meta ? ` · ${t(lang, 'footerToolsCount', { count: meta.total_repos })}` : ''}
         </p>
         <div className="flex items-center gap-1 rounded-full border p-0.5" style={{ borderColor: 'var(--border-default)' }}>
           {(['zh', 'en'] as Lang[]).map((l) => (

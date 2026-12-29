@@ -1,8 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { DEFAULT_FILTERS } from '../data/searchEngine';
+import { parseUiLang, resolveInitialLang } from '../i18n/translations';
 import type {
   FilterState,
   FreshnessFilter,
+  Lang,
   QuickPreset,
   SortKey,
   StarBucket,
@@ -17,6 +19,7 @@ const QUERY_URL_DEBOUNCE_MS = 300;
 export type HistoryMode = 'push' | 'replace';
 
 const MANAGED_PARAMS = [
+  'ui',
   'tab',
   'q',
   'domain',
@@ -67,17 +70,33 @@ interface UrlState {
   repo: string;
   /** Open research guide in the guides view. */
   guide: string;
+  uiLang: Lang;
+  /** Whether ?ui= should be emitted in the URL query string. */
+  uiInUrl: boolean;
 }
 
-function readStateFromUrl(): UrlState {
+function getHistoryStateObject(raw: unknown): Record<string, unknown> {
+  return typeof raw === 'object' && raw !== null ? (raw as Record<string, unknown>) : {};
+}
+
+function readStateFromUrl(historyState?: unknown): UrlState {
   const sp = new URLSearchParams(window.location.search);
   const rawPage = Number(sp.get('page'));
   const rawPs = Number(sp.get('ps'));
+  const queryUi = parseUiLang(sp.get('ui'));
+  const historyUi = parseUiLang(
+    typeof getHistoryStateObject(historyState).ui === 'string'
+      ? (getHistoryStateObject(historyState).ui as string)
+      : null
+  );
+  const uiLang = queryUi ?? historyUi ?? resolveInitialLang(window.location.search);
 
   return {
     tab: pickEnum(sp.get('tab'), VALID_TABS, 'catalog'),
     repo: sp.get('repo') || '',
     guide: sp.get('guide') || '',
+    uiLang,
+    uiInUrl: queryUi !== null,
     filters: {
       q: sp.get('q') || '',
       domain: sp.get('domain') || '',
@@ -101,11 +120,12 @@ function readStateFromUrl(): UrlState {
 }
 
 function syncUrlState(state: UrlState, mode: HistoryMode) {
-  const { filters, tab, repo, guide } = state;
+  const { filters, tab, repo, guide, uiLang, uiInUrl } = state;
   const sp = new URLSearchParams(window.location.search);
   for (const key of MANAGED_PARAMS) {
     sp.delete(key);
   }
+  if (uiInUrl) sp.set('ui', uiLang);
   if (tab !== 'catalog') sp.set('tab', tab);
   if (filters.q) sp.set('q', filters.q);
   if (filters.domain) sp.set('domain', filters.domain);
@@ -130,25 +150,30 @@ function syncUrlState(state: UrlState, mode: HistoryMode) {
   const qs = sp.toString();
   const nextUrl = `${window.location.pathname}${qs ? `?${qs}` : ''}${window.location.hash}`;
   const currentUrl = `${window.location.pathname}${window.location.search}${window.location.hash}`;
+  const prevHistory = getHistoryStateObject(window.history.state);
+  const nextHistory = { ...prevHistory, ui: uiLang };
+
   if (nextUrl !== currentUrl) {
     if (mode === 'push') {
-      window.history.pushState(null, '', nextUrl);
+      window.history.pushState(nextHistory, '', nextUrl);
     } else {
-      window.history.replaceState(null, '', nextUrl);
+      window.history.replaceState(nextHistory, '', nextUrl);
     }
+  } else if (prevHistory.ui !== uiLang) {
+    window.history.replaceState(nextHistory, '', currentUrl);
   }
 }
 
 export function useUrlFilters() {
-  const [urlState, setUrlState] = useState<UrlState>(() => readStateFromUrl());
-  const { filters, tab, repo, guide } = urlState;
+  const [urlState, setUrlState] = useState<UrlState>(() => readStateFromUrl(window.history.state));
+  const { filters, tab, repo, guide, uiLang, uiInUrl } = urlState;
   const historyModeRef = useRef<HistoryMode>('replace');
   const prevStateRef = useRef<UrlState>(urlState);
 
   useEffect(() => {
-    const onPopState = () => {
+    const onPopState = (e: PopStateEvent) => {
       historyModeRef.current = 'replace';
-      const next = readStateFromUrl();
+      const next = readStateFromUrl(e.state);
       prevStateRef.current = next;
       setUrlState(next);
     };
@@ -163,6 +188,8 @@ export function useUrlFilters() {
     const prev = prevStateRef.current;
     const qChanged = prev.filters.q !== filters.q;
     const otherFilterChanged =
+      prev.uiLang !== uiLang ||
+      prev.uiInUrl !== uiInUrl ||
       prev.tab !== tab ||
       prev.repo !== repo ||
       prev.guide !== guide ||
@@ -182,7 +209,7 @@ export function useUrlFilters() {
       prev.filters.viewMode !== filters.viewMode ||
       prev.filters.pageSize !== filters.pageSize;
 
-    const nextState: UrlState = { filters, tab, repo, guide };
+    const nextState: UrlState = { filters, tab, repo, guide, uiLang, uiInUrl };
     prevStateRef.current = nextState;
 
     if (qChanged && !otherFilterChanged) {
@@ -194,7 +221,7 @@ export function useUrlFilters() {
 
     syncUrlState(nextState, mode);
     return undefined;
-  }, [filters, tab, repo, guide]);
+  }, [filters, tab, repo, guide, uiLang, uiInUrl]);
 
   const updateFilters = useCallback(
     (patch: Partial<FilterState>, resetPage = true, historyMode: HistoryMode = 'push') => {
@@ -235,6 +262,14 @@ export function useUrlFilters() {
     });
   }, []);
 
+  const setUiLang = useCallback((nextLang: Lang) => {
+    setUrlState((prev) => {
+      if (prev.uiLang === nextLang && prev.uiInUrl) return prev;
+      historyModeRef.current = 'push';
+      return { ...prev, uiLang: nextLang, uiInUrl: true };
+    });
+  }, []);
+
   const resetFilters = useCallback(() => {
     historyModeRef.current = 'push';
     setUrlState((prev) => ({ ...prev, filters: DEFAULT_FILTERS }));
@@ -245,8 +280,12 @@ export function useUrlFilters() {
     activeTab: tab,
     repoParam: repo,
     guideParam: guide,
+    uiLang,
     setActiveTab,
     setRepoParam,
     setGuide,
-    updateFilters, resetFilters };
+    setUiLang,
+    updateFilters,
+    resetFilters,
+  };
 }

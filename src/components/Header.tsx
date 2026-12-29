@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Languages, Menu, Moon, Search, Sun, X } from 'lucide-react';
+import { getSearchShortcutHint } from '../data/platform';
 import { t, toBcp47 } from '../i18n/translations';
 import type { Lang, ViewTab } from '../types/catalog';
 import { Column, Divider } from './Frame';
@@ -67,6 +68,7 @@ export function Header({ lang, onToggleLang, dark, onToggleTheme, activeTab, onC
 
   const iconBtn =
     'press inline-flex h-9 items-center justify-center gap-1.5 rounded-full px-2 lg:px-2.5 text-[13px] font-medium cursor-pointer hover:bg-[var(--accent-primary-soft)]';
+  const openSearchLabel = t(lang, 'openSearch', { shortcut: getSearchShortcutHint() });
 
   return (
     <header
@@ -123,7 +125,7 @@ export function Header({ lang, onToggleLang, dark, onToggleTheme, activeTab, onC
         </nav>
 
         <div className="flex items-center gap-0.5 shrink-0" style={{ color: 'var(--text-secondary)' }}>
-          <button type="button" onClick={onOpenSearch} aria-label={t(lang, 'openSearch')} title={t(lang, 'openSearch')} className={iconBtn}>
+          <button type="button" onClick={onOpenSearch} aria-label={openSearchLabel} title={openSearchLabel} className={iconBtn}>
             <Search className="w-4 h-4" aria-hidden="true" />
           </button>
           <a href={REPO} target="_blank" rel="noopener noreferrer" aria-label="GitHub" title="GitHub" className={iconBtn}>
