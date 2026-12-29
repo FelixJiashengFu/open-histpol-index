@@ -258,7 +258,7 @@ export function Hero({
                             }
                           : {
                               backgroundColor: 'color-mix(in srgb, var(--bg-surface) 78%, transparent)',
-                              borderColor: 'var(--border-strong)',
+                              borderColor: 'var(--border-control)',
                               color: 'var(--text-secondary)',
                             }
                       }
