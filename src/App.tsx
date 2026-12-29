@@ -18,6 +18,7 @@ import { RepoRow } from './components/RepoRow';
 import { SiteFooter } from './components/SiteFooter';
 import {
   CatalogLoadingPanel,
+  EmptySavedView,
   EmptyView,
   ErrorView,
   LoadingView,
@@ -68,7 +69,7 @@ function AppContent() {
   } = useCatalog();
   const { filters, activeTab, repoParam, guideParam, setActiveTab, setRepoParam, setGuide, updateFilters, resetFilters } =
     useUrlFilters();
-  const { names: savedList, toggle: toggleSaved } = useSaved();
+  const { names: savedList, toggle: toggleSaved, clearAll: clearSaved } = useSaved();
   const savedNames = useMemo(() => new Set(savedList), [savedList]);
   const [dismissedWarningsKey, setDismissedWarningsKey] = useState('');
   const { announce } = useLiveAnnouncer();
@@ -125,6 +126,16 @@ function AppContent() {
     setHeroExpanded(false);
     setActiveTab(tab);
   };
+
+  const handleToggleSavedView = useCallback(() => {
+    setHeroExpanded(false);
+    if (activeTab === 'catalog' && filters.preset === 'saved') {
+      updateFilters({ preset: 'all' });
+    } else {
+      setActiveTab('catalog');
+      updateFilters({ preset: 'saved' });
+    }
+  }, [activeTab, filters.preset, setActiveTab, updateFilters]);
 
   const isHeroCompact = hasActiveDiscovery && !heroExpanded;
 
@@ -250,8 +261,9 @@ function AppContent() {
 
   // Only the top shard is here: still downloading, or the full index failed. Counts, pages and exports must
   // never be worked out from those 200 rows as if they were the whole catalog.
+  const isEmptySavedView = filters.preset === 'saved' && savedNames.size === 0;
   const isPartialCatalog = isHydratingFull || recordsError !== null;
-  const waitingForFullCatalog = isPartialCatalog && !isDefaultLandingQuery;
+  const waitingForFullCatalog = isPartialCatalog && !isDefaultLandingQuery && !isEmptySavedView;
 
   // Typing stays responsive on 50,000 entries: the list follows the query one render later
   const deferredQuery = useDeferredValue(filters.q);
@@ -262,10 +274,10 @@ function AppContent() {
 
   const filteredRepos = useMemo(() => {
     if (!catalog) return [];
-    if (waitingForFullCatalog) return [];
+    if (waitingForFullCatalog || isEmptySavedView) return [];
     const matches = filterAndSortRepos(catalog, deferredFilters);
     return deferredFilters.preset === 'saved' ? matches.filter((r) => savedNames.has(r.fullNameLower)) : matches;
-  }, [catalog, deferredFilters, savedNames, waitingForFullCatalog]);
+  }, [catalog, deferredFilters, isEmptySavedView, savedNames, waitingForFullCatalog]);
 
   const displayTotalMatches =
     isPartialCatalog && isDefaultLandingQuery && catalog
@@ -450,6 +462,9 @@ function AppContent() {
         onChangeTab={handleChangeTab}
         onHome={goHome}
         onOpenSearch={openSearch}
+        savedCount={savedList.length}
+        savedActive={activeTab === 'catalog' && filters.preset === 'saved'}
+        onToggleSavedView={handleToggleSavedView}
       />
 
       {loading && !catalog && (
@@ -544,12 +559,14 @@ function AppContent() {
                     lang={lang}
                     loadFailed={recordsError !== null}
                     bilingualDesc={bilingualDesc}
-                    countPending={isPartialCatalog}
+                    countPending={isPartialCatalog && !isEmptySavedView}
                     exportPending={pendingExport !== null}
                     onToggleBilingualDesc={() => setBilingualDesc((v) => !v)}
                     mobileFiltersOpen={mobileFiltersOpen}
+                    savedCount={savedList.length}
                     onUpdate={(patch, reset = true) => updateFilters(patch, reset)}
                     onReset={resetFilters}
+                    onClearSaved={clearSaved}
                     onOpenMobileFilters={() => setMobileFiltersOpen(true)}
                     onExportCsv={handleExportCsv}
                     onExportJson={handleExportJson}
@@ -572,7 +589,11 @@ function AppContent() {
                         <CatalogLoadingPanel lang={lang} progress={progress} viewMode={filters.viewMode} />
                       )
                     ) : pageSlice.length === 0 ? (
-                      <EmptyView lang={lang} onReset={resetFilters} />
+                      isEmptySavedView ? (
+                        <EmptySavedView lang={lang} onBrowseAll={resetFilters} />
+                      ) : (
+                        <EmptyView lang={lang} onReset={resetFilters} />
+                      )
                     ) : (
                       <>
                         {filters.viewMode === 'list' ? (

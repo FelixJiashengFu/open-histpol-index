@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Languages, Menu, Moon, Search, Sun, X } from 'lucide-react';
+import { Bookmark, Languages, Menu, Moon, Search, Sun, X } from 'lucide-react';
 import { t, toBcp47 } from '../i18n/translations';
 import type { Lang, ViewTab } from '../types/catalog';
 import { Column, Divider } from './Frame';
@@ -15,6 +15,9 @@ interface HeaderProps {
   onChangeTab: (tab: ViewTab) => void;
   onHome: () => void;
   onOpenSearch: () => void;
+  savedCount: number;
+  savedActive: boolean;
+  onToggleSavedView: () => void;
 }
 
 function GithubMark({ className }: { className?: string }) {
@@ -25,7 +28,19 @@ function GithubMark({ className }: { className?: string }) {
   );
 }
 
-export function Header({ lang, onToggleLang, dark, onToggleTheme, activeTab, onChangeTab, onHome, onOpenSearch }: HeaderProps) {
+export function Header({
+  lang,
+  onToggleLang,
+  dark,
+  onToggleTheme,
+  activeTab,
+  onChangeTab,
+  onHome,
+  onOpenSearch,
+  savedCount,
+  savedActive,
+  onToggleSavedView,
+}: HeaderProps) {
   const zh = lang === 'zh';
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const headerRef = useRef<HTMLElement>(null);
@@ -66,7 +81,7 @@ export function Header({ lang, onToggleLang, dark, onToggleTheme, activeTab, onC
   ];
 
   const iconBtn =
-    'press inline-flex h-9 items-center justify-center gap-1.5 rounded-full px-2 lg:px-2.5 text-[13px] font-medium cursor-pointer hover:bg-[var(--accent-primary-soft)]';
+    'press inline-flex h-9 items-center justify-center gap-1.5 rounded-full px-1.5 sm:px-2 lg:px-2.5 text-[13px] font-medium cursor-pointer hover:bg-[var(--accent-primary-soft)]';
 
   return (
     <header
@@ -74,7 +89,7 @@ export function Header({ lang, onToggleLang, dark, onToggleTheme, activeTab, onC
       className="sticky top-0 z-30 backdrop-blur-md"
       style={{ backgroundColor: 'color-mix(in srgb, var(--bg-canvas) 86%, transparent)' }}
     >
-      <Column className="flex h-16 items-center justify-between gap-3 max-[360px]:gap-1">
+      <Column className="flex h-16 items-center justify-between gap-1.5 sm:gap-3">
         <button
           type="button"
           aria-label={t(lang, 'homeLink')}
@@ -123,6 +138,33 @@ export function Header({ lang, onToggleLang, dark, onToggleTheme, activeTab, onC
         </nav>
 
         <div className="flex items-center gap-0.5 shrink-0" style={{ color: 'var(--text-secondary)' }}>
+          <button
+            type="button"
+            onClick={onToggleSavedView}
+            aria-pressed={savedActive}
+            aria-label={`${t(lang, 'presetSaved')} (${savedCount})`}
+            title={t(lang, 'presetSaved')}
+            className="press inline-flex h-9 items-center justify-center gap-1 sm:gap-1.5 rounded-full border px-2 sm:px-2.5 lg:px-3 text-[13px] font-medium cursor-pointer hover:bg-[var(--accent-primary-soft)] transition-colors"
+            style={{
+              backgroundColor: savedActive ? 'var(--accent-primary-soft)' : 'transparent',
+              borderColor: savedActive ? 'var(--border-default)' : 'transparent',
+              color: savedActive ? 'var(--text-primary)' : 'var(--text-secondary)',
+            }}
+          >
+            <Bookmark
+              className="w-3.5 h-3.5 shrink-0"
+              fill={savedCount > 0 ? 'currentColor' : 'none'}
+              style={{ color: savedCount > 0 ? 'var(--accent-amber)' : undefined }}
+              aria-hidden="true"
+            />
+            <span className="hidden sm:inline">{t(lang, 'presetSaved')}</span>
+            <span
+              className="font-mono-num text-[12px] font-normal"
+              style={{ color: savedActive ? 'var(--text-secondary)' : 'var(--text-muted)' }}
+            >
+              {savedCount}
+            </span>
+          </button>
           <button type="button" onClick={onOpenSearch} aria-label={t(lang, 'openSearch')} title={t(lang, 'openSearch')} className={iconBtn}>
             <Search className="w-4 h-4" aria-hidden="true" />
           </button>

@@ -1,5 +1,5 @@
 import { useId } from 'react';
-import { Download, LayoutGrid, List, SlidersHorizontal, X } from 'lucide-react';
+import { Bookmark, Download, LayoutGrid, List, SlidersHorizontal, Trash2, X } from 'lucide-react';
 import { GlassTabs } from '@/components/liquid-glass/glass-tabs';
 import type { CatalogShell } from '../data/loadCatalog';
 import { LICENSE_FILTER_ANY } from '../data/metadataDisplay';
@@ -19,8 +19,10 @@ interface RepoListToolbarProps {
   exportPending?: boolean;
   onToggleBilingualDesc: () => void;
   mobileFiltersOpen: boolean;
+  savedCount: number;
   onUpdate: (patch: Partial<FilterState>, resetPage?: boolean) => void;
   onReset: () => void;
+  onClearSaved: () => void;
   onOpenMobileFilters: () => void;
   onExportCsv: () => void;
   onExportJson: () => void;
@@ -50,8 +52,10 @@ export function RepoListToolbar({
   exportPending = false,
   onToggleBilingualDesc,
   mobileFiltersOpen,
+  savedCount,
   onUpdate,
   onReset,
+  onClearSaved,
   onOpenMobileFilters,
   onExportCsv,
   onExportJson,
@@ -59,6 +63,7 @@ export function RepoListToolbar({
 }: RepoListToolbarProps) {
   const exportCapId = useId();
   const isExportCapped = totalMatches > exportLimit;
+  const isSavedPreset = filters.preset === 'saved';
   const chips: { key: string; label: string; clear: () => void }[] = [];
   if (filters.q) chips.push({ key: 'q', label: `"${filters.q}"`, clear: () => onUpdate({ q: '' }) });
   if (filters.domain) {
@@ -126,7 +131,7 @@ export function RepoListToolbar({
   return (
     <div className="space-y-2.5 mb-4 min-w-0">
       <div className="flex flex-wrap items-center justify-between gap-2 py-1">
-        <div className="flex items-center gap-2 min-w-0">
+        <div className="flex flex-wrap items-center gap-2 min-w-0">
           <button
             type="button"
             aria-expanded={mobileFiltersOpen}
@@ -165,6 +170,44 @@ export function RepoListToolbar({
               </>
             )}
           </p>
+
+          <button
+            type="button"
+            aria-pressed={isSavedPreset}
+            onClick={() => onUpdate({ preset: isSavedPreset ? 'all' : 'saved' })}
+            className="press inline-flex h-8 items-center gap-1.5 px-3 rounded-full border text-[12.5px] font-medium cursor-pointer shrink-0 hover:bg-[var(--accent-primary-soft)] transition-colors"
+            style={{
+              backgroundColor: isSavedPreset ? 'var(--accent-primary-soft)' : 'var(--bg-surface)',
+              borderColor: isSavedPreset ? 'var(--border-strong)' : 'var(--border-control)',
+              color: isSavedPreset ? 'var(--text-primary)' : 'var(--text-secondary)',
+            }}
+          >
+            <Bookmark
+              className="w-3.5 h-3.5 shrink-0"
+              fill={savedCount > 0 ? 'currentColor' : 'none'}
+              style={{ color: savedCount > 0 ? 'var(--accent-amber)' : undefined }}
+              aria-hidden="true"
+            />
+            <span>
+              {t(lang, 'presetSaved')} (<span className="font-mono-num">{savedCount}</span>)
+            </span>
+          </button>
+
+          {isSavedPreset && savedCount > 0 && (
+            <button
+              type="button"
+              onClick={onClearSaved}
+              className="press inline-flex h-8 items-center gap-1.5 px-3 rounded-full border text-[12.5px] font-medium cursor-pointer shrink-0 hover:bg-[var(--accent-primary-soft)] transition-colors"
+              style={{
+                backgroundColor: 'var(--bg-surface)',
+                borderColor: 'var(--border-control)',
+                color: 'var(--text-secondary)',
+              }}
+            >
+              <Trash2 className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+              <span>{t(lang, 'clearSaved')}</span>
+            </button>
+          )}
         </div>
 
         <div className="flex flex-wrap items-center gap-2 max-w-full">
