@@ -70,10 +70,10 @@ function DigestColumn({
       style={{ backgroundColor: 'var(--bg-surface)', borderColor: 'var(--border-default)' }}
     >
       <div className="flex items-center justify-between gap-2 min-w-0">
-        <h2 className="text-sm font-semibold flex items-center gap-2 min-w-0">
+        <h3 className="text-sm font-semibold flex items-center gap-2 min-w-0">
           {icon}
           <span className="truncate">{title}</span>
-        </h2>
+        </h3>
         <span
           className="shrink-0 font-mono-num text-[11px] font-medium rounded-full px-2.5 py-0.5 border"
           style={{
@@ -370,10 +370,10 @@ export function WeeklyView({ changelog, catalog, lang, bilingualDesc, onJumpToRe
           className="rounded-3xl border p-5 sm:p-6 atlas-panel"
           style={{ backgroundColor: 'var(--bg-surface)', borderColor: 'var(--border-default)' }}
         >
-          <h2 className="text-sm font-semibold mb-3 flex items-center gap-2">
+          <h3 className="text-sm font-semibold mb-3 flex items-center gap-2">
             <Calendar className="w-4 h-4 shrink-0" style={{ color: 'var(--accent-primary)' }} aria-hidden="true" />
             <span>{t(lang, 'syncHistoryTitle')}</span>
-          </h2>
+          </h3>
           <div className="overflow-x-auto">
             <table className="w-full text-xs text-left font-mono-num">
               <thead>
@@ -531,7 +531,7 @@ export function InsightsView({
           style={{ backgroundColor: 'var(--bg-surface)', borderColor: 'var(--border-default)' }}
         >
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="text-sm font-semibold">{t(lang, 'platformDistTitle')}</h2>
+            <h3 className="text-sm font-semibold">{t(lang, 'platformDistTitle')}</h3>
             <span
               className="inline-flex items-center rounded-full border px-2.5 py-0.5 text-[11px] font-medium font-mono-num shrink-0"
               style={{
@@ -588,7 +588,7 @@ export function InsightsView({
           className="rounded-3xl border p-5 sm:p-6 space-y-4 min-w-0 atlas-panel"
           style={{ backgroundColor: 'var(--bg-surface)', borderColor: 'var(--border-default)' }}
         >
-          <h2 className="text-sm font-semibold">{t(lang, 'domainDistTitle', { domains: meta.domains.length })}</h2>
+          <h3 className="text-sm font-semibold">{t(lang, 'domainDistTitle', { domains: meta.domains.length })}</h3>
           <div className="space-y-2">
             {meta.domains.map((d) => (
               <button
@@ -629,7 +629,7 @@ export function InsightsView({
           style={{ backgroundColor: 'var(--bg-surface)', borderColor: 'var(--border-default)' }}
         >
           <div className="space-y-4">
-            <h2 className="text-sm font-semibold">{t(lang, 'langDistTitle')}</h2>
+            <h3 className="text-sm font-semibold">{t(lang, 'langDistTitle')}</h3>
             <div className="space-y-2">
               {topLangs.map((l) => (
                 <button
@@ -687,7 +687,7 @@ export function InsightsView({
           className="rounded-3xl border p-5 sm:p-6 space-y-4 min-w-0 atlas-panel"
           style={{ backgroundColor: 'var(--bg-surface)', borderColor: 'var(--border-default)' }}
         >
-          <h2 className="text-sm font-semibold">{t(lang, 'channelDistTitle')}</h2>
+          <h3 className="text-sm font-semibold">{t(lang, 'channelDistTitle')}</h3>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-2.5">
             {activeSources.map((src) => {
               const cnt = meta.channel_stats?.[src] || 0;
@@ -732,7 +732,7 @@ export function InsightsView({
           style={{ backgroundColor: 'var(--bg-surface)', borderColor: 'var(--border-default)' }}
         >
           <div>
-            <h2 id={lorenzHeadingId} className="text-sm font-semibold">{t(lang, 'lorenzCardTitle')}</h2>
+            <h3 id={lorenzHeadingId} className="text-sm font-semibold">{t(lang, 'lorenzCardTitle')}</h3>
             <p className="text-[11px] mt-0.5" style={{ color: 'var(--text-muted)' }}>
               {t(lang, 'lorenzSubtitle')}
             </p>
@@ -835,7 +835,7 @@ export function InsightsView({
           style={{ backgroundColor: 'var(--bg-surface)', borderColor: 'var(--border-default)' }}
         >
           <div>
-            <h2 id={qualityHeadingId} className="text-sm font-semibold">{t(lang, 'qualityHistTitle')}</h2>
+            <h3 id={qualityHeadingId} className="text-sm font-semibold">{t(lang, 'qualityHistTitle')}</h3>
             <p className="text-[11px] mt-0.5" style={{ color: 'var(--text-muted)' }}>
               {t(lang, 'qualityHistSubtitle')}
             </p>
@@ -922,7 +922,7 @@ export function InsightsView({
         >
           <div className="space-y-4">
             <div>
-              <h2 className="text-sm font-semibold">{t(lang, 'licenseDistTitle')}</h2>
+              <h3 className="text-sm font-semibold">{t(lang, 'licenseDistTitle')}</h3>
               {totalLicCount > 0 && (
                 <div className="mt-1.5">
                   <p className="font-mono-num text-[11px]" style={{ color: 'var(--text-muted)' }}>
@@ -1038,7 +1038,7 @@ export function InsightsView({
         style={{ backgroundColor: 'var(--bg-surface)', borderColor: 'var(--border-default)' }}
       >
         <div>
-          <h2 className="text-sm font-semibold">{t(lang, 'reliabilityTitle')}</h2>
+          <h3 className="text-sm font-semibold">{t(lang, 'reliabilityTitle')}</h3>
           <p className="text-[11px] mt-0.5" style={{ color: 'var(--text-muted)' }}>
             {t(lang, 'reliabilitySubtitle')}
           </p>

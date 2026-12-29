@@ -35,7 +35,7 @@ export function EraRegionMatrix({ catalog, lang, onSelect }: EraRegionMatrixProp
       style={{ backgroundColor: 'var(--bg-surface)', borderColor: 'var(--border-default)' }}
     >
       <div>
-        <h2 className="text-sm font-semibold">{t(lang, 'matrixTitle')}</h2>
+        <h3 className="text-sm font-semibold">{t(lang, 'matrixTitle')}</h3>
         <p className="text-[12px] mt-1 leading-relaxed max-w-3xl" style={{ color: 'var(--text-muted)' }}>
           {t(lang, 'matrixNote', {
             count: eitherCount,
