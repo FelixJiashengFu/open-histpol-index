@@ -705,11 +705,11 @@ def openalex_abstract(inv: Any) -> str:
 def crawl_openalex(mode: str) -> list[dict[str, Any]]:
     out: dict[str, dict[str, Any]] = {}
     key = os.environ.get("OPENALEX_API_KEY", "").strip()
-    extra = f"&api_key={urllib.parse.quote(key)}" if key else ""
+    auth = {"Authorization": f"Bearer {key}"} if key else None
     max_pages = 1 if mode == "weekly" else 6
     for jname in OPENALEX_JOURNALS:
         try:
-            src = http_get_json(f"https://api.openalex.org/sources?search={urllib.parse.quote(jname)}&per_page=5{extra}", min_interval=1.0)
+            src = http_get_json(f"https://api.openalex.org/sources?search={urllib.parse.quote(jname)}&per_page=5", headers=auth, min_interval=1.0)
         except Exception as e:
             print(f"  [openalex] source lookup '{jname}' failed: {e}", flush=True)
             continue
@@ -725,10 +725,10 @@ def crawl_openalex(mode: str) -> list[dict[str, Any]]:
             # Plain page numbers: cursor paging past the first page answered 401 without an API key.
             url = (
                 f"https://api.openalex.org/works?filter=primary_location.source.id:{sid}"
-                f"&per_page=200&sort=publication_date:desc&page={page}{extra}"
+                f"&per_page=200&sort=publication_date:desc&page={page}"
             )
             try:
-                d = http_get_json(url, min_interval=1.0, timeout=90)
+                d = http_get_json(url, headers=auth, min_interval=1.0, timeout=90)
             except Exception as e:
                 print(f"  [openalex] {jname} failed: {e}", flush=True)
                 break
