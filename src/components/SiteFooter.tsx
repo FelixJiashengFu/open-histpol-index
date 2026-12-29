@@ -29,7 +29,16 @@ export function SiteFooter({ lang, version, meta, onChangeTab, onToggleLang }: S
       ],
     },
     {
-      title: t(lang, 'footerData'),
+      title: t(lang, 'footerApiMcp'),
+      links: [
+        { label: t(lang, 'footerOpenApi'), href: './api/v1/index.json' },
+        { label: t(lang, 'footerAtomFeed'), href: zh ? './feed.zh.xml' : './feed.xml' },
+        { label: t(lang, 'footerLlmsTxt'), href: './llms.txt' },
+        { label: t(lang, 'footerMcpCli'), href: `${REPO}/blob/main/mcp/README.md` },
+      ],
+    },
+    {
+      title: t(lang, 'footerRawData'),
       links: [
         { label: 'repos.json', href: `${REPO}/blob/main/public/data/repos.json` },
         { label: 'meta.json', href: `${REPO}/blob/main/public/data/meta.json` },
@@ -53,8 +62,8 @@ export function SiteFooter({ lang, version, meta, onChangeTab, onToggleLang }: S
   return (
     <footer className="mt-auto relative">
       <Divider />
-      <Column className="py-12 grid gap-10 md:grid-cols-[1.4fr_repeat(3,1fr)]">
-        <div className="max-w-sm">
+      <Column className="py-12 grid gap-10 sm:grid-cols-2 lg:grid-cols-[1.6fr_repeat(4,1fr)]">
+        <div className="sm:col-span-2 lg:col-span-1 max-w-sm">
           <div className="flex items-center gap-2.5">
             <img src="./favicon.svg?v=histpol" alt="" aria-hidden="true" width="32" height="32" />
             <span className="text-[17px] tracking-tight" style={{ color: 'var(--text-primary)' }}>

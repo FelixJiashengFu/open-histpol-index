@@ -20,7 +20,7 @@ const TOOLS = [
         region: str('World region id, e.g. sinophone'),
         platform: str('Platform id, e.g. github, dataverse, cran'),
         language: str('Programming language, e.g. R'),
-        min_stars: { type: 'integer', minimum: 0 },
+        min_stars: { type: 'integer', minimum: 0, description: 'Minimum popularity threshold (applies to stars, likes, or citations depending on platform)' },
         include_archived: { type: 'boolean' },
         sort: str('Order of the results', { enum: ['relevance', 'stars', 'updated'] }),
         limit: { type: 'integer', minimum: 1, maximum: 50 },
