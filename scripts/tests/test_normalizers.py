@@ -80,6 +80,49 @@ class NormalizersTests(unittest.TestCase):
         self.assertEqual(len({n.lower() for n in normed}), len(normed))
         self.assertLessEqual(len(normalize_license("X" * 100)), 40)
 
+    def test_license_split_families_truncated_and_word_boundary(self):
+        # 6 split families consolidated into canonical SPDX identifiers
+        for raw in ("EUPL-1.2", "European Union Public License 1.2", "European Union Public License v1.2"):
+            self.assertEqual(normalize_license(raw), "EUPL-1.2")
+        for raw in ("ODbL-1.0", "odbl", "ODC Open Database License v1.0", "odc-odbl", "ODC Open Database License 1.0"):
+            self.assertEqual(normalize_license(raw), "ODbL-1.0")
+        for raw in ("ISC", "isc-license", "ISC License"):
+            self.assertEqual(normalize_license(raw), "ISC")
+        for raw in ("Etalab-2.0", "etalab-2.0", "Etalab Open License 2.0", "Licence Ouverte 2.0"):
+            self.assertEqual(normalize_license(raw), "Etalab-2.0")
+        for raw in ("ICU", "ICU License"):
+            self.assertEqual(normalize_license(raw), "ICU")
+        for raw in ("BSL-1.0", "Boost Software License 1.0", "Boost Software License"):
+            self.assertEqual(normalize_license(raw), "BSL-1.0")
+
+        # 2 previously truncated long license names mapped to canonical SPDX identifiers
+        for raw in (
+            "CNRI Python Open Source GPL Compatible L",
+            "CNRI Python Open Source GPL Compatible License",
+            "CNRI Python Open Source GPL Compatible License Agreement",
+            "CNRI-Python-GPL-Compatible",
+        ):
+            self.assertEqual(normalize_license(raw), "CNRI-Python-GPL-Compatible")
+        for raw in (
+            "ODC Public Domain Dedication & License 1",
+            "ODC Public Domain Dedication & License 1.0",
+            "ODC Public Domain Dedication and License 1.0",
+            "PDDL-1.0",
+        ):
+            self.assertEqual(normalize_license(raw), "PDDL-1.0")
+
+        # Word-boundary fallback capping for unknown long license names
+        long_unknown = "Some Custom Institutional Archival Data Sharing Agreement 2026"
+        capped = normalize_license(long_unknown)
+        self.assertLessEqual(len(capped), 40)
+        self.assertEqual(capped, "Some Custom Institutional Archival Data")
+        # Exact boundary at char 40 followed by space keeps the complete word
+        exact_boundary = "Alpha Beta Gamma Delta Epsilon Zeta Etas Tail"
+        self.assertEqual(len("Alpha Beta Gamma Delta Epsilon Zeta Etas"), 40)
+        self.assertEqual(normalize_license(exact_boundary), "Alpha Beta Gamma Delta Epsilon Zeta Etas")
+        # Single unbroken >40-char token still respects the 40-char cap
+        self.assertEqual(len(normalize_license("A" * 65)), 40)
+
     def test_language_canonicalization(self):
         self.assertEqual(normalize_language("FORTRAN"), "Fortran")
         self.assertEqual(normalize_language("Fortran 90"), "Fortran")

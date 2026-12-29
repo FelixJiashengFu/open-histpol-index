@@ -908,8 +908,63 @@ export function findSimilarRepos(catalog: LoadedCatalog, target: RepoRecord, lim
   return scored.slice(0, limit).map((x) => x.repo);
 }
 
-function facetNames(facets: FacetMeta[], mask: number): string {
-  return facets.filter((_, i) => (mask >> i) & 1).map((f) => f.id).join('; ');
+function facetIds(facets: FacetMeta[], mask: number): string[] {
+  return facets.filter((_, i) => (mask >> i) & 1).map((f) => f.id);
+}
+
+export interface ExportRepoRow {
+  full_name: string;
+  platform: string;
+  url: string;
+  stars: number;
+  metric: RepoRecord['metric'];
+  forks: number;
+  language: string;
+  license: string;
+  primary_domain: string;
+  domains: string[];
+  subfields: string[];
+  release_tag: string;
+  install_cmd: string;
+  created_date: string;
+  pushed_days_ago: number | null;
+  periods: string[];
+  regions: string[];
+  topics: string[];
+  description: string;
+}
+
+export function buildExportRow(catalog: LoadedCatalog, r: RepoRecord): ExportRepoRow {
+  const domains = catalog.domainIdByIdx.filter((_, i) => (r.domMask >> i) & 1);
+  const subfields = r.subIdxs
+    .map((i) => catalog.subcategories[i]?.id)
+    .filter((id): id is string => Boolean(id));
+  return {
+    full_name: r.fullName,
+    platform: r.platformId,
+    url: safeHttpUrl(r.url),
+    stars: r.stars,
+    metric: r.metric,
+    forks: r.forks,
+    language: r.language,
+    license: r.license,
+    primary_domain: catalog.domainIdByIdx[r.primaryDomIdx] || '',
+    domains,
+    subfields,
+    release_tag: r.releaseTag,
+    install_cmd: r.installCmd,
+    created_date: r.createdDate,
+    pushed_days_ago: r.pushedDays >= 9999 ? null : r.pushedDays,
+    periods: facetIds(catalog.eras, r.eraMask),
+    regions: facetIds(catalog.regions, r.regionMask),
+    topics: r.topics,
+    description: r.desc,
+  };
+}
+
+export function exportReposAsJson(catalog: LoadedCatalog, repos: RepoRecord[]): string {
+  const payload = repos.map((r) => buildExportRow(catalog, r));
+  return JSON.stringify(payload, null, 2);
 }
 
 /**
@@ -923,27 +978,31 @@ export function exportReposAsCsv(catalog: LoadedCatalog, repos: RepoRecord[]): s
     return `"${v.replace(/"/g, '""')}"`;
   };
   const lines = [
-    'full_name,platform,url,stars,metric,forks,language,license,primary_domain,release_tag,install_cmd,pushed_days_ago,periods,regions,description',
+    'full_name,platform,url,stars,metric,forks,language,license,primary_domain,domains,subfields,release_tag,install_cmd,created_date,pushed_days_ago,periods,regions,topics,description',
   ];
   for (const r of repos) {
-    const dom = catalog.domainIdByIdx[r.primaryDomIdx] || '';
+    const row = buildExportRow(catalog, r);
     lines.push(
       [
-        esc(r.fullName),
-        esc(r.platformId),
-        esc(safeHttpUrl(r.url)),
-        r.stars,
-        esc(r.metric),
-        r.forks,
-        esc(r.language),
-        esc(r.license),
-        esc(dom),
-        esc(r.releaseTag),
-        esc(r.installCmd),
-        r.pushedDays,
-        esc(facetNames(catalog.eras, r.eraMask)),
-        esc(facetNames(catalog.regions, r.regionMask)),
-        esc(r.desc),
+        esc(row.full_name),
+        esc(row.platform),
+        esc(row.url),
+        row.stars,
+        esc(row.metric),
+        row.forks,
+        esc(row.language),
+        esc(row.license),
+        esc(row.primary_domain),
+        esc(row.domains.join('; ')),
+        esc(row.subfields.join('; ')),
+        esc(row.release_tag),
+        esc(row.install_cmd),
+        esc(row.created_date),
+        row.pushed_days_ago === null ? '' : row.pushed_days_ago,
+        esc(row.periods.join('; ')),
+        esc(row.regions.join('; ')),
+        esc(row.topics.join('; ')),
+        esc(row.description),
       ].join(',')
     );
   }

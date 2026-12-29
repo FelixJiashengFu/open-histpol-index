@@ -23,9 +23,8 @@ import {
   LoadingView,
   PartialDataBanner,
 } from './components/StatusViews';
-import { safeHttpUrl } from './data/safeUrl';
 import { buildEntryCitations } from './data/citations';
-import { exportReposAsCsv, filterAndSortRepos } from './data/searchEngine';
+import { exportReposAsCsv, exportReposAsJson, filterAndSortRepos } from './data/searchEngine';
 import { useCatalog } from './hooks/useCatalog';
 import { useSaved } from './hooks/useSaved';
 import { useTheme } from './hooks/useTheme';
@@ -324,24 +323,7 @@ function AppContent() {
 
   const runExportJson = () => {
     if (!catalog) return;
-    const payload = filteredRepos.slice(0, EXPORT_LIMIT).map((r) => ({
-      full_name: r.fullName,
-      platform: r.platformId,
-      url: safeHttpUrl(r.url),
-      stars: r.stars,
-      metric: r.metric,
-      forks: r.forks,
-      language: r.language,
-      license: r.license,
-      release_tag: r.releaseTag,
-      install_cmd: r.installCmd,
-      periods: catalog?.eras.filter((_, i) => (r.eraMask >> i) & 1).map((e) => e.id) ?? [],
-      regions: catalog?.regions.filter((_, i) => (r.regionMask >> i) & 1).map((g) => g.id) ?? [],
-      pushed_days_ago: r.pushedDays,
-      description: r.desc,
-      topics: r.topics,
-    }));
-    triggerDownload(JSON.stringify(payload, null, 2), 'openhistpolindex-filtered.json', 'application/json');
+    triggerDownload(exportReposAsJson(catalog, filteredRepos.slice(0, EXPORT_LIMIT)), 'openhistpolindex-filtered.json', 'application/json');
     showCappedExportNotice('JSON', filteredRepos.length);
     announceExport('JSON', filteredRepos.length);
   };
