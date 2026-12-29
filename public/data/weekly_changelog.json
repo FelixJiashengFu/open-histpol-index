@@ -1,12 +1,12 @@
 {
-  "generated_at": "2026-12-28T12:11:13Z",
+  "generated_at": "2026-12-29T19:42:35Z",
   "run_mode": "weekly",
   "summary": {
-    "date": "2026-12-28",
+    "date": "2026-12-29",
     "mode": "weekly",
     "total_repos": 50240,
     "non_github_count": 11847,
-    "new_count": 4070,
+    "new_count": 3921,
     "rising_count": 918
   },
   "new_repos": [
@@ -21,7 +21,7 @@
       "url": "https://github.com/hiddendevj/Crawler_Illegal_Cases_In_China",
       "release_tag": "",
       "release_date": "",
-      "pushed_days": 290,
+      "pushed_days": 291,
       "created_date": "2019-09-29",
       "flags": 2
     },
@@ -36,7 +36,7 @@
       "url": "https://github.com/baojie/shiji-kb",
       "release_tag": "",
       "release_date": "",
-      "pushed_days": 4,
+      "pushed_days": 5,
       "created_date": "2025-03-12",
       "flags": 2
     },
@@ -51,7 +51,7 @@
       "url": "https://github.com/deweizhu/bookget",
       "release_tag": "v26.1130",
       "release_date": "",
-      "pushed_days": 28,
+      "pushed_days": 29,
       "created_date": "2023-04-09",
       "flags": 2
     },
@@ -66,7 +66,7 @@
       "url": "https://www.npmjs.com/package/website-rebuild-skill",
       "release_tag": "0.3.26",
       "release_date": "2026-11-22",
-      "pushed_days": 36,
+      "pushed_days": 37,
       "created_date": "2026-09-03",
       "flags": 34
     },
@@ -81,7 +81,7 @@
       "url": "https://github.com/shanleiguang/vRain",
       "release_tag": "v1.4",
       "release_date": "",
-      "pushed_days": 196,
+      "pushed_days": 197,
       "created_date": "2025-02-18",
       "flags": 2
     },
@@ -96,7 +96,7 @@
       "url": "https://github.com/NiuTrans/Classical-Modern",
       "release_tag": "",
       "release_date": "",
-      "pushed_days": 980,
+      "pushed_days": 981,
       "created_date": "2022-01-11",
       "flags": 2
     },
@@ -111,13 +111,13 @@
       "url": "https://github.com/OpnTec/parliament-scraper",
       "release_tag": "",
       "release_date": "",
-      "pushed_days": 3534,
+      "pushed_days": 3535,
       "created_date": "2016-01-14",
       "flags": 2
     },
     {
       "full_name": "DevnorsAI/devnors-data-python",
-      "desc": "Python SDK：一个 API Key 调用裁判文书检索、法律法规、企业工商信息查询与企业风险、海关编码（HS编码）、论文与专利检索、招投标数据、高考志愿填报等中国数据 API，为 AI Agent、RAG 与工具调用而建。Python SDK for Chinese legal data (laws, court judgments), company registry & risk, HS code, patent search, tender and gaokao ",
+      "desc": "Python SDK：一个 API Key 调用裁判文书检索、法律法规、企业工商信息查询与企业风险、海关编码（HS编码）、论文与专利检索、招投标数据、高考志愿填报等中国数据 API，为 AI Agent、RAG 与工具调用而建。Python SDK for Chinese legal data (laws, court judgments), company registry & risk, HS code, patent search, tender and gaokao…",
       "stars": 1078,
       "stars_delta": 17,
       "language": "Python",
@@ -126,13 +126,13 @@
       "url": "https://github.com/DevnorsAI/devnors-data-python",
       "release_tag": "",
       "release_date": "",
-      "pushed_days": 6,
+      "pushed_days": 7,
       "created_date": "2026-07-24",
       "flags": 2
     },
     {
       "full_name": "DevnorsAI/devnors-data-mcp",
-      "desc": "MCP Server：让 AI Agent 用一个 API Key 调用中国数据——裁判文书检索、法律法规、企业工商信息查询与企业风险、海关编码（HS编码）、论文与专利检索、招投标数据、高考志愿填报；支持远程 Streamable HTTP 与本地 stdio。MCP server for Chinese legal data (laws, court judgments), company registry & risk, HS code, patent search, t",
+      "desc": "MCP Server：让 AI Agent 用一个 API Key 调用中国数据——裁判文书检索、法律法规、企业工商信息查询与企业风险、海关编码（HS编码）、论文与专利检索、招投标数据、高考志愿填报；支持远程 Streamable HTTP 与本地 stdio。MCP server for Chinese legal data (laws, court judgments), company registry & risk, HS code, patent search…",
       "stars": 1008,
       "stars_delta": 30,
       "language": "Python",
@@ -141,7 +141,7 @@
       "url": "https://github.com/DevnorsAI/devnors-data-mcp",
       "release_tag": "",
       "release_date": "",
-      "pushed_days": 6,
+      "pushed_days": 7,
       "created_date": "2026-07-24",
       "flags": 2
     },
@@ -156,7 +156,7 @@
       "url": "https://github.com/opensanctions/opensanctions",
       "release_tag": "",
       "release_date": "",
-      "pushed_days": 0,
+      "pushed_days": 1,
       "created_date": "2015-12-05",
       "flags": 2
     },
@@ -171,7 +171,7 @@
       "url": "https://github.com/zhongmiao0706/NumberOne-MM",
       "release_tag": "",
       "release_date": "",
-      "pushed_days": 3435,
+      "pushed_days": 3436,
       "created_date": "2017-08-02",
       "flags": 2
     },
@@ -186,7 +186,7 @@
       "url": "https://github.com/shanleiguang/vYinn",
       "release_tag": "",
       "release_date": "",
-      "pushed_days": 192,
+      "pushed_days": 193,
       "created_date": "2025-06-19",
       "flags": 2
     },
@@ -201,7 +201,7 @@
       "url": "https://github.com/zhang17173/Event-Extraction",
       "release_tag": "",
       "release_date": "",
-      "pushed_days": 296,
+      "pushed_days": 297,
       "created_date": "2019-07-31",
       "flags": 2
     },
@@ -216,7 +216,7 @@
       "url": "https://github.com/Project-ELYX/ATor",
       "release_tag": "",
       "release_date": "",
-      "pushed_days": 0,
+      "pushed_days": 1,
       "created_date": "2026-12-17",
       "flags": 2
     },
@@ -231,7 +231,7 @@
       "url": "https://github.com/margaretlab2000/universal-audio-manley-massive-passive-eq",
       "release_tag": "",
       "release_date": "",
-      "pushed_days": 3,
+      "pushed_days": 4,
       "created_date": "2026-12-22",
       "flags": 2
     },
@@ -246,7 +246,7 @@
       "url": "https://github.com/rachel-design3130/universal-audio-manley-variable-mu-compressor",
       "release_tag": "",
       "release_date": "",
-      "pushed_days": 3,
+      "pushed_days": 4,
       "created_date": "2026-12-22",
       "flags": 2
     },
@@ -261,7 +261,7 @@
       "url": "https://github.com/longwolf75/universal-audio-friedman-be-100",
       "release_tag": "",
       "release_date": "",
-      "pushed_days": 3,
+      "pushed_days": 4,
       "created_date": "2026-12-22",
       "flags": 2
     },
@@ -276,7 +276,7 @@
       "url": "https://github.com/pixelappcache5/universal-audio-realverb-pro",
       "release_tag": "",
       "release_date": "",
-      "pushed_days": 3,
+      "pushed_days": 4,
       "created_date": "2026-12-22",
       "flags": 2
     },
@@ -291,7 +291,7 @@
       "url": "https://github.com/lata1985/universal-audio-fairchild-670",
       "release_tag": "",
       "release_date": "",
-      "pushed_days": 3,
+      "pushed_days": 4,
       "created_date": "2026-12-22",
       "flags": 2
     },
@@ -306,7 +306,7 @@
       "url": "https://github.com/justinc3193/universal-audio-ssl-g-bus-compressor",
       "release_tag": "",
       "release_date": "",
-      "pushed_days": 3,
+      "pushed_days": 4,
       "created_date": "2026-12-22",
       "flags": 2
     },
@@ -321,7 +321,7 @@
       "url": "https://github.com/nugrohoyasir4315/universal-audio-ssl-4000-e-channel-strip",
       "release_tag": "",
       "release_date": "",
-      "pushed_days": 3,
+      "pushed_days": 4,
       "created_date": "2026-12-22",
       "flags": 2
     },
@@ -336,7 +336,7 @@
       "url": "https://github.com/JY0284/zizhitongjian",
       "release_tag": "",
       "release_date": "",
-      "pushed_days": 70,
+      "pushed_days": 71,
       "created_date": "2021-02-18",
       "flags": 2
     },
@@ -351,7 +351,7 @@
       "url": "https://huggingface.co/datasets/maurienne-ai/annas_archive_index_2026-02-08_parquet",
       "release_tag": "",
       "release_date": "2026-12-21",
-      "pushed_days": 7,
+      "pushed_days": 8,
       "created_date": "2026-12-21",
       "flags": 50
     },
@@ -366,7 +366,7 @@
       "url": "https://github.com/yunfengsa/pure-genealogy",
       "release_tag": "",
       "release_date": "",
-      "pushed_days": 73,
+      "pushed_days": 74,
       "created_date": "2026-01-04",
       "flags": 2
     },
@@ -381,7 +381,7 @@
       "url": "https://github.com/kirklin/qzone-history",
       "release_tag": "v0.0.1",
       "release_date": "2024-09-18",
-      "pushed_days": 401,
+      "pushed_days": 402,
       "created_date": "2024-09-15",
       "flags": 2
     },
@@ -396,7 +396,7 @@
       "url": "https://github.com/liuhuanyong/LawCrimeMining",
       "release_tag": "",
       "release_date": "",
-      "pushed_days": 2935,
+      "pushed_days": 2936,
       "created_date": "2018-08-08",
       "flags": 2
     },
@@ -411,7 +411,7 @@
       "url": "https://github.com/sixs/wenshu_spider",
       "release_tag": "",
       "release_date": "",
-      "pushed_days": 1481,
+      "pushed_days": 1482,
       "created_date": "2017-12-15",
       "flags": 2
     },
@@ -426,7 +426,7 @@
       "url": "https://github.com/xiaoguo123456/qc-meteo",
       "release_tag": "v1.3.0",
       "release_date": "2026-12-22",
-      "pushed_days": 3,
+      "pushed_days": 4,
       "created_date": "2026-12-14",
       "flags": 2
     },
@@ -441,7 +441,7 @@
       "url": "https://github.com/liyf-code/reverse_practice",
       "release_tag": "",
       "release_date": "",
-      "pushed_days": 242,
+      "pushed_days": 243,
       "created_date": "2022-07-13",
       "flags": 2
     },
@@ -456,7 +456,7 @@
       "url": "https://github.com/JianXiao2021/ancient_text_generation_LLM",
       "release_tag": "",
       "release_date": "",
-      "pushed_days": 853,
+      "pushed_days": 854,
       "created_date": "2024-08-09",
       "flags": 2
     },
@@ -471,7 +471,7 @@
       "url": "https://github.com/GeiserX/Archive-TG",
       "release_tag": "v10.2.0",
       "release_date": "2026-12-28",
-      "pushed_days": 0,
+      "pushed_days": 1,
       "created_date": "2025-11-25",
       "flags": 2
     },
@@ -486,7 +486,7 @@
       "url": "https://central.sonatype.com/artifact/com.novetta/CLAVIN-nerd/",
       "release_tag": "3.0.0",
       "release_date": "2020-12-14",
-      "pushed_days": 2205,
+      "pushed_days": 2206,
       "created_date": "2020-12-14",
       "flags": 34
     },
@@ -501,7 +501,7 @@
       "url": "https://github.com/cadicex/history_map",
       "release_tag": "v2.80",
       "release_date": "",
-      "pushed_days": 820,
+      "pushed_days": 821,
       "created_date": "2019-12-20",
       "flags": 2
     },
@@ -516,7 +516,7 @@
       "url": "https://pypi.org/project/mevzuat-mcp/",
       "release_tag": "0.3.0",
       "release_date": "2025-10-10",
-      "pushed_days": 444,
+      "pushed_days": 445,
       "created_date": "2025-07-03",
       "flags": 34
     },
@@ -531,7 +531,7 @@
       "url": "https://github.com/OrangesHuang/Resonance",
       "release_tag": "",
       "release_date": "",
-      "pushed_days": 68,
+      "pushed_days": 69,
       "created_date": "2026-07-26",
       "flags": 2
     },
@@ -546,7 +546,7 @@
       "url": "https://www.npmjs.com/package/democracy",
       "release_tag": "4.0.2",
       "release_date": "2026-12-15",
-      "pushed_days": 13,
+      "pushed_days": 14,
       "created_date": "2016-02-02",
       "flags": 34
     },
@@ -561,7 +561,7 @@
       "url": "https://github.com/JasonWade001/chtxt",
       "release_tag": "",
       "release_date": "",
-      "pushed_days": 2138,
+      "pushed_days": 2139,
       "created_date": "2021-02-19",
       "flags": 2
     },
@@ -576,7 +576,7 @@
       "url": "https://github.com/Henryhaohao/Wenshu_Spider",
       "release_tag": "",
       "release_date": "",
-      "pushed_days": 2926,
+      "pushed_days": 2927,
       "created_date": "2018-10-20",
       "flags": 2
     },
@@ -591,7 +591,7 @@
       "url": "https://github.com/opensanctions/yente",
       "release_tag": "v5.6.0",
       "release_date": "",
-      "pushed_days": 1,
+      "pushed_days": 2,
       "created_date": "2022-01-08",
       "flags": 2
     },
@@ -606,13 +606,13 @@
       "url": "https://github.com/ndl-lab/ndlkotenocr-lite",
       "release_tag": "1.4.3",
       "release_date": "",
-      "pushed_days": 11,
+      "pushed_days": 12,
       "created_date": "2024-11-22",
       "flags": 2
     },
     {
       "full_name": "Mt-Youya/dsh-plugins",
-      "desc": "DSH Web GUI 的「会话洞察」面板：解析 Claude Code / DSH / Codex 以及 Cursor / Pi / Antigravity / VS Code 系 / Cline·Roo 的会话日志，把模型每一轮实际收到的上下文拆开给人看——系统提示、工具定义、记忆与指令、历史、工具结果、图片各占多少，以及每个数字是精确的 usage 还是按字符折算的估算。A plugin collection for DeepSeek Harness (DSH). In",
+      "desc": "DSH Web GUI 的「会话洞察」面板：解析 Claude Code / DSH / Codex 以及 Cursor / Pi / Antigravity / VS Code 系 / Cline·Roo 的会话日志，把模型每一轮实际收到的上下文拆开给人看——系统提示、工具定义、记忆与指令、历史、工具结果、图片各占多少，以及每个数字是精确的 usage 还是按字符折算的估算。A plugin collection for DeepSeek Harness (DSH).",
       "stars": 187,
       "stars_delta": 0,
       "language": "TypeScript",
@@ -621,7 +621,7 @@
       "url": "https://github.com/Mt-Youya/dsh-plugins",
       "release_tag": "v0.3.0",
       "release_date": "2026-12-09",
-      "pushed_days": 19,
+      "pushed_days": 20,
       "created_date": "2026-10-21",
       "flags": 2
     },
@@ -636,7 +636,7 @@
       "url": "https://github.com/JiangYanting/Pre-modern_Chinese_corpus_dataset",
       "release_tag": "",
       "release_date": "",
-      "pushed_days": 664,
+      "pushed_days": 665,
       "created_date": "2018-11-03",
       "flags": 2
     },
@@ -651,7 +651,7 @@
       "url": "https://github.com/xiaodingfeng/contract-review",
       "release_tag": "",
       "release_date": "",
-      "pushed_days": 145,
+      "pushed_days": 146,
       "created_date": "2025-06-08",
       "flags": 2
     },
@@ -666,7 +666,7 @@
       "url": "https://github.com/hunterhug/china-history",
       "release_tag": "",
       "release_date": "",
-      "pushed_days": 132,
+      "pushed_days": 133,
       "created_date": "2023-12-05",
       "flags": 2
     },
@@ -681,7 +681,7 @@
       "url": "https://github.com/jotage0410/genealogia-brasil",
       "release_tag": "",
       "release_date": "",
-      "pushed_days": 0,
+      "pushed_days": 1,
       "created_date": "2026-12-26",
       "flags": 2
     },
@@ -696,7 +696,7 @@
       "url": "https://github.com/Zlasejd/HuangDI",
       "release_tag": "",
       "release_date": "",
-      "pushed_days": 747,
+      "pushed_days": 748,
       "created_date": "2023-07-29",
       "flags": 2
     },
@@ -711,7 +711,7 @@
       "url": "https://github.com/palxiao/bilibili-banner",
       "release_tag": "",
       "release_date": "",
-      "pushed_days": 118,
+      "pushed_days": 119,
       "created_date": "2023-10-01",
       "flags": 2
     },
@@ -726,7 +726,7 @@
       "url": "https://github.com/open-guji/luatex-cn",
       "release_tag": "v0.4.7",
       "release_date": "",
-      "pushed_days": 3,
+      "pushed_days": 4,
       "created_date": "2026-01-08",
       "flags": 2
     },
@@ -741,7 +741,7 @@
       "url": "https://github.com/han-dh/yigezi",
       "release_tag": "",
       "release_date": "",
-      "pushed_days": 4,
+      "pushed_days": 5,
       "created_date": "2026-10-13",
       "flags": 2
     },
@@ -756,7 +756,7 @@
       "url": "https://github.com/strawberrynine/ZiWeiDouShu-Master",
       "release_tag": "",
       "release_date": "",
-      "pushed_days": 117,
+      "pushed_days": 118,
       "created_date": "2026-09-01",
       "flags": 2
     },
@@ -771,7 +771,7 @@
       "url": "https://github.com/Jasonchenlijian/MemorySpinner",
       "release_tag": "1.1.0",
       "release_date": "2017-12-02",
-      "pushed_days": 3160,
+      "pushed_days": 3161,
       "created_date": "2016-02-01",
       "flags": 2
     },
@@ -786,7 +786,7 @@
       "url": "https://github.com/Melanee-Melanee/Old-Persian-Cuneiform-OCR",
       "release_tag": "",
       "release_date": "",
-      "pushed_days": 468,
+      "pushed_days": 469,
       "created_date": "2024-06-07",
       "flags": 2
     },
@@ -801,7 +801,7 @@
       "url": "https://github.com/j3lte/dutch-data",
       "release_tag": "v0.13.3",
       "release_date": "2026-12-27",
-      "pushed_days": 0,
+      "pushed_days": 1,
       "created_date": "2026-12-17",
       "flags": 2
     },
@@ -816,7 +816,7 @@
       "url": "https://github.com/sofish/learn-js",
       "release_tag": "",
       "release_date": "",
-      "pushed_days": 3909,
+      "pushed_days": 3910,
       "created_date": "2016-03-17",
       "flags": 2
     },
@@ -831,7 +831,7 @@
       "url": "https://github.com/lawtext/laws",
       "release_tag": "",
       "release_date": "",
-      "pushed_days": 2,
+      "pushed_days": 3,
       "created_date": "2025-09-20",
       "flags": 2
     },
@@ -846,7 +846,7 @@
       "url": "https://github.com/tg12/phantomtide",
       "release_tag": "",
       "release_date": "",
-      "pushed_days": 1,
+      "pushed_days": 2,
       "created_date": "2026-03-21",
       "flags": 2
     },
@@ -861,7 +861,7 @@
       "url": "https://github.com/ItIsCuthNotCup/genealogy-agent-skills",
       "release_tag": "",
       "release_date": "",
-      "pushed_days": 0,
+      "pushed_days": 1,
       "created_date": "2026-12-25",
       "flags": 2
     },
@@ -876,7 +876,7 @@
       "url": "https://github.com/0xBreadguy/found",
       "release_tag": "v0.2.0",
       "release_date": "2026-12-26",
-      "pushed_days": 0,
+      "pushed_days": 1,
       "created_date": "2026-12-25",
       "flags": 2
     },
@@ -891,7 +891,7 @@
       "url": "https://github.com/MilkMp/CIA-World-Factbooks-Archive-1971-2025",
       "release_tag": "v4.0",
       "release_date": "2026-12-27",
-      "pushed_days": 0,
+      "pushed_days": 1,
       "created_date": "2026-02-16",
       "flags": 2
     },
@@ -906,7 +906,7 @@
       "url": "https://github.com/ctkqiang/LQZ",
       "release_tag": "",
       "release_date": "",
-      "pushed_days": 42,
+      "pushed_days": 43,
       "created_date": "2025-03-16",
       "flags": 2
     },
@@ -921,7 +921,7 @@
       "url": "https://github.com/DerpZhenjun/LabourLawyer",
       "release_tag": "",
       "release_date": "",
-      "pushed_days": 16,
+      "pushed_days": 17,
       "created_date": "2026-02-22",
       "flags": 2
     },
@@ -936,7 +936,7 @@
       "url": "https://github.com/ZongziForu/cn-law-hub",
       "release_tag": "v2.0.2",
       "release_date": "2026-09-21",
-      "pushed_days": 74,
+      "pushed_days": 75,
       "created_date": "2026-06-25",
       "flags": 2
     },
@@ -951,7 +951,7 @@
       "url": "https://github.com/bitkylin/MapForTour",
       "release_tag": "v1.0.0",
       "release_date": "2017-04-24",
-      "pushed_days": 1765,
+      "pushed_days": 1766,
       "created_date": "2016-03-12",
       "flags": 2
     },
@@ -966,7 +966,7 @@
       "url": "https://github.com/hnking-star/FlySecAgent",
       "release_tag": "",
       "release_date": "",
-      "pushed_days": 85,
+      "pushed_days": 86,
       "created_date": "2025-05-11",
       "flags": 2
     },
@@ -981,13 +981,13 @@
       "url": "https://github.com/lawflow-boop/LawLink",
       "release_tag": "v2.0.0",
       "release_date": "",
-      "pushed_days": 14,
+      "pushed_days": 15,
       "created_date": "2026-06-06",
       "flags": 2
     },
     {
       "full_name": "ammarmahmood1999/HeartHealthPrediction",
-      "desc": "The major reason for the death in worldwide is the heart disease in high and low developed countries. The data scientist uses distinctive machine learning techniques for modeling health diseases by using authentic dataset eﬃciently and accu",
+      "desc": "The major reason for the death in worldwide is the heart disease in high and low developed countries. The data scientist uses distinctive machine learning techniques for modeling health diseases by using authentic dataset eﬃciently…",
       "stars": 115,
       "stars_delta": 0,
       "language": "Jupyter Notebook",
@@ -996,7 +996,7 @@
       "url": "https://github.com/ammarmahmood1999/HeartHealthPrediction",
       "release_tag": "",
       "release_date": "",
-      "pushed_days": 980,
+      "pushed_days": 981,
       "created_date": "2019-05-05",
       "flags": 2
     },
@@ -1011,7 +1011,7 @@
       "url": "https://github.com/lhw828/GuWen",
       "release_tag": "",
       "release_date": "",
-      "pushed_days": 2,
+      "pushed_days": 3,
       "created_date": "2025-02-13",
       "flags": 2
     },
@@ -1026,7 +1026,7 @@
       "url": "https://github.com/liqd/adhocracy-plus",
       "release_tag": "v2611.2",
       "release_date": "",
-      "pushed_days": 0,
+      "pushed_days": 1,
       "created_date": "2019-10-24",
       "flags": 2
     },
@@ -1041,7 +1041,7 @@
       "url": "https://github.com/ndl-lab/ndlkotenocr_cli",
       "release_tag": "",
       "release_date": "",
-      "pushed_days": 440,
+      "pushed_days": 441,
       "created_date": "2023-01-19",
       "flags": 2
     },
@@ -1056,7 +1056,7 @@
       "url": "https://github.com/lizy14/division-changes",
       "release_tag": "",
       "release_date": "",
-      "pushed_days": 170,
+      "pushed_days": 171,
       "created_date": "2018-12-26",
       "flags": 2
     },
@@ -1071,7 +1071,7 @@
       "url": "https://github.com/nsppolls/nsppolls",
       "release_tag": "",
       "release_date": "",
-      "pushed_days": 1678,
+      "pushed_days": 1679,
       "created_date": "2021-02-26",
       "flags": 2
     },
@@ -1086,7 +1086,7 @@
       "url": "https://github.com/QYGFFS/the-Screenshot-Movement",
       "release_tag": "",
       "release_date": "",
-      "pushed_days": 176,
+      "pushed_days": 177,
       "created_date": "2022-12-05",
       "flags": 2
     },
@@ -1101,7 +1101,7 @@
       "url": "https://github.com/tanjunchen/spider-project",
       "release_tag": "",
       "release_date": "",
-      "pushed_days": 1365,
+      "pushed_days": 1366,
       "created_date": "2019-12-13",
       "flags": 3
     },
@@ -1116,7 +1116,7 @@
       "url": "https://github.com/digitaldemocracy2030/idobata",
       "release_tag": "v2.0.0",
       "release_date": "2026-12-25",
-      "pushed_days": 0,
+      "pushed_days": 1,
       "created_date": "2025-04-13",
       "flags": 2
     },
@@ -1131,7 +1131,7 @@
       "url": "https://github.com/openkfw/TruBudget",
       "release_tag": "v2.18.0",
       "release_date": "",
-      "pushed_days": 485,
+      "pushed_days": 486,
       "created_date": "2019-03-22",
       "flags": 2
     },
@@ -1146,7 +1146,7 @@
       "url": "https://www.npmjs.com/package/census-js",
       "release_tag": "1.0.24",
       "release_date": "2018-12-12",
-      "pushed_days": 2938,
+      "pushed_days": 2939,
       "created_date": "2018-11-13",
       "flags": 34
     },
@@ -1161,7 +1161,7 @@
       "url": "https://github.com/misfit-user/tianming",
       "release_tag": "ship-1.3.4.11",
       "release_date": "2026-07-23",
-      "pushed_days": 0,
+      "pushed_days": 1,
       "created_date": "2026-04-18",
       "flags": 2
     },
@@ -1176,7 +1176,7 @@
       "url": "https://github.com/zc3945/caipanwenshu",
       "release_tag": "",
       "release_date": "",
-      "pushed_days": 2412,
+      "pushed_days": 2413,
       "created_date": "2018-10-09",
       "flags": 2
     },
@@ -1191,13 +1191,13 @@
       "url": "https://github.com/lxgw/Pengli",
       "release_tag": "v1.034",
       "release_date": "",
-      "pushed_days": 75,
+      "pushed_days": 76,
       "created_date": "2025-05-18",
       "flags": 2
     },
     {
       "full_name": "Aryia-Behroziuan/References",
-      "desc": "Poole, Mackworth & Goebel 1998, p. 1.  Russell & Norvig 2003, p. 55.  Definition of AI as the study of intelligent agents: Poole, Mackworth & Goebel (1998), which provides the version that is used in this article. These authors use the term",
+      "desc": "Poole, Mackworth & Goebel 1998, p. 1. Russell & Norvig 2003, p. 55. Definition of AI as the study of intelligent agents: Poole, Mackworth & Goebel (1998), which provides the version that is used in this article.",
       "stars": 82,
       "stars_delta": 0,
       "language": "Other",
@@ -1206,13 +1206,13 @@
       "url": "https://github.com/Aryia-Behroziuan/References",
       "release_tag": "",
       "release_date": "",
-      "pushed_days": 1577,
+      "pushed_days": 1578,
       "created_date": "2020-10-28",
       "flags": 2
     },
     {
       "full_name": "googleartsculture/workbench",
-      "desc": "Fabricius is a collaborative project between Google Arts & Culture, the Australian Centre of Egyptology at Macquarie University and Ubisoft. Together we developed the first digital tool that gives experts a fast way to decode the ancient Eg",
+      "desc": "Fabricius is a collaborative project between Google Arts & Culture, the Australian Centre of Egyptology at Macquarie University and Ubisoft. Together we developed the first digital tool that gives experts a fast way to decode the ancient…",
       "stars": 81,
       "stars_delta": 0,
       "language": "TypeScript",
@@ -1221,7 +1221,7 @@
       "url": "https://github.com/googleartsculture/workbench",
       "release_tag": "",
       "release_date": "",
-      "pushed_days": 493,
+      "pushed_days": 494,
       "created_date": "2020-07-07",
       "flags": 3
     },
@@ -1236,7 +1236,7 @@
       "url": "https://github.com/BrightSpots/rcv",
       "release_tag": "v2.1.0",
       "release_date": "",
-      "pushed_days": 11,
+      "pushed_days": 12,
       "created_date": "2017-05-21",
       "flags": 2
     },
@@ -1251,7 +1251,7 @@
       "url": "https://github.com/771534408/familyTree",
       "release_tag": "",
       "release_date": "",
-      "pushed_days": 3284,
+      "pushed_days": 3285,
       "created_date": "2017-12-31",
       "flags": 2
     },
@@ -1266,7 +1266,7 @@
       "url": "https://github.com/bestleafriver/universal-audio-shadow-hills-mastering-compressor",
       "release_tag": "",
       "release_date": "",
-      "pushed_days": 5,
+      "pushed_days": 6,
       "created_date": "2026-12-22",
       "flags": 2
     },
@@ -1281,7 +1281,7 @@
       "url": "https://github.com/junchaoIU/CMRH-KG",
       "release_tag": "",
       "release_date": "",
-      "pushed_days": 1132,
+      "pushed_days": 1133,
       "created_date": "2021-08-24",
       "flags": 2
     },
@@ -1296,7 +1296,7 @@
       "url": "https://github.com/shubhaviatiningsih-byte/fortune-liuyao-skill",
       "release_tag": "v1.1.1",
       "release_date": "",
-      "pushed_days": 135,
+      "pushed_days": 136,
       "created_date": "2026-08-05",
       "flags": 2
     },
@@ -1311,7 +1311,7 @@
       "url": "https://github.com/amakerlife/wenshu.court.gov.cn-backup",
       "release_tag": "",
       "release_date": "",
-      "pushed_days": 1107,
+      "pushed_days": 1108,
       "created_date": "2023-12-17",
       "flags": 2
     },
@@ -1326,7 +1326,7 @@
       "url": "https://github.com/zolara/bluearchive_TcbHistoryTool",
       "release_tag": "v1.5.8.1_Rena",
       "release_date": "",
-      "pushed_days": 247,
+      "pushed_days": 248,
       "created_date": "2024-07-03",
       "flags": 2
     },
@@ -1341,7 +1341,7 @@
       "url": "https://github.com/lwl5219/ancient_chinese",
       "release_tag": "",
       "release_date": "",
-      "pushed_days": 3111,
+      "pushed_days": 3112,
       "created_date": "2017-05-20",
       "flags": 2
     },
@@ -1356,7 +1356,7 @@
       "url": "https://github.com/jiehu0992/5itv",
       "release_tag": "",
       "release_date": "",
-      "pushed_days": 1091,
+      "pushed_days": 1092,
       "created_date": "2013-04-01",
       "flags": 2
     },
@@ -1371,7 +1371,7 @@
       "url": "https://github.com/cdli-gh/data",
       "release_tag": "2022.08",
       "release_date": "",
-      "pushed_days": 1174,
+      "pushed_days": 1175,
       "created_date": "2017-01-05",
       "flags": 18
     },
@@ -1386,7 +1386,7 @@
       "url": "https://github.com/sdzhongqian/qingfeng-gen",
       "release_tag": "",
       "release_date": "",
-      "pushed_days": 1765,
+      "pushed_days": 1766,
       "created_date": "2021-02-01",
       "flags": 2
     },
@@ -1401,7 +1401,7 @@
       "url": "https://github.com/huanghe/startup-equity-guide",
       "release_tag": "",
       "release_date": "",
-      "pushed_days": 130,
+      "pushed_days": 131,
       "created_date": "2026-08-05",
       "flags": 2
     },
@@ -1416,7 +1416,7 @@
       "url": "https://github.com/shanleiguang/vBooks",
       "release_tag": "",
       "release_date": "",
-      "pushed_days": 493,
+      "pushed_days": 494,
       "created_date": "2025-07-16",
       "flags": 2
     },
@@ -1431,13 +1431,13 @@
       "url": "https://github.com/Ponyix/xiaomiev-mate",
       "release_tag": "v1.2.5",
       "release_date": "2026-12-28",
-      "pushed_days": 0,
+      "pushed_days": 1,
       "created_date": "2026-03-01",
       "flags": 2
     },
     {
       "full_name": "666bears/IntangibleCultural",
-      "desc": "基于Java+SpringBoot+Vue的非物质文化遗产数字化传承(源代码+数据库+配套论文+ppt) java毕业设计，基于微信小程序，基于安卓毕业设计，机器学习，大数据毕业设计，Python+Django+Vue ，php ，Flask,node.js ，SpringBoot Vue，SSM，JSP ，Uniapp，hadoop和spark框架，hive框架，Ai对话，协同过滤推荐算法，角色：管理员、用户  管理员：管理员进入主页面，主要包括对首页、个人中心、用户管理、",
+      "desc": "基于Java+SpringBoot+Vue的非物质文化遗产数字化传承(源代码+数据库+配套论文+ppt) java毕业设计，基于微信小程序，基于安卓毕业设计，机器学习，大数据毕业设计，Python+Django+Vue ，php ，Flask,node.js ，SpringBoot Vue，SSM，JSP ，Uniapp，hadoop和spark框架，hive框架，Ai对话，协同过滤推荐算法，角色：管理员、用户 管理员：管理员进入主页面，主要包括对首页、个人中心、用户管理…",
       "stars": 56,
       "stars_delta": 0,
       "language": "Other",
@@ -1446,13 +1446,13 @@
       "url": "https://github.com/666bears/IntangibleCultural",
       "release_tag": "",
       "release_date": "",
-      "pushed_days": 375,
+      "pushed_days": 376,
       "created_date": "2024-01-10",
       "flags": 2
     },
     {
       "full_name": "eastmountyxz/Sui-AIResearch",
-      "desc": "贵州大学“水纹智识·灵境孪生”项目，由杨秀璋团队指导，在冯静、罗恩瑞、郭春山、李灿灿等努力下共同推进。该资源将应用人工智能技术研究水族文化、文字和古籍，已有多所高校参与。为更好的抢救和保护濒危水族文字和非物质文化遗产，作者申请并开源了该项目，主要通过人工智能技术识别水书，构建与汉字的自动翻译系统，实现水族本体和文献知识图谱构建，挖掘新词并溯源民族变迁历史。作者回到家乡贵州教书以来，对利用AI抢救民族文物研究产生浓厚兴趣并后半生都将致力于该研究中，包括侗族大歌、苗族飞歌语音识别",
+      "desc": "贵州大学“水纹智识·灵境孪生”项目，由杨秀璋团队指导，在冯静、罗恩瑞、郭春山、李灿灿等努力下共同推进。该资源将应用人工智能技术研究水族文化、文字和古籍，已有多所高校参与。为更好的抢救和保护濒危水族文字和非物质文化遗产，作者申请并开源了该项目，主要通过人工智能技术识别水书，构建与汉字的自动翻译系统，实现水族本体和文献知识图谱构建，挖掘新词并溯源民族变迁历史。",
       "stars": 56,
       "stars_delta": 0,
       "language": "Other",
@@ -1461,7 +1461,7 @@
       "url": "https://github.com/eastmountyxz/Sui-AIResearch",
       "release_tag": "",
       "release_date": "",
-      "pushed_days": 546,
+      "pushed_days": 547,
       "created_date": "2021-07-12",
       "flags": 2
     },
@@ -1476,7 +1476,7 @@
       "url": "https://github.com/BruceLanLan/xuanxue-book",
       "release_tag": "v1.0",
       "release_date": "",
-      "pushed_days": 135,
+      "pushed_days": 136,
       "created_date": "2026-04-30",
       "flags": 2
     },
@@ -1491,7 +1491,7 @@
       "url": "https://github.com/Electronic-Old-Persian-Library/Old-Persian-Dataset",
       "release_tag": "",
       "release_date": "",
-      "pushed_days": 668,
+      "pushed_days": 669,
       "created_date": "2024-06-23",
       "flags": 2
     },
@@ -1506,7 +1506,7 @@
       "url": "https://github.com/Scagin/CCTC",
       "release_tag": "",
       "release_date": "",
-      "pushed_days": 2265,
+      "pushed_days": 2266,
       "created_date": "2020-09-11",
       "flags": 2
     }
@@ -1523,7 +1523,7 @@
       "url": "https://github.com/DenisSergeevitch/ex-ussr-kinship-research",
       "release_tag": "v1.90.0",
       "release_date": "2026-12-27",
-      "pushed_days": 0,
+      "pushed_days": 1,
       "created_date": "2026-10-25",
       "flags": 0
     },
@@ -1538,7 +1538,7 @@
       "url": "https://github.com/mattprusak/autoresearch-genealogy",
       "release_tag": "",
       "release_date": "",
-      "pushed_days": 2,
+      "pushed_days": 3,
       "created_date": "2026-03-18",
       "flags": 0
     },
@@ -1553,7 +1553,7 @@
       "url": "https://github.com/sliday/genealogy-research",
       "release_tag": "",
       "release_date": "",
-      "pushed_days": 0,
+      "pushed_days": 1,
       "created_date": "2026-03-23",
       "flags": 0
     },
@@ -1568,7 +1568,7 @@
       "url": "https://github.com/Project-ELYX/ATor",
       "release_tag": "",
       "release_date": "",
-      "pushed_days": 0,
+      "pushed_days": 1,
       "created_date": "2026-12-17",
       "flags": 2
     },
@@ -1583,7 +1583,7 @@
       "url": "https://github.com/DeanChensj/jiangshan-map",
       "release_tag": "v1.7.0",
       "release_date": "2026-12-13",
-      "pushed_days": 0,
+      "pushed_days": 1,
       "created_date": "2026-07-23",
       "flags": 0
     },
@@ -1598,7 +1598,7 @@
       "url": "https://github.com/j3lte/dutch-data",
       "release_tag": "v0.13.3",
       "release_date": "2026-12-27",
-      "pushed_days": 0,
+      "pushed_days": 1,
       "created_date": "2026-12-17",
       "flags": 2
     },
@@ -1613,7 +1613,7 @@
       "url": "https://huggingface.co/datasets/biglam/historical-newspaper-photographs",
       "release_tag": "",
       "release_date": "2026-12-16",
-      "pushed_days": 12,
+      "pushed_days": 13,
       "created_date": "2026-12-10",
       "flags": 32
     },
@@ -1628,7 +1628,7 @@
       "url": "https://github.com/tesseract-ocr/tesseract",
       "release_tag": "5.5.6",
       "release_date": "2026-12-19",
-      "pushed_days": 2,
+      "pushed_days": 3,
       "created_date": "2014-08-12",
       "flags": 0
     },
@@ -1643,7 +1643,7 @@
       "url": "https://github.com/zotero/zotero",
       "release_tag": "",
       "release_date": "",
-      "pushed_days": 2,
+      "pushed_days": 3,
       "created_date": "2011-10-27",
       "flags": 0
     },
@@ -1658,13 +1658,13 @@
       "url": "https://github.com/chrisryugj/korean-law-mcp",
       "release_tag": "v4.15.75",
       "release_date": "2026-12-25",
-      "pushed_days": 0,
+      "pushed_days": 1,
       "created_date": "2025-12-19",
       "flags": 0
     },
     {
       "full_name": "CHNragdoll/anki-pipeline",
-      "desc": "考研资料下载。考研数学一、二、三（1987—2027）、政治（2003—2027）、英语一、二（2010—2027）、199 管综（2010—2027）、408 计算机（2009—2027）、396 经综（2011—2027）历年真题。2027 年真题与详解分四个单年 ZIP 下载（回忆版，396 缺第 54、55 题）。另有 2000—2009 年统考英语、2000—2001 年统考答案详解合订本、2000—2026 年英语手译本、做题本、Anki 卡包、考试大纲、答题卡、",
+      "desc": "考研资料下载。考研数学一、二、三（1987—2027）、政治（2003—2027）、英语一、二（2010—2027）、199 管综（2010—2027）、408 计算机（2009—2027）、396 经综（2011—2027）历年真题。2027 年真题与详解分四个单年 ZIP 下载（回忆版，396 缺第 54、55 题）。",
       "stars": 285,
       "stars_delta": 51,
       "language": "Python",
@@ -1673,13 +1673,13 @@
       "url": "https://github.com/CHNragdoll/anki-pipeline",
       "release_tag": "math-exams",
       "release_date": "2026-11-02",
-      "pushed_days": 0,
+      "pushed_days": 1,
       "created_date": "2026-09-26",
       "flags": 0
     },
     {
       "full_name": "brycewang-stanford/Auto-Empirical-Research-Skills",
-      "desc": "🔬 Agent skills for reproducible empirical research in 8 social sciences: 1,100+ skills in 78 audited collections, plus a map of 23,000+ skills in 119 repos. | 实证研究 AI Agent 技能库：78 个合集、1,100+ 个 skill，另附 119 个仓库、23,000+ skill 的生态地图。-- By CoPa",
+      "desc": "🔬 Agent skills for reproducible empirical research in 8 social sciences: 1,100+ skills in 78 audited collections, plus a map of 23,000+ skills in 119 repos. | 实证研究 AI Agent 技能库：78 个合集、1,100+ 个 skill，另附 119 个仓库、23,000+ skill 的生态地图。",
       "stars": 5710,
       "stars_delta": 44,
       "language": "Stata",
@@ -1688,7 +1688,7 @@
       "url": "https://github.com/brycewang-stanford/Auto-Empirical-Research-Skills",
       "release_tag": "v2026.07",
       "release_date": "2026-07-02",
-      "pushed_days": 1,
+      "pushed_days": 2,
       "created_date": "2026-04-03",
       "flags": 16
     },
@@ -1703,7 +1703,7 @@
       "url": "https://github.com/gramps-project/gramps-web",
       "release_tag": "v26.12.1",
       "release_date": "2026-12-20",
-      "pushed_days": 0,
+      "pushed_days": 1,
       "created_date": "2020-11-24",
       "flags": 0
     },
@@ -1718,7 +1718,7 @@
       "url": "https://github.com/adbar/trafilatura",
       "release_tag": "v2.4.0",
       "release_date": "2026-11-23",
-      "pushed_days": 6,
+      "pushed_days": 7,
       "created_date": "2019-04-08",
       "flags": 0
     },
@@ -1733,7 +1733,7 @@
       "url": "https://github.com/formbricks/formbricks",
       "release_tag": "6.3.2",
       "release_date": "2026-12-23",
-      "pushed_days": 0,
+      "pushed_days": 1,
       "created_date": "2022-06-06",
       "flags": 0
     },
@@ -1748,7 +1748,7 @@
       "url": "https://github.com/ArchiveBox/ArchiveBox",
       "release_tag": "v0.9.77",
       "release_date": "2026-10-27",
-      "pushed_days": 0,
+      "pushed_days": 1,
       "created_date": "2017-05-05",
       "flags": 0
     },
@@ -1763,7 +1763,7 @@
       "url": "https://github.com/gramps-project/gramps",
       "release_tag": "v6.0.8",
       "release_date": "2026-04-09",
-      "pushed_days": 0,
+      "pushed_days": 1,
       "created_date": "2015-01-07",
       "flags": 0
     },
@@ -1778,13 +1778,13 @@
       "url": "https://github.com/google-deepmind/concordia",
       "release_tag": "v2.4.0",
       "release_date": "2026-03-06",
-      "pushed_days": 5,
+      "pushed_days": 6,
       "created_date": "2023-11-21",
       "flags": 0
     },
     {
       "full_name": "DevnorsAI/devnors-data-mcp",
-      "desc": "MCP Server：让 AI Agent 用一个 API Key 调用中国数据——裁判文书检索、法律法规、企业工商信息查询与企业风险、海关编码（HS编码）、论文与专利检索、招投标数据、高考志愿填报；支持远程 Streamable HTTP 与本地 stdio。MCP server for Chinese legal data (laws, court judgments), company registry & risk, HS code, patent search, t",
+      "desc": "MCP Server：让 AI Agent 用一个 API Key 调用中国数据——裁判文书检索、法律法规、企业工商信息查询与企业风险、海关编码（HS编码）、论文与专利检索、招投标数据、高考志愿填报；支持远程 Streamable HTTP 与本地 stdio。MCP server for Chinese legal data (laws, court judgments), company registry & risk, HS code, patent search…",
       "stars": 1008,
       "stars_delta": 30,
       "language": "Python",
@@ -1793,7 +1793,7 @@
       "url": "https://github.com/DevnorsAI/devnors-data-mcp",
       "release_tag": "",
       "release_date": "",
-      "pushed_days": 6,
+      "pushed_days": 7,
       "created_date": "2026-07-24",
       "flags": 2
     },
@@ -1808,7 +1808,7 @@
       "url": "https://github.com/OpenRefine/OpenRefine",
       "release_tag": "3.10.1",
       "release_date": "2026-03-04",
-      "pushed_days": 2,
+      "pushed_days": 3,
       "created_date": "2012-10-15",
       "flags": 0
     },
@@ -1823,7 +1823,7 @@
       "url": "https://github.com/lexifina/global-law",
       "release_tag": "",
       "release_date": "",
-      "pushed_days": 5,
+      "pushed_days": 6,
       "created_date": "2026-10-28",
       "flags": 0
     },
@@ -1838,7 +1838,7 @@
       "url": "https://github.com/edigeh/broll-mcp",
       "release_tag": "",
       "release_date": "",
-      "pushed_days": 65,
+      "pushed_days": 66,
       "created_date": "2026-10-23",
       "flags": 0
     },
@@ -1853,7 +1853,7 @@
       "url": "https://github.com/choicery/ConjointHB.jl",
       "release_tag": "v0.1.0",
       "release_date": "2026-12-18",
-      "pushed_days": 9,
+      "pushed_days": 10,
       "created_date": "2026-12-18",
       "flags": 2
     },
@@ -1868,7 +1868,7 @@
       "url": "https://github.com/Tracery-Genealogy/genealogy-toolkit",
       "release_tag": "v0.2.1",
       "release_date": "2026-12-24",
-      "pushed_days": 3,
+      "pushed_days": 4,
       "created_date": "2026-12-20",
       "flags": 6
     },
@@ -1883,9 +1883,9 @@
       "url": "https://github.com/davidbonet/genealib",
       "release_tag": "v0.3.1",
       "release_date": "2026-12-24",
-      "pushed_days": 0,
+      "pushed_days": 1,
       "created_date": "2026-12-14",
-      "flags": 6
+      "flags": 4
     },
     {
       "full_name": "internetarchive/openlibrary",
@@ -1898,7 +1898,7 @@
       "url": "https://github.com/internetarchive/openlibrary",
       "release_tag": "deploy-2026-12-16-at-17-34",
       "release_date": "2026-12-16",
-      "pushed_days": 0,
+      "pushed_days": 1,
       "created_date": "2008-10-30",
       "flags": 0
     },
@@ -1913,13 +1913,13 @@
       "url": "https://github.com/hanlulong/awesome-ai-for-economists",
       "release_tag": "",
       "release_date": "",
-      "pushed_days": 2,
+      "pushed_days": 3,
       "created_date": "2026-02-21",
       "flags": 16
     },
     {
       "full_name": "DevnorsAI/devnors-data-python",
-      "desc": "Python SDK：一个 API Key 调用裁判文书检索、法律法规、企业工商信息查询与企业风险、海关编码（HS编码）、论文与专利检索、招投标数据、高考志愿填报等中国数据 API，为 AI Agent、RAG 与工具调用而建。Python SDK for Chinese legal data (laws, court judgments), company registry & risk, HS code, patent search, tender and gaokao ",
+      "desc": "Python SDK：一个 API Key 调用裁判文书检索、法律法规、企业工商信息查询与企业风险、海关编码（HS编码）、论文与专利检索、招投标数据、高考志愿填报等中国数据 API，为 AI Agent、RAG 与工具调用而建。Python SDK for Chinese legal data (laws, court judgments), company registry & risk, HS code, patent search, tender and gaokao…",
       "stars": 1078,
       "stars_delta": 17,
       "language": "Python",
@@ -1928,7 +1928,7 @@
       "url": "https://github.com/DevnorsAI/devnors-data-python",
       "release_tag": "",
       "release_date": "",
-      "pushed_days": 6,
+      "pushed_days": 7,
       "created_date": "2026-07-24",
       "flags": 2
     },
@@ -1943,7 +1943,7 @@
       "url": "https://github.com/f/family-migration-story",
       "release_tag": "v1.0.0",
       "release_date": "2026-11-26",
-      "pushed_days": 17,
+      "pushed_days": 18,
       "created_date": "2026-11-26",
       "flags": 0
     },
@@ -1958,7 +1958,7 @@
       "url": "https://github.com/bettersanfernando/bettersanfernando",
       "release_tag": "",
       "release_date": "",
-      "pushed_days": 0,
+      "pushed_days": 1,
       "created_date": "2026-08-29",
       "flags": 0
     },
@@ -1973,13 +1973,13 @@
       "url": "https://github.com/aourednik/historical-basemaps",
       "release_tag": "",
       "release_date": "",
-      "pushed_days": 26,
+      "pushed_days": 27,
       "created_date": "2018-02-23",
       "flags": 0
     },
     {
       "full_name": "HimanshuMohanty-Git24/visvarupa",
-      "desc": "A living, open-source knowledge graph of the Sacred Texts that grows with every text you add. Nine so far: the Vedas, Upaniṣads, Bhagavad Gītā, Mahābhārata, Rāmāyaṇa, Kashmir Śaivism, Aṣṭāvakra Gītā, Devī Māhātmya and Yoga Sūtras. Every con",
+      "desc": "A living, open-source knowledge graph of the Sacred Texts that grows with every text you add. Nine so far: the Vedas, Upaniṣads, Bhagavad Gītā, Mahābhārata, Rāmāyaṇa, Kashmir Śaivism, Aṣṭāvakra Gītā, Devī Māhātmya and Yoga Sūtras.",
       "stars": 154,
       "stars_delta": 14,
       "language": "TypeScript",
@@ -1988,7 +1988,7 @@
       "url": "https://github.com/HimanshuMohanty-Git24/visvarupa",
       "release_tag": "",
       "release_date": "",
-      "pushed_days": 14,
+      "pushed_days": 15,
       "created_date": "2026-11-24",
       "flags": 0
     },
@@ -2003,7 +2003,7 @@
       "url": "https://github.com/webrecorder/replayweb.page",
       "release_tag": "v2.6.0",
       "release_date": "2026-12-23",
-      "pushed_days": 0,
+      "pushed_days": 1,
       "created_date": "2019-12-09",
       "flags": 0
     },
@@ -2018,7 +2018,7 @@
       "url": "https://github.com/toddrjones/datasets",
       "release_tag": "",
       "release_date": "",
-      "pushed_days": 11,
+      "pushed_days": 12,
       "created_date": "2026-10-09",
       "flags": 16
     },
@@ -2033,7 +2033,7 @@
       "url": "https://github.com/tillheidrich/genealogy-historian",
       "release_tag": "",
       "release_date": "",
-      "pushed_days": 49,
+      "pushed_days": 50,
       "created_date": "2026-11-03",
       "flags": 4
     },
@@ -2048,7 +2048,7 @@
       "url": "https://github.com/webrecorder/archiveweb.page",
       "release_tag": "v0.17.5",
       "release_date": "2026-12-25",
-      "pushed_days": 2,
+      "pushed_days": 3,
       "created_date": "2020-02-10",
       "flags": 0
     },
@@ -2063,7 +2063,7 @@
       "url": "https://github.com/raphaelsalaja/pond",
       "release_tag": "v2.12.11",
       "release_date": "2026-12-25",
-      "pushed_days": 2,
+      "pushed_days": 3,
       "created_date": "2026-04-22",
       "flags": 0
     },
@@ -2078,13 +2078,13 @@
       "url": "https://github.com/causalis-causalcraft/Causalis",
       "release_tag": "v1.2.0",
       "release_date": "2026-12-05",
-      "pushed_days": 23,
+      "pushed_days": 24,
       "created_date": "2025-06-19",
       "flags": 4
     },
     {
       "full_name": "LimeSurvey/LimeSurvey",
-      "desc": "🔥 LimeSurvey – A powerful, open-source survey platform. A free alternative to SurveyMonkey, Typeform, Qualtrics, and Google Forms, making it simple to create online surveys and forms with unmatched flexibility. Download at https://community",
+      "desc": "🔥 LimeSurvey – A powerful, open-source survey platform. A free alternative to SurveyMonkey, Typeform, Qualtrics, and Google Forms, making it simple to create online surveys and forms with unmatched flexibility.",
       "stars": 3832,
       "stars_delta": 10,
       "language": "JavaScript",
@@ -2093,7 +2093,7 @@
       "url": "https://github.com/LimeSurvey/LimeSurvey",
       "release_tag": "",
       "release_date": "",
-      "pushed_days": 0,
+      "pushed_days": 1,
       "created_date": "2012-01-30",
       "flags": 0
     },
@@ -2108,7 +2108,7 @@
       "url": "https://github.com/AncientTree/ArcaNet",
       "release_tag": "v0.3.13-alpha",
       "release_date": "2026-12-26",
-      "pushed_days": 1,
+      "pushed_days": 2,
       "created_date": "2026-12-18",
       "flags": 6
     },
@@ -2123,7 +2123,7 @@
       "url": "https://github.com/datamoc/genesearch",
       "release_tag": "v0.8.3",
       "release_date": "2026-12-27",
-      "pushed_days": 0,
+      "pushed_days": 1,
       "created_date": "2026-11-02",
       "flags": 4
     },
@@ -2138,7 +2138,7 @@
       "url": "https://github.com/iiab/iiab",
       "release_tag": "release-8.2",
       "release_date": "2025-01-01",
-      "pushed_days": 0,
+      "pushed_days": 1,
       "created_date": "2017-05-28",
       "flags": 0
     },
@@ -2153,13 +2153,13 @@
       "url": "https://github.com/hopechen067/MapStage",
       "release_tag": "v0.3.0",
       "release_date": "2026-10-25",
-      "pushed_days": 8,
+      "pushed_days": 9,
       "created_date": "2026-08-11",
       "flags": 0
     },
     {
       "full_name": "Seshat-Global-History-Databank/cliopatria",
-      "desc": "Cliopatria is a comprehensive open-source geospatial dataset of worldwide states, political groups, events, and rulers from 3400BCE to 2024CE.  It is part of the Seshat Global History Databank project.",
+      "desc": "Cliopatria is a comprehensive open-source geospatial dataset of worldwide states, political groups, events, and rulers from 3400BCE to 2024CE. It is part of the Seshat Global History Databank project.",
       "stars": 102,
       "stars_delta": 9,
       "language": "Jupyter Notebook",
@@ -2168,7 +2168,7 @@
       "url": "https://github.com/Seshat-Global-History-Databank/cliopatria",
       "release_tag": "v0.2.2",
       "release_date": "2026-11-25",
-      "pushed_days": 33,
+      "pushed_days": 34,
       "created_date": "2024-08-16",
       "flags": 0
     },
@@ -2183,13 +2183,13 @@
       "url": "https://github.com/mengxy/minguo-newspaper-archive",
       "release_tag": "",
       "release_date": "",
-      "pushed_days": 4,
+      "pushed_days": 5,
       "created_date": "2026-12-08",
       "flags": 0
     },
     {
       "full_name": "igormel81/genealogy-mcp",
-      "desc": "MCP family history toolkit: 171 archives & databases, 31 tools; historical archive lookup, names, calendars, DNA kinship, event citations and research policies; GEDCOM audit & in-place editing with previews/backups; gene-archive integration",
+      "desc": "MCP family history toolkit: 171 archives & databases, 31 tools; historical archive lookup, names, calendars, DNA kinship, event citations and research policies; GEDCOM audit & in-place editing with previews/backups; gene-archive…",
       "stars": 31,
       "stars_delta": 9,
       "language": "Python",
@@ -2198,7 +2198,7 @@
       "url": "https://github.com/igormel81/genealogy-mcp",
       "release_tag": "v0.8.2",
       "release_date": "2026-12-08",
-      "pushed_days": 19,
+      "pushed_days": 20,
       "created_date": "2026-10-12",
       "flags": 4
     },
@@ -2213,7 +2213,7 @@
       "url": "https://github.com/gephi/gephi",
       "release_tag": "v0.11.4",
       "release_date": "2026-11-01",
-      "pushed_days": 21,
+      "pushed_days": 22,
       "created_date": "2011-10-22",
       "flags": 0
     },
@@ -2228,7 +2228,7 @@
       "url": "https://github.com/tsinghua-fib-lab/AgentSociety",
       "release_tag": "agentsociety2-v2.13.0",
       "release_date": "2026-12-27",
-      "pushed_days": 0,
+      "pushed_days": 1,
       "created_date": "2025-02-06",
       "flags": 0
     },
@@ -2243,13 +2243,13 @@
       "url": "https://github.com/DigitalArchivst/Open-Genealogy",
       "release_tag": "v9.2.0",
       "release_date": "2026-07-10",
-      "pushed_days": 13,
+      "pushed_days": 14,
       "created_date": "2024-02-17",
       "flags": 0
     },
     {
       "full_name": "Hazrat-Ali9/Bangladesh-Election-Voter-Tracker-with-Machine-Learning",
-      "desc": "🏥 Bangladesh 🏨 Election 🏦 Voter 🏩 Tracker 🏪 Machine 🏫 Learning 🏬 is 🏭 a 🏯 data 🏰 science ⛪ project 🏤 designed 🕍 to 🕌 analyze 🏟 organize 🚅 and 🚂 track 🚌 voter 🚋 related 🚞 election ✈ data 🛩 in 🛫 Bangladesh 🚁 the 🚟 system 🚠 leverages 🛸 techniq",
+      "desc": "🏥 Bangladesh 🏨 Election 🏦 Voter 🏩 Tracker 🏪 Machine 🏫 Learning 🏬 is 🏭 a 🏯 data 🏰 science ⛪ project 🏤 designed 🕍 to 🕌 analyze 🏟 organize 🚅 and 🚂 track 🚌 voter 🚋 related 🚞 election ✈ data 🛩 in 🛫 Bangladesh 🚁 the 🚟 system 🚠 leverages 🛸…",
       "stars": 78,
       "stars_delta": 8,
       "language": "Python",
@@ -2258,7 +2258,7 @@
       "url": "https://github.com/Hazrat-Ali9/Bangladesh-Election-Voter-Tracker-with-Machine-Learning",
       "release_tag": "",
       "release_date": "",
-      "pushed_days": 292,
+      "pushed_days": 293,
       "created_date": "2026-03-11",
       "flags": 0
     },
@@ -2273,7 +2273,7 @@
       "url": "https://github.com/SERGIUSH-UA/nyshporka",
       "release_tag": "v0.66.1",
       "release_date": "2026-12-26",
-      "pushed_days": 0,
+      "pushed_days": 1,
       "created_date": "2026-08-15",
       "flags": 0
     },
@@ -2288,7 +2288,7 @@
       "url": "https://github.com/unitedstates/congress-legislators",
       "release_tag": "",
       "release_date": "",
-      "pushed_days": 4,
+      "pushed_days": 5,
       "created_date": "2012-09-27",
       "flags": 0
     },
@@ -2303,7 +2303,7 @@
       "url": "https://github.com/op7418/guizang-yingzao-skill",
       "release_tag": "",
       "release_date": "",
-      "pushed_days": 116,
+      "pushed_days": 117,
       "created_date": "2026-09-02",
       "flags": 0
     },
@@ -2318,7 +2318,7 @@
       "url": "https://github.com/lexifina/lean-us-law",
       "release_tag": "",
       "release_date": "",
-      "pushed_days": 9,
+      "pushed_days": 10,
       "created_date": "2026-12-05",
       "flags": 0
     },
@@ -2333,7 +2333,7 @@
       "url": "https://github.com/Kuberwastaken/leanvidhan",
       "release_tag": "",
       "release_date": "",
-      "pushed_days": 13,
+      "pushed_days": 14,
       "created_date": "2026-12-08",
       "flags": 0
     },
@@ -2348,7 +2348,7 @@
       "url": "https://github.com/matematicsolutions/mcp-saos",
       "release_tag": "v1.1.0",
       "release_date": "2026-05-25",
-      "pushed_days": 75,
+      "pushed_days": 76,
       "created_date": "2026-05-19",
       "flags": 4
     },
@@ -2363,7 +2363,7 @@
       "url": "https://github.com/matematicsolutions/mcp-isap",
       "release_tag": "v1.1.0",
       "release_date": "2026-05-25",
-      "pushed_days": 75,
+      "pushed_days": 76,
       "created_date": "2026-05-20",
       "flags": 4
     },
@@ -2378,7 +2378,7 @@
       "url": "https://github.com/fivethirtyeight/data",
       "release_tag": "",
       "release_date": "",
-      "pushed_days": 670,
+      "pushed_days": 671,
       "created_date": "2014-03-17",
       "flags": 0
     },
@@ -2393,7 +2393,7 @@
       "url": "https://github.com/UglyToad/PdfPig",
       "release_tag": "v0.1.16",
       "release_date": "2026-08-22",
-      "pushed_days": 4,
+      "pushed_days": 5,
       "created_date": "2017-11-09",
       "flags": 0
     },
@@ -2408,7 +2408,7 @@
       "url": "https://github.com/GSA/data.gov",
       "release_tag": "",
       "release_date": "",
-      "pushed_days": 16,
+      "pushed_days": 17,
       "created_date": "2015-09-08",
       "flags": 0
     },
@@ -2423,7 +2423,7 @@
       "url": "https://github.com/freelawproject/courtlistener",
       "release_tag": "",
       "release_date": "",
-      "pushed_days": 2,
+      "pushed_days": 3,
       "created_date": "2014-07-25",
       "flags": 0
     },
@@ -2438,7 +2438,7 @@
       "url": "https://github.com/webrecorder/browsertrix",
       "release_tag": "v1.27.3",
       "release_date": "2026-12-17",
-      "pushed_days": 5,
+      "pushed_days": 6,
       "created_date": "2021-06-28",
       "flags": 0
     },
@@ -2453,7 +2453,7 @@
       "url": "https://github.com/homielab/giapha-os",
       "release_tag": "",
       "release_date": "",
-      "pushed_days": 5,
+      "pushed_days": 6,
       "created_date": "2026-02-22",
       "flags": 0
     },
@@ -2468,7 +2468,7 @@
       "url": "https://github.com/legendtired/cn-bitmap",
       "release_tag": "",
       "release_date": "",
-      "pushed_days": 0,
+      "pushed_days": 1,
       "created_date": "2026-10-22",
       "flags": 0
     },
@@ -2483,7 +2483,7 @@
       "url": "https://github.com/yocontra/earthmark",
       "release_tag": "",
       "release_date": "",
-      "pushed_days": 4,
+      "pushed_days": 5,
       "created_date": "2026-11-24",
       "flags": 4
     },
@@ -2498,7 +2498,7 @@
       "url": "https://github.com/ckan/ckan",
       "release_tag": "",
       "release_date": "",
-      "pushed_days": 0,
+      "pushed_days": 1,
       "created_date": "2011-11-10",
       "flags": 0
     },
@@ -2513,7 +2513,7 @@
       "url": "https://github.com/XiaoLuoLYG/GOD",
       "release_tag": "v0.3.1",
       "release_date": "2026-12-09",
-      "pushed_days": 0,
+      "pushed_days": 1,
       "created_date": "2026-05-11",
       "flags": 0
     },
@@ -2528,7 +2528,7 @@
       "url": "https://github.com/jamditis/claude-skills-journalism",
       "release_tag": "v2.7.3",
       "release_date": "2026-08-24",
-      "pushed_days": 18,
+      "pushed_days": 19,
       "created_date": "2025-12-25",
       "flags": 0
     },
@@ -2543,7 +2543,7 @@
       "url": "https://github.com/lexifina/romania-law",
       "release_tag": "",
       "release_date": "",
-      "pushed_days": 6,
+      "pushed_days": 7,
       "created_date": "2026-10-28",
       "flags": 0
     },
@@ -2558,7 +2558,7 @@
       "url": "https://github.com/banisterious/obsidian-charted-roots",
       "release_tag": "0.22.76",
       "release_date": "2026-06-26",
-      "pushed_days": 135,
+      "pushed_days": 136,
       "created_date": "2025-11-17",
       "flags": 0
     },
@@ -2573,13 +2573,13 @@
       "url": "https://github.com/ZongziForu/cn-law-hub",
       "release_tag": "v2.0.2",
       "release_date": "2026-09-21",
-      "pushed_days": 74,
+      "pushed_days": 75,
       "created_date": "2026-06-25",
       "flags": 2
     },
     {
       "full_name": "mazulo/leis-mcp",
-      "desc": "Servidor MCP para buscar e citar a legislação brasileira no Claude e em qualquer assistente de IA: texto exato de 1,2 milhão de normas (CF, CLT, CDC, Código Civil, LGPD…), com fonte oficial e avisos de revogação. MCP server for Brazilian la",
+      "desc": "Servidor MCP para buscar e citar a legislação brasileira no Claude e em qualquer assistente de IA: texto exato de 1,2 milhão de normas (CF, CLT, CDC, Código Civil, LGPD…), com fonte oficial e avisos de revogação.",
       "stars": 93,
       "stars_delta": 5,
       "language": "Python",
@@ -2588,7 +2588,7 @@
       "url": "https://github.com/mazulo/leis-mcp",
       "release_tag": "v0.3.1",
       "release_date": "2026-12-06",
-      "pushed_days": 11,
+      "pushed_days": 12,
       "created_date": "2026-11-01",
       "flags": 0
     },
@@ -2603,7 +2603,7 @@
       "url": "https://github.com/dbourdeau/cyphersolver",
       "release_tag": "",
       "release_date": "",
-      "pushed_days": 0,
+      "pushed_days": 1,
       "created_date": "2026-09-14",
       "flags": 0
     },
@@ -2618,7 +2618,7 @@
       "url": "https://github.com/borisovodov/doru",
       "release_tag": "v0.1.4",
       "release_date": "2026-12-25",
-      "pushed_days": 1,
+      "pushed_days": 2,
       "created_date": "2026-10-07",
       "flags": 4
     },
@@ -2633,13 +2633,13 @@
       "url": "https://github.com/MHKhan50/archive-ocr-evidence-retrieval",
       "release_tag": "v0.3.0",
       "release_date": "2026-12-12",
-      "pushed_days": 3,
+      "pushed_days": 4,
       "created_date": "2026-11-22",
       "flags": 0
     },
     {
       "full_name": "Zaious/journal-atlas",
-      "desc": "Where should I submit this paper? Answered from cited soft metadata — enforced word limits, fees, how reviewers treat your method — not model recall. An AI does the first pass (a source URL per fact, or a blank with a reason); people add wh",
+      "desc": "Where should I submit this paper? Answered from cited soft metadata — enforced word limits, fees, how reviewers treat your method — not model recall.",
       "stars": 7,
       "stars_delta": 5,
       "language": "Python",
@@ -2648,13 +2648,13 @@
       "url": "https://github.com/Zaious/journal-atlas",
       "release_tag": "jcdl2026",
       "release_date": "2026-09-03",
-      "pushed_days": 0,
+      "pushed_days": 1,
       "created_date": "2026-05-12",
       "flags": 0
     },
     {
       "full_name": "stone7334/desensitize-based-on-dify",
-      "desc": "本平台依托 Dify 底层引擎与前端能力自主搭建，面向金融、保险、医疗、证券、政务及各类企事业单位，打造通用化非结构化文件安全治理与脱敏处置平台。平台围绕非结构化文件全生命周期安全管控，集成非结构化文件智能脱敏、大模型能力自定义编排、文件数据分级定级、多模型效果对比评测、脱敏处置结果多维度可视化分析看板、上百项策略参数精细化配置等核心功能模块。平台聚焦大模型技术与数据安全非结构化文件脱敏场景的深度融合，严格遵循数据安全、个人信息保护等相关法律法规、行业监管规范与标准要求，以合",
+      "desc": "本平台依托 Dify 底层引擎与前端能力自主搭建，面向金融、保险、医疗、证券、政务及各类企事业单位，打造通用化非结构化文件安全治理与脱敏处置平台。平台围绕非结构化文件全生命周期安全管控，集成非结构化文件智能脱敏、大模型能力自定义编排、文件数据分级定级、多模型效果对比评测、脱敏处置结果多维度可视化分析看板、上百项策略参数精细化配置等核心功能模块。",
       "stars": 6,
       "stars_delta": 5,
       "language": "TypeScript",
@@ -2663,7 +2663,7 @@
       "url": "https://github.com/stone7334/desensitize-based-on-dify",
       "release_tag": "",
       "release_date": "",
-      "pushed_days": 0,
+      "pushed_days": 1,
       "created_date": "2026-12-21",
       "flags": 2
     },
@@ -2678,7 +2678,7 @@
       "url": "https://github.com/openseadragon/openseadragon",
       "release_tag": "v6.1.1",
       "release_date": "2026-09-09",
-      "pushed_days": 11,
+      "pushed_days": 12,
       "created_date": "2013-01-31",
       "flags": 0
     },
@@ -2693,7 +2693,7 @@
       "url": "https://github.com/github/government.github.com",
       "release_tag": "",
       "release_date": "",
-      "pushed_days": 6,
+      "pushed_days": 7,
       "created_date": "2013-10-15",
       "flags": 0
     },
@@ -2708,7 +2708,7 @@
       "url": "https://github.com/webrecorder/browsertrix-crawler",
       "release_tag": "v1.15.6",
       "release_date": "2026-12-11",
-      "pushed_days": 9,
+      "pushed_days": 10,
       "created_date": "2020-11-02",
       "flags": 0
     },
@@ -2723,7 +2723,7 @@
       "url": "https://github.com/opensanctions/opensanctions",
       "release_tag": "",
       "release_date": "",
-      "pushed_days": 0,
+      "pushed_days": 1,
       "created_date": "2015-12-05",
       "flags": 2
     },
@@ -2738,13 +2738,13 @@
       "url": "https://github.com/freelawproject/juriscraper",
       "release_tag": "",
       "release_date": "",
-      "pushed_days": 3,
+      "pushed_days": 4,
       "created_date": "2014-08-08",
       "flags": 0
     },
     {
       "full_name": "tizzy916/humanities-writing-companion",
-      "desc": "End-to-end humanities writing assistant — an Agent Skill (open SKILL.md format). 11 modes from Socratic research-question sharpening through AI-use disclosure. Bilingual (EN/中文), discipline-aware (literature/history/philosophy/art/religion/",
+      "desc": "End-to-end humanities writing assistant — an Agent Skill (open SKILL.md format). 11 modes from Socratic research-question sharpening through AI-use disclosure.",
       "stars": 550,
       "stars_delta": 4,
       "language": "Python",
@@ -2753,7 +2753,7 @@
       "url": "https://github.com/tizzy916/humanities-writing-companion",
       "release_tag": "v5.1.0",
       "release_date": "2026-09-22",
-      "pushed_days": 97,
+      "pushed_days": 98,
       "created_date": "2026-05-09",
       "flags": 0
     },
@@ -2768,7 +2768,7 @@
       "url": "https://github.com/ZJU-LLMs/OpenStory",
       "release_tag": "launcher-v1.0.0",
       "release_date": "2026-05-23",
-      "pushed_days": 131,
+      "pushed_days": 132,
       "created_date": "2026-04-01",
       "flags": 0
     },
@@ -2783,7 +2783,7 @@
       "url": "https://github.com/igerber/diff-diff",
       "release_tag": "v4.4.0",
       "release_date": "2026-12-28",
-      "pushed_days": 0,
+      "pushed_days": 1,
       "created_date": "2026-01-01",
       "flags": 0
     },
@@ -2798,7 +2798,7 @@
       "url": "https://github.com/aa0101181514/tw-legal-rag",
       "release_tag": "v2.3.4",
       "release_date": "2026-11-12",
-      "pushed_days": 0,
+      "pushed_days": 1,
       "created_date": "2026-05-23",
       "flags": 0
     },
@@ -2813,7 +2813,7 @@
       "url": "https://github.com/HimanshuMohanty-Git24/VedAnvaya",
       "release_tag": "graph-2026-11-06",
       "release_date": "2026-11-06",
-      "pushed_days": 52,
+      "pushed_days": 53,
       "created_date": "2026-09-20",
       "flags": 0
     },
@@ -2828,7 +2828,7 @@
       "url": "https://github.com/Ivan666jjj/yuanmingyuan-restoration",
       "release_tag": "v0.1.0",
       "release_date": "2026-11-20",
-      "pushed_days": 0,
+      "pushed_days": 1,
       "created_date": "2026-11-20",
       "flags": 0
     },
@@ -2843,7 +2843,7 @@
       "url": "https://github.com/jonashertner/opencaselaw",
       "release_tag": "cli-v0.10.0",
       "release_date": "2026-10-17",
-      "pushed_days": 0,
+      "pushed_days": 1,
       "created_date": "2026-02-09",
       "flags": 0
     },
@@ -2858,7 +2858,7 @@
       "url": "https://github.com/SolitudeZY/OpinionLens",
       "release_tag": "v0.8.4",
       "release_date": "2026-12-09",
-      "pushed_days": 18,
+      "pushed_days": 19,
       "created_date": "2026-11-13",
       "flags": 0
     },
@@ -2873,7 +2873,7 @@
       "url": "https://github.com/Kinprove/genealogy-research-recipes",
       "release_tag": "v4.5.0",
       "release_date": "2026-12-21",
-      "pushed_days": 1,
+      "pushed_days": 2,
       "created_date": "2026-07-16",
       "flags": 4
     },
@@ -2888,7 +2888,7 @@
       "url": "https://github.com/Cullen5/SIG_midterm_betting_writeup",
       "release_tag": "",
       "release_date": "",
-      "pushed_days": 19,
+      "pushed_days": 20,
       "created_date": "2026-11-07",
       "flags": 0
     },
@@ -2903,7 +2903,7 @@
       "url": "https://github.com/rewinddv/rewindDV",
       "release_tag": "",
       "release_date": "",
-      "pushed_days": 0,
+      "pushed_days": 1,
       "created_date": "2026-09-23",
       "flags": 0
     },
@@ -2918,7 +2918,7 @@
       "url": "https://github.com/orcamento-brasileiro/orcamento-brasileiro",
       "release_tag": "dados-politicos",
       "release_date": "2026-12-05",
-      "pushed_days": 2,
+      "pushed_days": 3,
       "created_date": "2026-11-18",
       "flags": 4
     },
@@ -2933,13 +2933,13 @@
       "url": "https://github.com/wesky820/rmfy-case-reader",
       "release_tag": "v0.4.0",
       "release_date": "2026-11-30",
-      "pushed_days": 28,
+      "pushed_days": 29,
       "created_date": "2026-11-30",
       "flags": 6
     },
     {
       "full_name": "danarkhipov/Folkbranch",
-      "desc": "Free, self-hosted family tree software: a private family archive for the tree, old photos and relatives' voice stories. GEDCOM import/export, one-line install, AI agents over MCP. Open-source alternative to Ancestry and MyHeritage for keepi",
+      "desc": "Free, self-hosted family tree software: a private family archive for the tree, old photos and relatives' voice stories. GEDCOM import/export, one-line install, AI agents over MCP.",
       "stars": 9,
       "stars_delta": 4,
       "language": "TypeScript",
@@ -2948,7 +2948,7 @@
       "url": "https://github.com/danarkhipov/Folkbranch",
       "release_tag": "v1.12.0",
       "release_date": "2026-12-23",
-      "pushed_days": 0,
+      "pushed_days": 1,
       "created_date": "2026-11-05",
       "flags": 4
     },
@@ -2963,7 +2963,7 @@
       "url": "https://github.com/cnr-isti-vclab/newHOP",
       "release_tag": "2026.12.22",
       "release_date": "2026-12-22",
-      "pushed_days": 6,
+      "pushed_days": 7,
       "created_date": "2026-09-30",
       "flags": 0
     },
@@ -2978,7 +2978,7 @@
       "url": "https://github.com/xavier639/template--genealogie",
       "release_tag": "",
       "release_date": "",
-      "pushed_days": 3,
+      "pushed_days": 4,
       "created_date": "2026-12-02",
       "flags": 6
     },
@@ -2993,7 +2993,7 @@
       "url": "https://github.com/humanetech-community/awesome-humane-tech",
       "release_tag": "",
       "release_date": "",
-      "pushed_days": 1506,
+      "pushed_days": 1507,
       "created_date": "2018-02-08",
       "flags": 17
     },
@@ -3008,7 +3008,7 @@
       "url": "https://github.com/iipc/awesome-web-archiving",
       "release_tag": "",
       "release_date": "",
-      "pushed_days": 10,
+      "pushed_days": 11,
       "created_date": "2017-06-16",
       "flags": 16
     }
@@ -3025,7 +3025,7 @@
       "url": "https://github.com/igerber/diff-diff",
       "release_tag": "v4.4.0",
       "release_date": "2026-12-28",
-      "pushed_days": 0,
+      "pushed_days": 1,
       "created_date": "2026-01-01",
       "flags": 0
     },
@@ -3040,7 +3040,7 @@
       "url": "https://github.com/MGeurts/genealogy",
       "release_tag": "v6.7.1",
       "release_date": "2026-12-28",
-      "pushed_days": 0,
+      "pushed_days": 1,
       "created_date": "2024-01-17",
       "flags": 0
     },
@@ -3055,7 +3055,7 @@
       "url": "https://github.com/GeiserX/Archive-TG",
       "release_tag": "v10.2.0",
       "release_date": "2026-12-28",
-      "pushed_days": 0,
+      "pushed_days": 1,
       "created_date": "2025-11-25",
       "flags": 2
     },
@@ -3070,7 +3070,7 @@
       "url": "https://github.com/ArchiveBox/electron-archivebox",
       "release_tag": "v1.13.309",
       "release_date": "2026-12-28",
-      "pushed_days": 0,
+      "pushed_days": 1,
       "created_date": "2020-11-23",
       "flags": 0
     },
@@ -3085,7 +3085,7 @@
       "url": "https://github.com/ZhenHaoFu810/StataFlow",
       "release_tag": "v1.5.0",
       "release_date": "2026-12-28",
-      "pushed_days": 0,
+      "pushed_days": 1,
       "created_date": "2026-04-20",
       "flags": 0
     },
@@ -3100,7 +3100,7 @@
       "url": "https://pypi.org/project/abx-dl/",
       "release_tag": "1.14.205",
       "release_date": "2026-12-28",
-      "pushed_days": 0,
+      "pushed_days": 1,
       "created_date": "2025-12-30",
       "flags": 32
     },
@@ -3115,7 +3115,7 @@
       "url": "https://github.com/8enSmith/mcp-open-library",
       "release_tag": "v2.1.0",
       "release_date": "2026-12-28",
-      "pushed_days": 0,
+      "pushed_days": 1,
       "created_date": "2025-04-17",
       "flags": 0
     },
@@ -3130,7 +3130,7 @@
       "url": "https://github.com/gcerretani/antenati",
       "release_tag": "v8.0",
       "release_date": "2026-12-28",
-      "pushed_days": 0,
+      "pushed_days": 1,
       "created_date": "2018-11-08",
       "flags": 0
     },
@@ -3145,7 +3145,7 @@
       "url": "https://github.com/Ponyix/xiaomiev-mate",
       "release_tag": "v1.2.5",
       "release_date": "2026-12-28",
-      "pushed_days": 0,
+      "pushed_days": 1,
       "created_date": "2026-03-01",
       "flags": 2
     },
@@ -3160,7 +3160,7 @@
       "url": "https://github.com/Weigh13/spelunkr-3ds",
       "release_tag": "v1.2.3",
       "release_date": "2026-12-28",
-      "pushed_days": 0,
+      "pushed_days": 1,
       "created_date": "2026-11-27",
       "flags": 0
     },
@@ -3175,7 +3175,7 @@
       "url": "https://github.com/sophymarine/openregistry",
       "release_tag": "v4.0.0",
       "release_date": "2026-12-28",
-      "pushed_days": 0,
+      "pushed_days": 1,
       "created_date": "2026-04-19",
       "flags": 0
     },
@@ -3190,7 +3190,7 @@
       "url": "https://pypi.org/project/abx-plugins/",
       "release_tag": "1.14.493",
       "release_date": "2026-12-28",
-      "pushed_days": 0,
+      "pushed_days": 1,
       "created_date": "2026-03-15",
       "flags": 32
     },
@@ -3205,7 +3205,7 @@
       "url": "https://github.com/tlgzs/china-law-search",
       "release_tag": "data-2026.12.28.1",
       "release_date": "2026-12-28",
-      "pushed_days": 0,
+      "pushed_days": 1,
       "created_date": "2026-10-30",
       "flags": 6
     },
@@ -3220,7 +3220,7 @@
       "url": "https://github.com/eeditiones/tei-publisher-components",
       "release_tag": "v3.7.0",
       "release_date": "2026-12-28",
-      "pushed_days": 0,
+      "pushed_days": 1,
       "created_date": "2020-05-26",
       "flags": 4
     },
@@ -3235,7 +3235,7 @@
       "url": "https://github.com/ArchiveBox/android-archivebox",
       "release_tag": "v1.13.98",
       "release_date": "2026-12-28",
-      "pushed_days": 0,
+      "pushed_days": 1,
       "created_date": "2026-09-20",
       "flags": 4
     },
@@ -3250,13 +3250,13 @@
       "url": "https://github.com/digitalgroundgame/pragmatic-papers",
       "release_tag": "v2.14.0",
       "release_date": "2026-12-28",
-      "pushed_days": 0,
+      "pushed_days": 1,
       "created_date": "2025-06-21",
       "flags": 4
     },
     {
       "full_name": "aivrar/Open-Media-Explorer",
-      "desc": "Portable Windows media player for local music, videos, audiobooks, internet radio, IPTV, podcasts & public archives — plus an isolated built-in browser. Features a 139-scene audio visualizer with 3D model overlays, radio tuner, 10-band EQ, ",
+      "desc": "Portable Windows media player for local music, videos, audiobooks, internet radio, IPTV, podcasts & public archives — plus an isolated built-in browser.",
       "stars": 16,
       "stars_delta": 2,
       "language": "JavaScript",
@@ -3265,7 +3265,7 @@
       "url": "https://github.com/aivrar/Open-Media-Explorer",
       "release_tag": "v0.3.0",
       "release_date": "2026-12-28",
-      "pushed_days": 0,
+      "pushed_days": 1,
       "created_date": "2026-05-17",
       "flags": 0
     },
@@ -3280,7 +3280,7 @@
       "url": "https://github.com/cacack/my-family",
       "release_tag": "v0.31.0",
       "release_date": "2026-12-28",
-      "pushed_days": 0,
+      "pushed_days": 1,
       "created_date": "2025-12-07",
       "flags": 4
     },
@@ -3295,7 +3295,7 @@
       "url": "https://github.com/MarjorieBurghart/Varians",
       "release_tag": "v0.9.4.8",
       "release_date": "2026-12-28",
-      "pushed_days": 0,
+      "pushed_days": 1,
       "created_date": "2026-10-10",
       "flags": 4
     },
@@ -3310,7 +3310,7 @@
       "url": "https://github.com/LukeMurphey/textcritical_net",
       "release_tag": "5.0.11-rc1",
       "release_date": "2026-12-28",
-      "pushed_days": 0,
+      "pushed_days": 1,
       "created_date": "2017-08-16",
       "flags": 0
     },
@@ -3325,7 +3325,7 @@
       "url": "https://github.com/Weigh13/spelunkr-switch",
       "release_tag": "v1.1.2",
       "release_date": "2026-12-28",
-      "pushed_days": 0,
+      "pushed_days": 1,
       "created_date": "2026-12-09",
       "flags": 0
     },
@@ -3340,7 +3340,7 @@
       "url": "https://github.com/vidithq/vidit",
       "release_tag": "v0.9.29",
       "release_date": "2026-12-28",
-      "pushed_days": 0,
+      "pushed_days": 1,
       "created_date": "2026-06-06",
       "flags": 4
     },
@@ -3355,7 +3355,7 @@
       "url": "https://github.com/ShchypanovK/RootTrace",
       "release_tag": "v1.1.4",
       "release_date": "2026-12-28",
-      "pushed_days": 0,
+      "pushed_days": 1,
       "created_date": "2026-12-19",
       "flags": 6
     },
@@ -3370,7 +3370,7 @@
       "url": "https://github.com/CalebLovell/latamap",
       "release_tag": "v1.0.0",
       "release_date": "2026-12-28",
-      "pushed_days": 0,
+      "pushed_days": 1,
       "created_date": "2023-05-17",
       "flags": 2
     },
@@ -3385,7 +3385,7 @@
       "url": "https://github.com/LexCraft-IT/lexcraft-core",
       "release_tag": "v1.92.4",
       "release_date": "2026-12-28",
-      "pushed_days": 0,
+      "pushed_days": 1,
       "created_date": "2024-09-12",
       "flags": 6
     },
@@ -3400,7 +3400,7 @@
       "url": "https://github.com/brianckeegan/nx-backbone",
       "release_tag": "v0.6.0",
       "release_date": "2026-12-28",
-      "pushed_days": 0,
+      "pushed_days": 1,
       "created_date": "2026-02-11",
       "flags": 6
     },
@@ -3415,7 +3415,7 @@
       "url": "https://github.com/Weigh13/spelunkr-pc",
       "release_tag": "v1.1.2",
       "release_date": "2026-12-28",
-      "pushed_days": 0,
+      "pushed_days": 1,
       "created_date": "2026-12-10",
       "flags": 0
     },
@@ -3430,7 +3430,7 @@
       "url": "https://github.com/Video-Capture-Guide/VCG-Deinterlacer-2.0",
       "release_tag": "v2.0.11",
       "release_date": "2026-12-28",
-      "pushed_days": 0,
+      "pushed_days": 1,
       "created_date": "2026-10-11",
       "flags": 0
     },
@@ -3445,7 +3445,7 @@
       "url": "https://github.com/petermgrund/bifrost",
       "release_tag": "v1.1.1",
       "release_date": "2026-12-28",
-      "pushed_days": 0,
+      "pushed_days": 1,
       "created_date": "2026-08-26",
       "flags": 4
     },
@@ -3460,7 +3460,7 @@
       "url": "https://github.com/Ningqifeng2026/AnnaSeed",
       "release_tag": "v0.5.0",
       "release_date": "2026-12-28",
-      "pushed_days": 0,
+      "pushed_days": 1,
       "created_date": "2026-12-26",
       "flags": 6
     },
@@ -3475,7 +3475,7 @@
       "url": "https://github.com/zunkun/gujitools",
       "release_tag": "v2.2.6",
       "release_date": "2026-12-28",
-      "pushed_days": 0,
+      "pushed_days": 1,
       "created_date": "2026-09-09",
       "flags": 2
     },
@@ -3490,13 +3490,13 @@
       "url": "https://github.com/dicaria/agentdata",
       "release_tag": "v0.3.128",
       "release_date": "2026-12-28",
-      "pushed_days": 0,
+      "pushed_days": 1,
       "created_date": "2026-10-29",
       "flags": 4
     },
     {
       "full_name": "tukangcode/ZIMS",
-      "desc": "ZIMS -  ZIM Maker Studio (ZIMS) — Unified tool to archive YouTube, websites, and books (EPUB/PDF) into offline Kiwix-ready .zim files.",
+      "desc": "ZIMS - ZIM Maker Studio (ZIMS) — Unified tool to archive YouTube, websites, and books (EPUB/PDF) into offline Kiwix-ready .zim files.",
       "stars": 4,
       "stars_delta": 0,
       "language": "Python",
@@ -3505,7 +3505,7 @@
       "url": "https://github.com/tukangcode/ZIMS",
       "release_tag": "v2.5.0",
       "release_date": "2026-12-28",
-      "pushed_days": 0,
+      "pushed_days": 1,
       "created_date": "2026-12-19",
       "flags": 6
     },
@@ -3520,7 +3520,7 @@
       "url": "https://github.com/CalebLovell/steelpoll",
       "release_tag": "v1.0.1",
       "release_date": "2026-12-28",
-      "pushed_days": 0,
+      "pushed_days": 1,
       "created_date": "2021-03-16",
       "flags": 6
     },
@@ -3535,7 +3535,7 @@
       "url": "https://github.com/yabooung/jp-law-citation-graph",
       "release_tag": "v2.10.0",
       "release_date": "2026-12-28",
-      "pushed_days": 0,
+      "pushed_days": 1,
       "created_date": "2026-06-26",
       "flags": 4
     },
@@ -3550,13 +3550,13 @@
       "url": "https://github.com/bedrock-engineer/bimpolars",
       "release_tag": "py-0.2.0",
       "release_date": "2026-12-28",
-      "pushed_days": 0,
+      "pushed_days": 1,
       "created_date": "2026-10-29",
       "flags": 4
     },
     {
       "full_name": "AM-Digital-Research-Environment/omeka-s-docker",
-      "desc": "Self-installing Docker template for hosting an Omeka S digital archive: reproducible builds from a read-only application image, modules and themes managed from the admin panel, PHP 8.5 with OPcache/JIT, tuned MySQL, hardened nginx, optional",
+      "desc": "Self-installing Docker template for hosting an Omeka S digital archive: reproducible builds from a read-only application image, modules and themes managed from the admin panel, PHP 8.5 with OPcache/JIT, tuned MySQL, hardened nginx…",
       "stars": 2,
       "stars_delta": 0,
       "language": "Shell",
@@ -3565,7 +3565,7 @@
       "url": "https://github.com/AM-Digital-Research-Environment/omeka-s-docker",
       "release_tag": "v2.15.1",
       "release_date": "2026-12-28",
-      "pushed_days": 0,
+      "pushed_days": 1,
       "created_date": "2026-01-19",
       "flags": 4
     },
@@ -3580,7 +3580,7 @@
       "url": "https://github.com/bafif/tmap",
       "release_tag": "v0.3.7",
       "release_date": "2026-12-28",
-      "pushed_days": 0,
+      "pushed_days": 1,
       "created_date": "2025-11-22",
       "flags": 4
     },
@@ -3595,7 +3595,7 @@
       "url": "https://github.com/RDNCforAmerica/American-Renewal-Initiative-ARI",
       "release_tag": "PROJECT_ARA_v11.3",
       "release_date": "2026-12-28",
-      "pushed_days": 0,
+      "pushed_days": 1,
       "created_date": "2026-05-20",
       "flags": 4
     },
@@ -3610,7 +3610,7 @@
       "url": "https://github.com/aldinotrby/Forafa-App",
       "release_tag": "v1.0.0",
       "release_date": "2026-12-28",
-      "pushed_days": 0,
+      "pushed_days": 1,
       "created_date": "2026-09-18",
       "flags": 0
     },
@@ -3625,7 +3625,7 @@
       "url": "https://github.com/civicpatches/beantragt",
       "release_tag": "v0.21.0",
       "release_date": "2026-12-28",
-      "pushed_days": 0,
+      "pushed_days": 1,
       "created_date": "2026-11-22",
       "flags": 4
     },
@@ -3640,7 +3640,7 @@
       "url": "https://github.com/HellZeus/argoveil",
       "release_tag": "v0.9.83",
       "release_date": "2026-12-28",
-      "pushed_days": 0,
+      "pushed_days": 1,
       "created_date": "2026-12-15",
       "flags": 2
     },
@@ -3655,7 +3655,7 @@
       "url": "https://github.com/walktalkmeditate/open-pilgrimages",
       "release_tag": "v1.20.0",
       "release_date": "2026-12-28",
-      "pushed_days": 0,
+      "pushed_days": 1,
       "created_date": "2026-03-26",
       "flags": 0
     },
@@ -3670,7 +3670,7 @@
       "url": "https://github.com/pierrebelin/QuiVoteQuoi",
       "release_tag": "lundi-2026-12-28",
       "release_date": "2026-12-28",
-      "pushed_days": 0,
+      "pushed_days": 1,
       "created_date": "2026-06-28",
       "flags": 2
     },
@@ -3685,13 +3685,13 @@
       "url": "https://github.com/cyanheads/austria-parliament-mcp-server",
       "release_tag": "v0.4.0",
       "release_date": "2026-12-28",
-      "pushed_days": 0,
+      "pushed_days": 1,
       "created_date": "2026-12-02",
       "flags": 4
     },
     {
       "full_name": "wiltodelta/genealogy-research-skill",
-      "desc": "AI agent skill for archival & genetic genealogy and family tree research (Claude Code, Codex, Cursor, Antigravity, OpenClaw): GEDCOM 5.5.1, DNA triangulation, privacy-safe HTML atlas, neural-OCR archives across ex-USSR & diaspora. By Victor",
+      "desc": "AI agent skill for archival & genetic genealogy and family tree research (Claude Code, Codex, Cursor, Antigravity, OpenClaw): GEDCOM 5.5.1, DNA triangulation, privacy-safe HTML atlas, neural-OCR archives across ex-USSR & diaspora.",
       "stars": 1,
       "stars_delta": 1,
       "language": "Python",
@@ -3700,7 +3700,7 @@
       "url": "https://github.com/wiltodelta/genealogy-research-skill",
       "release_tag": "v4.0.0",
       "release_date": "2026-12-28",
-      "pushed_days": 0,
+      "pushed_days": 1,
       "created_date": "2026-12-18",
       "flags": 6
     },
@@ -3715,7 +3715,7 @@
       "url": "https://github.com/glasgowm148/genealogy-research-workbench",
       "release_tag": "v0.11.0",
       "release_date": "2026-12-28",
-      "pushed_days": 0,
+      "pushed_days": 1,
       "created_date": "2026-10-19",
       "flags": 6
     },
@@ -3730,7 +3730,7 @@
       "url": "https://github.com/lludo/PastLantern",
       "release_tag": "1.1.0",
       "release_date": "2026-12-28",
-      "pushed_days": 0,
+      "pushed_days": 1,
       "created_date": "2026-12-23",
       "flags": 6
     },
@@ -3745,7 +3745,7 @@
       "url": "https://github.com/UCSB-AMPLab/telar-compositor",
       "release_tag": "v1.5.8-beta",
       "release_date": "2026-12-28",
-      "pushed_days": 0,
+      "pushed_days": 1,
       "created_date": "2026-03-15",
       "flags": 4
     },
@@ -3760,13 +3760,13 @@
       "url": "https://github.com/AM-Digital-Research-Environment/DRE-Visualizations",
       "release_tag": "v2.69.1",
       "release_date": "2026-12-28",
-      "pushed_days": 0,
+      "pushed_days": 1,
       "created_date": "2026-03-27",
       "flags": 4
     },
     {
       "full_name": "AM-Digital-Research-Environment/DRESearch",
-      "desc": "Omeka S module: Typesense-backed faceted search across twelve corpora — research items, projects, publications, podcasts, videos, people, organisations and authority terms. Indexed straight from the Omeka dashboard via MySQL; no external pi",
+      "desc": "Omeka S module: Typesense-backed faceted search across twelve corpora — research items, projects, publications, podcasts, videos, people, organisations and authority terms.",
       "stars": 1,
       "stars_delta": 0,
       "language": "PHP",
@@ -3775,7 +3775,7 @@
       "url": "https://github.com/AM-Digital-Research-Environment/DRESearch",
       "release_tag": "v1.52.2",
       "release_date": "2026-12-28",
-      "pushed_days": 0,
+      "pushed_days": 1,
       "created_date": "2026-06-02",
       "flags": 4
     },
@@ -3790,7 +3790,7 @@
       "url": "https://github.com/fmadore/IWAC-theme",
       "release_tag": "v2.47.0",
       "release_date": "2026-12-28",
-      "pushed_days": 0,
+      "pushed_days": 1,
       "created_date": "2025-12-13",
       "flags": 4
     },
@@ -3805,7 +3805,7 @@
       "url": "https://github.com/hoangtuanvu/vn-legal-validity",
       "release_tag": "v0.5.0",
       "release_date": "2026-12-28",
-      "pushed_days": 0,
+      "pushed_days": 1,
       "created_date": "2026-12-10",
       "flags": 4
     },
@@ -3820,7 +3820,7 @@
       "url": "https://github.com/hacesoft/familytree",
       "release_tag": "v1.6.21",
       "release_date": "2026-12-28",
-      "pushed_days": 0,
+      "pushed_days": 1,
       "created_date": "2026-10-20",
       "flags": 4
     },
@@ -3835,7 +3835,7 @@
       "url": "https://github.com/zig-utils/zig-ocr",
       "release_tag": "v0.8.25",
       "release_date": "2026-12-28",
-      "pushed_days": 0,
+      "pushed_days": 1,
       "created_date": "2026-12-25",
       "flags": 6
     },
@@ -3850,7 +3850,7 @@
       "url": "https://github.com/cyanheads/brazil-legislation-mcp-server",
       "release_tag": "v0.3.0",
       "release_date": "2026-12-28",
-      "pushed_days": 0,
+      "pushed_days": 1,
       "created_date": "2026-11-30",
       "flags": 4
     },
@@ -3865,7 +3865,7 @@
       "url": "https://github.com/its4vip/alcornocal-bucare-open",
       "release_tag": "v0.7.0",
       "release_date": "2026-12-28",
-      "pushed_days": 0,
+      "pushed_days": 1,
       "created_date": "2026-12-24",
       "flags": 6
     },
@@ -3880,7 +3880,7 @@
       "url": "https://github.com/iwatanaoyay7/humanitext-aozora-tei",
       "release_tag": "v1.0.0",
       "release_date": "2026-12-28",
-      "pushed_days": 0,
+      "pushed_days": 1,
       "created_date": "2026-12-28",
       "flags": 6
     },
@@ -3895,7 +3895,7 @@
       "url": "https://github.com/rninej/NeutralWire",
       "release_tag": "v1.6.0",
       "release_date": "2026-12-28",
-      "pushed_days": 0,
+      "pushed_days": 1,
       "created_date": "2026-06-29",
       "flags": 6
     },
@@ -3910,7 +3910,7 @@
       "url": "https://github.com/liebeistblind/jeong-engine",
       "release_tag": "v0.661.0",
       "release_date": "2026-12-28",
-      "pushed_days": 0,
+      "pushed_days": 1,
       "created_date": "2026-12-13",
       "flags": 2
     },
@@ -3925,7 +3925,7 @@
       "url": "https://github.com/ZahakJ/qarid",
       "release_tag": "v2.2.0",
       "release_date": "2026-12-28",
-      "pushed_days": 0,
+      "pushed_days": 1,
       "created_date": "2026-08-25",
       "flags": 0
     },
@@ -3940,7 +3940,7 @@
       "url": "https://github.com/chlg1937/news-workbench",
       "release_tag": "v1.2.0",
       "release_date": "2026-12-28",
-      "pushed_days": 0,
+      "pushed_days": 1,
       "created_date": "2026-12-21",
       "flags": 2
     },
@@ -3955,7 +3955,7 @@
       "url": "https://github.com/juanshuertas/antarctic-maritime-observation-hub",
       "release_tag": "datos-relieve-1",
       "release_date": "2026-12-28",
-      "pushed_days": 0,
+      "pushed_days": 1,
       "created_date": "2026-09-16",
       "flags": 0
     },
@@ -3970,7 +3970,7 @@
       "url": "https://github.com/bormaxi8080/dow-ufo-archive",
       "release_tag": "v1.13.1",
       "release_date": "2026-12-28",
-      "pushed_days": 0,
+      "pushed_days": 1,
       "created_date": "2026-05-15",
       "flags": 0
     },
@@ -3985,7 +3985,7 @@
       "url": "https://www.npmjs.com/package/@mailwoman/resolver",
       "release_tag": "14.0.0",
       "release_date": "2026-12-28",
-      "pushed_days": 0,
+      "pushed_days": 1,
       "created_date": "2026-06-24",
       "flags": 38
     },
@@ -4000,7 +4000,7 @@
       "url": "https://pypi.org/project/wayback2wacz/",
       "release_tag": "0.1.1",
       "release_date": "2026-12-28",
-      "pushed_days": 0,
+      "pushed_days": 1,
       "created_date": "2026-12-28",
       "flags": 38
     },
@@ -4015,7 +4015,7 @@
       "url": "https://github.com/pablosancheznunez/image-archive-py",
       "release_tag": "v0.7.1",
       "release_date": "2026-12-28",
-      "pushed_days": 0,
+      "pushed_days": 1,
       "created_date": "2026-12-15",
       "flags": 6
     },
@@ -4030,7 +4030,7 @@
       "url": "https://github.com/crafter-station/raices",
       "release_tag": "v0.1.4",
       "release_date": "2026-12-28",
-      "pushed_days": 0,
+      "pushed_days": 1,
       "created_date": "2026-12-27",
       "flags": 6
     },
@@ -4045,7 +4045,7 @@
       "url": "https://github.com/qinyan104/guiyuan",
       "release_tag": "v1.0.0",
       "release_date": "2026-12-28",
-      "pushed_days": 0,
+      "pushed_days": 1,
       "created_date": "2026-05-26",
       "flags": 6
     },
@@ -4060,7 +4060,7 @@
       "url": "https://github.com/denisvitchevsky/past-simple",
       "release_tag": "v0.1.0",
       "release_date": "2026-12-28",
-      "pushed_days": 0,
+      "pushed_days": 1,
       "created_date": "2026-12-27",
       "flags": 6
     },
@@ -4075,7 +4075,7 @@
       "url": "https://github.com/Xuddite/FamilyTree",
       "release_tag": "v2.2.0",
       "release_date": "2026-12-28",
-      "pushed_days": 0,
+      "pushed_days": 1,
       "created_date": "2026-12-12",
       "flags": 6
     },
@@ -4090,7 +4090,7 @@
       "url": "https://github.com/ParaProServices/open-genealogy-kit",
       "release_tag": "v0.1.1",
       "release_date": "2026-12-28",
-      "pushed_days": 0,
+      "pushed_days": 1,
       "created_date": "2026-12-26",
       "flags": 6
     },
@@ -4105,7 +4105,7 @@
       "url": "https://github.com/ShipCreekGroup/alaska-legislative-data",
       "release_tag": "20261228-101924",
       "release_date": "2026-12-28",
-      "pushed_days": 0,
+      "pushed_days": 1,
       "created_date": "2025-01-07",
       "flags": 4
     },
@@ -4120,7 +4120,7 @@
       "url": "https://github.com/VectisDev/Vigil",
       "release_tag": "forensic-210-1",
       "release_date": "2026-12-28",
-      "pushed_days": 0,
+      "pushed_days": 1,
       "created_date": "2026-01-02",
       "flags": 4
     },
@@ -4135,7 +4135,7 @@
       "url": "https://github.com/AM-Digital-Research-Environment/DRE-theme",
       "release_tag": "v2.71.0",
       "release_date": "2026-12-28",
-      "pushed_days": 0,
+      "pushed_days": 1,
       "created_date": "2026-05-29",
       "flags": 4
     },
@@ -4150,7 +4150,7 @@
       "url": "https://github.com/fmadore/IWAC-SEO",
       "release_tag": "v1.10.0",
       "release_date": "2026-12-28",
-      "pushed_days": 0,
+      "pushed_days": 1,
       "created_date": "2026-06-06",
       "flags": 4
     },
@@ -4165,7 +4165,7 @@
       "url": "https://github.com/fmadore/IwacSearch",
       "release_tag": "v3.35.0",
       "release_date": "2026-12-28",
-      "pushed_days": 0,
+      "pushed_days": 1,
       "created_date": "2026-04-20",
       "flags": 4
     },
@@ -4180,7 +4180,7 @@
       "url": "https://github.com/fmadore/IwacVisualizations",
       "release_tag": "v2.20.0",
       "release_date": "2026-12-28",
-      "pushed_days": 0,
+      "pushed_days": 1,
       "created_date": "2026-04-09",
       "flags": 4
     },
@@ -4195,7 +4195,7 @@
       "url": "https://github.com/getbeton/mcpforlaw-js",
       "release_tag": "v0.1.1",
       "release_date": "2026-12-28",
-      "pushed_days": 0,
+      "pushed_days": 1,
       "created_date": "2026-12-16",
       "flags": 6
     },
@@ -4210,7 +4210,7 @@
       "url": "https://github.com/free666-chu/hotvault",
       "release_tag": "v1.3.0",
       "release_date": "2026-12-28",
-      "pushed_days": 0,
+      "pushed_days": 1,
       "created_date": "2026-12-28",
       "flags": 6
     },
@@ -4225,7 +4225,7 @@
       "url": "https://github.com/zz-plant/refract",
       "release_tag": "v0.16.1",
       "release_date": "2026-12-28",
-      "pushed_days": 0,
+      "pushed_days": 1,
       "created_date": "2026-05-13",
       "flags": 4
     },
@@ -4240,7 +4240,7 @@
       "url": "https://github.com/blureshot/text-readability-burstiness-lab",
       "release_tag": "v1.0.0",
       "release_date": "2026-12-28",
-      "pushed_days": 0,
+      "pushed_days": 1,
       "created_date": "2026-12-28",
       "flags": 6
     },
@@ -4255,7 +4255,7 @@
       "url": "https://github.com/poplolioi11/bodleian-sinica1230-jiao-hui-xin-bao-qi",
       "release_tag": "v0.2.0",
       "release_date": "2026-12-28",
-      "pushed_days": 0,
+      "pushed_days": 1,
       "created_date": "2026-12-28",
       "flags": 6
     },
@@ -4270,7 +4270,7 @@
       "url": "https://github.com/ry-yoshida-dev/Georeferencing",
       "release_tag": "v0.2.0",
       "release_date": "2026-12-28",
-      "pushed_days": 0,
+      "pushed_days": 1,
       "created_date": "2026-12-25",
       "flags": 6
     },
@@ -4285,7 +4285,7 @@
       "url": "https://github.com/SamRomain93/pollwatch",
       "release_tag": "v0.4.1",
       "release_date": "2026-12-28",
-      "pushed_days": 0,
+      "pushed_days": 1,
       "created_date": "2026-12-27",
       "flags": 6
     },
@@ -4300,7 +4300,7 @@
       "url": "https://github.com/10234567Z/clause-six",
       "release_tag": "v1.0.0",
       "release_date": "2026-12-28",
-      "pushed_days": 0,
+      "pushed_days": 1,
       "created_date": "2026-12-27",
       "flags": 2
     },
@@ -4315,7 +4315,7 @@
       "url": "https://github.com/aivrar/rocko-torrent",
       "release_tag": "v0.1.3",
       "release_date": "2026-12-28",
-      "pushed_days": 0,
+      "pushed_days": 1,
       "created_date": "2026-12-25",
       "flags": 2
     },
@@ -4330,7 +4330,7 @@
       "url": "https://github.com/civicpatches/beantragt-ui-base",
       "release_tag": "v0.21.0",
       "release_date": "2026-12-28",
-      "pushed_days": 0,
+      "pushed_days": 1,
       "created_date": "2026-11-22",
       "flags": 4
     },
@@ -4345,7 +4345,7 @@
       "url": "https://github.com/dylanpulver/data-apis-mcp",
       "release_tag": "v0.1.1",
       "release_date": "2026-12-28",
-      "pushed_days": 0,
+      "pushed_days": 1,
       "created_date": "2026-12-25",
       "flags": 2
     },
@@ -4360,7 +4360,7 @@
       "url": "https://github.com/EdwardSerfontein/sitestow",
       "release_tag": "v1.3.1",
       "release_date": "2026-12-28",
-      "pushed_days": 0,
+      "pushed_days": 1,
       "created_date": "2026-12-23",
       "flags": 2
     },
@@ -4375,7 +4375,7 @@
       "url": "https://github.com/mingcodex/ming-panel-allowance",
       "release_tag": "v2027.1.0",
       "release_date": "2026-12-28",
-      "pushed_days": 0,
+      "pushed_days": 1,
       "created_date": "2026-12-28",
       "flags": 2
     },
@@ -4390,7 +4390,7 @@
       "url": "https://github.com/monumental-archive/iiif-server",
       "release_tag": "v0.5.0",
       "release_date": "2026-12-28",
-      "pushed_days": 0,
+      "pushed_days": 1,
       "created_date": "2026-07-26",
       "flags": 0
     },
@@ -4405,7 +4405,7 @@
       "url": "https://github.com/openislamicrepo/openislamicrepo",
       "release_tag": "v0.0.5",
       "release_date": "2026-12-28",
-      "pushed_days": 0,
+      "pushed_days": 1,
       "created_date": "2026-12-26",
       "flags": 2
     },
@@ -4420,7 +4420,7 @@
       "url": "https://github.com/ialvovsky/atlas-data",
       "release_tag": "2026-12-28",
       "release_date": "2026-12-28",
-      "pushed_days": 0,
+      "pushed_days": 1,
       "created_date": "2026-12-26",
       "flags": 2
     },
@@ -4435,7 +4435,7 @@
       "url": "https://github.com/DenisSergeevitch/ex-ussr-kinship-research",
       "release_tag": "v1.90.0",
       "release_date": "2026-12-27",
-      "pushed_days": 0,
+      "pushed_days": 1,
       "created_date": "2026-10-25",
       "flags": 0
     },
@@ -4450,7 +4450,7 @@
       "url": "https://github.com/tsinghua-fib-lab/AgentSociety",
       "release_tag": "agentsociety2-v2.13.0",
       "release_date": "2026-12-27",
-      "pushed_days": 0,
+      "pushed_days": 1,
       "created_date": "2025-02-06",
       "flags": 0
     },
@@ -4465,7 +4465,7 @@
       "url": "https://github.com/j3lte/dutch-data",
       "release_tag": "v0.13.3",
       "release_date": "2026-12-27",
-      "pushed_days": 0,
+      "pushed_days": 1,
       "created_date": "2026-12-17",
       "flags": 2
     },
@@ -4480,7 +4480,7 @@
       "url": "https://github.com/MilkMp/CIA-World-Factbooks-Archive-1971-2025",
       "release_tag": "v4.0",
       "release_date": "2026-12-27",
-      "pushed_days": 0,
+      "pushed_days": 1,
       "created_date": "2026-02-16",
       "flags": 2
     },
@@ -4495,7 +4495,7 @@
       "url": "https://github.com/GeiserX/Wayback-Archive",
       "release_tag": "v1.7.1",
       "release_date": "2026-12-27",
-      "pushed_days": 0,
+      "pushed_days": 1,
       "created_date": "2025-12-11",
       "flags": 4
     },
@@ -4510,7 +4510,7 @@
       "url": "https://github.com/smartcompanion-app/audioguide-app",
       "release_tag": "v2026.4.0",
       "release_date": "2026-12-27",
-      "pushed_days": 0,
+      "pushed_days": 1,
       "created_date": "2025-08-07",
       "flags": 4
     }
@@ -4527,7 +4527,7 @@
       "url": "https://github.com/dainst/idai-field",
       "release_tag": "v3.7.2",
       "release_date": "2026-05-11",
-      "pushed_days": 0,
+      "pushed_days": 1,
       "created_date": "2016-01-07",
       "flags": 4
     },
@@ -4542,7 +4542,7 @@
       "url": "https://github.com/dedalia-org/dedalo",
       "release_tag": "v6.9.8",
       "release_date": "2026-11-13",
-      "pushed_days": 0,
+      "pushed_days": 1,
       "created_date": "2014-08-14",
       "flags": 4
     },
@@ -4557,7 +4557,7 @@
       "url": "https://github.com/GeiserX/Wayback-Archive",
       "release_tag": "v1.7.1",
       "release_date": "2026-12-27",
-      "pushed_days": 0,
+      "pushed_days": 1,
       "created_date": "2025-12-11",
       "flags": 4
     },
@@ -4572,7 +4572,7 @@
       "url": "https://github.com/kitodo/kitodo-presentation",
       "release_tag": "v7.1.1",
       "release_date": "2026-12-01",
-      "pushed_days": 0,
+      "pushed_days": 1,
       "created_date": "2012-05-31",
       "flags": 4
     },
@@ -4587,7 +4587,7 @@
       "url": "https://www.npmjs.com/package/@mailwoman/resolver",
       "release_tag": "14.0.0",
       "release_date": "2026-12-28",
-      "pushed_days": 0,
+      "pushed_days": 1,
       "created_date": "2026-06-24",
       "flags": 38
     },
@@ -4602,7 +4602,7 @@
       "url": "https://github.com/magicsunday/webtrees-pedigree-chart",
       "release_tag": "2.9.3",
       "release_date": "2026-12-01",
-      "pushed_days": 0,
+      "pushed_days": 1,
       "created_date": "2018-11-15",
       "flags": 4
     },
@@ -4617,7 +4617,7 @@
       "url": "https://github.com/ohmg-dev/OldInsuranceMaps",
       "release_tag": "v0.4.2",
       "release_date": "2026-12-27",
-      "pushed_days": 0,
+      "pushed_days": 1,
       "created_date": "2021-07-16",
       "flags": 4
     },
@@ -4632,7 +4632,7 @@
       "url": "https://github.com/undp/iVerify-Apps",
       "release_tag": "v2.0",
       "release_date": "2022-03-15",
-      "pushed_days": 0,
+      "pushed_days": 1,
       "created_date": "2021-12-13",
       "flags": 4
     },
@@ -4647,7 +4647,7 @@
       "url": "https://github.com/magicsunday/webtrees-descendants-chart",
       "release_tag": "2.8.2",
       "release_date": "2026-12-01",
-      "pushed_days": 0,
+      "pushed_days": 1,
       "created_date": "2021-03-15",
       "flags": 4
     },
@@ -4662,7 +4662,7 @@
       "url": "https://github.com/YSocialTwin/YSocial",
       "release_tag": "v4.1.0",
       "release_date": "2026-11-30",
-      "pushed_days": 0,
+      "pushed_days": 1,
       "created_date": "2024-12-20",
       "flags": 4
     },
@@ -4677,7 +4677,7 @@
       "url": "https://github.com/ruarxive/metawarc",
       "release_tag": "v2.0.4",
       "release_date": "2026-11-08",
-      "pushed_days": 0,
+      "pushed_days": 1,
       "created_date": "2020-05-10",
       "flags": 4
     },
@@ -4692,7 +4692,7 @@
       "url": "https://github.com/ACiDekCZ/strom-research",
       "release_tag": "v1.46.0",
       "release_date": "2026-12-24",
-      "pushed_days": 0,
+      "pushed_days": 1,
       "created_date": "2026-09-23",
       "flags": 4
     },
@@ -4707,7 +4707,7 @@
       "url": "https://github.com/AI-Riksarkivet/ra-mcp",
       "release_tag": "v0.18.0",
       "release_date": "2026-10-21",
-      "pushed_days": 0,
+      "pushed_days": 1,
       "created_date": "2025-06-05",
       "flags": 4
     },
@@ -4722,7 +4722,7 @@
       "url": "https://github.com/smartcompanion-app/audioguide-app",
       "release_tag": "v2026.4.0",
       "release_date": "2026-12-27",
-      "pushed_days": 0,
+      "pushed_days": 1,
       "created_date": "2025-08-07",
       "flags": 4
     },
@@ -4737,7 +4737,7 @@
       "url": "https://github.com/votingworks/vxsuite",
       "release_tag": "v4.1.1",
       "release_date": "2026-10-29",
-      "pushed_days": 0,
+      "pushed_days": 1,
       "created_date": "2020-09-15",
       "flags": 4
     },
@@ -4752,7 +4752,7 @@
       "url": "https://github.com/cacack/my-family",
       "release_tag": "v0.31.0",
       "release_date": "2026-12-28",
-      "pushed_days": 0,
+      "pushed_days": 1,
       "created_date": "2025-12-07",
       "flags": 4
     },
@@ -4767,7 +4767,7 @@
       "url": "https://github.com/rootsdev/genscrape",
       "release_tag": "1.6.2",
       "release_date": "2026-12-24",
-      "pushed_days": 0,
+      "pushed_days": 1,
       "created_date": "2014-11-29",
       "flags": 4
     },
@@ -4782,13 +4782,13 @@
       "url": "https://github.com/liqd/a4-meinberlin",
       "release_tag": "v2611.1",
       "release_date": "2026-11-05",
-      "pushed_days": 0,
+      "pushed_days": 1,
       "created_date": "2016-12-12",
       "flags": 4
     },
     {
       "full_name": "alissonlinneker/DataUrnas-BR",
-      "desc": "Auditoria independente e reprodutível dos arquivos públicos da urna eletrônica brasileira (TSE): decodifica BU, RDV, log e assinaturas, refaz a totalização e aplica verificações de integridade, consistência e estatística. Eleições 2022 comp",
+      "desc": "Auditoria independente e reprodutível dos arquivos públicos da urna eletrônica brasileira (TSE): decodifica BU, RDV, log e assinaturas, refaz a totalização e aplica verificações de integridade, consistência e estatística.",
       "stars": 17,
       "stars_delta": 1,
       "language": "Python",
@@ -4797,7 +4797,7 @@
       "url": "https://github.com/alissonlinneker/DataUrnas-BR",
       "release_tag": "v0.4.0",
       "release_date": "2026-12-27",
-      "pushed_days": 0,
+      "pushed_days": 1,
       "created_date": "2026-02-20",
       "flags": 4
     },
@@ -4812,7 +4812,7 @@
       "url": "https://github.com/ACiDekCZ/strom",
       "release_tag": "v3.41.0",
       "release_date": "2026-12-23",
-      "pushed_days": 0,
+      "pushed_days": 1,
       "created_date": "2026-01-30",
       "flags": 4
     },
@@ -4827,7 +4827,7 @@
       "url": "https://github.com/hadro/directory-pipeline",
       "release_tag": "v0.3.0",
       "release_date": "2026-11-16",
-      "pushed_days": 0,
+      "pushed_days": 1,
       "created_date": "2026-02-26",
       "flags": 4
     },
@@ -4842,7 +4842,7 @@
       "url": "https://github.com/dsblank/gramps-connect",
       "release_tag": "v1.30.0",
       "release_date": "2026-12-27",
-      "pushed_days": 0,
+      "pushed_days": 1,
       "created_date": "2026-08-03",
       "flags": 4
     },
@@ -4857,7 +4857,7 @@
       "url": "https://github.com/TBI-AI-Incubator/codify",
       "release_tag": "v0.5.0",
       "release_date": "2026-09-20",
-      "pushed_days": 0,
+      "pushed_days": 1,
       "created_date": "2026-09-18",
       "flags": 4
     },
@@ -4872,13 +4872,13 @@
       "url": "https://github.com/HuubMons/HuMo-genealogy",
       "release_tag": "v7.2.2",
       "release_date": "2026-12-27",
-      "pushed_days": 0,
+      "pushed_days": 1,
       "created_date": "2014-01-06",
       "flags": 4
     },
     {
       "full_name": "jamarpl21/prawo-pl-eli",
-      "desc": "Prawo polskie i UE oraz orzecznictwo z oficjalnych źródeł — 8 skilli (Agent Skills) dla Claude Code i OpenAI Codex: ELI Sejmu (Dz.U./M.P.), e-dzienniki wojewódzkie, CELLAR/EUR-Lex, SAOS, Portal Orzeczeń MS, CBOSA, UODO, Centralny Rejestr Um",
+      "desc": "Prawo polskie i UE oraz orzecznictwo z oficjalnych źródeł — 8 skilli (Agent Skills) dla Claude Code i OpenAI Codex: ELI Sejmu (Dz.U./M.P.), e-dzienniki wojewódzkie, CELLAR/EUR-Lex, SAOS, Portal Orzeczeń MS, CBOSA, UODO, Centralny Rejestr…",
       "stars": 26,
       "stars_delta": 0,
       "language": "Python",
@@ -4887,7 +4887,7 @@
       "url": "https://github.com/jamarpl21/prawo-pl-eli",
       "release_tag": "v2.8.0",
       "release_date": "2026-12-27",
-      "pushed_days": 0,
+      "pushed_days": 1,
       "created_date": "2026-06-08",
       "flags": 4
     },
@@ -4902,9 +4902,9 @@
       "url": "https://github.com/davidbonet/genealib",
       "release_tag": "v0.3.1",
       "release_date": "2026-12-24",
-      "pushed_days": 0,
+      "pushed_days": 1,
       "created_date": "2026-12-14",
-      "flags": 6
+      "flags": 4
     },
     {
       "full_name": "Congress-Dev/congress-dev",
@@ -4917,7 +4917,7 @@
       "url": "https://github.com/Congress-Dev/congress-dev",
       "release_tag": "0.8.5",
       "release_date": "2020-05-03",
-      "pushed_days": 0,
+      "pushed_days": 1,
       "created_date": "2019-11-21",
       "flags": 4
     },
@@ -4932,7 +4932,7 @@
       "url": "https://github.com/ThothDroid/Egyptian_Writer",
       "release_tag": "22.12.2026@0.1.2",
       "release_date": "2026-12-22",
-      "pushed_days": 0,
+      "pushed_days": 1,
       "created_date": "2025-12-04",
       "flags": 4
     },
@@ -4947,7 +4947,7 @@
       "url": "https://github.com/giovabal/pulpit",
       "release_tag": "v0.33",
       "release_date": "2026-12-24",
-      "pushed_days": 0,
+      "pushed_days": 1,
       "created_date": "2024-10-30",
       "flags": 4
     },
@@ -4962,7 +4962,7 @@
       "url": "https://github.com/adnodev/adno",
       "release_tag": "v1.1.2",
       "release_date": "2026-11-17",
-      "pushed_days": 0,
+      "pushed_days": 1,
       "created_date": "2022-12-12",
       "flags": 4
     },
@@ -4977,13 +4977,13 @@
       "url": "https://github.com/cyanheads/eur-lex-mcp-server",
       "release_tag": "v0.21.8",
       "release_date": "2026-12-27",
-      "pushed_days": 0,
+      "pushed_days": 1,
       "created_date": "2026-06-05",
       "flags": 4
     },
     {
       "full_name": "vinimoz/agora",
-      "desc": "Agora – Participatory democracy for your organization  Agora is a Decidim-inspired application for Nextcloud that lets your group or organization collaborate on ideas, proposals, and decisions in a structured, transparent, and inclusive way",
+      "desc": "Agora – Participatory democracy for your organization Agora is a Decidim-inspired application for Nextcloud that lets your group or organization collaborate on ideas, proposals, and decisions in a structured, transparent, and inclusive…",
       "stars": 15,
       "stars_delta": 0,
       "language": "JavaScript",
@@ -4992,7 +4992,7 @@
       "url": "https://github.com/vinimoz/agora",
       "release_tag": "v1.7.17",
       "release_date": "2026-12-07",
-      "pushed_days": 0,
+      "pushed_days": 1,
       "created_date": "2025-08-27",
       "flags": 4
     },
@@ -5007,7 +5007,7 @@
       "url": "https://github.com/kayhendriksen/foehn",
       "release_tag": "v0.5.1",
       "release_date": "2026-11-08",
-      "pushed_days": 0,
+      "pushed_days": 1,
       "created_date": "2026-03-18",
       "flags": 4
     },
@@ -5022,7 +5022,7 @@
       "url": "https://github.com/1102tools-dev/federal-contracting-mcps",
       "release_tag": "sam-gov-hosted/v1.3.54",
       "release_date": "2026-12-21",
-      "pushed_days": 0,
+      "pushed_days": 1,
       "created_date": "2026-04-21",
       "flags": 4
     },
@@ -5037,7 +5037,7 @@
       "url": "https://github.com/JamieMagee/wayback",
       "release_tag": "v2.2.0",
       "release_date": "2026-04-16",
-      "pushed_days": 0,
+      "pushed_days": 1,
       "created_date": "2020-10-27",
       "flags": 4
     },
@@ -5052,7 +5052,7 @@
       "url": "https://github.com/heripo-lab/heripo-research-radar",
       "release_tag": "v6.4.10",
       "release_date": "2026-12-27",
-      "pushed_days": 0,
+      "pushed_days": 1,
       "created_date": "2025-11-28",
       "flags": 4
     },
@@ -5067,7 +5067,7 @@
       "url": "https://github.com/SidneyBissoli/senado-br-mcp-cloudflare",
       "release_tag": "v4.5.0",
       "release_date": "2026-12-15",
-      "pushed_days": 0,
+      "pushed_days": 1,
       "created_date": "2026-02-19",
       "flags": 4
     },
@@ -5082,7 +5082,7 @@
       "url": "https://pypi.org/project/wayback2wacz/",
       "release_tag": "0.1.1",
       "release_date": "2026-12-28",
-      "pushed_days": 0,
+      "pushed_days": 1,
       "created_date": "2026-12-28",
       "flags": 38
     },
@@ -5097,7 +5097,7 @@
       "url": "https://github.com/impresso/impresso-frontend",
       "release_tag": "v3.8.8",
       "release_date": "2026-12-26",
-      "pushed_days": 0,
+      "pushed_days": 1,
       "created_date": "2017-11-10",
       "flags": 4
     },
@@ -5112,13 +5112,13 @@
       "url": "https://github.com/Tiberriver256/kinloom",
       "release_tag": "v1.6.3",
       "release_date": "2026-12-27",
-      "pushed_days": 0,
+      "pushed_days": 1,
       "created_date": "2026-11-25",
       "flags": 4
     },
     {
       "full_name": "jaketracey/opax",
-      "desc": "The public record of Australian politics, searchable and citable: Hansard, votes, bills, political receipts, grants, contracts and declared interests, each linked to its source. Independent and non-partisan. Website, iPhone app and a read-o",
+      "desc": "The public record of Australian politics, searchable and citable: Hansard, votes, bills, political receipts, grants, contracts and declared interests, each linked to its source. Independent and non-partisan.",
       "stars": 11,
       "stars_delta": 0,
       "language": "HTML",
@@ -5127,13 +5127,13 @@
       "url": "https://github.com/jaketracey/opax",
       "release_tag": "act-invoices-2026-10-22-9461967d519f-761926c158d5",
       "release_date": "2026-10-21",
-      "pushed_days": 0,
+      "pushed_days": 1,
       "created_date": "2023-04-23",
       "flags": 4
     },
     {
       "full_name": "danarkhipov/Folkbranch",
-      "desc": "Free, self-hosted family tree software: a private family archive for the tree, old photos and relatives' voice stories. GEDCOM import/export, one-line install, AI agents over MCP. Open-source alternative to Ancestry and MyHeritage for keepi",
+      "desc": "Free, self-hosted family tree software: a private family archive for the tree, old photos and relatives' voice stories. GEDCOM import/export, one-line install, AI agents over MCP.",
       "stars": 9,
       "stars_delta": 4,
       "language": "TypeScript",
@@ -5142,13 +5142,13 @@
       "url": "https://github.com/danarkhipov/Folkbranch",
       "release_tag": "v1.12.0",
       "release_date": "2026-12-23",
-      "pushed_days": 0,
+      "pushed_days": 1,
       "created_date": "2026-11-05",
       "flags": 4
     },
     {
       "full_name": "ArchiveHeritageGroup/heratio",
-      "desc": "Open-source (AGPL-3.0) GLAM platform on Laravel 12: archival description, museum collections management, digital asset management, and records management in one self-hostable app. Records in Contexts (RiC) native. ISAD(G)/ISAAR/ISDIAH, Spec",
+      "desc": "Open-source (AGPL-3.0) GLAM platform on Laravel 12: archival description, museum collections management, digital asset management, and records management in one self-hostable app. Records in Contexts (RiC) native.",
       "stars": 8,
       "stars_delta": 0,
       "language": "PHP",
@@ -5157,13 +5157,13 @@
       "url": "https://github.com/ArchiveHeritageGroup/heratio",
       "release_tag": "v1.182.34",
       "release_date": "2026-12-27",
-      "pushed_days": 0,
+      "pushed_days": 1,
       "created_date": "2026-03-06",
       "flags": 4
     },
     {
       "full_name": "civictechdc/spicy-regs",
-      "desc": "Spicy Regs goal is to build an open, contributor-friendly platform for exploring and analyzing regulations.gov data, usable by both technical and non-technical users. The platform should enable rapid prototyping, reproducible analysis, and ",
+      "desc": "Spicy Regs goal is to build an open, contributor-friendly platform for exploring and analyzing regulations.gov data, usable by both technical and non-technical users.",
       "stars": 30,
       "stars_delta": 0,
       "language": "Python",
@@ -5172,7 +5172,7 @@
       "url": "https://github.com/civictechdc/spicy-regs",
       "release_tag": "2026.08.26",
       "release_date": "2026-08-26",
-      "pushed_days": 0,
+      "pushed_days": 1,
       "created_date": "2025-09-25",
       "flags": 4
     },
@@ -5187,7 +5187,7 @@
       "url": "https://github.com/Honeyfield-Org/ris-mcp-ts",
       "release_tag": "v2.0.0",
       "release_date": "2026-12-27",
-      "pushed_days": 0,
+      "pushed_days": 1,
       "created_date": "2026-02-03",
       "flags": 4
     },
@@ -5202,7 +5202,7 @@
       "url": "https://github.com/thegland/wooldid",
       "release_tag": "v2.0",
       "release_date": "2026-12-17",
-      "pushed_days": 0,
+      "pushed_days": 1,
       "created_date": "2023-08-15",
       "flags": 4
     },
@@ -5217,7 +5217,7 @@
       "url": "https://github.com/tlgzs/china-law-search",
       "release_tag": "data-2026.12.28.1",
       "release_date": "2026-12-28",
-      "pushed_days": 0,
+      "pushed_days": 1,
       "created_date": "2026-10-30",
       "flags": 6
     },
@@ -5232,7 +5232,7 @@
       "url": "https://github.com/apiotrowski-afk/legal-cite-pl",
       "release_tag": "v0.1.0",
       "release_date": "2026-06-24",
-      "pushed_days": 0,
+      "pushed_days": 1,
       "created_date": "2026-06-24",
       "flags": 4
     },
@@ -5247,7 +5247,7 @@
       "url": "https://github.com/datamoc/genesearch",
       "release_tag": "v0.8.3",
       "release_date": "2026-12-27",
-      "pushed_days": 0,
+      "pushed_days": 1,
       "created_date": "2026-11-02",
       "flags": 4
     },
@@ -5262,7 +5262,7 @@
       "url": "https://github.com/fmadore/Live-translation",
       "release_tag": "v2.6.0",
       "release_date": "2026-12-22",
-      "pushed_days": 0,
+      "pushed_days": 1,
       "created_date": "2026-06-13",
       "flags": 4
     },
@@ -5277,7 +5277,7 @@
       "url": "https://github.com/eeditiones/tei-publisher-components",
       "release_tag": "v3.7.0",
       "release_date": "2026-12-28",
-      "pushed_days": 0,
+      "pushed_days": 1,
       "created_date": "2020-05-26",
       "flags": 4
     },
@@ -5292,7 +5292,7 @@
       "url": "https://github.com/socialfoundations/folktexts",
       "release_tag": "",
       "release_date": "",
-      "pushed_days": 0,
+      "pushed_days": 1,
       "created_date": "2023-12-12",
       "flags": 4
     },
@@ -5307,7 +5307,7 @@
       "url": "https://github.com/floorvote/floorvote",
       "release_tag": "v2026.12.0",
       "release_date": "2026-12-03",
-      "pushed_days": 0,
+      "pushed_days": 1,
       "created_date": "2026-07-06",
       "flags": 4
     },
@@ -5322,7 +5322,7 @@
       "url": "https://github.com/govtech-data-practice/vowl",
       "release_tag": "v0.0.7",
       "release_date": "2026-10-14",
-      "pushed_days": 0,
+      "pushed_days": 1,
       "created_date": "2026-03-30",
       "flags": 4
     },
@@ -5337,7 +5337,7 @@
       "url": "https://github.com/ondata/normattiva_2_md",
       "release_tag": "v2.1.22",
       "release_date": "2026-12-27",
-      "pushed_days": 0,
+      "pushed_days": 1,
       "created_date": "2025-07-18",
       "flags": 4
     },
@@ -5352,7 +5352,7 @@
       "url": "https://github.com/Embassy-of-the-Free-Mind/sourcelibrary-v2",
       "release_tag": "",
       "release_date": "",
-      "pushed_days": 0,
+      "pushed_days": 1,
       "created_date": "2025-12-18",
       "flags": 4
     },
@@ -5367,7 +5367,7 @@
       "url": "https://github.com/UpstageAI/korean-report-hwpx",
       "release_tag": "v0.5.6",
       "release_date": "2026-11-14",
-      "pushed_days": 0,
+      "pushed_days": 1,
       "created_date": "2026-10-08",
       "flags": 4
     },
@@ -5382,7 +5382,7 @@
       "url": "https://github.com/genealogix/glx",
       "release_tag": "",
       "release_date": "",
-      "pushed_days": 0,
+      "pushed_days": 1,
       "created_date": "2025-10-15",
       "flags": 4
     },
@@ -5397,7 +5397,7 @@
       "url": "https://github.com/arvicco/nabu",
       "release_tag": "v1.9.0",
       "release_date": "2026-11-25",
-      "pushed_days": 0,
+      "pushed_days": 1,
       "created_date": "2026-07-03",
       "flags": 4
     },
@@ -5412,12 +5412,20 @@
       "url": "https://github.com/exsitu-org/exsitu",
       "release_tag": "v2.0.0",
       "release_date": "2026-12-11",
-      "pushed_days": 0,
+      "pushed_days": 1,
       "created_date": "2026-03-17",
       "flags": 4
     }
   ],
   "sync_history": [
+    {
+      "date": "2026-12-29",
+      "mode": "weekly",
+      "total_repos": 50240,
+      "non_github_count": 11847,
+      "new_count": 3921,
+      "rising_count": 918
+    },
     {
       "date": "2026-12-28",
       "mode": "weekly",

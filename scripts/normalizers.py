@@ -642,3 +642,182 @@ def is_own_repo(package_name: str, repo_slug: str | None) -> bool:
         return True
     short, long_ = sorted((pkg, repo), key=len)
     return len(short) >= 5 and short in long_ and len(long_) - len(short) <= 8
+
+
+_DESC_TERMINAL_RE = re.compile(r"""[.!?。！？…]["'”’)\]}」』】》）]*$""")
+_DESC_ASCII_SENT_RE = re.compile(r"""([.!?])(["'”’)\]}]*)(?=\s|$)""")
+_DESC_CJK_SENT_RE = re.compile(r"""([。！？])([”’」』】》）"'\)]*)""")
+_DESC_ABBREV_WORDS = frozenset({
+    "e.g", "i.e", "vs", "etc", "dr", "mr", "mrs", "ms", "prof",
+    "fig", "vol", "no", "al", "st", "cf", "approx", "ed", "eds", "pp", "p",
+})
+_DESC_TRAILING_URL_RE = re.compile(
+    r"""(?:\s+|^)(?:https?://\S*|www\.\S*|https?:?/?/?)$""",
+    re.IGNORECASE,
+)
+_DESC_TRAILING_PUNCT = " \t\n\r,;:-–—/\\|([{\"'‘“、，；：—（【《「『&+·•"
+_DESC_TRAILING_CONNECTORS = frozenset({
+    "a", "an", "and", "as", "at", "by", "for", "from", "in", "into",
+    "of", "on", "or", "the", "to", "via", "with",
+})
+
+
+def _is_cjk_char(ch: str) -> bool:
+    code = ord(ch)
+    return (
+        0x3000 <= code <= 0x303F
+        or 0x3040 <= code <= 0x30FF
+        or 0x3400 <= code <= 0x4DBF
+        or 0x4E00 <= code <= 0x9FFF
+        or 0xAC00 <= code <= 0xD7AF
+        or 0xFF00 <= code <= 0xFFEF
+    )
+
+
+def _find_sentence_end(text: str, min_pos: int, max_pos: int) -> int | None:
+    """Return the furthest sentence end index in [min_pos, max_pos], or None."""
+    best: int | None = None
+    window = text[: max_pos + 1]
+
+    for m in _DESC_ASCII_SENT_RE.finditer(window):
+        end = m.end()
+        if end < min_pos or end > max_pos:
+            continue
+        if m.group(1) == ".":
+            # Avoid splitting on abbreviations like "e.g.", "et al.", "Dr."
+            before = window[: m.start()].rstrip()
+            last_tok = re.split(r"[\s(\[\"'/]+", before)[-1].lower() if before else ""
+            if last_tok in _DESC_ABBREV_WORDS:
+                continue
+        if best is None or end > best:
+            best = end
+
+    for m in _DESC_CJK_SENT_RE.finditer(window):
+        end = m.end()
+        if min_pos <= end <= max_pos and (best is None or end > best):
+            best = end
+
+    return best
+
+
+def _strip_trailing_url_and_connectors(stem: str, min_keep: int) -> str:
+    """Remove broken trailing URL fragments, dangling connectors, and trailing punctuation."""
+    cur = stem.rstrip()
+    # Strip broken trailing URL fragment unless it is the entire string
+    cleaned_url = _DESC_TRAILING_URL_RE.sub("", cur).rstrip()
+    if cleaned_url:
+        cur = cleaned_url
+
+    # Iteratively strip trailing punctuation and dangling connector words
+    while cur:
+        stripped = cur.rstrip(_DESC_TRAILING_PUNCT)
+        if stripped != cur:
+            cur = stripped
+            continue
+        m = re.search(r"\s+([A-Za-z]+)$", cur)
+        if m and m.group(1).lower() in _DESC_TRAILING_CONNECTORS and m.start() >= min_keep:
+            cur = cur[: m.start()].rstrip()
+            continue
+        break
+    return cur
+
+
+def _trim_last_word_fragment(text: str) -> str:
+    """Back up to the last whitespace or CJK character boundary."""
+    last_space = text.rfind(" ")
+    last_cjk = -1
+    for i in range(len(text) - 1, -1, -1):
+        if _is_cjk_char(text[i]):
+            last_cjk = i
+            break
+    if last_cjk > last_space:
+        return text[: last_cjk + 1]
+    if last_space > 0:
+        return text[:last_space]
+    return text
+
+
+def _finalize_ellipsis(stem: str, max_len: int) -> str:
+    """Append a single Unicode ellipsis unless the stem already ends cleanly."""
+    if not stem:
+        return ""
+    if _DESC_TERMINAL_RE.search(stem):
+        return stem[:max_len].rstrip()
+    if stem.endswith("..."):
+        stem = stem[:-3].rstrip(_DESC_TRAILING_PUNCT)
+    if len(stem) >= max_len:
+        stem = stem[: max_len - 1].rstrip(_DESC_TRAILING_PUNCT)
+    return f"{stem}…" if stem else "…"
+
+
+def truncate_description(
+    text: str | None,
+    max_len: int = 280,
+    *,
+    repair_legacy_cap: int | None = None,
+) -> str:
+    """Collapse whitespace and truncate a description cleanly at a sentence or word boundary.
+
+    - Prefers a complete sentence ending (., !, ?, 。, ！, ？) within the upper 40% of ``max_len``.
+    - Otherwise cuts at the last word boundary (or CJK character boundary), strips broken trailing
+      URL fragments, trailing punctuation, and dangling connectors, and appends a single ``…``.
+    - When ``repair_legacy_cap`` is given (e.g. 240) and the raw string's length equals that cap
+      without terminal punctuation, repairs the carried-over hard cut cleanly.
+    """
+    if not text or max_len <= 0:
+        return ""
+    raw = str(text)
+    is_legacy_cut = repair_legacy_cap is not None and len(raw) == repair_legacy_cap
+    raw_ended_with_ws = bool(raw) and raw[-1].isspace()
+
+    s = _WS_RE.sub(" ", raw).strip()
+    if not s:
+        return ""
+    if max_len == 1:
+        return "…" if len(s) > 1 else s
+
+    if is_legacy_cut:
+        # Already ends cleanly at a sentence terminator or ellipsis (and not a truncated URL)?
+        if _DESC_TERMINAL_RE.search(s) and not _DESC_TRAILING_URL_RE.search(s):
+            return s if len(s) <= max_len else truncate_description(s, max_len=max_len)
+
+        budget = min(len(s), max_len - 1)
+        sent_end = _find_sentence_end(s, int(len(s) * 0.6), min(len(s), max_len))
+        if sent_end is not None:
+            return s[:sent_end].rstrip()
+
+        stem = s[:budget]
+        had_url = bool(_DESC_TRAILING_URL_RE.search(stem))
+        if had_url:
+            cleaned = _DESC_TRAILING_URL_RE.sub("", stem).rstrip()
+            if cleaned:
+                stem = cleaned
+        elif not raw_ended_with_ws and stem and not _is_cjk_char(stem[-1]) and stem[-1].isalnum():
+            stem = _trim_last_word_fragment(stem)
+
+        stem = _strip_trailing_url_and_connectors(stem, min_keep=max(1, int(len(s) * 0.4)))
+        if not stem:
+            stem = s[:budget].rstrip(_DESC_TRAILING_PUNCT)
+        return _finalize_ellipsis(stem, max_len)
+
+    if len(s) <= max_len:
+        return s
+
+    # Prefer a complete sentence ending in the upper 40% of the character budget
+    sent_end = _find_sentence_end(s, int(max_len * 0.6), max_len)
+    if sent_end is not None:
+        return s[:sent_end].rstrip()
+
+    budget = max_len - 1
+    cut = s[:budget]
+    next_ch = s[budget]
+
+    # If we cut in the middle of a non-CJK word/URL, back up to the last word/CJK boundary
+    if not next_ch.isspace() and not _is_cjk_char(next_ch) and cut and not _is_cjk_char(cut[-1]):
+        cut = _trim_last_word_fragment(cut)
+
+    stem = _strip_trailing_url_and_connectors(cut, min_keep=max(1, int(max_len * 0.4)))
+    if not stem:
+        stem = s[:budget].rstrip(_DESC_TRAILING_PUNCT)
+    return _finalize_ellipsis(stem, max_len)
+
