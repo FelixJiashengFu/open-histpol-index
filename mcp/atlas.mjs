@@ -173,7 +173,15 @@ export async function guide(id, lang = 'en') {
 
 export async function whatsNew(limit = 10) {
   const { weekly } = await loadAtlas();
-  const slim = (x) => ({ name: x.full_name, url: x.url, description: x.desc, stars: x.stars, gained: x.stars_delta });
+  const slim = (x) => ({
+    name: x.full_name,
+    url: x.url,
+    description: x.desc,
+    stars: x.stars,
+    gained: x.stars_delta,
+    created_date: x.created_date ?? '',
+    pushed_days: typeof x.pushed_days === 'number' ? x.pushed_days : null,
+  });
   return {
     synced: weekly.generated_at,
     new_entries: weekly.new_repos.slice(0, limit).map(slim),

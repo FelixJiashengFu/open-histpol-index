@@ -28,6 +28,7 @@ const requests = [
   { id: 4, method: 'tools/call', params: { name: 'get_entry', arguments: { name: 'nobody/nothing-here' } } },
   { id: 5, method: 'tools/call', params: { name: 'research_guide', arguments: { id: 'old-maps', lang: 'zh' } } },
   { id: 6, method: 'no/such/method' },
+  { id: 7, method: 'tools/call', params: { name: 'whats_new', arguments: { limit: 3 } } },
 ];
 const session = spawnSync('node', [path.join(root, 'mcp/server.mjs')], {
   input: requests.map((r) => JSON.stringify({ jsonrpc: '2.0', ...r })).join('\n') + '\n',
@@ -35,14 +36,22 @@ const session = spawnSync('node', [path.join(root, 'mcp/server.mjs')], {
   maxBuffer: 1 << 26,
 });
 const answers = new Map(session.stdout.trim().split('\n').map((l) => JSON.parse(l)).map((m) => [m.id, m]));
-assert.equal(answers.size, 6, 'one answer per request, none for the notification');
+assert.equal(answers.size, 7, 'one answer per request, none for the notification');
 assert.equal(answers.get(1).result.serverInfo.name, 'open-histpol-index');
 assert.equal(answers.get(2).result.tools.length, 5);
+const whatsNewTool = answers.get(2).result.tools.find((t) => t.name === 'whats_new');
+assert.match(whatsNewTool.description, /Newly indexed active/i, 'whats_new description reflects active additions');
 const found = JSON.parse(answers.get(3).result.content[0].text);
 assert.ok(found.total > 0 && found.results.every((e) => e.regions.includes('sinophone')));
 assert.equal(answers.get(4).result.isError, true);
 assert.ok(JSON.parse(answers.get(5).result.content[0].text).steps.every((s) => s.items.every((i) => i.url)), 'guide items resolve');
 assert.equal(answers.get(6).error.code, -32601);
+const wn = JSON.parse(answers.get(7).result.content[0].text);
+assert.ok(wn.new_entries.length > 0, 'whats_new returns new_entries');
+assert.ok(
+  wn.new_entries.every((e) => 'created_date' in e && 'pushed_days' in e),
+  'whats_new items expose created_date and pushed_days',
+);
 
 // --- Files in dist/
 const dist = (rel) => fs.readFileSync(path.join(root, 'dist', rel), 'utf8');
@@ -63,5 +72,7 @@ for (const f of ['feed.xml', 'feed.zh.xml', 'sitemap.xml']) {
   const ids = [...doc.matchAll(/<id>([^<]+)<\/id>/g)].map((m) => m[1]);
   assert.equal(new Set(ids).size, ids.length, `${f}: duplicate ids`);
 }
+assert.match(dist('feed.xml'), /<title>Newly indexed:/, 'feed.xml uses Newly indexed prefix');
+assert.match(dist('feed.zh.xml'), /<title>新收录活跃:/, 'feed.zh.xml uses 新收录活跃 prefix');
 assert.match(dist('llms.txt'), /^# OpenHistPolIndex/);
 console.log('PASS: MCP server, command line tool, JSON API, feeds and llms.txt');

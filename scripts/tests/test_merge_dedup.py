@@ -250,3 +250,57 @@ class SpuriousGoModuleTests(unittest.TestCase):
         self.assertFalse(is_spurious_go_module({"id": "go:github.com/foo/bar", "language": "Go"}))
         self.assertFalse(is_spurious_go_module({"id": "go:github.com/foo/bar", "language": ""}))
         self.assertFalse(is_spurious_go_module({"id": "pypi:parlspeech", "language": "Python"}))
+
+
+class ReclassifyFreshnessTests(unittest.TestCase):
+    def test_reclassify_clears_stale_is_new_flag_but_keeps_recently_created(self) -> None:
+        from datetime import datetime, timezone
+
+        now = datetime(2026, 12, 29, tzinfo=timezone.utc)
+        base = {
+            "full_name": "org/parliament-analysis",
+            "platform": "github",
+            "desc": "Quantitative analysis of parliamentary debates and legislative roll-call votes",
+            "stars": 120,
+            "forks": 10,
+            "language": "Python",
+            "license": "MIT",
+            "topics": ["parliament", "political-science"],
+            "homepage": "",
+            "release_tag": "",
+            "src_mask": taxonomy.SOURCE_BIT["topic"],
+            "dom_mask": 1 << taxonomy.DOMAIN_INDEX["legislatures-parties"],
+            "primary_dom_idx": taxonomy.DOMAIN_INDEX["legislatures-parties"],
+            "sub_idxs": [taxonomy.SUBCATEGORY_INDEX["legislative-data"]],
+            "flags": 2,  # stale old is_new bit
+        }
+
+        ok_old, _, updated_old = map_mod._reclassify_existing_record(
+            {**base, "created_date": "2019-05-01", "pushed_days": 400},
+            is_github=True,
+            now=now,
+            domain_orgs=set(),
+            seed_entry=None,
+        )
+        self.assertTrue(ok_old)
+        self.assertFalse(updated_old["flags"] & 2, "stale old_flags & 2 must not be preserved on reclassify")
+
+        ok_active_old, _, updated_active_old = map_mod._reclassify_existing_record(
+            {**base, "created_date": "2019-05-01", "pushed_days": 5},
+            is_github=True,
+            now=now,
+            domain_orgs=set(),
+            seed_entry=None,
+        )
+        self.assertTrue(ok_active_old)
+        self.assertFalse(updated_active_old["flags"] & 2, "old repo must not carry stale old_flags & 2 forever")
+
+        ok_fresh, _, updated_fresh = map_mod._reclassify_existing_record(
+            {**base, "created_date": "2026-12-15", "pushed_days": 2},
+            is_github=True,
+            now=now,
+            domain_orgs=set(),
+            seed_entry=None,
+        )
+        self.assertTrue(ok_fresh)
+        self.assertTrue(updated_fresh["flags"] & 2, "repo created within 30 days should keep is_new")

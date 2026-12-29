@@ -171,6 +171,18 @@ function DigestColumn({
                       </span>
                     )}
                     {getVisibleLanguage(item.language, item.platform || 'github') && <span>{item.language}</span>}
+                    {typeof item.pushed_days === 'number' && item.pushed_days < 9000 && (
+                      <span>
+                        {item.pushed_days === 0
+                          ? t(lang, 'today')
+                          : `${item.pushed_days}${t(lang, 'daysAgo')}`}
+                      </span>
+                    )}
+                    {item.created_date && (
+                      <span>
+                        {t(lang, 'createdLabel')}: {item.created_date}
+                      </span>
+                    )}
                   </div>
                 </div>
               );
