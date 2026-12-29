@@ -235,6 +235,23 @@ export function useUrlFilters() {
     });
   }, []);
 
+  const replaceFilters = useCallback(
+    (patch: Partial<FilterState>, historyMode: HistoryMode = 'push') => {
+      historyModeRef.current = historyMode;
+      setUrlState((prev) => ({
+        ...prev,
+        filters: {
+          ...DEFAULT_FILTERS,
+          viewMode: prev.filters.viewMode,
+          pageSize: prev.filters.pageSize,
+          ...patch,
+          page: patch.page ?? 1,
+        },
+      }));
+    },
+    []
+  );
+
   const resetFilters = useCallback(() => {
     historyModeRef.current = 'push';
     setUrlState((prev) => ({ ...prev, filters: DEFAULT_FILTERS }));
@@ -248,5 +265,8 @@ export function useUrlFilters() {
     setActiveTab,
     setRepoParam,
     setGuide,
-    updateFilters, resetFilters };
+    updateFilters,
+    replaceFilters,
+    resetFilters,
+  };
 }

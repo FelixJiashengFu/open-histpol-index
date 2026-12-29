@@ -66,7 +66,7 @@ function AppContent() {
     reload,
     retryRecords,
   } = useCatalog();
-  const { filters, activeTab, repoParam, guideParam, setActiveTab, setRepoParam, setGuide, updateFilters, resetFilters } =
+  const { filters, activeTab, repoParam, guideParam, setActiveTab, setRepoParam, setGuide, updateFilters, replaceFilters, resetFilters } =
     useUrlFilters();
   const { names: savedList, toggle: toggleSaved } = useSaved();
   const savedNames = useMemo(() => new Set(savedList), [savedList]);
@@ -705,28 +705,28 @@ function AppContent() {
                     catalog={catalog}
                     lang={lang}
                     onFilterFacets={(era, region) => {
+                      replaceFilters({ era, region });
                       setActiveTab('catalog');
-                      updateFilters({ era, region });
                     }}
                     onFilterPlatform={(platform) => {
+                      replaceFilters({ platform });
                       setActiveTab('catalog');
-                      updateFilters({ platform });
                     }}
                     onFilterDomain={(domain) => {
+                      replaceFilters({ domain });
                       setActiveTab('catalog');
-                      updateFilters({ domain, sub: '' });
                     }}
                     onFilterLang={(langName) => {
+                      replaceFilters({ lang: langName });
                       setActiveTab('catalog');
-                      updateFilters({ lang: langName });
                     }}
                     onFilterSource={(source) => {
+                      replaceFilters({ source });
                       setActiveTab('catalog');
-                      updateFilters({ source });
                     }}
                     onFilterLicense={(license) => {
+                      replaceFilters({ license });
                       setActiveTab('catalog');
-                      updateFilters({ license });
                     }}
                   />
                 )}
