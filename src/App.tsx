@@ -13,7 +13,7 @@ import { LiveAnnouncerProvider, useLiveAnnouncer } from './components/LiveAnnoun
 import { Pagination } from './components/Pagination';
 import { RepoCard } from './components/RepoCard';
 import { RepoDrawer } from './components/RepoDrawer';
-import { RepoListToolbar } from './components/RepoListToolbar';
+import { RepoListToolbar, type PendingExportKind } from './components/RepoListToolbar';
 import { RepoRow } from './components/RepoRow';
 import { SiteFooter } from './components/SiteFooter';
 import {
@@ -37,6 +37,12 @@ const APP_VERSION = __APP_VERSION__;
 const EXPORT_LIMIT = 5000;
 
 type ExportFormat = 'CSV' | 'JSON' | 'BibTeX';
+
+const EXPORT_FORMAT_LABELS: Record<PendingExportKind, ExportFormat> = {
+  csv: 'CSV',
+  json: 'JSON',
+  bibtex: 'BibTeX',
+};
 
 function triggerDownload(content: string, filename: string, mime: string) {
   const blob = new Blob([content], { type: mime });
@@ -86,14 +92,15 @@ function AppContent() {
   });
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
   const [heroExpanded, setHeroExpanded] = useState(false);
+  const trimmedRepoParam = repoParam.trim();
   const inspectedRepo = useMemo<RepoRecord | null>(() => {
-    if (!catalog || !repoParam) return null;
-    return catalog.repoByNameLower.get(repoParam.toLowerCase()) ?? null;
-  }, [catalog, repoParam]);
+    if (!catalog || !trimmedRepoParam) return null;
+    return catalog.repoByNameLower.get(trimmedRepoParam.toLowerCase()) ?? null;
+  }, [catalog, trimmedRepoParam]);
 
   const [searchController] = useState(createInputController);
   const searchAnchorRef = useRef<HTMLDivElement>(null);
-  const isModalOpen = mobileFiltersOpen || inspectedRepo !== null;
+  const isModalOpen = mobileFiltersOpen || trimmedRepoParam !== '';
 
   const hasActiveDiscovery =
     activeTab !== 'catalog' ||
@@ -201,8 +208,8 @@ function AppContent() {
     }
     setExportNotice(null);
   }, []);
-  const [pendingExport, setPendingExport] = useState<'csv' | 'json' | 'bibtex' | null>(null);
-  const [pendingJumpRepo, setPendingJumpRepo] = useState<string | null>(null);
+  const [pendingExport, setPendingExport] = useState<PendingExportKind | null>(null);
+  const [failedExport, setFailedExport] = useState<PendingExportKind | null>(null);
   const [bilingualDesc, setBilingualDesc] = useState<boolean>(() => {
     try {
       const saved = localStorage.getItem('ohp_bilingual');
@@ -348,6 +355,7 @@ function AppContent() {
 
   const handleExportCsv = () => {
     if (!catalog) return;
+    setFailedExport(null);
     if (isHydratingFull) {
       setPendingExport('csv');
       return;
@@ -364,6 +372,7 @@ function AppContent() {
 
   const handleExportBibtex = () => {
     if (!catalog) return;
+    setFailedExport(null);
     if (isHydratingFull) {
       setPendingExport('bibtex');
       return;
@@ -373,6 +382,7 @@ function AppContent() {
 
   const handleExportJson = () => {
     if (!catalog) return;
+    setFailedExport(null);
     if (isHydratingFull) {
       setPendingExport('json');
       return;
@@ -380,11 +390,38 @@ function AppContent() {
     runExportJson();
   };
 
+  const handleCancelExport = useCallback(() => {
+    setPendingExport(null);
+    announce(t(lang, 'exportCanceledAnnouncement'), 'polite');
+  }, [announce, lang]);
+
+  const handleRetryFailedExport = useCallback(() => {
+    if (!failedExport) return;
+    const kind = failedExport;
+    setFailedExport(null);
+    setPendingExport(kind);
+    void retryRecords();
+  }, [failedExport, retryRecords]);
+
+  const handleDismissFailedExport = useCallback(() => {
+    setFailedExport(null);
+  }, []);
+
+  useEffect(() => {
+    if (!isHydratingFull && !recordsError && failedExport) {
+      setFailedExport(null);
+    }
+  }, [isHydratingFull, recordsError, failedExport]);
+
   useEffect(() => {
     if (!pendingExport || isHydratingFull || !catalog) return;
     const kind = pendingExport;
     setPendingExport(null);
-    if (recordsError) return; // the full index did not arrive: no file is better than a partial one
+    if (recordsError) {
+      setFailedExport(kind);
+      announce(t(lang, 'exportFailedAnnouncement', { format: EXPORT_FORMAT_LABELS[kind] }), 'assertive');
+      return;
+    }
     if (kind === 'csv') {
       runExportCsv();
     } else if (kind === 'bibtex') {
@@ -392,32 +429,24 @@ function AppContent() {
     } else {
       runExportJson();
     }
-  }, [pendingExport, isHydratingFull, recordsError, catalog, filteredRepos]);
+  }, [pendingExport, isHydratingFull, recordsError, catalog, filteredRepos, lang, announce]);
 
-  const handleJumpToRepo = (fullName: string) => {
-    const found = catalog?.repoByNameLower.get(fullName.toLowerCase());
-    if (found) {
-      setRepoParam(found.fullName);
-    } else if (isHydratingFull) {
-      setPendingJumpRepo(fullName);
-    } else {
-      setActiveTab('catalog');
-      updateFilters({ q: fullName });
-    }
-  };
+  const handleJumpToRepo = useCallback(
+    (fullName: string) => {
+      const found = catalog?.repoByNameLower.get(fullName.toLowerCase());
+      setRepoParam(found ? found.fullName : fullName);
+    },
+    [catalog, setRepoParam]
+  );
 
-  useEffect(() => {
-    if (!pendingJumpRepo || isHydratingFull || !catalog) return;
-    const target = pendingJumpRepo;
-    setPendingJumpRepo(null);
-    const found = catalog.repoByNameLower.get(target.toLowerCase());
-    if (found) {
-      setRepoParam(found.fullName);
-    } else {
+  const handleSearchCatalogFromDrawer = useCallback(
+    (query: string) => {
+      setRepoParam('');
       setActiveTab('catalog');
-      updateFilters({ q: target });
-    }
-  }, [pendingJumpRepo, isHydratingFull, catalog, setActiveTab, setRepoParam, updateFilters]);
+      updateFilters({ q: query });
+    },
+    [setRepoParam, setActiveTab, updateFilters]
+  );
 
   const goHome = () => {
     setHeroExpanded(false);
@@ -545,7 +574,8 @@ function AppContent() {
                     loadFailed={recordsError !== null}
                     bilingualDesc={bilingualDesc}
                     countPending={isPartialCatalog}
-                    exportPending={pendingExport !== null}
+                    pendingExport={pendingExport}
+                    failedExport={failedExport}
                     onToggleBilingualDesc={() => setBilingualDesc((v) => !v)}
                     mobileFiltersOpen={mobileFiltersOpen}
                     onUpdate={(patch, reset = true) => updateFilters(patch, reset)}
@@ -554,6 +584,9 @@ function AppContent() {
                     onExportCsv={handleExportCsv}
                     onExportJson={handleExportJson}
                     onExportBibtex={handleExportBibtex}
+                    onCancelExport={handleCancelExport}
+                    onRetryFailedExport={handleRetryFailedExport}
+                    onDismissFailedExport={handleDismissFailedExport}
                   />
 
                   <ErrorBoundary
@@ -738,14 +771,17 @@ function AppContent() {
             scope="overlay"
             lang={lang}
             sectionName={t(lang, 'sectionDrawer')}
-            resetKey={inspectedRepo?.id ?? 'closed'}
+            resetKey={inspectedRepo?.id ?? (trimmedRepoParam || 'closed')}
             onReset={handleCloseDrawer}
           >
             <RepoDrawer
               repo={inspectedRepo}
+              repoParam={trimmedRepoParam}
               catalog={catalog}
               lang={lang}
               isHydratingFull={isHydratingFull}
+              progress={progress}
+              recordsError={recordsError}
               loadFailed={recordsError !== null}
               bilingualDesc={bilingualDesc}
               saved={inspectedRepo ? savedNames.has(inspectedRepo.fullNameLower) : false}
@@ -764,6 +800,8 @@ function AppContent() {
                 setActiveTab('catalog');
                 updateFilters({ platform: platformId });
               }}
+              onRetryRecords={retryRecords}
+              onSearchCatalog={handleSearchCatalogFromDrawer}
             />
           </ErrorBoundary>
         </>

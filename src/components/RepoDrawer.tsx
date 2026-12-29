@@ -1,12 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { AlertCircle, ArrowUpRight, Check, Copy, ExternalLink, GitFork, Link2, Star, Terminal, X } from 'lucide-react';
+import { AlertCircle, ArrowUpRight, Check, Copy, ExternalLink, GitFork, Link2, Search, SearchX, Star, Terminal, X } from 'lucide-react';
 import { useModalDialog } from '../hooks/useModalDialog';
 import { MetricCounter, MetricIcon, metricLabel } from './MetricValue';
 import { resolveDisplayDescription } from '../data/bilingualDesc';
 import { buildEntryCitations, buildRepoPermalink } from '../data/citations';
 import { buildEntryCommands } from '../data/commands';
-import type { LoadedCatalog } from '../data/loadCatalog';
+import type { CatalogLoadError, DownloadProgress, LoadedCatalog } from '../data/loadCatalog';
 import { getVisibleLanguage } from '../data/metadataDisplay';
 import { GlassButton } from '@/components/liquid-glass/glass-button';
 import { safeHttpUrl } from '../data/safeUrl';
@@ -18,12 +18,16 @@ import { DescTag } from './DescTag';
 import { SaveButton } from './SaveButton';
 import { PlatformBadge } from './PlatformBadge';
 import { RepoName } from './RepoRow';
+import { ErrorView } from './StatusViews';
 
 interface RepoDrawerProps {
   repo: RepoRecord | null;
+  repoParam?: string;
   catalog: LoadedCatalog;
   lang: Lang;
   isHydratingFull?: boolean;
+  progress?: DownloadProgress;
+  recordsError?: CatalogLoadError | null;
   /** The full catalog could not be downloaded: the first 200 entries are no basis for "similar" ones. */
   loadFailed?: boolean;
   bilingualDesc: boolean;
@@ -34,13 +38,18 @@ interface RepoDrawerProps {
   onInspect: (repo: RepoRecord) => void;
   onSelectDomain: (domId: string) => void;
   onSelectPlatform?: (platformId: string) => void;
+  onRetryRecords?: () => void;
+  onSearchCatalog?: (query: string) => void;
 }
 
 export function RepoDrawer({
   repo,
+  repoParam = '',
   catalog,
   lang,
   isHydratingFull = false,
+  progress,
+  recordsError = null,
   loadFailed = false,
   bilingualDesc,
   saved,
@@ -50,13 +59,17 @@ export function RepoDrawer({
   onInspect,
   onSelectDomain,
   onSelectPlatform,
+  onRetryRecords,
+  onSearchCatalog,
 }: RepoDrawerProps) {
   const closeBtnRef = useRef<HTMLButtonElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
   const copyTimerRef = useRef<number | null>(null);
   const [copiedCmd, setCopiedCmd] = useState<string | null>(null);
   const [copyFailedCmd, setCopyFailedCmd] = useState<string | null>(null);
-  const isOpen = repo !== null;
+  const trimmedRepoParam = repoParam.trim();
+  const isOpen = repo !== null || trimmedRepoParam !== '';
+  const activeKey = repo?.id ?? trimmedRepoParam;
 
   const clearCopyTimer = () => {
     if (copyTimerRef.current !== null) {
@@ -70,15 +83,16 @@ export function RepoDrawer({
     containerRef: panelRef,
     initialFocusRef: closeBtnRef,
     onClose,
+    focusResetKey: isOpen ? activeKey : null,
   });
 
   useEffect(() => {
-    if (!repo) return;
+    if (!isOpen) return;
     clearCopyTimer();
     setCopiedCmd(null);
     setCopyFailedCmd(null);
     panelRef.current?.scrollTo({ top: 0 });
-  }, [repo?.id]);
+  }, [isOpen, activeKey]);
 
   useEffect(() => () => clearCopyTimer(), []);
 
@@ -87,8 +101,218 @@ export function RepoDrawer({
     [catalog, repo, isHydratingFull, loadFailed]
   );
   const citations = useMemo(() => (repo ? buildEntryCitations(repo) : null), [repo]);
+  const statusAnnouncement = useMemo(() => {
+    if (!isOpen) return '';
+    if (repo) return t(lang, 'drawerAnnounceOpened', { name: repo.fullName });
+    if (isHydratingFull) return t(lang, 'drawerAnnounceHydrating', { name: trimmedRepoParam });
+    if (recordsError) return t(lang, 'drawerAnnounceError', { name: trimmedRepoParam });
+    return t(lang, 'drawerAnnounceNotFound', { name: trimmedRepoParam });
+  }, [isOpen, repo, isHydratingFull, recordsError, trimmedRepoParam, lang]);
 
-  if (!repo) return null;
+  if (!isOpen) return null;
+
+  const liveAnnouncement = copiedCmd
+    ? t(lang, 'copied')
+    : copyFailedCmd
+      ? t(lang, 'copyErrorAnnouncement')
+      : statusAnnouncement;
+
+  if (!repo) {
+    const isHydratingPhase = progress?.phase === 'hydrating';
+    const isDeterminate = !isHydratingPhase && progress?.percent !== null && progress?.percent !== undefined;
+    const progressLabel = isHydratingPhase
+      ? t(lang, 'loadingIndexHydrating')
+      : isDeterminate
+        ? `${progress.percent}%`
+        : t(lang, 'loadingIndexIndeterminate');
+
+    return createPortal(
+      <div className="fixed inset-0 z-50 flex justify-end" role="dialog" aria-modal="true" aria-label={trimmedRepoParam}>
+        <div className="fixed inset-0 bg-black/40 backdrop-blur-[2px]" onClick={onClose} aria-hidden="true" />
+        <div
+          ref={panelRef}
+          tabIndex={-1}
+          className="relative z-10 w-full max-w-xl h-full overflow-y-auto border-l p-5 sm:p-7 space-y-6 sm:rounded-l-3xl"
+          style={{
+            backgroundColor: 'var(--bg-surface)',
+            borderColor: 'var(--border-default)',
+            boxShadow: 'var(--shadow-pop)',
+          }}
+        >
+          {/* Inside the dialog on purpose: everything outside an open drawer is inert, live regions included */}
+          <span role="status" aria-live="polite" className="sr-only">
+            {liveAnnouncement}
+          </span>
+
+          <div className="flex items-start justify-between gap-3">
+            <div className="min-w-0">
+              <h2 className="font-display text-2xl break-words">
+                <RepoName fullName={trimmedRepoParam} query="" />
+              </h2>
+              {isHydratingFull && (
+                <p className="mt-1.5 text-sm" style={{ color: 'var(--text-muted)' }}>
+                  {t(lang, 'drawerHydratingSubtitle')}
+                </p>
+              )}
+            </div>
+            <button
+              ref={closeBtnRef}
+              type="button"
+              onClick={onClose}
+              aria-label={t(lang, 'close')}
+              className="press p-2 rounded-full border shrink-0 cursor-pointer hover:bg-[var(--accent-primary-soft)]"
+              style={{ borderColor: 'var(--border-control)', color: 'var(--text-secondary)' }}
+            >
+              <X className="w-4 h-4" aria-hidden="true" />
+            </button>
+          </div>
+
+          {isHydratingFull ? (
+            <>
+              <section
+                aria-label={t(lang, 'loadingIndexTitle')}
+                data-purpose="hydrating-progress-card"
+                className="rounded-2xl border p-4 space-y-3"
+                style={{ backgroundColor: 'var(--bg-canvas)', borderColor: 'var(--border-default)' }}
+              >
+                <div className="flex items-center justify-between gap-3">
+                  <span className="text-sm font-medium" style={{ color: 'var(--text-primary)' }}>
+                    {t(lang, 'loadingIndexTitle')}
+                  </span>
+                  <span className="text-sm font-mono-num font-medium" style={{ color: 'var(--text-primary)' }}>
+                    {progressLabel}
+                  </span>
+                </div>
+
+                <div
+                  role="progressbar"
+                  aria-label={t(lang, 'loadingIndexTitle')}
+                  aria-valuemin={0}
+                  aria-valuemax={100}
+                  aria-valuenow={isHydratingPhase ? 100 : isDeterminate ? progress.percent ?? 0 : undefined}
+                  className="w-full h-1.5 rounded-full overflow-hidden"
+                  style={{ backgroundColor: 'var(--bg-surface-alt)' }}
+                >
+                  {isDeterminate || isHydratingPhase ? (
+                    <div
+                      className="h-full rounded-full transition-all duration-200"
+                      style={{
+                        width: `${isHydratingPhase ? 100 : Math.max(2, progress.percent ?? 0)}%`,
+                        backgroundColor: 'var(--accent-primary)',
+                      }}
+                    />
+                  ) : (
+                    <div
+                      className="h-full rounded-full progress-indeterminate"
+                      style={{ backgroundColor: 'var(--accent-primary)' }}
+                    />
+                  )}
+                </div>
+
+                <p className="text-xs" style={{ color: 'var(--text-muted)' }}>
+                  {t(lang, 'drawerHydratingHelper')}
+                </p>
+
+                <div>
+                  <button
+                    type="button"
+                    onClick={onClose}
+                    className="press inline-flex items-center px-3.5 py-1.5 rounded-full border text-xs font-medium cursor-pointer hover:bg-[var(--accent-primary-soft)]"
+                    style={{
+                      backgroundColor: 'var(--bg-surface)',
+                      borderColor: 'var(--border-control)',
+                      color: 'var(--text-secondary)',
+                    }}
+                  >
+                    {t(lang, 'drawerCancelAndClose')}
+                  </button>
+                </div>
+              </section>
+
+              <div aria-hidden="true" data-purpose="drawer-skeleton-placeholders" className="space-y-5 animate-pulse">
+                <div className="flex flex-wrap items-center gap-2">
+                  <div className="h-9 w-36 rounded-full" style={{ backgroundColor: 'var(--border-default)' }} />
+                  <div className="h-9 w-24 rounded-full border" style={{ backgroundColor: 'var(--bg-canvas)', borderColor: 'var(--border-default)' }} />
+                  <div className="h-9 w-20 rounded-full border" style={{ backgroundColor: 'var(--bg-canvas)', borderColor: 'var(--border-default)' }} />
+                  <div className="h-9 w-28 rounded-full border" style={{ backgroundColor: 'var(--bg-canvas)', borderColor: 'var(--border-default)' }} />
+                </div>
+
+                <div
+                  className="rounded-2xl border p-4 grid grid-cols-2 sm:grid-cols-4 gap-4"
+                  style={{ backgroundColor: 'var(--bg-canvas)', borderColor: 'var(--border-default)' }}
+                >
+                  {[0, 1, 2, 3].map((idx) => (
+                    <div key={idx} className="space-y-2">
+                      <div className="h-3 w-12 rounded" style={{ backgroundColor: 'var(--bg-surface-alt)' }} />
+                      <div className="h-4 w-14 rounded" style={{ backgroundColor: 'var(--border-default)' }} />
+                    </div>
+                  ))}
+                </div>
+
+                <div className="space-y-2.5">
+                  {['w-3/4', 'w-2/3'].map((w) => (
+                    <div
+                      key={w}
+                      className="rounded-xl border px-3.5 py-3 flex items-center justify-between gap-3"
+                      style={{ backgroundColor: 'var(--bg-canvas)', borderColor: 'var(--border-default)' }}
+                    >
+                      <div className="flex items-center gap-2.5 flex-1 min-w-0">
+                        <div className="h-5 w-12 rounded shrink-0" style={{ backgroundColor: 'var(--bg-surface-alt)' }} />
+                        <div className={`h-3.5 ${w} rounded`} style={{ backgroundColor: 'var(--border-default)' }} />
+                      </div>
+                      <div className="h-7 w-16 rounded-full shrink-0" style={{ backgroundColor: 'var(--bg-surface-alt)' }} />
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </>
+          ) : recordsError ? (
+            <ErrorView lang={lang} error={recordsError} onRetry={onRetryRecords ?? onClose} inline />
+          ) : (
+            <div
+              data-purpose="drawer-not-found"
+              className="rounded-2xl border p-6 sm:p-8 text-center space-y-3"
+              style={{ backgroundColor: 'var(--bg-canvas)', borderColor: 'var(--border-default)' }}
+            >
+              <SearchX className="w-8 h-8 mx-auto" style={{ color: 'var(--text-muted)' }} aria-hidden="true" />
+              <h3 className="text-base font-semibold" style={{ color: 'var(--text-primary)' }}>
+                {t(lang, 'drawerNotFoundTitle')}
+              </h3>
+              <p className="text-[13px] leading-relaxed max-w-md mx-auto" style={{ color: 'var(--text-muted)' }}>
+                {t(lang, 'drawerNotFoundDesc', { name: trimmedRepoParam })}
+              </p>
+              <div className="pt-2 flex flex-wrap items-center justify-center gap-2">
+                {onSearchCatalog && (
+                  <button
+                    type="button"
+                    onClick={() => onSearchCatalog(trimmedRepoParam)}
+                    className="press inline-flex items-center gap-1.5 px-4 h-10 rounded-full text-[13px] font-semibold cursor-pointer hover:opacity-90"
+                    style={{ backgroundColor: 'var(--accent-primary)', color: 'var(--accent-primary-fg)' }}
+                  >
+                    <Search className="w-3.5 h-3.5" aria-hidden="true" />
+                    <span>{t(lang, 'drawerSearchCatalog')}</span>
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={onClose}
+                  className="press inline-flex items-center px-4 h-10 rounded-full border text-[13px] font-semibold cursor-pointer hover:bg-[var(--accent-primary-soft)]"
+                  style={{
+                    backgroundColor: 'var(--bg-surface)',
+                    borderColor: 'var(--border-control)',
+                    color: 'var(--text-secondary)',
+                  }}
+                >
+                  {t(lang, 'close')}
+                </button>
+              </div>
+            </div>
+          )}
+        </div>
+      </div>,
+      document.body
+    );
+  }
 
   const platformLabel = lang === 'zh' ? repo.platformNameZh : repo.platformNameEn;
   const openPlatformLabel = `${t(lang, 'openOnPlatformPrefix')}${platformLabel}${t(lang, 'openOnPlatformSuffix')}`;
@@ -144,7 +368,7 @@ export function RepoDrawer({
       >
         {/* Inside the dialog on purpose: everything outside an open drawer is inert, live regions included */}
         <span role="status" aria-live="polite" className="sr-only">
-          {copiedCmd ? t(lang, 'copied') : copyFailedCmd ? t(lang, 'copyErrorAnnouncement') : ''}
+          {liveAnnouncement}
         </span>
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
