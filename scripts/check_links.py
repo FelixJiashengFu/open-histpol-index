@@ -20,6 +20,9 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 ROOT_DIR = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from http_utils import UnsafeURLError, safe_urlopen  # noqa: E402
+
 HEADERS = {
     "User-Agent": "Mozilla/5.0 (compatible; OpenHistPolIndex link check; +https://github.com/FelixJiashengFu/open-histpol-index)",
     "Accept": "text/html,application/xhtml+xml,*/*;q=0.8",
@@ -41,8 +44,10 @@ def probe(url: str) -> tuple[str, str, str]:
     last: tuple[str, str, str] = ("unclear", "no answer", url)
     for _ in range(2):
         try:
-            with urllib.request.urlopen(urllib.request.Request(url, headers=HEADERS), timeout=25) as res:
+            with safe_urlopen(urllib.request.Request(url, headers=HEADERS), timeout=25, allow_http=True) as res:
                 return classify(res.status, None), str(res.status), res.geturl()
+        except UnsafeURLError as err:
+            return "unclear", str(err)[:120], url
         except urllib.error.HTTPError as err:
             last = (classify(err.code, None), f"HTTP {err.code}", err.geturl() or url)
         except (urllib.error.URLError, OSError, ssl.SSLError, ValueError) as err:
