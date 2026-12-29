@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { memo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { RotateCcw, X } from 'lucide-react';
 import { isSearchTokenActive, SEARCH_OPERATOR_CHIPS, toggleSearchToken } from '../data/searchEngine';
@@ -30,7 +30,7 @@ interface FilterSidebarProps {
   onCloseMobile: () => void;
 }
 
-export function FilterSidebar({
+export const FilterSidebar = memo(function FilterSidebar({
   meta,
   platforms,
   filters,
@@ -521,4 +521,4 @@ export function FilterSidebar({
         )}
     </>
   );
-}
+});

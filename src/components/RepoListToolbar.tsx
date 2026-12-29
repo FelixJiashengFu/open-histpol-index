@@ -16,6 +16,7 @@ interface RepoListToolbarProps {
   loadFailed?: boolean;
   bilingualDesc: boolean;
   countPending?: boolean;
+  searchPending?: boolean;
   exportPending?: boolean;
   onToggleBilingualDesc: () => void;
   mobileFiltersOpen: boolean;
@@ -47,6 +48,7 @@ export function RepoListToolbar({
   loadFailed = false,
   bilingualDesc,
   countPending = false,
+  searchPending = false,
   exportPending = false,
   onToggleBilingualDesc,
   mobileFiltersOpen,
@@ -155,6 +157,8 @@ export function RepoListToolbar({
           >
             {countPending ? (
               t(lang, loadFailed ? 'errorTitle' : 'loadingIndexToolbar')
+            ) : searchPending ? (
+              t(lang, 'searchingToolbar')
             ) : (
               <>
                 {t(lang, 'matchingPrefix')}{' '}

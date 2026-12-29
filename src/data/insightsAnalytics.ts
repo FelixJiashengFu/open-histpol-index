@@ -181,3 +181,53 @@ export function resolveInsightsAnalytics(meta: CatalogMeta, repos: RepoRecord[])
   }
   return computeInsightsAnalytics(repos);
 }
+
+export interface EraRegionMatrixData {
+  cells: number[][];
+  max: number;
+  eitherCount: number;
+}
+
+interface CachedEraRegionMatrix {
+  eraCount: number;
+  regionCount: number;
+  data: EraRegionMatrixData;
+}
+
+const eraRegionMatrixCache = new WeakMap<RepoRecord[], CachedEraRegionMatrix>();
+
+export function computeEraRegionMatrix(
+  repos: RepoRecord[],
+  eraCount: number,
+  regionCount: number,
+): EraRegionMatrixData {
+  const cached = eraRegionMatrixCache.get(repos);
+  if (cached && cached.eraCount === eraCount && cached.regionCount === regionCount) {
+    return cached.data;
+  }
+
+  const cells = Array.from({ length: eraCount }, () => Array<number>(regionCount).fill(0));
+  let eitherCount = 0;
+  for (let i = 0; i < repos.length; i++) {
+    const r = repos[i];
+    if (r.eraMask || r.regionMask) eitherCount++;
+    if (!r.eraMask || !r.regionMask) continue;
+    for (let e = 0; e < eraCount; e++) {
+      if (!((r.eraMask >> e) & 1)) continue;
+      for (let g = 0; g < regionCount; g++) {
+        if ((r.regionMask >> g) & 1) cells[e][g]++;
+      }
+    }
+  }
+
+  let max = 1;
+  for (let e = 0; e < eraCount; e++) {
+    for (let g = 0; g < regionCount; g++) {
+      if (cells[e][g] > max) max = cells[e][g];
+    }
+  }
+
+  const data: EraRegionMatrixData = { cells, max, eitherCount };
+  eraRegionMatrixCache.set(repos, { eraCount, regionCount, data });
+  return data;
+}

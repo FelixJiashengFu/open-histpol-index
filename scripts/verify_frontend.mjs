@@ -41,7 +41,7 @@ const { getBilingualDescription, resolveDisplayDescription } = await importTsMod
 const { fastHttpUrl, safeGitCloneUrl, safeHttpUrl, safeInstallCmd } = await importTsModule('src/data/safeUrl.ts');
 const { buildEntryCommands } = await importTsModule('src/data/commands.ts');
 const { buildEntryCitations, buildRepoPermalink } = await importTsModule('src/data/citations.ts');
-const { computeInsightsAnalytics, resolveInsightsAnalytics } = await importTsModule('src/data/insightsAnalytics.ts');
+const { computeEraRegionMatrix, computeInsightsAnalytics, resolveInsightsAnalytics } = await importTsModule('src/data/insightsAnalytics.ts');
 
 const metaPath = path.join(root, 'public/data/meta.json');
 const reposPath = path.join(root, 'public/data/repos.json');
@@ -807,6 +807,35 @@ if (!meta.insights || typeof meta.insights !== 'object') {
     )
   ) {
     fail('meta.insights.lorenzPts diverged from fallback computation');
+  }
+}
+
+// 15b. WeakMap-cached era × region matrix computation
+{
+  const eraCount = catalog.eras.length;
+  const regionCount = catalog.regions.length;
+  const coldRepos = catalog.repos.slice();
+  const tCold0 = performance.now();
+  const firstMatrix = computeEraRegionMatrix(coldRepos, eraCount, regionCount);
+  const coldMs = performance.now() - tCold0;
+
+  const tWarm0 = performance.now();
+  const secondMatrix = computeEraRegionMatrix(coldRepos, eraCount, regionCount);
+  const warmMs = performance.now() - tWarm0;
+
+  console.log(
+    `  [era-region matrix] cold=${coldMs.toFixed(2)} ms, warmCached=${warmMs.toFixed(4)} ms (<1ms), either=${firstMatrix.eitherCount.toLocaleString()}, maxCell=${firstMatrix.max.toLocaleString()}`
+  );
+
+  if (secondMatrix !== firstMatrix || warmMs >= 1) {
+    fail(`Era-region matrix WeakMap cache failed (sameRef=${secondMatrix === firstMatrix}, warmMs=${warmMs.toFixed(4)} ms)`);
+  }
+  if (
+    firstMatrix.cells.length !== eraCount ||
+    (eraCount > 0 && firstMatrix.cells[0].length !== regionCount) ||
+    firstMatrix.eitherCount <= 0
+  ) {
+    fail('Era-region matrix returned unexpected dimensions or zero tagged entries');
   }
 }
 

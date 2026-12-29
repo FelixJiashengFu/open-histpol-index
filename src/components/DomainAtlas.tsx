@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import { t } from '../i18n/translations';
 import type { DomainMeta, Lang } from '../types/catalog';
 import { DomainIcon } from './DomainIcon';
@@ -12,7 +13,7 @@ interface DomainAtlasProps {
   onSelectSub: (subId: string) => void;
 }
 
-export function DomainAtlas({
+export const DomainAtlas = memo(function DomainAtlas({
   domains,
   totalRepos,
   selectedDomain,
@@ -123,4 +124,4 @@ export function DomainAtlas({
       )}
     </section>
   );
-}
+});

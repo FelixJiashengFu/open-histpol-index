@@ -31,7 +31,7 @@ import { useSaved } from './hooks/useSaved';
 import { useTheme } from './hooks/useTheme';
 import { DEFAULT_FILTERS, useUrlFilters } from './hooks/useUrlFilters';
 import { t, toBcp47 } from './i18n/translations';
-import type { Lang, RepoRecord } from './types/catalog';
+import type { FilterState, Lang, RepoRecord } from './types/catalog';
 
 const APP_VERSION = __APP_VERSION__;
 const EXPORT_LIMIT = 5000;
@@ -255,17 +255,98 @@ function AppContent() {
 
   // Typing stays responsive on 50,000 entries: the list follows the query one render later
   const deferredQuery = useDeferredValue(filters.q);
-  const deferredFilters = useMemo(
-    () => (deferredQuery === filters.q ? filters : { ...filters, q: deferredQuery }),
-    [filters, deferredQuery],
-  );
+  const isSearchPending = filters.q !== deferredQuery;
+
+  const baseFilteredRepos = useMemo(() => {
+    if (!catalog || waitingForFullCatalog) return [];
+    return filterAndSortRepos(catalog, {
+      ...DEFAULT_FILTERS,
+      q: deferredQuery,
+      domain: filters.domain,
+      sub: filters.sub,
+      era: filters.era,
+      region: filters.region,
+      platform: filters.platform,
+      preset: filters.preset,
+      lang: filters.lang,
+      stars: filters.stars,
+      freshness: filters.freshness,
+      hideArchived: filters.hideArchived,
+      source: filters.source,
+      license: filters.license,
+      sort: filters.sort,
+    });
+  }, [
+    catalog,
+    waitingForFullCatalog,
+    deferredQuery,
+    filters.domain,
+    filters.sub,
+    filters.era,
+    filters.region,
+    filters.platform,
+    filters.preset,
+    filters.lang,
+    filters.stars,
+    filters.freshness,
+    filters.hideArchived,
+    filters.source,
+    filters.license,
+    filters.sort,
+  ]);
 
   const filteredRepos = useMemo(() => {
-    if (!catalog) return [];
-    if (waitingForFullCatalog) return [];
-    const matches = filterAndSortRepos(catalog, deferredFilters);
-    return deferredFilters.preset === 'saved' ? matches.filter((r) => savedNames.has(r.fullNameLower)) : matches;
-  }, [catalog, deferredFilters, savedNames, waitingForFullCatalog]);
+    if (filters.preset !== 'saved') return baseFilteredRepos;
+    return baseFilteredRepos.filter((r) => savedNames.has(r.fullNameLower));
+  }, [baseFilteredRepos, filters.preset, savedNames]);
+
+  const handleQueryChange = useCallback(
+    (q: string) => updateFilters({ q }, true, 'replace'),
+    [updateFilters],
+  );
+  const handleSelectDomain = useCallback(
+    (domId: string) => updateFilters({ domain: domId, sub: '' }),
+    [updateFilters],
+  );
+  const handleSelectSub = useCallback(
+    (subId: string) => updateFilters({ sub: subId }),
+    [updateFilters],
+  );
+  const handleSidebarUpdate = useCallback(
+    (patch: Partial<FilterState>) => updateFilters(patch),
+    [updateFilters],
+  );
+  const handleCloseMobileFilters = useCallback(() => setMobileFiltersOpen(false), []);
+
+  const sidebarFilters = useMemo<FilterState>(
+    () => ({
+      ...DEFAULT_FILTERS,
+      q: deferredQuery,
+      era: filters.era,
+      region: filters.region,
+      platform: filters.platform,
+      preset: filters.preset,
+      lang: filters.lang,
+      stars: filters.stars,
+      freshness: filters.freshness,
+      hideArchived: filters.hideArchived,
+      source: filters.source,
+      license: filters.license,
+    }),
+    [
+      deferredQuery,
+      filters.era,
+      filters.region,
+      filters.platform,
+      filters.preset,
+      filters.lang,
+      filters.stars,
+      filters.freshness,
+      filters.hideArchived,
+      filters.source,
+      filters.license,
+    ],
+  );
 
   const displayTotalMatches =
     isPartialCatalog && isDefaultLandingQuery && catalog
@@ -480,7 +561,7 @@ function AppContent() {
               activeTab={activeTab}
               onChangeTab={handleChangeTab}
               query={filters.q}
-              onQueryChange={(q) => updateFilters({ q }, true, 'replace')}
+              onQueryChange={handleQueryChange}
               searchController={searchController}
               searchAnchorRef={searchAnchorRef}
               compact={isHeroCompact}
@@ -516,25 +597,30 @@ function AppContent() {
                 selectedDomain={filters.domain}
                 selectedSub={filters.sub}
                 lang={lang}
-                onSelectDomain={(domId) => updateFilters({ domain: domId, sub: '' })}
-                onSelectSub={(subId) => updateFilters({ sub: subId })}
+                onSelectDomain={handleSelectDomain}
+                onSelectSub={handleSelectSub}
               />
 
               <div className="relative max-w-[1360px] w-full mx-auto px-4 sm:px-8 py-6 flex gap-8 flex-1 min-w-0">
                 <FilterSidebar
                   meta={catalog.meta}
                   platforms={catalog.platforms}
-                  filters={filters}
+                  filters={sidebarFilters}
                   lang={lang}
                   version={APP_VERSION}
-                  onUpdate={(patch) => updateFilters(patch)}
+                  onUpdate={handleSidebarUpdate}
                   savedCount={savedList.length}
                   onReset={resetFilters}
                   mobileOpen={mobileFiltersOpen}
-                  onCloseMobile={() => setMobileFiltersOpen(false)}
+                  onCloseMobile={handleCloseMobileFilters}
                 />
 
-                <main id="main-content" tabIndex={-1} className="flex-1 min-w-0 scroll-mt-[var(--header-offset)]">
+                <main
+                  id="main-content"
+                  tabIndex={-1}
+                  aria-busy={isSearchPending || undefined}
+                  className="flex-1 min-w-0 scroll-mt-[var(--header-offset)]"
+                >
                   <h2 className="sr-only">{t(lang, 'catalogResults')}</h2>
                   <RepoListToolbar
                     totalMatches={displayTotalMatches}
@@ -545,6 +631,7 @@ function AppContent() {
                     loadFailed={recordsError !== null}
                     bilingualDesc={bilingualDesc}
                     countPending={isPartialCatalog}
+                    searchPending={isSearchPending}
                     exportPending={pendingExport !== null}
                     onToggleBilingualDesc={() => setBilingualDesc((v) => !v)}
                     mobileFiltersOpen={mobileFiltersOpen}
@@ -576,7 +663,11 @@ function AppContent() {
                     ) : (
                       <>
                         {filters.viewMode === 'list' ? (
-                          <div className="space-y-3">
+                          <div
+                            className={`space-y-3 transition-opacity duration-150 ${
+                              isSearchPending ? 'opacity-60' : 'opacity-100'
+                            }`}
+                          >
                             {pageSlice.map((repo) => (
                               <RepoRow
                                 key={repo.fullName}
@@ -588,13 +679,17 @@ function AppContent() {
                                 saved={savedNames.has(repo.fullNameLower)}
                                 onToggleSaved={toggleSaved}
                                 onInspect={handleInspectRepo}
-                                onSelectDomain={(domId) => updateFilters({ domain: domId, sub: '' })}
+                                onSelectDomain={handleSelectDomain}
                                 onSelectPlatform={(platformId) => updateFilters({ platform: platformId })}
                               />
                             ))}
                           </div>
                         ) : (
-                          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
+                          <div
+                            className={`grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3 transition-opacity duration-150 ${
+                              isSearchPending ? 'opacity-60' : 'opacity-100'
+                            }`}
+                          >
                             {pageSlice.map((repo) => (
                               <RepoCard
                                 key={repo.fullName}
@@ -606,7 +701,7 @@ function AppContent() {
                                 saved={savedNames.has(repo.fullNameLower)}
                                 onToggleSaved={toggleSaved}
                                 onInspect={handleInspectRepo}
-                                onSelectDomain={(domId) => updateFilters({ domain: domId, sub: '' })}
+                                onSelectDomain={handleSelectDomain}
                                 onSelectPlatform={(platformId) => updateFilters({ platform: platformId })}
                               />
                             ))}
