@@ -31,6 +31,7 @@ const {
   DEFAULT_FILTERS,
   SEARCH_OPERATOR_CHIPS,
   exportReposAsCsv,
+  exportReposAsJson,
   extractHighlightTerms,
   filterAndSortRepos,
   isSearchTokenActive,
@@ -670,16 +671,44 @@ if (!safeOk || !safeLocal || !safeBadJs || !safeBadProtoRel || !safeBadAuth || !
     if (!buildEntryCitations(dataverseSample).doi) {
       fail(`Expected DOI extraction for Dataverse sample ${dataverseSample.fullName}`);
     }
-    const csv = exportReposAsCsv(catalog, [journalSample, hfSample, ghSample]);
+    const zenodoRecordSample = catalog.repos.find((r) => /zenodo\.org\/records?\/\d+/i.test(r.url));
+    if (zenodoRecordSample) {
+      const zCite = buildEntryCitations(zenodoRecordSample);
+      if (!zCite.doi || !zCite.doi.startsWith('10.5281/zenodo.')) {
+        fail(`Expected Zenodo DOI extraction for ${zenodoRecordSample.url}, got ${zCite.doi}`);
+      }
+      if (!zCite.bibtex.includes('author = {')) {
+        fail(`Expected fallback author in BibTeX for ${zenodoRecordSample.fullName}`);
+      }
+    }
+    const sentinelSample = catalog.repos.find((r) => r.pushedDays >= 9999);
+    const csv = exportReposAsCsv(catalog, [journalSample, hfSample, ghSample, ...(sentinelSample ? [sentinelSample] : [])]);
     const csvLines = csv.replace(/^\uFEFF/, '').split('\r\n');
     const headers = csvLines[0].split(',');
     const starsIdx = headers.indexOf('stars');
     const metricIdx = headers.indexOf('metric');
+    for (const colName of ['primary_domain', 'domains', 'subfields', 'topics', 'created_date', 'pushed_days_ago']) {
+      if (!headers.includes(colName)) {
+        fail(`CSV export missing required header ${colName}: ${csvLines[0]}`);
+      }
+    }
     if (starsIdx === -1 || metricIdx === -1) {
       fail(`CSV export missing stars or metric header: ${csvLines[0]}`);
     }
     if (!csvLines[1].includes('"citations"') || !csvLines[2].includes('"likes"') || !csvLines[3].includes('"stars"')) {
       fail('CSV export did not emit expected citations, likes, and stars metric values');
+    }
+    const jsonRows = JSON.parse(exportReposAsJson(catalog, [journalSample, hfSample, ghSample, ...(sentinelSample ? [sentinelSample] : [])]));
+    if (headers.join(',') !== Object.keys(jsonRows[0]).join(',')) {
+      fail('CSV and JSON export schemas diverged');
+    }
+    if (sentinelSample) {
+      if (jsonRows[3].pushed_days_ago !== null) {
+        fail(`JSON export leaked raw pushedDays sentinel: ${jsonRows[3].pushed_days_ago}`);
+      }
+      if (csvLines[4].includes(',9999,')) {
+        fail(`CSV export leaked raw pushedDays sentinel: ${csvLines[4]}`);
+      }
     }
 
     // Citation word-boundary truncation checks (160-char note cap, 120-char fallback title cap)

@@ -4,7 +4,27 @@ import type { RepoRecord } from '../types/catalog';
 const PLATFORM_PREFIX_RE =
   /^(dataverse|zenodo|journal|hf|cran|pypi|npm|sshoc|academic|proghist|gitlab|ssc|sf|rsd|r-universe):/i;
 const DOI_URL_RE = /^https?:\/\/(?:dx\.)?doi\.org\/(.+)$/i;
+const ZENODO_RECORD_URL_RE = /^https?:\/\/(?:www\.)?zenodo\.org\/records?\/(\d+)(?:[/?#].*)?$/i;
+const FORGE_HOST_RE =
+  /^(?:www\.)?(?:github\.com|gitlab\.com|codeberg\.org|bitbucket\.org|framagit\.org|git\.sr\.ht|gitea\.com|huggingface\.co|gitlab\.[a-z0-9.-]+|gitea\.[a-z0-9.-]+|git\.[a-z0-9.-]+)$/i;
+const FORGE_RESERVED_OWNERS = new Set([
+  'explore',
+  'topics',
+  'orgs',
+  'users',
+  'projects',
+  'groups',
+  'search',
+  'about',
+  'help',
+  'public',
+  'api',
+  'datasets',
+  'spaces',
+  'models',
+]);
 const YEAR_RE = /^(\d{4})/;
+const MS_PER_DAY = 86_400_000;
 
 export interface EntryCitations {
   bibtex: string;
@@ -144,6 +164,27 @@ export function truncateAtWordBoundary(raw: string, maxLen: number): string {
   return stem ? `${stem}…` : '…';
 }
 
+function extractForgeOwner(url: string): string | null {
+  const safe = safeHttpUrl(url);
+  if (!safe) return null;
+  try {
+    const parsed = new URL(safe);
+    const host = parsed.hostname.toLowerCase();
+    if (!FORGE_HOST_RE.test(host)) return null;
+    const segments = parsed.pathname.split('/').filter(Boolean);
+    if (host.endsWith('huggingface.co') && segments.length >= 3 && /^(?:datasets|spaces|models)$/i.test(segments[0])) {
+      segments.shift();
+    }
+    if (segments.length < 2) return null;
+    const owner = decodeURIComponent(segments[0]).replace(/^~/, '').trim();
+    if (!owner || FORGE_RESERVED_OWNERS.has(owner.toLowerCase())) return null;
+    return owner;
+  } catch {
+    return null;
+  }
+}
+}
+
 function parseEntryIdentity(repo: RepoRecord): {
   author: string | null;
   title: string;
@@ -160,7 +201,10 @@ function parseEntryIdentity(repo: RepoRecord): {
     stripped.includes('/')
   ) {
     const slashIdx = stripped.indexOf('/');
-    const owner = stripped.slice(0, slashIdx).trim();
+    let owner = stripped.slice(0, slashIdx).trim();
+    if (owner.includes(':')) {
+      owner = owner.slice(owner.lastIndexOf(':') + 1).trim();
+    }
     const name = stripped.slice(slashIdx + 1).trim();
     if (owner && name) {
       return { author: owner, title: name, prefix };
@@ -168,7 +212,12 @@ function parseEntryIdentity(repo: RepoRecord): {
   }
 
   const fallbackTitle = stripped || truncateAtWordBoundary(repo.desc, 120) || rawName;
-  return { author: null, title: fallbackTitle, prefix };
+  const forgeOwner = extractForgeOwner(repo.url);
+  if (forgeOwner) {
+    return { author: forgeOwner, title: fallbackTitle, prefix };
+  }
+  const platformFallback = cleanText(repo.platformNameEn) || null;
+  return { author: platformFallback, title: fallbackTitle, prefix };
 }
 
 /** Short, stable fingerprint (FNV-1a) of the full entry name. */
@@ -197,19 +246,30 @@ export function extractDoi(url: string): string | null {
   const safe = safeHttpUrl(url);
   if (!safe) return null;
   const match = safe.match(DOI_URL_RE);
-  return match ? match[1].trim() : null;
+  if (match) return match[1].trim();
+  const zenodoMatch = safe.match(ZENODO_RECORD_URL_RE);
+  if (zenodoMatch) return `10.5281/zenodo.${zenodoMatch[1]}`;
+  return null;
+}
+
+function deriveFallbackYear(pushedDays: number, nowMs: number): string | null {
+  if (!Number.isFinite(pushedDays) || pushedDays < 0 || pushedDays >= 9999) {
+    return null;
+  }
+  const approxYear = new Date(nowMs - Math.floor(pushedDays) * MS_PER_DAY).getUTCFullYear();
+  return Number.isFinite(approxYear) && approxYear >= 1970 ? String(approxYear) : null;
 }
 
 export function buildRepoPermalink(fullName: string, origin: string, pathname: string): string {
   return `${origin}${pathname}?repo=${encodeURIComponent(fullName)}`;
 }
 
-export function buildEntryCitations(repo: RepoRecord): EntryCitations {
+export function buildEntryCitations(repo: RepoRecord, nowMs: number = Date.now()): EntryCitations {
   const { author, title, prefix } = parseEntryIdentity(repo);
   const url = safeHttpUrl(repo.url);
   const doi = extractDoi(url);
   const yearMatch = repo.createdDate ? repo.createdDate.match(YEAR_RE) : null;
-  const year = yearMatch ? yearMatch[1] : null;
+  const year = yearMatch ? yearMatch[1] : deriveFallbackYear(repo.pushedDays, nowMs);
   const version = cleanText(repo.releaseTag);
   const platform = cleanText(repo.platformNameEn) || 'OpenHistPolIndex';
   const desc = cleanText(repo.desc);

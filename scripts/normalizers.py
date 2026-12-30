@@ -113,6 +113,7 @@ _LICENSE_EXACT_MAP: dict[str, str] = {
     "cc0": "CC0-1.0",
     "mpl-2.0": "MPL-2.0",
     "isc": "ISC",
+    "isc-license": "ISC",
     "isc license": "ISC",
     "unlicense": "Unlicense",
     "artistic-2.0": "Artistic-2.0",
@@ -124,11 +125,35 @@ _LICENSE_EXACT_MAP: dict[str, str] = {
     "epl-1.0": "EPL-1.0",
     "eclipse public license 1.0": "EPL-1.0",
     "bsl-1.0": "BSL-1.0",
+    "boost software license 1.0": "BSL-1.0",
+    "boost software license": "BSL-1.0",
     "cecill-2.1": "CeCILL-2.1",
     "cecill": "CeCILL",
     "cecill-b": "CeCILL",
     "eupl-1.2": "EUPL-1.2",
+    "european union public license 1.2": "EUPL-1.2",
+    "european union public license v1.2": "EUPL-1.2",
     "eupl-1.1": "EUPL-1.1",
+    "odbl-1.0": "ODbL-1.0",
+    "odbl": "ODbL-1.0",
+    "odc-odbl": "ODbL-1.0",
+    "odc-odbl-1.0": "ODbL-1.0",
+    "odc open database license v1.0": "ODbL-1.0",
+    "odc open database license 1.0": "ODbL-1.0",
+    "etalab-2.0": "Etalab-2.0",
+    "etalab open license 2.0": "Etalab-2.0",
+    "licence ouverte 2.0": "Etalab-2.0",
+    "icu": "ICU",
+    "icu license": "ICU",
+    "cnri-python-gpl-compatible": "CNRI-Python-GPL-Compatible",
+    "cnri python open source gpl compatible l": "CNRI-Python-GPL-Compatible",
+    "cnri python open source gpl compatible license": "CNRI-Python-GPL-Compatible",
+    "cnri python open source gpl compatible license agreement": "CNRI-Python-GPL-Compatible",
+    "pddl-1.0": "PDDL-1.0",
+    "odc-pddl-1.0": "PDDL-1.0",
+    "odc public domain dedication & license 1": "PDDL-1.0",
+    "odc public domain dedication & license 1.0": "PDDL-1.0",
+    "odc public domain dedication and license 1.0": "PDDL-1.0",
     "zlib": "Zlib",
     "ofl-1.1": "OFL-1.1",
     "ms-pl": "MS-PL",
@@ -347,7 +372,19 @@ def normalize_license(raw: str | None) -> str:
         return ""
     if "non-commercial" in low:
         return "Non-Commercial"
-    return val[:40]
+    return _truncate_word_boundary(val, 40)
+
+
+def _truncate_word_boundary(val: str, limit: int = 40) -> str:
+    """Truncate unknown license labels to <= limit chars without splitting a word."""
+    if len(val) <= limit:
+        return val
+    if val[limit].isspace():
+        return val[:limit].rstrip()
+    cut = val[:limit].rfind(" ")
+    if cut > 0:
+        return val[:cut].rstrip()
+    return val[:limit]
 
 
 _LANG_LIST_SPLIT_RE = re.compile(r"\s*(?:;|,|\band\b|\s/\s)\s*", re.IGNORECASE)
