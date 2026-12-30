@@ -305,7 +305,7 @@ export function Hero({
                         setPopoverOpen(false);
                         searchController.focus();
                       }}
-                      className="press p-1 rounded-full hover:bg-[var(--accent-primary-soft)] cursor-pointer"
+                      className="press inline-flex size-6 shrink-0 items-center justify-center rounded-full hover:bg-[var(--accent-primary-soft)] cursor-pointer"
                       style={{ color: 'var(--text-muted)' }}
                     >
                       <X className="w-3.5 h-3.5" aria-hidden="true" />
