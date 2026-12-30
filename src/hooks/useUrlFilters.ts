@@ -182,9 +182,6 @@ export function useUrlFilters() {
   }, []);
 
   useEffect(() => {
-    const mode = historyModeRef.current;
-    historyModeRef.current = 'replace';
-
     const prev = prevStateRef.current;
     const qChanged = prev.filters.q !== filters.q;
     const otherFilterChanged =
@@ -214,18 +211,24 @@ export function useUrlFilters() {
 
     if (qChanged && !otherFilterChanged) {
       const timer = window.setTimeout(() => {
+        const mode = historyModeRef.current;
+        historyModeRef.current = 'replace';
         syncUrlState(nextState, mode);
       }, QUERY_URL_DEBOUNCE_MS);
       return () => window.clearTimeout(timer);
     }
 
+    const mode = historyModeRef.current;
+    historyModeRef.current = 'replace';
     syncUrlState(nextState, mode);
     return undefined;
   }, [filters, tab, repo, guide, uiLang, uiInUrl]);
 
   const updateFilters = useCallback(
     (patch: Partial<FilterState>, resetPage = true, historyMode: HistoryMode = 'push') => {
-      historyModeRef.current = historyMode;
+      if (historyMode === 'push') {
+        historyModeRef.current = 'push';
+      }
       setUrlState((prev) => ({
         ...prev,
         filters: {
@@ -272,7 +275,9 @@ export function useUrlFilters() {
 
   const replaceFilters = useCallback(
     (patch: Partial<FilterState>, historyMode: HistoryMode = 'push') => {
-      historyModeRef.current = historyMode;
+      if (historyMode === 'push') {
+        historyModeRef.current = 'push';
+      }
       setUrlState((prev) => ({
         ...prev,
         filters: {

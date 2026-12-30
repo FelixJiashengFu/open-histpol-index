@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+import { computeEraRegionMatrix } from '../data/insightsAnalytics';
 import type { LoadedCatalog } from '../data/loadCatalog';
 import { t } from '../i18n/translations';
 import type { Lang } from '../types/catalog';
@@ -12,19 +13,10 @@ interface EraRegionMatrixProps {
 /** How many entries name both a period and a place. Each cell opens those entries in the catalog. */
 export function EraRegionMatrix({ catalog, lang, onSelect }: EraRegionMatrixProps) {
   const { eras, regions, repos } = catalog;
-  const { cells, max, bothCount } = useMemo(() => {
-    const grid = eras.map(() => regions.map(() => 0));
-    let both = 0;
-    for (const r of repos) {
-      if (!r.eraMask || !r.regionMask) continue;
-      both++;
-      for (let e = 0; e < eras.length; e++) {
-        if (!((r.eraMask >> e) & 1)) continue;
-        for (let g = 0; g < regions.length; g++) if ((r.regionMask >> g) & 1) grid[e][g]++;
-      }
-    }
-    return { cells: grid, max: Math.max(1, ...grid.flat()), bothCount: both };
-  }, [eras, regions, repos]);
+  const { cells, max, bothCount } = useMemo(
+    () => computeEraRegionMatrix(repos, eras.length, regions.length),
+    [repos, eras.length, regions.length],
+  );
 
   if (eras.length === 0 || regions.length === 0) return null;
   const name = (f: { name_zh: string; name_en: string }) => (lang === 'zh' ? f.name_zh : f.name_en);
