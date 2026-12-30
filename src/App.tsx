@@ -16,6 +16,7 @@ import { RepoRow } from './components/RepoRow';
 import { SiteFooter } from './components/SiteFooter';
 import {
   CatalogLoadingPanel,
+  EmptySavedView,
   EmptyView,
   ErrorView,
   LoadingView,
@@ -179,7 +180,7 @@ function AppContent() {
     reload,
     retryRecords,
   } = useCatalog(previewOnEntry.current, activeTab === 'weekly');
-  const { names: savedList, toggle: toggleSaved } = useSaved();
+  const { names: savedList, toggle: toggleSaved, clearAll: clearSaved } = useSaved();
   const savedNames = useMemo(() => new Set(savedList), [savedList]);
   const [dismissedWarningsKey, setDismissedWarningsKey] = useState('');
   const { announce } = useLiveAnnouncer();
@@ -229,6 +230,16 @@ function AppContent() {
     setHeroExpanded(false);
     setActiveTab(tab);
   };
+
+  const handleToggleSavedView = useCallback(() => {
+    setHeroExpanded(false);
+    if (activeTab === 'catalog' && filters.preset === 'saved') {
+      updateFilters({ preset: 'all' });
+    } else {
+      setActiveTab('catalog');
+      updateFilters({ preset: 'saved' });
+    }
+  }, [activeTab, filters.preset, setActiveTab, updateFilters]);
 
   const isHeroCompact = hasActiveDiscovery && !heroExpanded;
 
@@ -354,14 +365,15 @@ function AppContent() {
 
   // Only the top shard is here: still downloading, or the full index failed. Counts, pages and exports must
   // never be worked out from those 200 rows as if they were the whole catalog.
+  const isEmptySavedView = filters.preset === 'saved' && savedNames.size === 0;
   const isPartialCatalog = isHydratingFull || recordsError !== null;
-  const waitingForFullCatalog = isPartialCatalog && !isDefaultLandingQuery;
+  const waitingForFullCatalog = isPartialCatalog && !isDefaultLandingQuery && !isEmptySavedView;
 
   const { deferredQuery, filteredRepos } = useFilteredRepos(
     catalog,
     filters,
     savedNames,
-    waitingForFullCatalog,
+    waitingForFullCatalog || isEmptySavedView,
   );
   const isSearchPending = filters.q !== deferredQuery;
 
@@ -578,6 +590,9 @@ function AppContent() {
         onChangeTab={handleChangeTab}
         onHome={goHome}
         onOpenSearch={openSearch}
+        savedCount={savedList.length}
+        savedActive={activeTab === 'catalog' && filters.preset === 'saved'}
+        onToggleSavedView={handleToggleSavedView}
       />
 
       {loading && !catalog && (
@@ -677,13 +692,15 @@ function AppContent() {
                     lang={lang}
                     loadFailed={recordsError !== null}
                     bilingualDesc={bilingualDesc}
-                    countPending={isPartialCatalog}
+                    countPending={isPartialCatalog && !isEmptySavedView}
                     searchPending={isSearchPending}
                     exportPending={pendingExport !== null}
                     onToggleBilingualDesc={() => setBilingualDesc((v) => !v)}
                     mobileFiltersOpen={mobileFiltersOpen}
+                    savedCount={savedList.length}
                     onUpdate={(patch, reset = true) => updateFilters(patch, reset)}
                     onReset={resetFilters}
+                    onClearSaved={clearSaved}
                     onOpenMobileFilters={() => setMobileFiltersOpen(true)}
                     onExportCsv={handleExportCsv}
                     onExportJson={handleExportJson}
@@ -706,7 +723,11 @@ function AppContent() {
                         <CatalogLoadingPanel lang={lang} progress={progress} viewMode={filters.viewMode} />
                       )
                     ) : pageSlice.length === 0 ? (
-                      <EmptyView lang={lang} onReset={resetFilters} />
+                      isEmptySavedView ? (
+                        <EmptySavedView lang={lang} onBrowseAll={resetFilters} />
+                      ) : (
+                        <EmptyView lang={lang} onReset={resetFilters} />
+                      )
                     ) : (
                       <>
                         {filters.viewMode === 'list' ? (

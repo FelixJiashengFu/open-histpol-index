@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { AlertTriangle, BookOpen, RotateCcw, SearchX, X } from 'lucide-react';
+import { AlertTriangle, Bookmark, BookOpen, RotateCcw, SearchX, X } from 'lucide-react';
 import type {
   CatalogErrorKind,
   CatalogLoadError,
@@ -382,5 +382,43 @@ export function EmptyView({ lang, onReset }: { lang: Lang; onReset: () => void }
         <span>{t(lang, 'resetFilters')}</span>
       </button>
     </div>
+  );
+}
+
+export function EmptySavedView({ lang, onBrowseAll }: { lang: Lang; onBrowseAll: () => void }) {
+  return (
+    <section
+      role="status"
+      data-purpose="empty-saved-state"
+      className="px-6 py-16 sm:py-20 rounded-3xl border text-center"
+      style={{ backgroundColor: 'var(--bg-surface)', borderColor: 'var(--border-default)' }}
+    >
+      <div className="max-w-md mx-auto flex flex-col items-center">
+        <div
+          className="w-12 h-12 rounded-full border flex items-center justify-center mb-4"
+          style={{
+            backgroundColor: 'var(--bg-surface-alt)',
+            borderColor: 'var(--border-default)',
+            color: 'var(--text-muted)',
+          }}
+        >
+          <Bookmark className="w-6 h-6" aria-hidden="true" />
+        </div>
+        <h3 className="text-base sm:text-lg font-semibold mb-2" style={{ color: 'var(--text-primary)' }}>
+          {t(lang, 'savedEmptyTitle')}
+        </h3>
+        <p className="text-xs sm:text-sm leading-relaxed mb-6" style={{ color: 'var(--text-muted)' }}>
+          {t(lang, 'savedEmptyDesc')}
+        </p>
+        <button
+          type="button"
+          onClick={onBrowseAll}
+          className="press inline-flex items-center justify-center px-6 h-10 rounded-full text-[13px] font-semibold cursor-pointer hover:opacity-90"
+          style={{ backgroundColor: 'var(--accent-primary)', color: 'var(--accent-primary-fg)' }}
+        >
+          {t(lang, 'browseAllTools')}
+        </button>
+      </div>
+    </section>
   );
 }
