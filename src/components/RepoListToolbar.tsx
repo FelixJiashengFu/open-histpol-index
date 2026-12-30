@@ -1,10 +1,18 @@
 import { useId } from 'react';
-import { Bookmark, Download, LayoutGrid, List, SlidersHorizontal, Trash2, X } from 'lucide-react';
+import { AlertTriangle, Bookmark, Download, LayoutGrid, List, Loader2, SlidersHorizontal, Trash2, X } from 'lucide-react';
 import { GlassTabs } from '@/components/liquid-glass/glass-tabs';
 import type { CatalogShell } from '../data/loadCatalog';
 import { LICENSE_FILTER_ANY } from '../data/metadataDisplay';
 import { SOURCE_LABELS, t } from '../i18n/translations';
 import type { FilterState, FreshnessFilter, Lang, QuickPreset, SortKey, ViewMode } from '../types/catalog';
+
+export type PendingExportKind = 'csv' | 'json' | 'bibtex';
+
+const EXPORT_FORMAT_LABELS: Record<PendingExportKind, string> = {
+  csv: 'CSV',
+  json: 'JSON',
+  bibtex: 'BibTeX',
+};
 
 interface RepoListToolbarProps {
   totalMatches: number;
@@ -17,7 +25,8 @@ interface RepoListToolbarProps {
   bilingualDesc: boolean;
   countPending?: boolean;
   searchPending?: boolean;
-  exportPending?: boolean;
+  pendingExport?: PendingExportKind | null;
+  failedExport?: PendingExportKind | null;
   onToggleBilingualDesc: () => void;
   mobileFiltersOpen: boolean;
   savedCount: number;
@@ -28,6 +37,9 @@ interface RepoListToolbarProps {
   onExportCsv: () => void;
   onExportJson: () => void;
   onExportBibtex: () => void;
+  onCancelExport?: () => void;
+  onRetryFailedExport?: () => void;
+  onDismissFailedExport?: () => void;
 }
 
 const PRESET_LABEL_KEYS: Record<Exclude<QuickPreset, 'all'>, Parameters<typeof t>[1]> = {
@@ -57,7 +69,8 @@ export function RepoListToolbar({
   bilingualDesc,
   countPending = false,
   searchPending = false,
-  exportPending = false,
+  pendingExport = null,
+  failedExport = null,
   onToggleBilingualDesc,
   mobileFiltersOpen,
   savedCount,
@@ -68,6 +81,9 @@ export function RepoListToolbar({
   onExportCsv,
   onExportJson,
   onExportBibtex,
+  onCancelExport,
+  onRetryFailedExport,
+  onDismissFailedExport,
 }: RepoListToolbarProps) {
   const exportCapId = useId();
   const isExportCapped = totalMatches > exportLimit;
@@ -279,42 +295,58 @@ export function RepoListToolbar({
           </div>
 
           <div className="flex flex-wrap items-center gap-1">
-            <button
-              type="button"
-              disabled={loadFailed || (totalMatches === 0 && !countPending)}
-              onClick={onExportCsv}
-              aria-describedby={isExportCapped ? exportCapId : undefined}
-              aria-busy={exportPending || undefined}
-              className="press inline-flex h-8 items-center gap-1.5 px-3 rounded-full border text-[13px] font-medium enabled:hover:bg-[var(--accent-primary-soft)] cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
-              style={{ borderColor: 'var(--border-control)', color: 'var(--text-secondary)', backgroundColor: 'var(--bg-surface)' }}
-            >
-              <Download className="w-3.5 h-3.5" aria-hidden="true" />
-              <span>{t(lang, 'exportCsv')}</span>
-            </button>
-            <button
-              type="button"
-              disabled={loadFailed || (totalMatches === 0 && !countPending)}
-              onClick={onExportJson}
-              aria-describedby={isExportCapped ? exportCapId : undefined}
-              aria-busy={exportPending || undefined}
-              className="press inline-flex h-8 items-center gap-1.5 px-3 rounded-full border text-[13px] font-medium enabled:hover:bg-[var(--accent-primary-soft)] cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
-              style={{ borderColor: 'var(--border-control)', color: 'var(--text-secondary)', backgroundColor: 'var(--bg-surface)' }}
-            >
-              <Download className="w-3.5 h-3.5" aria-hidden="true" />
-              <span>{t(lang, 'exportJson')}</span>
-            </button>
-            <button
-              type="button"
-              disabled={loadFailed || (totalMatches === 0 && !countPending)}
-              onClick={onExportBibtex}
-              aria-describedby={isExportCapped ? exportCapId : undefined}
-              aria-busy={exportPending || undefined}
-              className="press inline-flex h-8 items-center gap-1.5 px-3 rounded-full border text-[13px] font-medium enabled:hover:bg-[var(--accent-primary-soft)] cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
-              style={{ borderColor: 'var(--border-control)', color: 'var(--text-secondary)', backgroundColor: 'var(--bg-surface)' }}
-            >
-              <Download className="w-3.5 h-3.5" aria-hidden="true" />
-              <span>{t(lang, 'exportBibtex')}</span>
-            </button>
+            {(
+              [
+                { kind: 'csv', idleKey: 'exportCsv', pendingKey: 'exportPendingCsv', onClick: onExportCsv },
+                { kind: 'json', idleKey: 'exportJson', pendingKey: 'exportPendingJson', onClick: onExportJson },
+                { kind: 'bibtex', idleKey: 'exportBibtex', pendingKey: 'exportPendingBibtex', onClick: onExportBibtex },
+              ] as const
+            ).map(({ kind, idleKey, pendingKey, onClick }) => {
+              const isThisPending = pendingExport === kind;
+              const isOtherPending = pendingExport !== null && !isThisPending;
+              const isDisabled = loadFailed || isOtherPending || isThisPending || (totalMatches === 0 && !countPending);
+              return (
+                <button
+                  key={kind}
+                  type="button"
+                  disabled={isDisabled}
+                  onClick={onClick}
+                  aria-describedby={isExportCapped ? exportCapId : undefined}
+                  aria-busy={isThisPending || undefined}
+                  className={`press inline-flex h-8 items-center gap-1.5 px-3 rounded-full border text-[13px] font-medium enabled:hover:bg-[var(--accent-primary-soft)] cursor-pointer disabled:cursor-not-allowed ${
+                    isThisPending ? '' : 'disabled:opacity-45'
+                  }`}
+                  style={{
+                    borderColor: isThisPending ? 'var(--accent-primary)' : 'var(--border-control)',
+                    color: isThisPending ? 'var(--text-primary)' : 'var(--text-secondary)',
+                    backgroundColor: 'var(--bg-surface)',
+                  }}
+                >
+                  {isThisPending ? (
+                    <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" />
+                  ) : (
+                    <Download className="w-3.5 h-3.5" aria-hidden="true" />
+                  )}
+                  <span>{t(lang, isThisPending ? pendingKey : idleKey)}</span>
+                </button>
+              );
+            })}
+            {pendingExport !== null && onCancelExport && (
+              <button
+                type="button"
+                onClick={onCancelExport}
+                aria-label={t(lang, 'cancelExportAria')}
+                className="press inline-flex h-8 items-center gap-1 px-2.5 rounded-full border text-[12px] font-medium cursor-pointer hover:bg-[var(--accent-primary-soft)]"
+                style={{
+                  borderColor: 'var(--border-control)',
+                  color: 'var(--text-secondary)',
+                  backgroundColor: 'var(--bg-surface)',
+                }}
+              >
+                <X className="w-3 h-3" aria-hidden="true" />
+                <span>{t(lang, 'cancelExport')}</span>
+              </button>
+            )}
             {isExportCapped && (
               <span id={exportCapId} className="sr-only">
                 {t(lang, 'exportTruncatedInline', { limit: exportLimit, total: totalMatches })}
@@ -323,6 +355,47 @@ export function RepoListToolbar({
           </div>
         </div>
       </div>
+
+      {failedExport && (
+        <div
+          role="alert"
+          data-purpose="export-error-alert"
+          className="flex flex-wrap items-center justify-between gap-2.5 px-3.5 py-2.5 rounded-2xl border text-xs"
+          style={{
+            backgroundColor: 'var(--accent-amber-soft)',
+            borderColor: 'var(--border-default)',
+            color: 'var(--text-primary)',
+          }}
+        >
+          <div className="flex items-center gap-2 min-w-0 flex-1">
+            <AlertTriangle className="w-4 h-4 shrink-0" style={{ color: 'var(--accent-amber)' }} aria-hidden="true" />
+            <span>{t(lang, 'exportFailedAlert', { format: EXPORT_FORMAT_LABELS[failedExport] })}</span>
+          </div>
+          <div className="flex items-center gap-1.5 shrink-0">
+            {onRetryFailedExport && (
+              <button
+                type="button"
+                onClick={onRetryFailedExport}
+                className="press px-3 py-1 rounded-full text-xs font-semibold cursor-pointer hover:opacity-90"
+                style={{ backgroundColor: 'var(--accent-primary)', color: 'var(--accent-primary-fg)' }}
+              >
+                {t(lang, 'retry')}
+              </button>
+            )}
+            {onDismissFailedExport && (
+              <button
+                type="button"
+                onClick={onDismissFailedExport}
+                aria-label={t(lang, 'dismiss')}
+                className="press p-1 rounded-full cursor-pointer hover:opacity-75"
+                style={{ color: 'var(--text-secondary)' }}
+              >
+                <X className="w-3.5 h-3.5" aria-hidden="true" />
+              </button>
+            )}
+          </div>
+        </div>
+      )}
 
       {chips.length > 0 && (
         <div className="flex flex-wrap items-center gap-1.5">
