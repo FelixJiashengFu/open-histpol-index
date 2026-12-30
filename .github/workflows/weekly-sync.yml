@@ -61,15 +61,21 @@ jobs:
             cp public/data/repos.json .cache/prev_public_repos.json
           fi
 
-          # 1. Registries, data repositories & lessons: SSH Open Marketplace, RSD, Programming Historian,
-          #    CRAN, R-universe, Stata SSC, Dataverse, Zenodo, Hugging Face, OpenAlex data journals
-          python -u scripts/crawl_science_ai.py --mode "$MODE" || echo "::warning::crawl_science_ai.py exited non-zero; continuing with previous snapshot & remaining connectors"
+          # 1-3. Run disjoint external crawlers concurrently before the core GitHub crawler:
+          #      1. Registries, data repositories & lessons (SSH Open Marketplace, RSD, Programming Historian,
+          #         CRAN, R-universe, Stata SSC, Dataverse, Zenodo, Hugging Face, OpenAlex data journals)
+          #      2. Code forges (gitlab.com, Codeberg, institutional GitLabs, SourceForge)
+          #      3. Package ecosystems via ecosyste.ms (PyPI, CRAN, npm, crates.io)
+          ( python -u scripts/crawl_science_ai.py --mode "$MODE" ) &
+          PID_SCIENCE=$!
+          ( python -u scripts/crawl_forges_pkgs.py --mode "$MODE" ) &
+          PID_FORGES=$!
+          ( python -u scripts/crawl_ecosystems_ext.py --mode "$MODE" ) &
+          PID_ECOSYSTEMS=$!
 
-          # 2. Code forges: gitlab.com, Codeberg, institutional GitLabs (Huma-Num ...), SourceForge
-          python -u scripts/crawl_forges_pkgs.py --mode "$MODE" || echo "::warning::crawl_forges_pkgs.py exited non-zero; continuing with previous snapshot & remaining connectors"
-
-          # 3. Package ecosystems via ecosyste.ms: PyPI, CRAN, npm, crates.io
-          python -u scripts/crawl_ecosystems_ext.py --mode "$MODE" || echo "::warning::crawl_ecosystems_ext.py exited non-zero; continuing with previous snapshot & remaining connectors"
+          wait "$PID_SCIENCE" || echo "::warning::crawl_science_ai.py exited non-zero; continuing with previous snapshot & remaining connectors"
+          wait "$PID_FORGES" || echo "::warning::crawl_forges_pkgs.py exited non-zero; continuing with previous snapshot & remaining connectors"
+          wait "$PID_ECOSYSTEMS" || echo "::warning::crawl_ecosystems_ext.py exited non-zero; continuing with previous snapshot & remaining connectors"
 
           # 4. Core GitHub crawler (hard requirement). Runs after the external crawlers so the GitHub
           #    repos they link to are hydrated as first-class records with their provenance bits.
