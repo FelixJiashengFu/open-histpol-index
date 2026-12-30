@@ -348,6 +348,11 @@ export function RepoDrawer({
   };
   const copyText = (kind: string, idle: 'copy' | 'copyLink') =>
     t(lang, copiedCmd === kind ? 'copied' : copyFailedCmd === kind ? 'copyFailed' : idle);
+  const citationCopyAriaLabel = (
+    kind: string,
+    idleKey: 'copyBibtex' | 'copyApa' | 'copyDoi' | 'copyUrl',
+    targetLabel: string
+  ) => (copiedCmd === kind || copyFailedCmd === kind ? `${copyText(kind, 'copy')}: ${targetLabel}` : t(lang, idleKey));
 
   const matchedDomains = catalog.meta.domains.filter((_, i) => (repo.domMask & (1 << i)) !== 0);
   const matchedSources = catalog.meta.sources.filter((_, i) => (repo.srcMask & (1 << i)) !== 0);
@@ -551,7 +556,7 @@ export function RepoDrawer({
                 </div>
                 <button
                   type="button"
-                  aria-label={t(lang, 'copyBibtex')}
+                  aria-label={citationCopyAriaLabel('bibtex', 'copyBibtex', 'BibTeX')}
                   onClick={() => copy(citations.bibtex, 'bibtex')}
                   className="press shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-full border text-[11px] font-medium cursor-pointer hover:bg-[var(--accent-primary-soft)]"
                   style={{
@@ -590,7 +595,7 @@ export function RepoDrawer({
                 </div>
                 <button
                   type="button"
-                  aria-label={t(lang, 'copyApa')}
+                  aria-label={citationCopyAriaLabel('apa', 'copyApa', 'APA')}
                   onClick={() => copy(citations.apa, 'apa')}
                   className="press shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-full border text-[11px] font-medium cursor-pointer hover:bg-[var(--accent-primary-soft)]"
                   style={{
@@ -630,7 +635,11 @@ export function RepoDrawer({
                   </div>
                   <button
                     type="button"
-                    aria-label={citations.doi ? t(lang, 'copyDoi') : t(lang, 'copyUrl')}
+                    aria-label={
+                      citations.doi
+                        ? citationCopyAriaLabel('ref', 'copyDoi', 'DOI')
+                        : citationCopyAriaLabel('ref', 'copyUrl', 'URL')
+                    }
                     onClick={() => copy(citations.doi || citations.url, 'ref')}
                     className="press shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-full border text-[11px] font-medium cursor-pointer hover:bg-[var(--accent-primary-soft)]"
                     style={{
