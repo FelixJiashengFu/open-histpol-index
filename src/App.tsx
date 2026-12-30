@@ -1,4 +1,4 @@
-import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
+import { Suspense, useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 import { createInputController } from '@ui-sdk/react/input';
 import { Info, X } from 'lucide-react';
 import { DomainAtlas } from './components/DomainAtlas';
@@ -7,12 +7,10 @@ import { FilterSidebar } from './components/FilterSidebar';
 import { Divider, Rails } from './components/Frame';
 import { Header } from './components/Header';
 import { Hero } from './components/Hero';
-import { GuidesView } from './components/GuidesView';
-import { InsightsView, WeeklyView } from './components/InsightsView';
+import { lazyWithRetry } from './components/lazyWithRetry';
 import { LiveAnnouncerProvider, useLiveAnnouncer } from './components/LiveAnnouncer';
 import { Pagination } from './components/Pagination';
 import { RepoCard } from './components/RepoCard';
-import { RepoDrawer } from './components/RepoDrawer';
 import { RepoListToolbar } from './components/RepoListToolbar';
 import { RepoRow } from './components/RepoRow';
 import { SiteFooter } from './components/SiteFooter';
@@ -34,6 +32,11 @@ import type { Lang, RepoRecord } from './types/catalog';
 
 const APP_VERSION = __APP_VERSION__;
 const EXPORT_LIMIT = 5000;
+
+const GuidesView = lazyWithRetry(() => import('./components/GuidesView').then((m) => m.GuidesView));
+const WeeklyView = lazyWithRetry(() => import('./components/WeeklyView').then((m) => m.WeeklyView));
+const InsightsView = lazyWithRetry(() => import('./components/InsightsView').then((m) => m.InsightsView));
+const RepoDrawer = lazyWithRetry(() => import('./components/RepoDrawer').then((m) => m.RepoDrawer));
 
 type ExportFormat = 'CSV' | 'JSON' | 'BibTeX';
 
@@ -649,16 +652,18 @@ function AppContent() {
                     <ErrorView lang={lang} error={recordsError} onRetry={retryRecords} inline />
                   </div>
                 )}
-                <GuidesView
-                  catalog={catalog}
-                  lang={lang}
-                  isHydratingFull={isHydratingFull}
-                  selected={guideParam}
-                  savedNames={savedNames}
-                  onSelect={setGuide}
-                  onInspect={handleJumpToRepo}
-                  onToggleSaved={toggleSaved}
-                />
+                <Suspense fallback={<LoadingView lang={lang} />}>
+                  <GuidesView
+                    catalog={catalog}
+                    lang={lang}
+                    isHydratingFull={isHydratingFull}
+                    selected={guideParam}
+                    savedNames={savedNames}
+                    onSelect={setGuide}
+                    onInspect={handleJumpToRepo}
+                    onToggleSaved={toggleSaved}
+                  />
+                </Suspense>
               </ErrorBoundary>
             </main>
           )}
@@ -672,14 +677,16 @@ function AppContent() {
                 sectionName={t(lang, 'sectionWeekly')}
                 resetKey={activeTab}
               >
-                <WeeklyView
-                  changelog={changelog}
-                  loading={changelogLoading}
-                  catalog={catalog}
-                  lang={lang}
-                  bilingualDesc={bilingualDesc}
-                  onJumpToRepo={handleJumpToRepo}
-                />
+                <Suspense fallback={<LoadingView lang={lang} />}>
+                  <WeeklyView
+                    changelog={changelog}
+                    loading={changelogLoading}
+                    catalog={catalog}
+                    lang={lang}
+                    bilingualDesc={bilingualDesc}
+                    onJumpToRepo={handleJumpToRepo}
+                  />
+                </Suspense>
               </ErrorBoundary>
             </main>
           )}
@@ -705,71 +712,77 @@ function AppContent() {
                     <CatalogLoadingPanel lang={lang} progress={progress} viewMode="grid" />
                   </div>
                 ) : (
-                  <InsightsView
-                    catalog={catalog}
-                    lang={lang}
-                    onFilterFacets={(era, region) => {
-                      setActiveTab('catalog');
-                      updateFilters({ era, region });
-                    }}
-                    onFilterPlatform={(platform) => {
-                      setActiveTab('catalog');
-                      updateFilters({ platform });
-                    }}
-                    onFilterDomain={(domain) => {
-                      setActiveTab('catalog');
-                      updateFilters({ domain, sub: '' });
-                    }}
-                    onFilterLang={(langName) => {
-                      setActiveTab('catalog');
-                      updateFilters({ lang: langName });
-                    }}
-                    onFilterSource={(source) => {
-                      setActiveTab('catalog');
-                      updateFilters({ source });
-                    }}
-                    onFilterLicense={(license) => {
-                      setActiveTab('catalog');
-                      updateFilters({ license });
-                    }}
-                  />
+                  <Suspense fallback={<LoadingView lang={lang} />}>
+                    <InsightsView
+                      catalog={catalog}
+                      lang={lang}
+                      onFilterFacets={(era, region) => {
+                        setActiveTab('catalog');
+                        updateFilters({ era, region });
+                      }}
+                      onFilterPlatform={(platform) => {
+                        setActiveTab('catalog');
+                        updateFilters({ platform });
+                      }}
+                      onFilterDomain={(domain) => {
+                        setActiveTab('catalog');
+                        updateFilters({ domain, sub: '' });
+                      }}
+                      onFilterLang={(langName) => {
+                        setActiveTab('catalog');
+                        updateFilters({ lang: langName });
+                      }}
+                      onFilterSource={(source) => {
+                        setActiveTab('catalog');
+                        updateFilters({ source });
+                      }}
+                      onFilterLicense={(license) => {
+                        setActiveTab('catalog');
+                        updateFilters({ license });
+                      }}
+                    />
+                  </Suspense>
                 )}
               </ErrorBoundary>
             </main>
           )}
 
-          <ErrorBoundary
-            scope="overlay"
-            lang={lang}
-            sectionName={t(lang, 'sectionDrawer')}
-            resetKey={inspectedRepo?.id ?? 'closed'}
-            onReset={handleCloseDrawer}
-          >
-            <RepoDrawer
-              repo={inspectedRepo}
-              catalog={catalog}
+          {inspectedRepo && (
+            <ErrorBoundary
+              scope="overlay"
               lang={lang}
-              isHydratingFull={isHydratingFull}
-              loadFailed={recordsError !== null}
-              bilingualDesc={bilingualDesc}
-              saved={inspectedRepo ? savedNames.has(inspectedRepo.fullNameLower) : false}
-              onToggleSaved={toggleSaved}
-              onSelectFacet={(patch) => {
-                setActiveTab('catalog');
-                updateFilters(patch);
-              }}
-              onClose={handleCloseDrawer}
-              onInspect={handleInspectRepo}
-              onSelectDomain={(domId) => {
-                setActiveTab('catalog');
-                updateFilters({ domain: domId, sub: '' });
-              }}
-              onSelectPlatform={(platformId) => {
-                setActiveTab('catalog');
-                updateFilters({ platform: platformId });
-              }}
-            />
-          </ErrorBoundary>
+              sectionName={t(lang, 'sectionDrawer')}
+              resetKey={inspectedRepo.id}
+              onReset={handleCloseDrawer}
+            >
+              <Suspense fallback={null}>
+                <RepoDrawer
+                  repo={inspectedRepo}
+                  catalog={catalog}
+                  lang={lang}
+                  isHydratingFull={isHydratingFull}
+                  loadFailed={recordsError !== null}
+                  bilingualDesc={bilingualDesc}
+                  saved={savedNames.has(inspectedRepo.fullNameLower)}
+                  onToggleSaved={toggleSaved}
+                  onSelectFacet={(patch) => {
+                    setActiveTab('catalog');
+                    updateFilters(patch);
+                  }}
+                  onClose={handleCloseDrawer}
+                  onInspect={handleInspectRepo}
+                  onSelectDomain={(domId) => {
+                    setActiveTab('catalog');
+                    updateFilters({ domain: domId, sub: '' });
+                  }}
+                  onSelectPlatform={(platformId) => {
+                    setActiveTab('catalog');
+                    updateFilters({ platform: platformId });
+                  }}
+                />
+              </Suspense>
+            </ErrorBoundary>
+          )}
         </>
       )}
 

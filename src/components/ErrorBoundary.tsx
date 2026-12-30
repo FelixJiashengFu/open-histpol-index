@@ -1,6 +1,7 @@
 import { Component, type ErrorInfo, type ReactNode } from 'react';
 import { t } from '../i18n/translations';
 import type { Lang } from '../types/catalog';
+import { resetFailedLazyViews } from './lazyWithRetry';
 
 interface ErrorBoundaryProps {
   children: ReactNode;
@@ -53,11 +54,13 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
 
   componentDidUpdate(prevProps: ErrorBoundaryProps) {
     if (this.state.hasError && prevProps.resetKey !== this.props.resetKey) {
+      resetFailedLazyViews();
       this.setState({ hasError: false, error: null });
     }
   }
 
   private handleRetry = () => {
+    resetFailedLazyViews();
     this.setState({ hasError: false, error: null });
     this.props.onReset?.();
   };
