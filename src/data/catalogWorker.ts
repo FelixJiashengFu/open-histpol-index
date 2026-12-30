@@ -15,16 +15,31 @@ import {
 } from './catalogHydration';
 import type { CatalogMeta, RepoRecord } from '../types/catalog';
 
-export type WorkerInboundMessage = {
-  type: 'start';
-  url: string;
-  displayUrl: string;
-  meta: CatalogMeta;
-  descZhMap: Record<string, string>;
-  expectedBytes: number | null;
-  trackProgress: boolean;
-  retries?: number;
-};
+export type WorkerInboundMessage =
+  | {
+      type: 'start';
+      url: string;
+      displayUrl: string;
+      meta: CatalogMeta;
+      descZhMap: Record<string, string>;
+      expectedBytes: number | null;
+      trackProgress: boolean;
+      retries?: number;
+    }
+  | {
+      type: 'fetch';
+      url: string;
+      displayUrl: string;
+      expectedBytes: number | null;
+      trackProgress: boolean;
+      retries?: number;
+    }
+  | {
+      type: 'hydrate';
+      displayUrl: string;
+      meta: CatalogMeta;
+      descZhMap: Record<string, string>;
+    };
 
 export type WorkerOutboundMessage =
   | { type: 'progress'; progress: DownloadProgress }
@@ -208,30 +223,37 @@ function streamCorpusText(script: 'latin' | 'wide', text: string) {
   }
 }
 
-workerSelf.onmessage = async (event: MessageEvent<WorkerInboundMessage>) => {
-  const msg = event.data;
-  if (msg.type !== 'start') return;
+let rawPromise: Promise<RawReposJson> | null = null;
+let hydrateConfig: { displayUrl: string; meta: CatalogMeta; descZhMap: Record<string, string> } | null = null;
+let startedHydration = false;
+
+async function runHydration() {
+  if (startedHydration || !rawPromise || !hydrateConfig) return;
+  startedHydration = true;
+  const { displayUrl, meta, descZhMap } = hydrateConfig;
+  hydrateConfig = null;
+  const pendingRaw = rawPromise;
+  rawPromise = null;
 
   try {
-    const raw = await fetchJsonWithRetry(
-      msg.url,
-      msg.displayUrl,
-      msg.expectedBytes,
-      msg.trackProgress,
-      msg.retries ?? 2,
-    );
+    const raw = await pendingRaw;
 
-    if (!raw || !Array.isArray(raw.rows)) {
+    if (
+      !raw ||
+      raw.v !== meta.v ||
+      !Array.isArray(raw.rows) ||
+      raw.rows.length !== meta.total_repos
+    ) {
       throw new CatalogLoadError({
         kind: 'parse',
-        url: msg.displayUrl,
+        url: displayUrl,
         retryable: false,
-        technicalDetail: `Invalid repository rows structure (${msg.displayUrl})`,
+        technicalDetail: `Invalid repository rows structure (${displayUrl})`,
       });
     }
 
     const totalRows = raw.rows.length;
-    const ctx = prepareHydrationContext(msg.meta, totalRows, msg.descZhMap, raw.topicsVocab);
+    const ctx = prepareHydrationContext(meta, totalRows, descZhMap, raw.topicsVocab);
     workerSelf.postMessage({
       type: 'meta',
       totalRows,
@@ -267,7 +289,36 @@ workerSelf.onmessage = async (event: MessageEvent<WorkerInboundMessage>) => {
 
     workerSelf.postMessage({ type: 'done' });
   } catch (err) {
-    const typed = toCatalogLoadError(err, msg.displayUrl);
+    const typed = toCatalogLoadError(err, displayUrl);
     workerSelf.postMessage({ type: 'error', error: serializeError(typed) });
+  }
+}
+
+workerSelf.onmessage = (event: MessageEvent<WorkerInboundMessage>) => {
+  const msg = event.data;
+  if (msg.type === 'start') {
+    rawPromise = fetchJsonWithRetry(
+      msg.url,
+      msg.displayUrl,
+      msg.expectedBytes,
+      msg.trackProgress,
+      msg.retries ?? 2,
+    );
+    void rawPromise.catch(() => {});
+    hydrateConfig = { displayUrl: msg.displayUrl, meta: msg.meta, descZhMap: msg.descZhMap };
+    void runHydration();
+  } else if (msg.type === 'fetch') {
+    rawPromise = fetchJsonWithRetry(
+      msg.url,
+      msg.displayUrl,
+      msg.expectedBytes,
+      msg.trackProgress,
+      msg.retries ?? 2,
+    );
+    void rawPromise.catch(() => {});
+    void runHydration();
+  } else if (msg.type === 'hydrate') {
+    hydrateConfig = { displayUrl: msg.displayUrl, meta: msg.meta, descZhMap: msg.descZhMap };
+    void runHydration();
   }
 };

@@ -6,7 +6,6 @@ import type {
   RepoMetric,
   RepoRecord,
   SubcategoryMeta,
-  WeeklyChangelog,
 } from '../types/catalog';
 
 export const ROW_BATCH_SIZE = 1000;
@@ -122,7 +121,6 @@ export interface RawReposJson {
 
 export interface InitialCatalogData {
   catalog: LoadedCatalog;
-  changelog: WeeklyChangelog | null;
   isPartial: boolean;
   warnings: CatalogWarning[];
 }
