@@ -25,6 +25,125 @@ function cleanText(raw: string): string {
   return raw.replace(/\s+/g, ' ').trim();
 }
 
+const TERMINAL_RE = /[.!?。！？…]["'”’)\]}」』】》）]*$/;
+const ASCII_SENT_RE = /([.!?])(["'”’)\]}]*)(?=\s|$)/g;
+const CJK_SENT_RE = /([。！？])([”’」』】》）"')]*)/g;
+const ABBREV_WORDS = new Set([
+  'e.g', 'i.e', 'vs', 'etc', 'dr', 'mr', 'mrs', 'ms', 'prof',
+  'fig', 'vol', 'no', 'al', 'st', 'cf', 'approx', 'ed', 'eds', 'pp', 'p',
+]);
+const TRAILING_URL_RE = /(?:\s+|^)(?:https?:\/\/\S*|www\.\S*|https?:?\/?\/?)$/i;
+const TRAILING_PUNCT_RE = /[\s,;:\-–—/\\|([{"'‘“、，；：—（【《「『&+·•]+$/;
+const TRAILING_CONNECTORS = new Set([
+  'a', 'an', 'and', 'as', 'at', 'by', 'for', 'from', 'in', 'into',
+  'of', 'on', 'or', 'the', 'to', 'via', 'with',
+]);
+
+function isCjkChar(ch: string): boolean {
+  const code = ch.charCodeAt(0);
+  return (
+    (code >= 0x3000 && code <= 0x303f) ||
+    (code >= 0x3040 && code <= 0x30ff) ||
+    (code >= 0x3400 && code <= 0x4dbf) ||
+    (code >= 0x4e00 && code <= 0x9fff) ||
+    (code >= 0xac00 && code <= 0xd7af) ||
+    (code >= 0xff00 && code <= 0xffef)
+  );
+}
+
+function findSentenceEnd(text: string, minPos: number, maxPos: number): number | null {
+  let best: number | null = null;
+  const window = text.slice(0, maxPos + 1);
+
+  ASCII_SENT_RE.lastIndex = 0;
+  for (let m = ASCII_SENT_RE.exec(window); m !== null; m = ASCII_SENT_RE.exec(window)) {
+    const end = m.index + m[0].length;
+    if (end < minPos || end > maxPos) continue;
+    if (m[1] === '.') {
+      const before = window.slice(0, m.index).trimEnd();
+      const tokens = before.split(/[\s(["'/]+/);
+      const lastTok = (tokens[tokens.length - 1] || '').toLowerCase();
+      if (ABBREV_WORDS.has(lastTok)) continue;
+    }
+    if (best === null || end > best) best = end;
+  }
+
+  CJK_SENT_RE.lastIndex = 0;
+  for (let m = CJK_SENT_RE.exec(window); m !== null; m = CJK_SENT_RE.exec(window)) {
+    const end = m.index + m[0].length;
+    if (end >= minPos && end <= maxPos && (best === null || end > best)) {
+      best = end;
+    }
+  }
+
+  return best;
+}
+
+export function truncateAtWordBoundary(raw: string, maxLen: number): string {
+  const s = cleanText(raw);
+  if (!s || maxLen <= 0) return '';
+  if (s.length <= maxLen) return s;
+  if (maxLen === 1) return '…';
+
+  const sentEnd = findSentenceEnd(s, Math.floor(maxLen * 0.6), maxLen);
+  if (sentEnd !== null) {
+    return s.slice(0, sentEnd).trimEnd();
+  }
+
+  const budget = maxLen - 1;
+  let cut = s.slice(0, budget);
+  const nextCh = s[budget];
+
+  if (!/\s/.test(nextCh) && !isCjkChar(nextCh) && cut.length > 0 && !isCjkChar(cut[cut.length - 1])) {
+    const lastSpace = cut.lastIndexOf(' ');
+    let lastCjk = -1;
+    for (let i = cut.length - 1; i >= 0; i--) {
+      if (isCjkChar(cut[i])) {
+        lastCjk = i;
+        break;
+      }
+    }
+    if (lastCjk > lastSpace) {
+      cut = cut.slice(0, lastCjk + 1);
+    } else if (lastSpace > 0) {
+      cut = cut.slice(0, lastSpace);
+    }
+  }
+
+  let stem = cut.trimEnd();
+  const withoutUrl = stem.replace(TRAILING_URL_RE, '').trimEnd();
+  if (withoutUrl) stem = withoutUrl;
+
+  const minKeep = Math.max(1, Math.floor(maxLen * 0.4));
+  while (stem) {
+    const stripped = stem.replace(TRAILING_PUNCT_RE, '');
+    if (stripped !== stem) {
+      stem = stripped;
+      continue;
+    }
+    const m = stem.match(/\s+([A-Za-z]+)$/);
+    if (m && m.index !== undefined && TRAILING_CONNECTORS.has(m[1].toLowerCase()) && m.index >= minKeep) {
+      stem = stem.slice(0, m.index).trimEnd();
+      continue;
+    }
+    break;
+  }
+
+  if (!stem) {
+    stem = s.slice(0, budget).replace(TRAILING_PUNCT_RE, '');
+  }
+  if (TERMINAL_RE.test(stem)) {
+    return stem.slice(0, maxLen).trimEnd();
+  }
+  if (stem.endsWith('...')) {
+    stem = stem.slice(0, -3).replace(TRAILING_PUNCT_RE, '');
+  }
+  if (stem.length >= maxLen) {
+    stem = stem.slice(0, maxLen - 1).replace(TRAILING_PUNCT_RE, '');
+  }
+  return stem ? `${stem}…` : '…';
+}
+
 function parseEntryIdentity(repo: RepoRecord): {
   author: string | null;
   title: string;
@@ -48,7 +167,7 @@ function parseEntryIdentity(repo: RepoRecord): {
     }
   }
 
-  const fallbackTitle = stripped || cleanText(repo.desc).slice(0, 120) || rawName;
+  const fallbackTitle = stripped || truncateAtWordBoundary(repo.desc, 120) || rawName;
   return { author: null, title: fallbackTitle, prefix };
 }
 
@@ -116,7 +235,7 @@ export function buildEntryCitations(repo: RepoRecord): EntryCitations {
     bibFields.push(`url = {${url}}`);
   }
   if (desc && desc.toLowerCase() !== title.toLowerCase()) {
-    const conciseDesc = desc.length > 160 ? `${desc.slice(0, 157).trimEnd()}...` : desc;
+    const conciseDesc = truncateAtWordBoundary(desc, 160);
     bibFields.push(`note = {${escapeBibtex(conciseDesc)}}`);
   }
   const bibtex = `@misc{${citeKey}, ${bibFields.join(', ')}}`;

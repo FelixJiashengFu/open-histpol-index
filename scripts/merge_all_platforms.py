@@ -52,6 +52,7 @@ from normalizers import (  # noqa: E402
     normalize_url,
     is_own_repo,
     sanitize_install_cmd,
+    truncate_description,
 )
 from taxonomy import (  # noqa: E402
     DOMAINS,
@@ -362,7 +363,7 @@ def _load_existing_catalog(
 
         rec = {
             "full_name": full_name,
-            "desc": str(row[1] or "")[:240],
+            "desc": truncate_description(str(row[1] or ""), max_len=280, repair_legacy_cap=240),
             "stars": int(row[2] or 0),
             "forks": int(row[3] or 0),
             "language": normalize_language(
@@ -1150,7 +1151,7 @@ def merge_all_platforms(mode: str = "full", reclassify: bool | None = None) -> N
         verified_records.append(
             {
                 "full_name": display_name,
-                "desc": desc_clean[:240],
+                "desc": truncate_description(desc_clean, max_len=280),
                 "stars": norm_rec["stars"],
                 "forks": norm_rec["forks"],
                 "language": norm_rec["language"],

@@ -30,7 +30,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import crawl_github as cgc  # noqa: E402
 import merge_all_platforms as map_mod  # noqa: E402
 from http_utils import write_json_atomic  # noqa: E402
-from normalizers import normalize_homepage  # noqa: E402
+from normalizers import normalize_homepage, truncate_description  # noqa: E402
 from taxonomy import (  # noqa: E402
     DOMAIN_INDEX,
     PLATFORMS,
@@ -243,7 +243,7 @@ def main() -> int:
         refreshed_records.append(
             {
                 "full_name": repo["full_name"],
-                "desc": (repo.get("description") or "")[:240],
+                "desc": truncate_description(repo.get("description") or "", max_len=280),
                 "stars": int(repo.get("stars") or 0),
                 "forks": int(repo.get("forks") or 0),
                 "language": lang,

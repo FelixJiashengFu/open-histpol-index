@@ -40,7 +40,7 @@ const {
 const { getBilingualDescription, resolveDisplayDescription } = await importTsModule('src/data/bilingualDesc.ts');
 const { fastHttpUrl, safeGitCloneUrl, safeHttpUrl, safeInstallCmd } = await importTsModule('src/data/safeUrl.ts');
 const { buildEntryCommands } = await importTsModule('src/data/commands.ts');
-const { buildEntryCitations, buildRepoPermalink } = await importTsModule('src/data/citations.ts');
+const { buildEntryCitations, buildRepoPermalink, truncateAtWordBoundary } = await importTsModule('src/data/citations.ts');
 const { computeInsightsAnalytics, resolveInsightsAnalytics } = await importTsModule('src/data/insightsAnalytics.ts');
 
 const metaPath = path.join(root, 'public/data/meta.json');
@@ -680,6 +680,50 @@ if (!safeOk || !safeLocal || !safeBadJs || !safeBadProtoRel || !safeBadAuth || !
     }
     if (!csvLines[1].includes('"citations"') || !csvLines[2].includes('"likes"') || !csvLines[3].includes('"stars"')) {
       fail('CSV export did not emit expected citations, likes, and stars metric values');
+    }
+
+    // Citation word-boundary truncation checks (160-char note cap, 120-char fallback title cap)
+    const longDesc =
+      'Comprehensive longitudinal dataset of parliamentary roll-call votes, party manifestos, ' +
+      'coalition agreements, and legislative amendments across European democracies with downloadable replication materials';
+    const longDescWords = new Set(longDesc.replace(/[,.;:]/g, '').split(/\s+/));
+    const noteTrunc = truncateAtWordBoundary(longDesc, 160);
+    if (noteTrunc.length > 160 || !noteTrunc.endsWith('…') || /\s[a-z]{1,2}…$/.test(noteTrunc)) {
+      fail(`truncateAtWordBoundary(160) produced unexpected result: ${JSON.stringify(noteTrunc)}`);
+    }
+    const noteLastWord = noteTrunc.slice(0, -1).split(/\s+/).pop();
+    if (!longDescWords.has(noteLastWord)) {
+      fail(`truncateAtWordBoundary(160) split a word: lastWord=${JSON.stringify(noteLastWord)} in ${JSON.stringify(noteTrunc)}`);
+    }
+
+    const urlDesc =
+      'Open-source archival cataloguing platform for cultural heritage institutions and museums ' +
+      'with IIIF viewer integration available at https://example.org/very/long/path/to/docs';
+    const urlTrunc = truncateAtWordBoundary(urlDesc, 140);
+    if (urlTrunc.length > 140 || urlTrunc.includes('https://') || !urlTrunc.endsWith('…')) {
+      fail(`truncateAtWordBoundary did not strip trailing URL fragment: ${JSON.stringify(urlTrunc)}`);
+    }
+
+    const syntheticRepo = {
+      ...ghSample,
+      isNonGithub: true,
+      platformId: 'dataverse',
+      fullName: 'dataverse:',
+      fullNameLower: 'dataverse:',
+      desc: longDesc,
+    };
+    const syntheticCite = buildEntryCitations(syntheticRepo);
+    const titleMatch = syntheticCite.bibtex.match(/title = \{\{([^}]*)\}\}/);
+    const noteMatch = syntheticCite.bibtex.match(/note = \{([^}]*)\}/);
+    if (!titleMatch || titleMatch[1].length > 120 || !titleMatch[1].endsWith('…')) {
+      fail(`Fallback title did not respect 120-char word boundary: ${JSON.stringify(titleMatch?.[1])}`);
+    }
+    const titleLastWord = titleMatch[1].slice(0, -1).split(/\s+/).pop();
+    if (!longDescWords.has(titleLastWord)) {
+      fail(`Fallback title split a word: lastWord=${JSON.stringify(titleLastWord)} in ${JSON.stringify(titleMatch[1])}`);
+    }
+    if (!noteMatch || noteMatch[1].length > 160 || !noteMatch[1].endsWith('…')) {
+      fail(`BibTeX note did not respect 160-char word boundary: ${JSON.stringify(noteMatch?.[1])}`);
     }
   }
 }

@@ -103,7 +103,7 @@ H(D) = -\sum_{d} p_d \log_2 p_d = 3.488\text{ bits}
 
 归一化熵达到 $`91.6\%`$，说明各领域覆盖均衡：从数字文本、档案与历史地理信息，到计量史学与人物志、政治文本、选举、立法机构、民意调查、冲突、比较治理、政策与法律、研究方法，再到研究基础设施与教学。
 
-**时期与地区。** [`facets.py`](../scripts/facets.py) 另外给每条记录两个掩码：`eraMask`（8 个历史时期）与 `regionMask`（13 个世界地区）。只有名称、简介或话题明确写出时期、朝代、年代或地名时才标注，不作推断，所以没有标注只表示「文字里没写」。目前 5,983 条（`11.9%`）有时期，19,806 条（`39.4%`）有地区。种子文件里手工填写的 `eras` 与 `regions` 优先于自动识别。
+**时期与地区。** [`facets.py`](../scripts/facets.py) 另外给每条记录两个掩码：`eraMask`（8 个历史时期）与 `regionMask`（13 个世界地区）。只有名称、简介或话题明确写出时期、朝代、年代或地名时才标注，不作推断，所以没有标注只表示「文字里没写」。目前 5,956 条（`11.9%`）有时期，19,748 条（`39.3%`）有地区。种子文件里手工填写的 `eras` 与 `regions` 优先于自动识别。
 
 ---
 
@@ -191,7 +191,7 @@ G = \frac{\sum_{i=1}^{N} (2i - N - 1)\,s_{(i)}}{N \sum_{i=1}^{N} s_{(i)}} = 0.94
 
 浏览器无需后端服务器即可即时筛选全部 50,240 条记录。`public/data/repos.json` 把每条记录压成 **23 元组**：语言（`langIdx`）与许可证（`licIdx`）用字典编码，`flags`、`domMask`、`srcMask` 是整数位掩码。在当前目录上实测：
 
-- 列式 `repos.json` 为 **`16.44 MB`**，键值对象 JSON 则为 **`28.0 MB`**，压缩比 **1.72×**（体积减少 **42.0%**，gzip 传输约 `5.7 MB`）。
+- 列式 `repos.json` 为 **`16.20 MB`**，键值对象 JSON 则为 **`27.8 MB`**，压缩比 **1.74×**（体积减少 **42.4%**，gzip 传输约 `5.6 MB`）。
 - 前端加载（[`hydrateCatalog`](../src/data/loadCatalog.ts)）依次完成：
   - 一次性转小写
   - 把每条记录自身的文本（名称、简介、话题、精选中文简介）按约 1,024 条一组打包。含中日韩或其他宽字符的记录单独成组，其余文本在 V8 中保持单字节存储
@@ -228,4 +228,4 @@ G = \frac{\sum_{i=1}^{N} (2i - N - 1)\,s_{(i)}}{N \sum_{i=1}^{N} s_{(i)}} = 0.94
 | 星标洛伦兹曲线与基尼系数 | $`G = \frac{\sum (2i-N-1)s_{(i)}}{N\sum s_{(i)}} = 0.9472`$ | [`InsightsView.tsx`](../src/components/InsightsView.tsx) | [`verify_methodology.py`](../scripts/verify_methodology.py) #11、#12 |
 | 划分守恒 | 平台 = 语言 = 许可证 = $`50{,}240`$ | [`merge_all_platforms.py`](../scripts/merge_all_platforms.py) | [`verify_methodology.py`](../scripts/verify_methodology.py) #5–#7、#15 |
 | 规范去重 | `extract_github_slug` + DOI + 规范 URL/主页 | [`normalizers.py`](../scripts/normalizers.py)、[`merge_all_platforms.py`](../scripts/merge_all_platforms.py) | [`test_merge_dedup.py`](../scripts/tests/test_merge_dedup.py)、#13 |
-| 列式检索 | 23 列元组（`1.72×`），运算符 + 位掩码过滤（单次 < 60 ms） | [`loadCatalog.ts`](../src/data/loadCatalog.ts)、[`searchEngine.ts`](../src/data/searchEngine.ts) | [`verify_frontend.mjs`](../scripts/verify_frontend.mjs)、#19 |
+| 列式检索 | 23 列元组（`1.74×`），运算符 + 位掩码过滤（单次 < 60 ms） | [`loadCatalog.ts`](../src/data/loadCatalog.ts)、[`searchEngine.ts`](../src/data/searchEngine.ts) | [`verify_frontend.mjs`](../scripts/verify_frontend.mjs)、#19 |

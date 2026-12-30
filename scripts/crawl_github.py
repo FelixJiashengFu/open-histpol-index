@@ -46,6 +46,7 @@ PUBLIC_DATA_DIR = ROOT_DIR / "public" / "data"
 CACHE_DIR = ROOT_DIR / ".cache"
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from normalizers import truncate_description  # noqa: E402
 from taxonomy import (  # noqa: E402
     ARXIV_SUBCATEGORY,
     DOMAINS,
@@ -1209,7 +1210,7 @@ def build_outputs(
         verified_records.append(
             {
                 "full_name": repo["full_name"],
-                "desc": (repo.get("description") or "")[:240],
+                "desc": truncate_description(repo.get("description") or "", max_len=280),
                 "stars": int(repo.get("stars") or 0),
                 "forks": int(repo.get("forks") or 0),
                 "language": repo.get("language") or "Other",

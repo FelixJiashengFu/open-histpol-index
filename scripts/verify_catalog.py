@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import gzip
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -32,6 +33,10 @@ MAX_GZIP_MB = 12.0
 TOP_SHARD_ROWS = 200
 MAX_TOP_RAW_KB = 150.0
 MAX_TOP_GZIP_KB = 50.0
+MAX_DESC_LEN = 280
+LEGACY_DESC_CAP = 240
+_DESC_CLEAN_END_RE = re.compile(r"""[.!?。！？…]["'”’)\]}」』】》）]*$""")
+_DESC_ALNUM_TAIL_RE = re.compile(r"[A-Za-z0-9]$")
 
 # Landmark open-source projects across the 14 domains (all curated seeds)
 REQUIRED_BENCHMARKS = [
@@ -279,6 +284,18 @@ def main() -> int:
     lang_names = [str(x.get("name") or "") for x in (meta.get("languages") or []) if x.get("name")]
     if len(lang_names) != len({n.lower() for n in lang_names}) or "FORTRAN" in lang_names:
         print(f"FAIL: Case-duplicate or non-canonical language names: {lang_names[:20]}")
+        return 1
+    bad_descs = []
+    for r in rows:
+        desc = str(r[1] or "")
+        if len(desc) > MAX_DESC_LEN:
+            bad_descs.append((r[0], len(desc), desc[-30:]))
+        elif len(desc) in (LEGACY_DESC_CAP, MAX_DESC_LEN):
+            trimmed = desc.rstrip()
+            if trimmed and not _DESC_CLEAN_END_RE.search(trimmed) and _DESC_ALNUM_TAIL_RE.search(trimmed):
+                bad_descs.append((r[0], len(desc), desc[-30:]))
+    if bad_descs:
+        print(f"FAIL: Found {len(bad_descs)} description(s) exceeding cap or ending mid-word at cap: {bad_descs[:10]}")
         return 1
 
     desc_zh_path = PUBLIC_DATA / "desc_zh.json"
