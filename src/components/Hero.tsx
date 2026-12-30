@@ -3,6 +3,7 @@ import { ChevronDown, ChevronUp, Search, X } from 'lucide-react';
 import type { InputController } from '@ui-sdk/react/input';
 import { GlassInput } from '@/components/liquid-glass/glass-input';
 import { GlassTabs } from '@/components/liquid-glass/glass-tabs';
+import { getSearchShortcutHint } from '../data/platform';
 import { isSearchTokenActive, SEARCH_OPERATOR_CHIPS, toggleSearchToken } from '../data/searchEngine';
 import { t } from '../i18n/translations';
 import type { CatalogMeta, Lang, PlatformMeta, ViewTab } from '../types/catalog';
@@ -132,9 +133,7 @@ export function Hero({
     { id: '0.5', fig: t(lang, 'figLabel', { n: '0.5' }), value: syncDate, label: t(lang, 'kpiSync') },
   ];
 
-  const isApplePlatform =
-    typeof navigator !== 'undefined' && /Mac|iPhone|iPad|iPod/i.test(navigator.platform || navigator.userAgent);
-  const searchShortcutHint = isApplePlatform ? '⌘K' : 'Ctrl+K';
+  const searchShortcutHint = getSearchShortcutHint();
 
   return (
     <section aria-label={t(lang, 'statsSummary')} className="relative">

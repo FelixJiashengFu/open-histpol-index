@@ -38,11 +38,11 @@ export const UI_TEXT = {
     allDomains: '全部学科领域',
     quickViews: '精选视图',
     presetAll: '全部软件与仓库',
-    presetBeyondGithub: '非 GitHub 平台 (Beyond GitHub)',
-    presetNiche: '小众宝藏 (Niche Gems)',
+    presetBeyondGithub: '非 GitHub 平台',
+    presetNiche: '小众宝藏',
     presetNew: '本周新增',
     presetActive: '活跃维护 (≤90天)',
-    presetJoss: '同行评议期刊 (JOSS / 论文)',
+    presetJoss: '同行评议期刊与论文',
     presetSystems: 'Rust / Julia / C++ 高性能',
     presetAwesome: 'Awesome 导航列表',
     platformFacet: '托管平台',
@@ -63,7 +63,7 @@ export const UI_TEXT = {
     fresh30: '30 天内更新',
     fresh180: '半年内更新',
     fresh365: '1 年内更新',
-    hideArchived: '隐藏已归档 (Archived)',
+    hideArchived: '隐藏已归档',
     channelFacet: '收录来源',
     allChannels: '全部来源',
     licenseFacet: '开源协议',
@@ -122,6 +122,7 @@ export const UI_TEXT = {
     sectionWeekly: '本周更新',
     sectionInsights: '生态洞察',
     sectionDrawer: '条目详情',
+    sectionFallback: '此模块',
     retry: '重试',
     daysAgo: '天前',
     today: '今天',
@@ -145,6 +146,17 @@ export const UI_TEXT = {
     platformLabel: '托管平台',
     starsLabel: '星标',
     forksLabel: '复刻',
+    citationsLabel: '被引',
+    likesLabel: '点赞',
+    metricUnitCitationOne: '被引',
+    metricUnitCitationOther: '被引',
+    metricUnitLikeOne: '点赞',
+    metricUnitLikeOther: '点赞',
+    metricUnitForkOne: '复刻',
+    metricUnitForkOther: '复刻',
+    metricUnitStarOne: '星标',
+    metricUnitStarOther: '星标',
+    metricWeeklyDelta: '本周新增{unit}',
     languageLabel: '编程语言',
     licenseLabel: '开源协议',
     releaseLabel: '版本 / 标识',
@@ -159,10 +171,10 @@ export const UI_TEXT = {
     openItem: '打开 {name}',
     syncModeWeekly: '每周增量',
     syncModeFull: '全量同步',
-    weeklyTitle: '每周历史与政治学开源动态 (Weekly Digest)',
+    weeklyTitle: '每周历史与政治学开源动态',
     weeklySubtitle: '每周一自动同步 {platforms} 大平台与 {channels} 个收录来源，生成本周增量报告。',
     weeklyNewSection: '新收录活跃工具与数据',
-    weeklyReleaseSection: '近期发布新版本 (Releases)',
+    weeklyReleaseSection: '近期发布新版本',
     weeklyRisingSection: '本周活跃与星标飙升',
     weeklyNicheSection: '近期活跃的小众宝藏 (含低星标高价值工具)',
     weeklySummaryAria: '本周更新概览指标',
@@ -181,7 +193,7 @@ export const UI_TEXT = {
     domainDistTitle: '{domains} 大学科领域分布 (点击可跳转筛选)',
     langDistTitle: 'Top 15 编程语言分布 (点击筛选)',
     channelDistTitle: '多来源收录分布 (含无标签与非 GitHub 资源，点击筛选)',
-    lorenzCardTitle: 'GitHub 星标长尾分布与基尼系数 (Lorenz Curve)',
+    lorenzCardTitle: 'GitHub 星标长尾分布与基尼系数',
     lorenzSubtitle: '实证长尾浓度验证“小众宝藏 (<60★)”发现引擎必要性',
     giniLabel: '基尼系数 G',
     top1PctLabel: 'Top 1% 占星比例',
@@ -246,13 +258,18 @@ export const UI_TEXT = {
     kpiGems: '小众宝藏',
     kpiSync: '最近同步',
     whatsNew: '更新内容',
-    openSearch: '搜索 (/ 或 Ctrl+K)',
+    openSearch: '搜索 (/ 或 {shortcut})',
     footerTagline: '历史学与政治学开源工具、代码与公开数据的多平台图谱。数据每周一自动同步，文档数字由同一份数据生成。',
     footerExplore: '浏览',
     footerProject: '项目',
     footerData: '数据',
+    footerDataRepos: '目录数据集',
+    footerDataMeta: '统计元数据',
+    footerDataDescZh: '中文简介数据',
+    footerContributing: '参与贡献',
     footerLicense: 'MIT 开源协议',
     footerBuiltBy: '由 Fe 构建与维护',
+    footerToolsCount: '{count} 个工具',
     syncDate: '日期',
     syncMode: '模式',
     syncTotal: '收录总数',
@@ -409,6 +426,7 @@ export const UI_TEXT = {
     sectionWeekly: 'the weekly digest',
     sectionInsights: 'the insights',
     sectionDrawer: 'the entry details',
+    sectionFallback: 'this section',
     retry: 'Retry',
     daysAgo: 'd ago',
     today: 'today',
@@ -432,6 +450,17 @@ export const UI_TEXT = {
     platformLabel: 'Platform',
     starsLabel: 'Stars',
     forksLabel: 'Forks',
+    citationsLabel: 'Citations',
+    likesLabel: 'Likes',
+    metricUnitCitationOne: 'citation',
+    metricUnitCitationOther: 'citations',
+    metricUnitLikeOne: 'like',
+    metricUnitLikeOther: 'likes',
+    metricUnitForkOne: 'fork',
+    metricUnitForkOther: 'forks',
+    metricUnitStarOne: 'star',
+    metricUnitStarOther: 'stars',
+    metricWeeklyDelta: '{unit} this week',
     languageLabel: 'Language',
     licenseLabel: 'License',
     releaseLabel: 'Version / Tag',
@@ -533,13 +562,18 @@ export const UI_TEXT = {
     kpiGems: 'Niche gems',
     kpiSync: 'Last sync',
     whatsNew: "What's new",
-    openSearch: 'Search (/ or Ctrl+K)',
+    openSearch: 'Search (/ or {shortcut})',
     footerTagline: 'A multi-platform atlas of open tools, code and public data for history and political science. The data syncs every Monday and the docs are rendered from the same data.',
     footerExplore: 'Explore',
     footerProject: 'Project',
     footerData: 'Data',
+    footerDataRepos: 'Catalog dataset',
+    footerDataMeta: 'Catalog metadata',
+    footerDataDescZh: 'Chinese descriptions',
+    footerContributing: 'Contributing guide',
     footerLicense: 'MIT licensed',
     footerBuiltBy: 'Built and maintained by Fe',
+    footerToolsCount: '{count} tools',
     syncDate: 'Date',
     syncMode: 'Mode',
     syncTotal: 'Total',
@@ -605,6 +639,33 @@ export const SOURCE_LABELS: Record<string, { zh: string; en: string }> = {
 };
 
 export type TextKey = keyof typeof UI_TEXT['zh'];
+
+export const LANG_STORAGE_KEY = 'ohp_lang';
+
+export function parseUiLang(raw: string | null | undefined): Lang | null {
+  return raw === 'en' || raw === 'zh' ? raw : null;
+}
+
+/**
+ * Resolve initial UI language with strict precedence:
+ * 1. Explicit valid ?ui=en or ?ui=zh query parameter
+ * 2. Stored localStorage ohp_lang preference
+ * 3. Default 'zh'
+ */
+export function resolveInitialLang(search?: string): Lang {
+  const query = search ?? (typeof window !== 'undefined' ? window.location.search : '');
+  const fromQuery = parseUiLang(new URLSearchParams(query).get('ui'));
+  if (fromQuery) return fromQuery;
+
+  try {
+    const saved = typeof localStorage !== 'undefined' ? parseUiLang(localStorage.getItem(LANG_STORAGE_KEY)) : null;
+    if (saved) return saved;
+  } catch {
+    // ignore storage errors
+  }
+
+  return 'zh';
+}
 
 export function toBcp47(lang: Lang): 'zh-CN' | 'en' {
   return lang === 'zh' ? 'zh-CN' : 'en';

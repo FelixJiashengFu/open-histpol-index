@@ -4,7 +4,7 @@ import { GlassTabs } from '@/components/liquid-glass/glass-tabs';
 import type { CatalogShell } from '../data/loadCatalog';
 import { LICENSE_FILTER_ANY } from '../data/metadataDisplay';
 import { SOURCE_LABELS, t } from '../i18n/translations';
-import type { FilterState, Lang, QuickPreset, SortKey, ViewMode } from '../types/catalog';
+import type { FilterState, FreshnessFilter, Lang, QuickPreset, SortKey, ViewMode } from '../types/catalog';
 
 interface RepoListToolbarProps {
   totalMatches: number;
@@ -36,6 +36,12 @@ const PRESET_LABEL_KEYS: Record<Exclude<QuickPreset, 'all'>, Parameters<typeof t
   systems: 'presetSystems',
   awesome: 'presetAwesome',
   saved: 'presetSaved',
+};
+
+const FRESHNESS_LABEL_KEYS: Record<Exclude<FreshnessFilter, 'all'>, Parameters<typeof t>[1]> = {
+  '30d': 'fresh30',
+  '180d': 'fresh180',
+  '365d': 'fresh365',
 };
 
 export function RepoListToolbar({
@@ -97,7 +103,13 @@ export function RepoListToolbar({
     chips.push({ key: 'lang', label: langChipLabel, clear: () => onUpdate({ lang: '' }) });
   }
   if (filters.stars !== 'all') chips.push({ key: 'stars', label: `${filters.stars}★`, clear: () => onUpdate({ stars: 'all' }) });
-  if (filters.freshness !== 'all') chips.push({ key: 'fresh', label: `≤${filters.freshness}`, clear: () => onUpdate({ freshness: 'all' }) });
+  if (filters.freshness !== 'all') {
+    chips.push({
+      key: 'fresh',
+      label: t(lang, FRESHNESS_LABEL_KEYS[filters.freshness]),
+      clear: () => onUpdate({ freshness: 'all' }),
+    });
+  }
   if (!filters.hideArchived) {
     chips.push({
       key: 'arch',

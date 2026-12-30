@@ -27,9 +27,9 @@ import { useCatalog } from './hooks/useCatalog';
 import { useSaved } from './hooks/useSaved';
 import { useTheme } from './hooks/useTheme';
 import { DEFAULT_FILTERS, useUrlFilters } from './hooks/useUrlFilters';
-import { t, toBcp47 } from './i18n/translations';
+import { LANG_STORAGE_KEY, t, toBcp47 } from './i18n/translations';
 import type { LoadedCatalog } from './data/loadCatalog';
-import type { FilterState, Lang, RepoRecord } from './types/catalog';
+import type { FilterState, RepoRecord } from './types/catalog';
 
 const APP_VERSION = __APP_VERSION__;
 const EXPORT_LIMIT = 5000;
@@ -131,8 +131,19 @@ export function useFilteredRepos(
 
 function AppContent() {
   const { dark, toggleTheme } = useTheme();
-  const { filters, activeTab, repoParam, guideParam, setActiveTab, setRepoParam, setGuide, updateFilters, resetFilters } =
-    useUrlFilters();
+  const {
+    filters,
+    activeTab,
+    repoParam,
+    guideParam,
+    uiLang: lang,
+    setActiveTab,
+    setRepoParam,
+    setGuide,
+    setUiLang,
+    updateFilters,
+    resetFilters,
+  } = useUrlFilters();
   const previewOnEntry = useRef(
     activeTab === 'catalog' &&
       !repoParam &&
@@ -173,16 +184,9 @@ function AppContent() {
   const { announce } = useLiveAnnouncer();
   const [retryingLoad, setRetryingLoad] = useState(false);
 
-  const [lang, setLang] = useState<Lang>(() => {
-    try {
-      const saved = localStorage.getItem('ohp_lang');
-      if (saved === 'en' || saved === 'zh') return saved;
-    } catch {
-      // ignore storage errors
-    }
-    // English entry links for first-time visitors. The lang filter selects a programming language.
-    return new URLSearchParams(window.location.search).get('ui') === 'en' ? 'en' : 'zh';
-  });
+  const toggleLang = useCallback(() => {
+    setUiLang(lang === 'zh' ? 'en' : 'zh');
+  }, [lang, setUiLang]);
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
   const [heroExpanded, setHeroExpanded] = useState(false);
   const inspectedRepo = useMemo<RepoRecord | null>(() => {
@@ -323,7 +327,7 @@ function AppContent() {
   useEffect(() => {
     document.documentElement.lang = toBcp47(lang);
     try {
-      localStorage.setItem('ohp_lang', lang);
+      localStorage.setItem(LANG_STORAGE_KEY, lang);
     } catch {
       // ignore
     }
@@ -518,7 +522,7 @@ function AppContent() {
 
       <Header
         lang={lang}
-        onToggleLang={() => setLang((l) => (l === 'zh' ? 'en' : 'zh'))}
+        onToggleLang={toggleLang}
         dark={dark}
         onToggleTheme={toggleTheme}
         activeTab={activeTab}
@@ -892,7 +896,7 @@ function AppContent() {
         version={APP_VERSION}
         meta={shell?.meta ?? null}
         onChangeTab={handleChangeTab}
-        onToggleLang={() => setLang((l) => (l === 'zh' ? 'en' : 'zh'))}
+        onToggleLang={toggleLang}
       />
     </div>
   );

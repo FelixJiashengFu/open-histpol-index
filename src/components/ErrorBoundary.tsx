@@ -1,5 +1,5 @@
 import { Component, type ErrorInfo, type ReactNode } from 'react';
-import { t } from '../i18n/translations';
+import { resolveInitialLang, t } from '../i18n/translations';
 import type { Lang } from '../types/catalog';
 import { resetFailedLazyViews } from './lazyWithRetry';
 
@@ -17,21 +17,6 @@ interface ErrorBoundaryProps {
 interface ErrorBoundaryState {
   hasError: boolean;
   error: Error | null;
-}
-
-function detectFallbackLang(): Lang {
-  try {
-    const saved = localStorage.getItem('ohp_lang');
-    if (saved === 'en' || saved === 'zh') return saved;
-  } catch {
-    // ignore storage errors
-  }
-  if (typeof window !== 'undefined') {
-    if (new URLSearchParams(window.location.search).get('ui') === 'en') return 'en';
-    const docLang = document.documentElement.lang?.toLowerCase();
-    if (docLang?.startsWith('en')) return 'en';
-  }
-  return 'zh';
 }
 
 /**
@@ -75,11 +60,11 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
       return this.props.children;
     }
 
-    const lang = this.props.lang ?? detectFallbackLang();
+    const lang = this.props.lang ?? resolveInitialLang();
     const isRoot = this.props.scope === 'root';
     const title = isRoot
       ? t(lang, 'boundaryRootTitle')
-      : t(lang, 'boundaryPanelTitle', { section: this.props.sectionName || 'Section' });
+      : t(lang, 'boundaryPanelTitle', { section: this.props.sectionName || t(lang, 'sectionFallback') });
     const description = isRoot ? t(lang, 'boundaryRootDesc') : t(lang, 'boundaryPanelDesc');
     const technicalDetail = this.state.error?.message || String(this.state.error ?? '');
 
