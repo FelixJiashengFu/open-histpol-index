@@ -147,11 +147,21 @@ export function Hero({
           className={
             compact
               ? 'sr-only'
-              : 'enter font-display text-balance mt-4 text-[2.4rem] leading-[1.05] sm:text-6xl lg:text-[4.25rem]'
+              : lang === 'zh'
+                ? 'enter font-display break-keep mt-4 text-[2.4rem] leading-[1.18] sm:text-6xl sm:leading-[1.15] lg:text-[4.25rem]'
+                : 'enter font-display text-balance mt-4 text-[2.4rem] leading-[1.08] sm:text-6xl lg:text-[4.25rem]'
           }
           style={compact ? undefined : { color: 'var(--text-primary)' }}
         >
-          {t(lang, 'heroTitle')}
+          {!compact && lang === 'zh' ? (
+            <>
+              <span className="inline-block">历史与政治学的</span>
+              <span className="inline-block">开源工具与数据，</span>
+              <span className="inline-block">一张图谱。</span>
+            </>
+          ) : (
+            t(lang, 'heroTitle')
+          )}
         </h1>
         {!compact && (
           <p className="enter mx-auto text-pretty mt-5 max-w-2xl text-[15px] leading-relaxed" style={{ color: 'var(--text-muted)' }}>

@@ -132,16 +132,18 @@ body {
   background: color-mix(in srgb, var(--accent-link) 22%, transparent);
 }
 
-/* Display headings: one weight, tight tracking (Cal Sans), CJK falls back to a heavy sans. */
+/* Display headings: one weight, open tracking for Cal Sans, CJK falls back to a heavy sans. */
 .font-display {
   font-family: "Cal Sans", "Geist", "Noto Sans SC", "PingFang SC", sans-serif;
   font-weight: 600;
-  letter-spacing: -0.025em;
+  letter-spacing: 0em;
+  word-spacing: 0.04em;
 }
 .font-editorial {
   font-family: "Cal Sans", "Geist", "Noto Sans SC", "PingFang SC", sans-serif;
   font-weight: 600;
-  letter-spacing: -0.02em;
+  letter-spacing: 0em;
+  word-spacing: 0.04em;
 }
 
 .font-mono-num {
@@ -294,6 +296,12 @@ body {
   background-repeat: no-repeat;
   background-position: right 0.7rem center;
   padding-right: 2rem !important;
+}
+@media (max-width: 639px) {
+  .pill-select {
+    background-position: right 0.45rem center;
+    padding-right: 1.45rem !important;
+  }
 }
 
 /* Indeterminate progress bar when Content-Length is unavailable */

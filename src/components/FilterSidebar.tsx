@@ -1,7 +1,6 @@
 import { memo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { RotateCcw, X } from 'lucide-react';
-import { isSearchTokenActive, SEARCH_OPERATOR_CHIPS, toggleSearchToken } from '../data/searchEngine';
 import { useModalDialog } from '../hooks/useModalDialog';
 import { LICENSE_FILTER_ANY, LICENSE_FILTER_UNSPECIFIED } from '../data/metadataDisplay';
 import { FacetList } from './FacetList';
@@ -178,7 +177,7 @@ export const FilterSidebar = memo(function FilterSidebar({
 
       {/* Platform */}
       {populatedPlatforms.length > 1 && (
-        <FilterGroup label={t(lang, 'platformFacet')} className="space-y-1 max-h-60 overflow-y-auto scroll-py-3 pr-1">
+        <FilterGroup label={t(lang, 'platformFacet')}>
           <button
             type="button"
             aria-pressed={!filters.platform}
@@ -279,7 +278,6 @@ export const FilterSidebar = memo(function FilterSidebar({
       {/* Language */}
       <FilterGroup
         label={t(lang, 'languageFacet')}
-        className="space-y-1 max-h-60 overflow-y-auto scroll-py-3 pr-1"
         footer={
           meta.languages.length > 12 ? (
             <button
@@ -335,7 +333,6 @@ export const FilterSidebar = memo(function FilterSidebar({
       {/* Discovery Channel */}
       <FilterGroup
         label={t(lang, 'channelFacet')}
-        className="space-y-1 max-h-60 overflow-y-auto scroll-py-3 pr-1"
         footer={
           activeSources.length > 10 ? (
             <button
@@ -425,43 +422,6 @@ export const FilterSidebar = memo(function FilterSidebar({
             </option>
           )}
         </select>
-      </div>
-
-      {/* Search Operators & Synonyms Hint */}
-      <div
-        className="rounded-2xl border px-3 py-2.5 text-[11px] space-y-1.5"
-        style={{ borderColor: 'var(--border-default)', backgroundColor: 'var(--bg-canvas)', color: 'var(--text-muted)' }}
-      >
-        <div className="font-semibold" style={{ color: 'var(--text-secondary)' }}>
-          {t(lang, 'searchTipsTitle')}
-        </div>
-        <p className="leading-relaxed">{t(lang, 'searchTipsBody')}</p>
-        <div className="flex flex-wrap gap-1 font-mono-num text-[10px]">
-          {SEARCH_OPERATOR_CHIPS.map((chip) => {
-            const tok = chip.token(lang);
-            const active = isSearchTokenActive(filters.q, tok);
-            return (
-              <button
-                key={chip.id}
-                type="button"
-                aria-pressed={active}
-                onClick={() => onUpdate({ q: toggleSearchToken(filters.q, tok) })}
-                className="inline-flex items-center min-h-6 min-w-6 px-2 py-1 rounded border hover:bg-[var(--accent-primary-soft)] cursor-pointer transition-colors"
-                style={
-                  active
-                    ? {
-                        backgroundColor: 'var(--accent-primary)',
-                        borderColor: 'var(--accent-primary)',
-                        color: 'var(--accent-primary-fg)',
-                      }
-                    : { borderColor: 'var(--border-control)', color: 'var(--text-secondary)' }
-                }
-              >
-                {chip.label}
-              </button>
-            );
-          })}
-        </div>
       </div>
     </div>
   );

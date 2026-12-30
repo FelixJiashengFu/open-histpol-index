@@ -522,7 +522,7 @@ export function RepoDrawer({
         {/* Cite this entry */}
         {citations && (
           <div className="space-y-2">
-            <h3 className="eyebrow uppercase tracking-wider">
+            <h3 className="eyebrow">
               {t(lang, 'citeThisEntry')}
             </h3>
             <div className="space-y-2">
