@@ -142,6 +142,7 @@ function AppContent() {
     setGuide,
     setUiLang,
     updateFilters,
+    replaceFilters,
     resetFilters,
   } = useUrlFilters();
   const previewOnEntry = useRef(
@@ -790,28 +791,28 @@ function AppContent() {
                       catalog={catalog}
                       lang={lang}
                       onFilterFacets={(era, region) => {
+                        replaceFilters({ era, region });
                         setActiveTab('catalog');
-                        updateFilters({ era, region });
                       }}
                       onFilterPlatform={(platform) => {
+                        replaceFilters({ platform });
                         setActiveTab('catalog');
-                        updateFilters({ platform });
                       }}
                       onFilterDomain={(domain) => {
+                        replaceFilters({ domain });
                         setActiveTab('catalog');
-                        updateFilters({ domain, sub: '' });
                       }}
                       onFilterLang={(langName) => {
+                        replaceFilters({ lang: langName });
                         setActiveTab('catalog');
-                        updateFilters({ lang: langName });
                       }}
                       onFilterSource={(source) => {
+                        replaceFilters({ source });
                         setActiveTab('catalog');
-                        updateFilters({ source });
                       }}
                       onFilterLicense={(license) => {
+                        replaceFilters({ license });
                         setActiveTab('catalog');
-                        updateFilters({ license });
                       }}
                     />
                   </Suspense>

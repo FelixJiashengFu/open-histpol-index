@@ -45,6 +45,29 @@ class FacetTests(unittest.TestCase):
         eras, regions = facets("x/y", "Medieval charters from England", eras=["ancient"], regions=["africa"])
         self.assertEqual((eras, regions), (["ancient"], ["africa"]))
 
+    def test_modern_charters_are_not_medieval(self) -> None:
+        self.assertNotIn("medieval", facets("npm:@betanyc/nyc-charter-laws-rules", "MCP server for NYC Charter and Administrative Code")[0])
+        self.assertNotIn("medieval", facets("x/un-charter", "UN Charter Chapter VII peacebuilding analysis")[0])
+        self.assertNotIn("medieval", facets("x/school-choice", "Public, charter, private or homeschool student survey")[0])
+        self.assertNotIn("medieval", facets("x/canadian-charter", "Supreme Court decisions referencing the Canadian Charter of Rights")[0])
+        self.assertIn("medieval", facets("x/monastic", "Edition of royal charters and monastic charters")[0])
+
+    def test_non_german_ddr_acronyms_are_not_cold_war(self) -> None:
+        self.assertNotIn("cold-war", facets("dataverse:Judicial Voice", "Data on DDR (section 4) of the Judicial Voice of the Courts of Appeals")[0])
+        self.assertNotIn("cold-war", facets("eRougemont/ddr-articles", "Denis de Rougemont, compilations d'articles de revue en XML/TEI")[0])
+        self.assertNotIn("cold-war", facets("x/ddr4", "DDR memory timing benchmark")[0])
+        self.assertIn("cold-war", facets("sshoc:OWID", "Sprachgebrauch der Wendezeit in der DDR und in der Bundesrepublik")[0])
+        self.assertIn("cold-war", facets("x/ddr-geschichte", "Quellen zur DDR-Geschichte")[0])
+
+    def test_short_edge_overlaps_do_not_trigger_cold_war(self) -> None:
+        self.assertEqual(facets("x/y", "Historical statistics 1911-1949")[0], ["world-wars"])
+        self.assertEqual(facets("x/y", "Parliamentary debates 1990-2025")[0], ["contemporary"])
+        self.assertEqual(facets("x/y", "Election returns 1987-2020")[0], ["contemporary"])
+        self.assertEqual(facets("x/y", "European politics in the 1990s")[0], ["contemporary"])
+        # Genuine Cold War spans (both short intra-era and >=5-year multi-era) still match
+        self.assertEqual(facets("x/y", "Diplomatic cables 1960-1962")[0], ["cold-war"])
+        self.assertEqual(facets("x/y", "Diplomatic cables 1986-2020")[0], ["cold-war", "contemporary"])
+
 
 if __name__ == "__main__":
     unittest.main()

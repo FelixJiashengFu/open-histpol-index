@@ -76,7 +76,7 @@ _ERA_WORDS: dict[str, re.Pattern[str]] = {
         r"medieval|mediaeval|middle ages|moyen[- ]âge|moyen[- ]age|mittelalter\w*|medioevo|edad media|idade média|medievalis\w*|"
         r"byzanti(?:ne|um)|carolingian|merovingian|viking(?:s| age)?|anglo-saxon|old english|middle english|old norse|"
         r"old french|middle high german|crusad(?:e|es|er|ers)|feudal\w*|abbasid|umayyad|mamluk|ayyubid|"
-        r"charters?|cartular(?:y|ies)|black death|hanseatic|chaucer|beowulf|dante|domesday"
+        r"(?:medieval|royal|monastic|feudal|latin|papal|imperial|anglo-saxon) charters?|magna carta|cartular(?:y|ies)|black death|hanseatic|chaucer|beowulf|dante|domesday"
     ),
     "early-modern": _latin(
         r"early[- ]modern|renaissance|reformation|enlightenment|ancien régime|frühe neuzeit|siglo de oro|"
@@ -97,7 +97,7 @@ _ERA_WORDS: dict[str, re.Pattern[str]] = {
         r"seconda guerra mondiale|league of nations|d-day|resistance fighters|hiroshima"
     ),
     "cold-war": _latin(
-        r"cold war|soviet(?:s| union| era)?|ussr|ddr|gdr|east german\w*|stasi|berlin wall|vietnam war|korean war|"
+        r"cold war|soviet(?:s| union| era)?|ussr|(?:die|der) ddr|ddr[- ](?:geschichte|presse\w*|zeit\w*|forschung|archiv\w*|literatur|staat|regime|bürger\w*|opfer|kultur|alltag|wende|mauer)|deutsche demokratische republik|gdr|east german\w*|stasi|berlin wall|vietnam war|korean war|"
         r"cuban missile|civil rights movement|apartheid|decoloni[sz]ation|warsaw pact|postwar|post-war|"
         r"iron curtain|watergate|cultural revolution|marshall plan|suez crisis|mccarthy(?:ism)?"
     ),
@@ -158,19 +158,35 @@ _EVENT_YEAR_RE = re.compile(
 )
 
 
+_MIN_SPAN_OVERLAP_YEARS = 5
+
+
 def _eras_of_span(start: int, end: int) -> int:
-    """Bitmask of the periods that a year span [start, end] overlaps by more than its edge year."""
+    """Bitmask of periods that [start, end] overlaps by at least _MIN_SPAN_OVERLAP_YEARS (or best overlap for short spans)."""
     if end < start:
         start, end = end, start
-    mask = 0
-    for i, era in enumerate(ERAS):
-        lo, hi = era["start"], era["end"]
-        if start == end:
-            if lo <= start < hi:
+    if start == end:
+        mask = 0
+        for i, era in enumerate(ERAS):
+            if era["start"] <= start < era["end"]:
                 mask |= 1 << i
-        elif min(end, hi) - max(start, lo) > 0:
+        return mask
+
+    mask = 0
+    best_overlap = 0
+    best_mask = 0
+    for i, era in enumerate(ERAS):
+        overlap = min(end, era["end"]) - max(start, era["start"])
+        if overlap <= 0:
+            continue
+        if overlap >= _MIN_SPAN_OVERLAP_YEARS:
             mask |= 1 << i
-    return mask
+        if overlap > best_overlap:
+            best_overlap = overlap
+            best_mask = 1 << i
+        elif overlap == best_overlap:
+            best_mask |= 1 << i
+    return mask or best_mask
 
 
 def _century_mask(n: int, bce: bool = False) -> int:
