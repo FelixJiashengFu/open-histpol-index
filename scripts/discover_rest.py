@@ -35,7 +35,7 @@ from typing import Any
 ROOT_DIR = Path(__file__).resolve().parents[1]
 CACHE_DIR = ROOT_DIR / ".cache"
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from http_utils import write_json_atomic  # noqa: E402
+from http_utils import UnsafeURLError, read_response_bytes, safe_urlopen, write_json_atomic  # noqa: E402
 from normalizers import normalize_homepage, normalize_language, normalize_license  # noqa: E402
 from taxonomy import (  # noqa: E402
     DOMAIN_INDEX,
@@ -64,13 +64,15 @@ def rest_get(path: str, retries: int = 5) -> dict[str, Any] | None:
                     f"https://api.github.com/{path}",
                     headers={"Authorization": f"Bearer {token}", "Accept": "application/vnd.github+json", "User-Agent": "openhistpolindex"},
                 )
-                with urllib.request.urlopen(req, timeout=60) as resp:
-                    return json.loads(resp.read().decode("utf-8"))
+                with safe_urlopen(req, timeout=60, allowed_hosts={"api.github.com"}) as resp:
+                    return json.loads(read_response_bytes(resp).decode("utf-8"))
             res = subprocess.run(["gh", "api", path], capture_output=True, text=True, timeout=90)
             if res.returncode == 0:
                 return json.loads(res.stdout)
             if "HTTP 422" in res.stderr or "HTTP 404" in res.stderr:
                 return None
+        except UnsafeURLError:
+            return None
         except Exception:  # network hiccup or secondary rate limit: back off and try again
             pass
         time.sleep(min(60, 8 * (attempt + 1)))
