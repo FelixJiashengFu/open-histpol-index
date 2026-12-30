@@ -112,5 +112,196 @@ class GitHubCrawlerHardeningTests(unittest.TestCase):
         self.assertGreaterEqual(len(state.repos), 2)
 
 
+class CrawlerConcurrencyTests(unittest.TestCase):
+    def test_hydrate_large_batches_concurrent_and_thread_safe(self):
+        import re
+        import threading
+        import time
+
+        self.assertGreater(cgp.HYDRATE_BATCH_SIZE, 40)
+        self.assertGreaterEqual(cgp.HYDRATE_WORKERS, 3)
+
+        slugs = [f"org/repo-{i}" for i in range(240)]
+        state = cgp.CrawlerState()
+        for s in slugs:
+            state.queue_slug(s, "topic")
+        state.add_arxiv_cat("org/repo-5", "cs.DL")
+
+        lock = threading.Lock()
+        inflight = [0]
+        max_inflight = [0]
+        batch_sizes = []
+
+        class ConcurrentClient:
+            gql_remaining = 4500
+
+            def graphql(self, query: str):
+                matches = re.findall(r'r(\d+): repository\(owner: "([^"]+)", name: "([^"]+)"\)', query)
+                with lock:
+                    batch_sizes.append(len(matches))
+                    inflight[0] += 1
+                    max_inflight[0] = max(max_inflight[0], inflight[0])
+                time.sleep(0.02)
+                data = {"rateLimit": {"remaining": 4500, "resetAt": "2026-12-28T00:00:00Z"}}
+                for idx, owner, name in matches:
+                    slug = f"{owner}/{name}"
+                    if slug == "org/repo-3":
+                        data[f"r{idx}"] = None
+                    elif slug == "org/repo-5":
+                        data[f"r{idx}"] = _node("neworg/repo-5-renamed")
+                    else:
+                        data[f"r{idx}"] = _node(slug)
+                with lock:
+                    inflight[0] -= 1
+                return {"data": data}
+
+        cgp.hydrate_slugs_graphql(ConcurrentClient(), slugs, state, batch_size=80, max_workers=3)
+        self.assertEqual(batch_sizes, [80, 80, 80])
+        self.assertGreaterEqual(max_inflight[0], 2)
+        self.assertEqual(len(state.repos), 239)
+        self.assertIn("org/repo-3", state.unresolved)
+        self.assertEqual(state.aliases.get("org/repo-5"), "neworg/repo-5-renamed")
+        self.assertIn("cs.DL", state.arxiv_cats.get("neworg/repo-5-renamed", set()))
+
+    def test_hydrate_splits_failed_and_partial_batches_without_dropping_repos(self):
+        import re
+
+        slugs = [f"org/item-{i}" for i in range(24)]
+        state = cgp.CrawlerState()
+        calls = []
+
+        class FlakyClient:
+            gql_remaining = 4800
+
+            def graphql(self, query: str):
+                matches = re.findall(r'r(\d+): repository\(owner: "([^"]+)", name: "([^"]+)"\)', query)
+                calls.append(len(matches))
+                if len(matches) > 12:
+                    return {"errors": [{"message": "Something went wrong while executing your query. Timeout"}]}
+                if len(matches) == 12 and matches[0][2] == "item-0":
+                    data = {f"r{idx}": _node(f"{owner}/{name}") for idx, owner, name in matches[:6]}
+                    return {"data": data}
+                data = {}
+                for idx, owner, name in matches:
+                    slug = f"{owner}/{name}"
+                    data[f"r{idx}"] = None if slug == "org/item-23" else _node(slug)
+                return {"data": data}
+
+        cgp.hydrate_slugs_graphql(FlakyClient(), slugs, state, default_signal="seed", batch_size=24, max_workers=1)
+        self.assertGreaterEqual(len(calls), 4)
+        self.assertEqual(len(state.repos), 23)
+        self.assertIn("org/item-23", state.unresolved)
+
+    def test_http_client_adaptive_pacing_and_shared_backoff(self):
+        from unittest.mock import patch
+
+        client = cgp.HttpClient("fake-token")
+        sleeps = []
+
+        with patch.object(cgp.time, "sleep", side_effect=lambda s: sleeps.append(s)):
+            client.update_gql_rate_limit({"remaining": 4000, "resetAt": "2026-12-28T00:00:00Z"})
+            client.wait_for_gql_budget()
+            self.assertEqual(sleeps, [])
+
+            calls = [0]
+
+            def fake_request_json(*args, **kwargs):
+                calls[0] += 1
+                if calls[0] == 1:
+                    return {"errors": [{"message": "You have exceeded a secondary rate limit."}]}
+                return {"data": {"rateLimit": {"remaining": 300, "resetAt": "2026-12-28T00:00:00Z"}}}
+
+            client.request_json = fake_request_json
+            res = client.graphql("query { viewer { login } }")
+            self.assertIn("data", res)
+            self.assertEqual(client.gql_remaining, 300)
+            self.assertTrue(any(s >= 59.0 for s in sleeps))
+
+    def test_weekly_topics_and_readme_use_thread_pool_and_honor_deadline(self):
+        import threading
+        import time
+
+        lock = threading.Lock()
+        inflight = [0]
+        max_inflight = [0]
+        paced = [0]
+
+        class SearchClient:
+            gql_remaining = 4900
+
+            def search_pace(self, min_interval: float = 0.0):
+                with lock:
+                    paced[0] += 1
+
+            def graphql(self, query: str, variables=None, is_search: bool = False):
+                if is_search:
+                    self.search_pace()
+                with lock:
+                    inflight[0] += 1
+                    max_inflight[0] = max(max_inflight[0], inflight[0])
+                time.sleep(0.02)
+                q = (variables or {}).get("q", "")
+                slug = f"org/hit-{abs(hash(q)) % 100000}"
+                with lock:
+                    inflight[0] -= 1
+                return {
+                    "data": {
+                        "search": {
+                            "repositoryCount": 1,
+                            "pageInfo": {"hasNextPage": False, "endCursor": None},
+                            "nodes": [_node(slug)],
+                        }
+                    }
+                }
+
+        cgp.set_discovery_budget(10.0)
+        try:
+            state = cgp.CrawlerState()
+            client = SearchClient()
+            cgp.channel_topics(client, {"strict_topics": [f"t{i}" for i in range(8)]}, state, mode="weekly")
+            self.assertGreaterEqual(max_inflight[0], 2)
+            self.assertGreaterEqual(paced[0], 8)
+
+            max_inflight[0] = 0
+            cgp.channel_readme_deep_scan(client, [f"q{i}" for i in range(8)], state, mode="weekly")
+            self.assertGreaterEqual(max_inflight[0], 2)
+
+            before_paced = paced[0]
+            cgp._DISCOVERY_DEADLINE = time.monotonic() - 1.0
+            cgp.channel_topics(client, {"strict_topics": ["after-deadline"]}, state, mode="weekly")
+            cgp.channel_readme_deep_scan(client, ["after-deadline"], state, mode="weekly")
+            self.assertEqual(paced[0], before_paced)
+        finally:
+            cgp.set_discovery_budget(0)
+
+    def test_run_discovery_channels_executes_concurrently(self):
+        import threading
+        import time
+
+        lock = threading.Lock()
+        inflight = [0]
+        max_inflight = [0]
+        ran = []
+
+        def make_task(name: str):
+            def _fn():
+                with lock:
+                    inflight[0] += 1
+                    max_inflight[0] = max(max_inflight[0], inflight[0])
+                time.sleep(0.03)
+                with lock:
+                    ran.append(name)
+                    inflight[0] -= 1
+            return _fn
+
+        cgp.run_discovery_channels([
+            ("gh", make_task("gh")),
+            ("ext", make_task("ext")),
+            ("arxiv", make_task("arxiv")),
+        ], max_workers=3)
+        self.assertEqual(set(ran), {"gh", "ext", "arxiv"})
+        self.assertGreaterEqual(max_inflight[0], 2)
+
+
 if __name__ == "__main__":
     unittest.main()
