@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { resolveDisplayDescription } from '../data/bilingualDesc';
 import type { LoadedCatalog } from '../data/loadCatalog';
@@ -13,6 +13,7 @@ interface GuidesViewProps {
   catalog: LoadedCatalog;
   lang: Lang;
   isHydratingFull: boolean;
+  loadFailed?: boolean;
   selected: string;
   savedNames: ReadonlySet<string>;
   onSelect: (id: string) => void;
@@ -22,20 +23,52 @@ interface GuidesViewProps {
 
 type LoadState = { status: 'loading' | 'error'; guides: Guide[] } | { status: 'ready'; guides: Guide[] };
 
-export function GuidesView({ catalog, lang, isHydratingFull, selected, savedNames, onSelect, onInspect, onToggleSaved }: GuidesViewProps) {
-  const [state, setState] = useState<LoadState>({ status: 'loading', guides: [] });
+let cachedGuides: Guide[] | null = null;
+
+export function GuidesView({
+  catalog,
+  lang,
+  isHydratingFull,
+  loadFailed = false,
+  selected,
+  savedNames,
+  onSelect,
+  onInspect,
+  onToggleSaved,
+}: GuidesViewProps) {
+  const [state, setState] = useState<LoadState>(() =>
+    cachedGuides ? { status: 'ready', guides: cachedGuides } : { status: 'loading', guides: [] }
+  );
   const [attempt, setAttempt] = useState(0);
+  const headingRef = useRef<HTMLHeadingElement>(null);
+  const pendingFocusRef = useRef(false);
 
   useEffect(() => {
+    if (cachedGuides) {
+      setState({ status: 'ready', guides: cachedGuides });
+      return;
+    }
     const ctl = new AbortController();
     fetch('./data/guides.json', { signal: ctl.signal })
       .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
-      .then((d: { guides: Guide[] }) => setState({ status: 'ready', guides: d.guides }))
+      .then((d: { guides: Guide[] }) => {
+        if (!Array.isArray(d?.guides)) {
+          throw new Error('Invalid guides payload');
+        }
+        cachedGuides = d.guides;
+        setState({ status: 'ready', guides: d.guides });
+      })
       .catch(() => {
         if (!ctl.signal.aborted) setState({ status: 'error', guides: [] });
       });
     return () => ctl.abort();
   }, [attempt]);
+
+  useEffect(() => {
+    if (!pendingFocusRef.current || state.status !== 'ready') return;
+    pendingFocusRef.current = false;
+    headingRef.current?.focus({ preventScroll: true });
+  }, [selected, state.status]);
 
   const zh = lang === 'zh';
   const guide = state.guides.find((g) => g.id === selected);
@@ -45,7 +78,12 @@ export function GuidesView({ catalog, lang, isHydratingFull, selected, savedName
   }, [catalog, zh]);
 
   const open = (id: string) => {
-    onSelect(id);
+    if (id === selected) {
+      headingRef.current?.focus({ preventScroll: true });
+    } else {
+      pendingFocusRef.current = true;
+      onSelect(id);
+    }
     document.getElementById('main-content')?.scrollIntoView({ block: 'start' });
   };
 
@@ -75,7 +113,7 @@ export function GuidesView({ catalog, lang, isHydratingFull, selected, savedName
   if (!guide) {
     return (
       <Column className="py-10">
-        <h2 className="font-display text-3xl sm:text-4xl" style={{ color: 'var(--text-primary)' }}>
+        <h2 ref={headingRef} tabIndex={-1} className="font-display text-3xl sm:text-4xl" style={{ color: 'var(--text-primary)' }}>
           {t(lang, 'guidesTitle')}
         </h2>
         <p className="mt-3 max-w-2xl text-[15px] leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
@@ -128,7 +166,7 @@ export function GuidesView({ catalog, lang, isHydratingFull, selected, savedName
           <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
           {t(lang, 'guidesAll')}
         </button>
-        <h2 className="mt-5 font-display text-3xl sm:text-4xl" style={{ color: 'var(--text-primary)' }}>
+        <h2 ref={headingRef} tabIndex={-1} className="mt-5 font-display text-3xl sm:text-4xl" style={{ color: 'var(--text-primary)' }}>
           {zh ? guide.title_zh : guide.title_en}
         </h2>
         <p className="mt-3 text-[15px] leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
@@ -153,6 +191,14 @@ export function GuidesView({ catalog, lang, isHydratingFull, selected, savedName
                     const repo = catalog.repoByNameLower.get(name.toLowerCase());
                     const line = repo ? resolveDisplayDescription(repo, catalog, lang, false).primary : null;
                     const desc = line?.text ?? '';
+                    const fallbackText = !repo
+                      ? isHydratingFull
+                        ? t(lang, 'hydratingFullCount')
+                        : loadFailed
+                          ? t(lang, 'guideItemLoadFailed')
+                          : t(lang, 'guideItemUnavailable')
+                      : '';
+                    const subtext = desc || fallbackText;
                     return (
                       <li key={name} className="flex items-start gap-2 px-4 py-3" style={{ borderColor: 'var(--border-default)' }}>
                         <div className="min-w-0 flex-1">
@@ -170,9 +216,13 @@ export function GuidesView({ catalog, lang, isHydratingFull, selected, savedName
                               <PlatformBadge platformId={repo.platformId} nameZh={repo.platformNameZh} nameEn={repo.platformNameEn} lang={lang} />
                             )}
                           </div>
-                          {(desc || (isHydratingFull && !repo)) && (
-                            <p lang={lineLangAttr(line, lang)} className="mt-0.5 text-[13px] leading-relaxed line-clamp-2" style={{ color: 'var(--text-secondary)' }}>
-                              {desc || t(lang, 'hydratingFullCount')}
+                          {subtext && (
+                            <p
+                              lang={desc ? lineLangAttr(line, lang) : undefined}
+                              className="mt-0.5 text-[13px] leading-relaxed line-clamp-2"
+                              style={{ color: desc ? 'var(--text-secondary)' : 'var(--text-muted)' }}
+                            >
+                              {subtext}
                             </p>
                           )}
                         </div>

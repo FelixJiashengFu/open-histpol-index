@@ -793,6 +793,7 @@ function AppContent() {
                     catalog={catalog}
                     lang={lang}
                     isHydratingFull={isHydratingFull}
+                    loadFailed={recordsError !== null}
                     selected={guideParam}
                     savedNames={savedNames}
                     onSelect={setGuide}

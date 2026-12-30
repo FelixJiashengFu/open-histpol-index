@@ -479,13 +479,18 @@ export function RepoDrawer({
               const s = catalog.subcategories[si];
               if (!s) return null;
               return (
-                <span
+                <button
                   key={s.id}
-                  className="px-3 py-1 rounded-full text-xs border"
-                  style={{ borderColor: 'var(--border-default)', color: 'var(--text-secondary)' }}
+                  type="button"
+                  onClick={() => {
+                    onSelectFacet({ domain: s.domainId, sub: s.id });
+                    onClose();
+                  }}
+                  className="press px-3 py-1 rounded-full text-xs border cursor-pointer hover:bg-[var(--accent-primary-soft)]"
+                  style={{ borderColor: 'var(--border-control)', color: 'var(--text-secondary)' }}
                 >
                   {lang === 'zh' ? s.name_zh : s.name_en}
-                </span>
+                </button>
               );
             })}
           </div>
@@ -525,13 +530,18 @@ export function RepoDrawer({
           </h3>
           <div className="flex flex-wrap gap-1.5">
             {matchedSources.map((src) => (
-              <span
+              <button
                 key={src}
-                className="px-2.5 py-0.5 rounded-full text-xs font-medium"
+                type="button"
+                onClick={() => {
+                  onSelectFacet({ source: src });
+                  onClose();
+                }}
+                className="press px-2.5 py-0.5 rounded-full text-xs font-medium cursor-pointer hover:opacity-85"
                 style={{ backgroundColor: 'var(--accent-teal-soft)', color: 'var(--accent-teal)' }}
               >
                 {SOURCE_LABELS[src]?.[lang] || src}
-              </span>
+              </button>
             ))}
           </div>
         </div>
@@ -543,15 +553,24 @@ export function RepoDrawer({
               {t(lang, 'allTopics')}
             </h3>
             <div className="flex flex-wrap gap-1.5">
-              {repo.topics.map((tp) => (
-                <span
-                  key={tp}
-                  className="px-2 py-0.5 rounded-full text-xs font-mono-num border"
-                  style={{ borderColor: 'var(--border-default)', color: 'var(--text-secondary)' }}
-                >
-                  #{tp}
-                </span>
-              ))}
+              {repo.topics.map((tp) => {
+                const clean = tp.trim();
+                const topicQuery = /\s/.test(clean) ? `"${clean.replace(/"/g, '')}"` : clean;
+                return (
+                  <button
+                    key={tp}
+                    type="button"
+                    onClick={() => {
+                      onSelectFacet({ q: topicQuery });
+                      onClose();
+                    }}
+                    className="press px-2 py-0.5 rounded-full text-xs font-mono-num border cursor-pointer hover:bg-[var(--accent-primary-soft)]"
+                    style={{ borderColor: 'var(--border-control)', color: 'var(--text-secondary)' }}
+                  >
+                    #{tp}
+                  </button>
+                );
+              })}
             </div>
           </div>
         )}
