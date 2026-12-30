@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react';
-import { Calendar, Sparkles, Star, Tag, TrendingUp } from 'lucide-react';
+import { Calendar, Rss, Sparkles, Star, Tag, TrendingUp } from 'lucide-react';
 import { ExternalIconLink } from './ExternalIconLink';
 import { BilingualDescription } from './BilingualDescription';
 import { MetricCounter, weeklyDeltaLabel } from './MetricValue';
@@ -288,12 +288,29 @@ export function WeeklyView({ changelog, loading = false, catalog, lang, bilingua
 
   return (
     <div className="relative max-w-[1360px] mx-auto px-4 sm:px-8 py-10 space-y-6">
-      <div>
-        <p className="eyebrow">{t(lang, 'weeklyEyebrow')} · {changelog.generated_at?.slice(0, 10)}</p>
-        <h2 className="font-display mt-2 text-3xl sm:text-[2.75rem] leading-tight">{t(lang, 'weeklyTitle')}</h2>
-        <p className="mt-1 text-sm" style={{ color: 'var(--text-secondary)' }}>
-          {t(lang, 'weeklySubtitle', { platforms: platformCount, channels: channelCount })}
-        </p>
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <p className="eyebrow">{t(lang, 'weeklyEyebrow')} · {changelog.generated_at?.slice(0, 10)}</p>
+          <h2 className="font-display mt-2 text-3xl sm:text-[2.75rem] leading-tight">{t(lang, 'weeklyTitle')}</h2>
+          <p className="mt-1 text-sm" style={{ color: 'var(--text-secondary)' }}>
+            {t(lang, 'weeklySubtitle', { platforms: platformCount, channels: channelCount })}
+          </p>
+        </div>
+        <a
+          href={lang === 'zh' ? './feed.zh.xml' : './feed.xml'}
+          target="_blank"
+          rel="noopener noreferrer"
+          type="application/atom+xml"
+          className="press inline-flex items-center gap-2 rounded-full border px-3.5 py-2 text-xs font-medium shrink-0 hover:bg-[var(--accent-primary-soft)]"
+          style={{
+            borderColor: 'var(--border-default)',
+            backgroundColor: 'var(--bg-surface)',
+            color: 'var(--text-primary)',
+          }}
+        >
+          <Rss className="w-3.5 h-3.5 shrink-0" style={{ color: 'var(--accent-amber)' }} aria-hidden="true" />
+          <span>{t(lang, 'weeklySubscribeAtom')}</span>
+        </a>
       </div>
 
       {summaryMetrics.length > 0 && (

@@ -62,7 +62,7 @@ export function Header({ lang, onToggleLang, dark, onToggleTheme, activeTab, onC
     },
     { label: t(lang, 'navMethodology'), href: `${REPO}/blob/main/docs/METHODOLOGY_AND_ARCHITECTURE${zh ? '.zh-CN' : ''}.md` },
     { label: t(lang, 'navChangelog'), href: `${REPO}/releases` },
-    { label: t(lang, 'navData'), href: `${REPO}/tree/main/public/data` },
+    { label: t(lang, 'navOpenApi'), href: './api/v1/index.json' },
     { label: t(lang, 'submitRepo'), href: `${REPO}/issues/new?template=submit-repo.yml` },
   ];
 

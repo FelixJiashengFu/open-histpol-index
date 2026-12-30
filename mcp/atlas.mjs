@@ -128,7 +128,7 @@ export async function search({ query = '', domain, subfield, period, region, pla
     if (f.region && !e.regions.includes(f.region)) continue;
     if (f.platform && e.platform !== f.platform) continue;
     if (lang && e.language.toLowerCase() !== lang) continue;
-    if (min_stars && (e.stars ?? 0) < min_stars) continue;
+    if (min_stars && metric(e) < min_stars) continue;
     if (!must.every((w) => e.text.includes(w)) || never.some((w) => e.text.includes(w))) continue;
     const n = e.name.toLowerCase();
     hits.push({ e, score: e.quality + must.reduce((s, w) => s + (n.includes(w) ? 25 : 0), 0) });
