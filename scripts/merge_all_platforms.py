@@ -71,6 +71,7 @@ from taxonomy import (  # noqa: E402
     normalize_platform,
     normalize_source,
     score_relevance,
+    weekly_new_sort_key,
 )
 from facets import ERAS, REGIONS, detect_facets  # noqa: E402
 from journal_consolidate import consolidate_journal_records  # noqa: E402
@@ -578,8 +579,6 @@ def _reclassify_existing_record(
     c_date = str(rec.get("created_date") or "")
     c_days = days_since(c_date, now) if c_date else p_days
 
-    if old_flags & 2:
-        norm_rec["newly_discovered"] = True
     quality, new_flags = compute_quality_and_flags(
         norm_rec,
         relevance_score=rel_score,
@@ -1473,7 +1472,7 @@ def merge_all_platforms(mode: str = "full", reclassify: bool | None = None) -> N
         "generated_at": now_iso,
         "run_mode": mode,
         "summary": sync_entry,
-        "new_repos": [compact_digest(r) for r in sorted(weekly_new, key=lambda x: (-x["stars"], x["pushed_days"]))[:100]],
+        "new_repos": [compact_digest(r) for r in sorted(weekly_new, key=lambda x: weekly_new_sort_key(x, now))[:100]],
         "rising_repos": [compact_digest(r) for r in rising_repos[:100]],
         "recent_releases": [compact_digest(r) for r in recent_releases[:100]],
         "niche_highlights": [compact_digest(r) for r in sorted(niche_gems, key=lambda x: (x["pushed_days"], -x["quality"]))[:60]],

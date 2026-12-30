@@ -48,7 +48,7 @@ const TOOLS = [
   },
   {
     name: 'whats_new',
-    description: 'New and fast-rising entries of the latest weekly sync.',
+    description: 'Newly indexed active tools and fast-rising entries from the latest weekly sync, including created_date and pushed_days recency metadata.',
     inputSchema: { type: 'object', properties: { limit: { type: 'integer', minimum: 1, maximum: 50 } } },
     run: (a) => whatsNew(a.limit ?? 10),
   },

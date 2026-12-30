@@ -56,7 +56,7 @@ for (const lang of ['en', 'zh']) {
   const zh = lang === 'zh';
   const self = SITE + (zh ? 'feed.zh.xml' : 'feed.xml');
   const items = [
-    ...weekly.new_repos.slice(0, 40).map((r) => ({ r, kind: zh ? '新增' : 'New' })),
+    ...weekly.new_repos.slice(0, 40).map((r) => ({ r, kind: zh ? '新收录活跃' : 'Newly indexed' })),
     ...weekly.rising_repos.filter((r) => r.stars_delta > 0).slice(0, 20).map((r) => ({ r, kind: zh ? `本周 +${r.stars_delta}★` : `+${r.stars_delta}★ this week` })),
   ];
   const seen = new Set();
@@ -64,12 +64,23 @@ for (const lang of ['en', 'zh']) {
     .filter(({ r }) => !seen.has(r.full_name) && seen.add(r.full_name))
     .map(({ r, kind }) => {
       const link = `${SITE}?repo=${encodeURIComponent(r.full_name)}`;
+      const recencyParts = [];
+      if (r.created_date) recencyParts.push(zh ? `创建于 ${r.created_date}` : `Created ${r.created_date}`);
+      if (typeof r.pushed_days === 'number' && r.pushed_days < 9000) {
+        recencyParts.push(
+          zh
+            ? (r.pushed_days === 0 ? '今日更新' : `${r.pushed_days} 天前更新`)
+            : (r.pushed_days === 0 ? 'Updated today' : `Updated ${r.pushed_days}d ago`),
+        );
+      }
+      const descText = (zh && zhOf.get(r.full_name)) || r.desc || '';
+      const summaryText = recencyParts.length ? `${descText}${descText ? ' — ' : ''}${recencyParts.join(' · ')}` : descText;
       return `  <entry>
     <id>${xml(link)}#${weekly.generated_at.slice(0, 10)}</id>
     <title>${xml(`${kind}: ${r.full_name}`)}</title>
     <link href="${xml(link)}"/>
     <updated>${weekly.generated_at}</updated>
-    <summary>${xml((zh && zhOf.get(r.full_name)) || r.desc)}</summary>
+    <summary>${xml(summaryText)}</summary>
   </entry>`;
     })
     .join('\n');
@@ -103,7 +114,7 @@ Entry descriptions are written by the projects themselves. The atlas takes no po
 - [API index](${SITE}${api}/index.json): domains, subfields, periods and regions with counts and links
 - [Research guides](${SITE}${api}/guides.json): ${guides.length} step-by-step guides that name tools and datasets
 - [Full catalog](${SITE}data/repos.json): columnar JSON, about ${Math.round(fs.statSync(path.join(root, 'public/data/repos.json')).size / 1048576)} MB
-- [Atom feed](${SITE}feed.xml): new and rising entries of the last sync
+- [Atom feed](${SITE}feed.xml): newly indexed active and rising entries of the last sync
 
 ## Domains
 

@@ -61,6 +61,7 @@ from taxonomy import (  # noqa: E402
     days_since,
     normalize_source,
     score_relevance,
+    weekly_new_sort_key,
 )
 from http_utils import (  # noqa: E402
     DEFAULT_USER_AGENT,
@@ -1359,7 +1360,7 @@ def build_outputs(
         "generated_at": now_iso,
         "run_mode": mode,
         "summary": sync_entry,
-        "new_repos": [compact_digest(r) for r in sorted(weekly_new, key=lambda x: (-x["stars"], x["pushed_days"]))[:100]],
+        "new_repos": [compact_digest(r) for r in sorted(weekly_new, key=lambda x: weekly_new_sort_key(x, now))[:100]],
         "rising_repos": [compact_digest(r) for r in rising_repos[:100]],
         "recent_releases": [compact_digest(r) for r in recent_releases[:100]],
         "niche_highlights": [compact_digest(r) for r in sorted(niche_gems, key=lambda x: (x["pushed_days"], -x["quality"]))[:60]],

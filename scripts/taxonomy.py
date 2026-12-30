@@ -720,7 +720,18 @@ NOISE_RE = re.compile(
     r"cab[- ]archives?|tarballs?|compress (?:and|&) decompress|"
     r"github profile|profile readme|dotfiles|omarchy|(?:vs ?code|ide|terminal) theme|weather (?:station|plugin)|"
     r"face swap|photo album|e-?commerce|recipe app|fitness|workout|dating app|"
-    r"(?:git|code|software|repo(?:sitory)?|codebase|commit) archa?eology|archa?eology of (?:code|git|a codebase))\b",
+    r"(?:git|code|software|repo(?:sitory)?|codebase|commit) archa?eology|archa?eology of (?:code|git|a codebase)|"
+    r"paid scraping|scraping service|for-hire scraper|"
+    r"ziweidoushu|astrology|horoscope|divination|tarot|natal chart|birth chart|zodiac|fortune[- ]?telling|bazi|feng ?shui|"
+    r"heart[- ]?(?:disease|health|attack|failure)[- ]?(?:prediction|classification|detection|risk)?|hearthealthprediction|"
+    r"diabetes[- ]?(?:prediction|classification|detection)|"
+    r"(?:breast|lung|skin|brain)[- ]?(?:cancer|tumor)[- ]?(?:prediction|classification|detection)|"
+    r"disease[- ]?prediction|clinical[- ]?(?:prediction|decision support)|"
+    r"patient[- ]?(?:readmission|mortality|survival)[- ]?prediction|"
+    r"stroke[- ]?prediction|pneumonia[- ]?detection|"
+    r"alzheimer'?s?[- ]?(?:prediction|detection|classification)|parkinson'?s?[- ]?(?:prediction|detection))\b|"
+    r"代爬(?:取|虫)?|爬虫练习|js逆向|逆向案例|需要(?:数据)?可联系|有偿(?:代)?爬|接单爬虫|定制爬虫|"
+    r"紫微斗数|紫微排盘|八字排盘|生辰八字|四柱八字|算命|塔罗牌?|占星(?:术|盘|学)?|星盘|奇门遁甲|梅花易数|六爻|排盘算法|命理(?:分析|系统|预测)?|风水(?:罗盘|测算)?|运势(?:预测|分析)?",
     re.IGNORECASE,
 )
 
@@ -790,7 +801,7 @@ EVERYDAY_PHRASES_RE = re.compile(
     r"项目|对话|提交|说说|截图|报警|告警|股价|走势|净值|成交|k线|开奖|最高|最低|最佳|新高|曲线|查询|列表|缓存|状态|日志|收益|回测|遗留|上的今天)|"
     r"(?:浏览|搜索|聊天|播放|观看|访问|剪贴板|剪切板|输入|命令|会话|对话|操作|修改|更新|下载|版本|开奖|天气|股票|价格|通话|查询|学习|消费|提交|编辑|"
     r"阅读|订单|空间|动态|笔记|变更|记录|全部|播放器|消息)(?:的)?历史(?!学|人|事|地|文|研|上)|"
-    r"(?:考研|高考|中考|高中|初中|公考|肖秀荣|思想)[^，。；,;]{0,8}政治|政治[^，。；,;]{0,6}(?:考研|题库|刷题|背诵|选择题)|"
+    r"(?:考研|高考|中考|高中|初中|公考|肖秀荣|思想)[^，。；,;]{0,8}政治|政治[^，。；,;]{0,6}(?:考研|题库|刷题|背诵|选择题)|政治(?:任务|正确|面貌)|"
     r"(?:客户|患者|病人|员工|学生|个人|健康|会员|宠物|车辆|设备|用户|人物全?|电子病历)档案|"
     r"(?:遵守|违反|触犯|符合)[^，。；,;]{0,10}(?:法律法规|法律|法规)|法律(?:责任|声明|风险|免责|后果)|"
     r"(?:leader|master|主节点|领导者?|集群|主备|raft)\s*选举|"
@@ -1679,8 +1690,9 @@ def compute_quality_and_flags(
 
     quality = round(min(100.0, max(1.0, impact_pts + recency_pts + hygiene_pts + provenance_pts - archive_penalty)), 1)
 
-    is_new = created_days_ago <= 14 or bool(repo.get("newly_discovered"))
     is_non_github = platform != "github"
+    fresh_activity = (pushed_days_ago <= 365 or has_release) if is_non_github else (pushed_days_ago <= 180)
+    is_new = not archived and (created_days_ago <= 30 or (bool(repo.get("newly_discovered")) and fresh_activity))
     if not is_non_github:
         is_niche_gem = (
             not archived
@@ -1720,6 +1732,31 @@ def compute_quality_and_flags(
         flags |= 32
 
     return quality, flags
+
+
+def weekly_new_score(repo: dict[str, Any], now: datetime | None = None) -> float:
+    """Recency-weighted ranking score for weekly new_repos.
+
+    Prioritizes recently created and recently pushed repositories with strong
+    quality scores over older high-star backfill entries.
+    """
+    created_raw = repo.get("created_date") or repo.get("created_at")
+    created_days = days_since(str(created_raw) if created_raw else None, now)
+    pushed_raw = repo.get("pushed_days")
+    pushed_days = max(0, int(pushed_raw)) if pushed_raw is not None else 9999
+    quality = float(repo.get("quality") or 0.0)
+
+    creation_pts = 40.0 * math.exp(-created_days / 60.0) if created_days < 9999 else 0.0
+    push_pts = 25.0 * math.exp(-pushed_days / 45.0) if pushed_days < 9999 else 0.0
+    quality_pts = 0.5 * quality
+    return round(creation_pts + push_pts + quality_pts, 4)
+
+
+def weekly_new_sort_key(repo: dict[str, Any], now: datetime | None = None) -> tuple[float, int, float, str]:
+    pushed_raw = repo.get("pushed_days")
+    pushed_days = max(0, int(pushed_raw)) if pushed_raw is not None else 9999
+    quality = float(repo.get("quality") or 0.0)
+    return (-weekly_new_score(repo, now), pushed_days, -quality, str(repo.get("full_name") or "").lower())
 
 
 def days_since(iso_ts: str | None, now: datetime | None = None) -> int:
