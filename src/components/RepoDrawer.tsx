@@ -441,7 +441,7 @@ export function RepoDrawer({
             type="button"
             onClick={() => copy(buildRepoPermalink(repo.fullName, window.location.origin, window.location.pathname), 'permalink')}
             className="press inline-flex items-center gap-1.5 h-10 px-4 rounded-full text-[13px] font-semibold border cursor-pointer hover:bg-[var(--accent-primary-soft)]"
-            style={{ borderColor: 'var(--border-default)', color: 'var(--text-primary)', backgroundColor: 'var(--bg-surface)' }}
+            style={{ borderColor: 'var(--border-control)', color: 'var(--text-primary)', backgroundColor: 'var(--bg-surface)' }}
           >
             {copyIcon('permalink', Link2, 'w-3.5 h-3.5')}
             <span>{copyText('permalink', 'copyLink')}</span>

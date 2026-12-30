@@ -151,7 +151,7 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
                   height: '36px',
                   padding: '0 16px',
                   borderRadius: '9999px',
-                  border: '1px solid var(--border-default, #e7e7ea)',
+                  border: '1px solid var(--border-control, #8e8e98)',
                   backgroundColor: 'var(--bg-canvas, #fafafa)',
                   color: 'var(--text-primary, #0a0a0a)',
                   fontSize: '13px',
