@@ -18,6 +18,8 @@
 
 <p><a href="README.md">English</a> · <b>简体中文</b></p>
 
+<p align="center"><a href="https://github.com/FelixJiashengFu/open-histpol-index#start-of-content" title="打开仓库后，点击右上角的 Star"><img src=".github/star-zh.svg" width="182" height="36" alt="在 GitHub 点星 · open-histpol-index"></a></p>
+
 <p>
   <a href="https://felixjiashengfu.github.io/open-histpol-index/"><strong>▶ 在线网页图谱</strong></a> ·
   <a href="#项目简介">项目简介</a> ·
@@ -28,8 +30,6 @@
   <a href="#快速开始与编程调用">快速开始</a> ·
   <a href="#自动化校验ci-与开源协议">校验与协议</a>
 </p>
-
-<p align="center"><a href="https://github.com/FelixJiashengFu/open-histpol-index#start-of-content" title="打开仓库后，点击右上角的 Star"><img src=".github/star-zh.svg" width="182" height="36" alt="在 GitHub 点星 · open-histpol-index"></a></p>
 
 <img src="docs/assets/hero-preview.zh.svg" width="920" alt="各领域的收录量和领域交集。条形图列出 {{domains_n}} 个领域的数量与占比，热图显示每对学科共有的条目数。">
 
