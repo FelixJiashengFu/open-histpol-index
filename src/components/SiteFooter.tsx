@@ -39,7 +39,7 @@ export function SiteFooter({ lang, version, meta, onChangeTab, onToggleLang }: S
     {
       title: t(lang, 'footerProject'),
       links: [
-        { label: 'GitHub', href: REPO_URL },
+        { label: zh ? '在 GitHub 上点星' : 'Star on GitHub', href: REPO_URL },
         { label: t(lang, 'navChangelog'), href: CHANGELOG_URL },
         { label: t(lang, 'submitRepo'), href: `${REPO_URL}/issues/new?template=submit-repo.yml` },
         { label: 'CONTRIBUTING', href: `${REPO_URL}/blob/main/CONTRIBUTING.md` },
