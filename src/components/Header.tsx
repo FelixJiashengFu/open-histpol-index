@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Bookmark, Languages, Menu, Moon, Search, Sun, X } from 'lucide-react';
+import { Bookmark, Languages, Menu, Moon, Search, Star, Sun, X } from 'lucide-react';
 import { t, toBcp47 } from '../i18n/translations';
 import type { Lang, ViewTab } from '../types/catalog';
 import { Column, Divider } from './Frame';
@@ -42,6 +42,7 @@ export function Header({
   onToggleSavedView,
 }: HeaderProps) {
   const zh = lang === 'zh';
+  const starLabel = zh ? '在 GitHub 上给 OpenHistPolIndex 点星' : 'Star OpenHistPolIndex on GitHub';
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const headerRef = useRef<HTMLElement>(null);
   const menuToggleRef = useRef<HTMLButtonElement>(null);
@@ -81,7 +82,7 @@ export function Header({
   ];
 
   const iconBtn =
-    'press inline-flex h-9 items-center justify-center gap-1.5 rounded-full px-1.5 sm:px-2 lg:px-2.5 text-[13px] font-medium cursor-pointer hover:bg-[var(--accent-primary-soft)]';
+    'press inline-flex h-9 items-center justify-center gap-1.5 rounded-full px-1.5 max-[370px]:px-1 sm:px-2 lg:px-2.5 text-[13px] font-medium cursor-pointer hover:bg-[var(--accent-primary-soft)]';
 
   return (
     <header
@@ -94,10 +95,10 @@ export function Header({
           type="button"
           aria-label={t(lang, 'homeLink')}
           onClick={onHome}
-          className="press flex items-center text-[16px] max-[360px]:text-[14px] lg:text-[19px] tracking-tight cursor-pointer shrink-0"
+          className="press flex items-center text-[16px] max-[370px]:text-[14px] lg:text-[19px] tracking-tight cursor-pointer shrink-0"
           style={{ color: 'var(--text-primary)' }}
         >
-          <img src="./favicon.svg?v=histpol" alt="" width="32" height="32" className="mr-2 size-7 max-[360px]:mr-1.5 max-[360px]:size-6 lg:size-8" />
+          <img src="./favicon.svg?v=histpol" alt="" width="32" height="32" className="mr-2 size-7 max-[370px]:mr-1.5 max-[370px]:size-6 lg:size-8" />
           <span className="font-light">Open</span>
           <span className="font-semibold">HistPolIndex</span>
         </button>
@@ -144,7 +145,7 @@ export function Header({
             aria-pressed={savedActive}
             aria-label={`${t(lang, 'presetSaved')} (${savedCount})`}
             title={t(lang, 'presetSaved')}
-            className="press inline-flex h-9 items-center justify-center gap-1 sm:gap-1.5 rounded-full border px-2 sm:px-2.5 lg:px-3 text-[13px] font-medium cursor-pointer hover:bg-[var(--accent-primary-soft)] transition-colors"
+            className="press inline-flex h-9 items-center justify-center gap-1 sm:gap-1.5 rounded-full border px-1.5 max-[370px]:px-1 sm:px-2.5 lg:px-3 text-[13px] font-medium cursor-pointer hover:bg-[var(--accent-primary-soft)] transition-colors"
             style={{
               backgroundColor: savedActive ? 'var(--accent-primary-soft)' : 'transparent',
               borderColor: savedActive ? 'var(--border-default)' : 'transparent',
@@ -168,9 +169,22 @@ export function Header({
           <button type="button" onClick={onOpenSearch} aria-label={t(lang, 'openSearch')} title={t(lang, 'openSearch')} className={iconBtn}>
             <Search className="w-4 h-4" aria-hidden="true" />
           </button>
-          <a href={REPO} target="_blank" rel="noopener noreferrer" aria-label="GitHub" title="GitHub" className={iconBtn}>
-            <GithubMark className="w-4 h-4" />
-            <span className="hidden lg:inline">GitHub</span>
+          <a
+            href={REPO}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={starLabel}
+            title={starLabel}
+            className={`${iconBtn} group bg-[var(--accent-primary-soft)] hover:text-[var(--text-primary)]`}
+          >
+            <span className="relative">
+              <GithubMark className="w-4 h-4" />
+              <Star
+                className="absolute -bottom-1 -right-1 size-3 fill-amber-300 text-amber-900 motion-safe:transition-transform group-hover:scale-110"
+                aria-hidden="true"
+              />
+            </span>
+            <span className="hidden lg:inline">{zh ? '点星' : 'Star'}</span>
           </a>
           <button type="button" onClick={onToggleLang} aria-label={t(lang, 'toggleLang')} title={t(lang, 'toggleLang')} className={iconBtn}>
             <Languages className="w-4 h-4" aria-hidden="true" />
