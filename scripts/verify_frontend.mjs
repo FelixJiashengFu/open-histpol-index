@@ -42,6 +42,7 @@ const { fastHttpUrl, safeGitCloneUrl, safeHttpUrl, safeInstallCmd } = await impo
 const { buildEntryCommands } = await importTsModule('src/data/commands.ts');
 const { buildEntryCitations, buildRepoPermalink } = await importTsModule('src/data/citations.ts');
 const { computeInsightsAnalytics, resolveInsightsAnalytics } = await importTsModule('src/data/insightsAnalytics.ts');
+const { CHANGELOG_URL, REPO_URL } = await importTsModule('src/data/projectLinks.ts');
 
 const metaPath = path.join(root, 'public/data/meta.json');
 const reposPath = path.join(root, 'public/data/repos.json');
@@ -816,6 +817,37 @@ try {
   await verifyLangAttributes();
 } catch (err) {
   fail(err instanceof Error ? err.message : String(err));
+}
+
+// 17. Release & changelog links point to CHANGELOG.md (no broken /releases URLs)
+{
+  const changelogPath = path.join(root, 'CHANGELOG.md');
+  if (!fs.existsSync(changelogPath)) {
+    fail('CHANGELOG.md is missing at repository root');
+  }
+  if (
+    !REPO_URL ||
+    !CHANGELOG_URL ||
+    !CHANGELOG_URL.endsWith('/blob/main/CHANGELOG.md') ||
+    CHANGELOG_URL !== `${REPO_URL}/blob/main/CHANGELOG.md`
+  ) {
+    fail(`Invalid CHANGELOG_URL (${JSON.stringify(CHANGELOG_URL)}) for REPO_URL (${JSON.stringify(REPO_URL)})`);
+  }
+  const chromeComponents = [
+    'src/components/Header.tsx',
+    'src/components/FilterSidebar.tsx',
+    'src/components/SiteFooter.tsx',
+  ];
+  for (const rel of chromeComponents) {
+    const src = fs.readFileSync(path.join(root, rel), 'utf8');
+    if (/\/releases(?:\/tag\/)?/.test(src)) {
+      fail(`${rel} still contains a /releases or /releases/tag/ URL`);
+    }
+    if (!src.includes('CHANGELOG_URL')) {
+      fail(`${rel} does not reference CHANGELOG_URL`);
+    }
+  }
+  console.log('  [changelog-links] CHANGELOG.md exists and chrome components use CHANGELOG_URL without /releases URLs');
 }
 
 if (failures.length > 0) {
