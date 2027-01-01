@@ -29,6 +29,8 @@
   <a href="#verification-ci--license">Verification &amp; License</a>
 </p>
 
+<p align="center"><a href="https://github.com/FelixJiashengFu/open-histpol-index#start-of-content" title="Open the repository and select Star at the top right"><img src=".github/star.svg" width="192" height="36" alt="Star on GitHub · open-histpol-index"></a></p>
+
 <img src="docs/assets/hero-preview.svg" width="920" alt="Entry counts and shares for {{domains_n}} fields, with a heatmap of the number of entries shared by each pair.">
 
 <sub>Panel A shows shares of all {{total}} entries. An entry can belong to several fields. Both axes in B use the field numbers from A. Slashes mark self-comparisons.</sub>
