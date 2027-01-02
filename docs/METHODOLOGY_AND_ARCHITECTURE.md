@@ -103,7 +103,7 @@ H(D) = -\sum_{d} p_d \log_2 p_d = 3.488\text{ bits}
 
 A normalized entropy of $`91.6\%`$ means coverage is balanced across the fields, from digital texts, archives and historical GIS through quantitative history and prosopography, political text, elections, legislatures, public opinion, conflict, comparative governance, policy and law, and methods to research infrastructure and teaching.
 
-**Periods and regions.** [`facets.py`](../scripts/facets.py) gives every record two more masks: `eraMask` (8 historical periods) and `regionMask` (13 world regions). A label is set only when the name, description or topics state a period, dynasty, date or place; nothing is inferred, so a missing label means only that the text does not say. At present 5,983 records (`11.9%`) have a period and 19,806 (`39.4%`) a region. Values written by hand in the seed files (`eras`, `regions`) override the detection.
+**Periods and regions.** [`facets.py`](../scripts/facets.py) gives every record two more masks: `eraMask` (8 historical periods) and `regionMask` (13 world regions). A label is set only when the name, description or topics state a period, dynasty, date or place; nothing is inferred, so a missing label means only that the text does not say. At present 5,935 records (`11.8%`) have a period and 19,748 (`39.3%`) a region. Values written by hand in the seed files (`eras`, `regions`) override the detection.
 
 ---
 
@@ -191,7 +191,7 @@ A curated signal is a seed, a JOSS paper, a research-org membership, or an arXiv
 
 The browser filters all 50,240 entries instantly with no backend server. `public/data/repos.json` packs each record into a **23-element tuple**. Language (`langIdx`) and license (`licIdx`) are dictionary-encoded, and `flags`, `domMask` and `srcMask` are integer bitmasks. Measured on the live catalog:
 
-- Columnar `repos.json` is **`16.44 MB`**, compared with **`28.0 MB`** as keyed-object JSON. That is a **1.72× compression ratio** (**42.0% smaller**, about `5.7 MB` over gzip).
+- Columnar `repos.json` is **`14.39 MB`**, compared with **`25.4 MB`** as keyed-object JSON. That is a **1.87× compression ratio** (**46.4% smaller**, about `5.3 MB` over gzip).
 - Client hydration ([`hydrateCatalog`](../src/data/loadCatalog.ts)) does the following:
   - lower-cases strings once
   - packs each record's own text (name, description, topics, curated Chinese) into ~1,024-record chunks. Records with CJK or other wide characters get chunks of their own, so the rest stays one-byte in V8
@@ -228,4 +228,4 @@ Every Monday at `03:00 UTC`, [`.github/workflows/weekly-sync.yml`](../.github/wo
 | Star Lorenz & Gini | $`G = \frac{\sum (2i-N-1)s_{(i)}}{N\sum s_{(i)}} = 0.9472`$ | [`InsightsView.tsx`](../src/components/InsightsView.tsx) | [`verify_methodology.py`](../scripts/verify_methodology.py) #11, #12 |
 | Partition conservation | Platforms = languages = licenses = $`50{,}240`$ | [`merge_all_platforms.py`](../scripts/merge_all_platforms.py) | [`verify_methodology.py`](../scripts/verify_methodology.py) #5–#7, #15 |
 | Canonical dedup | `extract_github_slug` + DOI + normalized URL/homepage | [`normalizers.py`](../scripts/normalizers.py), [`merge_all_platforms.py`](../scripts/merge_all_platforms.py) | [`test_merge_dedup.py`](../scripts/tests/test_merge_dedup.py), #13 |
-| Columnar retrieval | 23-column tuple (`1.72×`), operators + bitmask filter (< 60 ms per query) | [`loadCatalog.ts`](../src/data/loadCatalog.ts), [`searchEngine.ts`](../src/data/searchEngine.ts) | [`verify_frontend.mjs`](../scripts/verify_frontend.mjs), #19 |
+| Columnar retrieval | 23-column tuple (`1.87×`), operators + bitmask filter (< 60 ms per query) | [`loadCatalog.ts`](../src/data/loadCatalog.ts), [`searchEngine.ts`](../src/data/searchEngine.ts) | [`verify_frontend.mjs`](../scripts/verify_frontend.mjs), #19 |

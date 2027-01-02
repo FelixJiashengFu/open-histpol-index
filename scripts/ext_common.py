@@ -12,6 +12,7 @@ import html
 import json
 import re
 import sys
+import threading
 import time
 import urllib.error
 import urllib.parse
@@ -26,6 +27,7 @@ from http_utils import (  # noqa: E402
     DEFAULT_USER_AGENT,
     ResponseTooLargeError,
     UnsafeURLError,
+    close_pooled_connections,
     read_response_bytes,
     safe_urlopen,
     write_json_atomic,
@@ -33,7 +35,7 @@ from http_utils import (  # noqa: E402
 from normalizers import normalize_homepage  # noqa: E402
 from normalizers import normalize_language as canon_language  # noqa: E402
 from normalizers import normalize_license as canon_license  # noqa: E402
-from normalizers import sanitize_install_cmd  # noqa: E402
+from normalizers import sanitize_install_cmd, truncate_description  # noqa: E402
 
 ROOT_DIR = Path(__file__).resolve().parents[1]
 CACHE_DIR = ROOT_DIR / ".cache"
@@ -110,10 +112,7 @@ def clean_html(text: Any, max_len: int = 420) -> str:
     s = _TAG_ANY_RE.sub("", s)
     s = _MD_LINK_RE.sub(r"\1", s)
     s = html.unescape(s)
-    s = _WS_RE.sub(" ", s).strip()
-    if len(s) > max_len:
-        s = s[: max_len - 1].rstrip(" ,;:-") + "…"
-    return s
+    return truncate_description(s, max_len=max_len)
 
 
 def norm_date(val: Any) -> str:
@@ -232,19 +231,25 @@ def make_record(
 
 
 # ---------------------------------------------------------------------------
-# HTTP (stdlib urllib, polite retries)
+# HTTP (stdlib keep-alive pool via safe_urlopen, thread-safe polite pacing)
 # ---------------------------------------------------------------------------
 
+_last_hit_lock = threading.Lock()
 _last_hit: dict[str, float] = {}
 
 
 def _pace(url: str, min_interval: float) -> None:
+    if min_interval <= 0:
+        return
     host = urllib.parse.urlparse(url).netloc.lower()
-    now = time.monotonic()
-    wait = _last_hit.get(host, 0.0) + min_interval - now
+    with _last_hit_lock:
+        now = time.monotonic()
+        last = _last_hit.get(host)
+        target = now if last is None else max(now, last + min_interval)
+        wait = target - now
+        _last_hit[host] = target
     if wait > 0:
         time.sleep(wait)
-    _last_hit[host] = time.monotonic()
 
 
 def http_get_text(

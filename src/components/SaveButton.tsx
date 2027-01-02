@@ -17,7 +17,7 @@ export function SaveButton({ saved, name, lang, onToggle, labelled = false }: Sa
     <button
       type="button"
       aria-pressed={saved}
-      aria-label={`${label}: ${name}`}
+      aria-label={labelled ? undefined : `${label}: ${name}`}
       title={label}
       onClick={onToggle}
       className={
@@ -32,7 +32,12 @@ export function SaveButton({ saved, name, lang, onToggle, labelled = false }: Sa
       }}
     >
       <Bookmark className="w-3.5 h-3.5" fill={saved ? 'currentColor' : 'none'} aria-hidden="true" />
-      {labelled && <span>{saved ? t(lang, 'savedEntry') : t(lang, 'saveEntry')}</span>}
+      {labelled && (
+        <>
+          <span>{saved ? t(lang, 'savedEntry') : t(lang, 'saveEntry')}</span>
+          <span className="sr-only">: {name}</span>
+        </>
+      )}
     </button>
   );
 }

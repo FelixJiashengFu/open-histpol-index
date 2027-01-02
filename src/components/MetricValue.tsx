@@ -7,8 +7,8 @@ export type MetricKind = RepoMetric | 'forks';
 
 /** Localised title label for a record's popularity or fork counter. */
 export function metricLabel(metric: MetricKind, lang: Lang): string {
-  if (metric === 'citations') return lang === 'zh' ? '被引' : 'Citations';
-  if (metric === 'likes') return lang === 'zh' ? '点赞' : 'Likes';
+  if (metric === 'citations') return t(lang, 'citationsLabel');
+  if (metric === 'likes') return t(lang, 'likesLabel');
   if (metric === 'forks') return t(lang, 'forksLabel');
   return t(lang, 'starsLabel');
 }
@@ -16,16 +16,16 @@ export function metricLabel(metric: MetricKind, lang: Lang): string {
 /** Localised accessible unit label announced alongside a numeric metric value. */
 export function metricUnitLabel(metric: MetricKind, lang: Lang, count?: number): string {
   const singular = count === 1;
-  if (metric === 'citations') return lang === 'zh' ? '被引' : singular ? 'citation' : 'citations';
-  if (metric === 'likes') return lang === 'zh' ? '点赞' : singular ? 'like' : 'likes';
-  if (metric === 'forks') return lang === 'zh' ? '复刻' : singular ? 'fork' : 'forks';
-  return lang === 'zh' ? '星标' : singular ? 'star' : 'stars';
+  if (metric === 'citations') return t(lang, singular ? 'metricUnitCitationOne' : 'metricUnitCitationOther');
+  if (metric === 'likes') return t(lang, singular ? 'metricUnitLikeOne' : 'metricUnitLikeOther');
+  if (metric === 'forks') return t(lang, singular ? 'metricUnitForkOne' : 'metricUnitForkOther');
+  return t(lang, singular ? 'metricUnitStarOne' : 'metricUnitStarOther');
 }
 
 /** Localised accessible suffix for weekly metric deltas. */
 export function weeklyDeltaLabel(metric: MetricKind, lang: Lang, delta?: number): string {
   const unit = metricUnitLabel(metric, lang, delta);
-  return lang === 'zh' ? `本周新增${unit}` : `${unit} this week`;
+  return t(lang, 'metricWeeklyDelta', { unit });
 }
 
 export function MetricIcon({ metric, className }: { metric: MetricKind; className?: string }) {

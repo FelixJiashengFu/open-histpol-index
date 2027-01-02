@@ -6,7 +6,8 @@ import { getEntry, guide, overview, search, whatsNew } from './atlas.mjs';
 const HELP = `ohp: search OpenHistPolIndex from the terminal
 
   ohp search <words>   [--domain ID] [--subfield ID] [--period ID] [--region ID] [--platform ID]
-                       [--language R] [--min-stars N] [--sort relevance|stars|updated] [--limit N]
+                       [--language R] [--min-stars N (stars, likes, or citations)]
+                       [--sort relevance|stars|updated] [--limit N]
   ohp show <name>      one entry, e.g. ohp show mittagessen/kraken
   ohp ids              every domain, subfield, period, region and platform id
   ohp guide [id]       research guides   [--lang zh]

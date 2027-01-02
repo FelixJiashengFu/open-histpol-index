@@ -18,7 +18,7 @@ export function FacetList({ title, allLabel, facets, selected, lang, onSelect }:
     fontWeight: active ? 600 : 400,
   });
   return (
-    <FilterGroup label={title} className="space-y-1 max-h-72 overflow-y-auto scroll-py-3 pr-1">
+    <FilterGroup label={title}>
       <button
         type="button"
         aria-pressed={!selected}

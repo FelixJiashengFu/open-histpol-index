@@ -15,6 +15,7 @@ Sources:
 from __future__ import annotations
 
 import argparse
+import concurrent.futures
 import re
 import sys
 import urllib.parse
@@ -112,41 +113,59 @@ def crawl_gitlab_com(mode: str) -> list[dict[str, Any]]:
     return list(out.values())
 
 
+def _crawl_one_institutional_gitlab(
+    host: str,
+    label: str,
+    max_pages: int,
+    need_domain: bool,
+    mode: str,
+) -> list[dict[str, Any]]:
+    pages = max(1, max_pages // 4) if mode == "weekly" else max_pages
+    host_recs: list[dict[str, Any]] = []
+    for page in range(1, pages + 1):
+        url = (
+            f"https://{host}/api/v4/projects?visibility=public&order_by=star_count&sort=desc"
+            f"&per_page=100&page={page}"
+        )
+        try:
+            items = http_get_json(url, min_interval=0.5, timeout=60)
+        except Exception as e:
+            print(f"  [gitlab-inst] {host} page {page} failed: {e}", flush=True)
+            break
+        if not isinstance(items, list) or not items:
+            break
+        for p in items:
+            stars = int(p.get("star_count") or 0)
+            forks = int(p.get("forks_count") or 0)
+            desc = str(p.get("description") or "").strip()
+            # Institutional instances host lots of personal scratch space: require community signal + a description
+            if (stars < 1 and forks < 2) or len(desc) < 15:
+                continue
+            rec = _gitlab_record(p, host, label)
+            if not rec or GENERIC_TRAP_RE.search(rec["full_name"] + " " + rec["description"]):
+                continue
+            if need_domain and not is_domain(rec["full_name"], rec["description"], " ".join(rec.get("topics") or [])):
+                continue
+            host_recs.append(rec)
+        # Star-ranked: once a whole page has no starred project, the tail is scratch space
+        if all(int(p.get("star_count") or 0) == 0 for p in items) or len(items) < 100:
+            break
+    print(f"  [gitlab-inst] {host}: {len(host_recs)} projects", flush=True)
+    return host_recs
+
+
 def crawl_institutional_gitlabs(mode: str) -> list[dict[str, Any]]:
+    if not INSTITUTIONAL_GITLABS:
+        return []
+    hosts = list(INSTITUTIONAL_GITLABS.items())
     out: dict[str, dict[str, Any]] = {}
-    for host, (label, max_pages, need_domain) in INSTITUTIONAL_GITLABS.items():
-        pages = max(1, max_pages // 4) if mode == "weekly" else max_pages
-        got = 0
-        for page in range(1, pages + 1):
-            url = (
-                f"https://{host}/api/v4/projects?visibility=public&order_by=star_count&sort=desc"
-                f"&per_page=100&page={page}"
-            )
-            try:
-                items = http_get_json(url, min_interval=0.5, timeout=60)
-            except Exception as e:
-                print(f"  [gitlab-inst] {host} page {page} failed: {e}", flush=True)
-                break
-            if not isinstance(items, list) or not items:
-                break
-            for p in items:
-                stars = int(p.get("star_count") or 0)
-                forks = int(p.get("forks_count") or 0)
-                desc = str(p.get("description") or "").strip()
-                # Institutional instances host lots of personal scratch space: require community signal + a description
-                if (stars < 1 and forks < 2) or len(desc) < 15:
-                    continue
-                rec = _gitlab_record(p, host, label)
-                if not rec or GENERIC_TRAP_RE.search(rec["full_name"] + " " + rec["description"]):
-                    continue
-                if need_domain and not is_domain(rec["full_name"], rec["description"], " ".join(rec.get("topics") or [])):
-                    continue
+    with concurrent.futures.ThreadPoolExecutor(max_workers=min(6, len(hosts))) as pool:
+        for host_recs in pool.map(
+            lambda item: _crawl_one_institutional_gitlab(item[0], item[1][0], item[1][1], item[1][2], mode),
+            hosts,
+        ):
+            for rec in host_recs:
                 out[rec["id"]] = rec
-                got += 1
-            # Star-ranked: once a whole page has no starred project, the tail is scratch space
-            if all(int(p.get("star_count") or 0) == 0 for p in items) or len(items) < 100:
-                break
-        print(f"  [gitlab-inst] {host}: {got} projects", flush=True)
     return list(out.values())
 
 

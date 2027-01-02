@@ -1,4 +1,4 @@
-import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
+import { Suspense, useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 import { createInputController } from '@ui-sdk/react/input';
 import { Info, X } from 'lucide-react';
 import { DomainAtlas } from './components/DomainAtlas';
@@ -7,36 +7,46 @@ import { FilterSidebar } from './components/FilterSidebar';
 import { Divider, Rails } from './components/Frame';
 import { Header } from './components/Header';
 import { Hero } from './components/Hero';
-import { GuidesView } from './components/GuidesView';
-import { InsightsView, WeeklyView } from './components/InsightsView';
+import { lazyWithRetry } from './components/lazyWithRetry';
 import { LiveAnnouncerProvider, useLiveAnnouncer } from './components/LiveAnnouncer';
 import { Pagination } from './components/Pagination';
 import { RepoCard } from './components/RepoCard';
-import { RepoDrawer } from './components/RepoDrawer';
-import { RepoListToolbar } from './components/RepoListToolbar';
+import { RepoListToolbar, type PendingExportKind } from './components/RepoListToolbar';
 import { RepoRow } from './components/RepoRow';
 import { SiteFooter } from './components/SiteFooter';
 import {
   CatalogLoadingPanel,
+  EmptySavedView,
   EmptyView,
   ErrorView,
   LoadingView,
   PartialDataBanner,
 } from './components/StatusViews';
-import { safeHttpUrl } from './data/safeUrl';
 import { buildEntryCitations } from './data/citations';
-import { exportReposAsCsv, filterAndSortRepos } from './data/searchEngine';
+import { exportReposAsCsv, exportReposAsJson, filterAndSortRepos } from './data/searchEngine';
 import { useCatalog } from './hooks/useCatalog';
 import { useSaved } from './hooks/useSaved';
 import { useTheme } from './hooks/useTheme';
 import { DEFAULT_FILTERS, useUrlFilters } from './hooks/useUrlFilters';
-import { t, toBcp47 } from './i18n/translations';
-import type { Lang, RepoRecord } from './types/catalog';
+import { LANG_STORAGE_KEY, t, toBcp47 } from './i18n/translations';
+import type { LoadedCatalog } from './data/loadCatalog';
+import type { FilterState, RepoRecord } from './types/catalog';
 
 const APP_VERSION = __APP_VERSION__;
 const EXPORT_LIMIT = 5000;
 
+const GuidesView = lazyWithRetry(() => import('./components/GuidesView').then((m) => m.GuidesView));
+const WeeklyView = lazyWithRetry(() => import('./components/WeeklyView').then((m) => m.WeeklyView));
+const InsightsView = lazyWithRetry(() => import('./components/InsightsView').then((m) => m.InsightsView));
+const RepoDrawer = lazyWithRetry(() => import('./components/RepoDrawer').then((m) => m.RepoDrawer));
+
 type ExportFormat = 'CSV' | 'JSON' | 'BibTeX';
+
+const EXPORT_FORMAT_LABELS: Record<PendingExportKind, ExportFormat> = {
+  csv: 'CSV',
+  json: 'JSON',
+  bibtex: 'BibTeX',
+};
 
 function triggerDownload(content: string, filename: string, mime: string) {
   const blob = new Blob([content], { type: mime });
@@ -51,12 +61,122 @@ function triggerDownload(content: string, filename: string, mime: string) {
   setTimeout(() => URL.revokeObjectURL(url), 30_000);
 }
 
+export function useFilteredRepos(
+  catalog: LoadedCatalog | null,
+  filters: FilterState,
+  savedNames: ReadonlySet<string>,
+  waitingForFullCatalog: boolean,
+) {
+  const {
+    q,
+    domain,
+    sub,
+    era,
+    region,
+    platform,
+    preset,
+    lang,
+    stars,
+    freshness,
+    hideArchived,
+    source,
+    license,
+    sort,
+  } = filters;
+
+  // Typing stays responsive on 50,000 entries: the list follows the query one render later.
+  // Pagination, pageSize, viewMode, and savedNames are excluded so clicking those controls
+  // never re-runs the full catalog filter + sort.
+  const deferredQuery = useDeferredValue(q);
+
+  const baseFilteredRepos = useMemo(() => {
+    if (!catalog) return [];
+    if (waitingForFullCatalog) return [];
+    return filterAndSortRepos(catalog, {
+      ...DEFAULT_FILTERS,
+      q: deferredQuery,
+      domain,
+      sub,
+      era,
+      region,
+      platform,
+      preset,
+      lang,
+      stars,
+      freshness,
+      hideArchived,
+      source,
+      license,
+      sort,
+    });
+  }, [
+    catalog,
+    waitingForFullCatalog,
+    deferredQuery,
+    domain,
+    sub,
+    era,
+    region,
+    platform,
+    preset,
+    lang,
+    stars,
+    freshness,
+    hideArchived,
+    source,
+    license,
+    sort,
+  ]);
+
+  const filteredRepos = useMemo(() => {
+    if (preset !== 'saved') return baseFilteredRepos;
+    return baseFilteredRepos.filter((r) => savedNames.has(r.fullNameLower));
+  }, [baseFilteredRepos, preset, savedNames]);
+
+  return { deferredQuery, filteredRepos };
+}
+
 function AppContent() {
   const { dark, toggleTheme } = useTheme();
+  const {
+    filters,
+    activeTab,
+    repoParam,
+    guideParam,
+    uiLang: lang,
+    setActiveTab,
+    setRepoParam,
+    setGuide,
+    setUiLang,
+    updateFilters,
+    replaceFilters,
+    resetFilters,
+  } = useUrlFilters();
+  const previewOnEntry = useRef(
+    activeTab === 'catalog' &&
+      !repoParam &&
+      !guideParam &&
+      filters.q === DEFAULT_FILTERS.q &&
+      filters.domain === DEFAULT_FILTERS.domain &&
+      filters.sub === DEFAULT_FILTERS.sub &&
+      filters.era === DEFAULT_FILTERS.era &&
+      filters.region === DEFAULT_FILTERS.region &&
+      filters.platform === DEFAULT_FILTERS.platform &&
+      filters.preset === DEFAULT_FILTERS.preset &&
+      filters.lang === DEFAULT_FILTERS.lang &&
+      filters.stars === DEFAULT_FILTERS.stars &&
+      filters.freshness === DEFAULT_FILTERS.freshness &&
+      filters.hideArchived === DEFAULT_FILTERS.hideArchived &&
+      filters.source === DEFAULT_FILTERS.source &&
+      filters.license === DEFAULT_FILTERS.license &&
+      filters.sort === DEFAULT_FILTERS.sort &&
+      filters.page === DEFAULT_FILTERS.page,
+  );
   const {
     shell,
     catalog,
     changelog,
+    changelogLoading,
     loading,
     isHydratingFull,
     progress,
@@ -65,35 +185,27 @@ function AppContent() {
     warnings,
     reload,
     retryRecords,
-  } = useCatalog();
-  const { filters, activeTab, repoParam, guideParam, setActiveTab, setRepoParam, setGuide, updateFilters, resetFilters } =
-    useUrlFilters();
-  const { names: savedList, toggle: toggleSaved } = useSaved();
+  } = useCatalog(previewOnEntry.current, activeTab === 'weekly');
+  const { names: savedList, toggle: toggleSaved, clearAll: clearSaved } = useSaved();
   const savedNames = useMemo(() => new Set(savedList), [savedList]);
   const [dismissedWarningsKey, setDismissedWarningsKey] = useState('');
   const { announce } = useLiveAnnouncer();
   const [retryingLoad, setRetryingLoad] = useState(false);
 
-  const [lang, setLang] = useState<Lang>(() => {
-    try {
-      const saved = localStorage.getItem('ohp_lang');
-      if (saved === 'en' || saved === 'zh') return saved;
-    } catch {
-      // ignore storage errors
-    }
-    // English entry links for first-time visitors. The lang filter selects a programming language.
-    return new URLSearchParams(window.location.search).get('ui') === 'en' ? 'en' : 'zh';
-  });
+  const toggleLang = useCallback(() => {
+    setUiLang(lang === 'zh' ? 'en' : 'zh');
+  }, [lang, setUiLang]);
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
   const [heroExpanded, setHeroExpanded] = useState(false);
+  const trimmedRepoParam = repoParam.trim();
   const inspectedRepo = useMemo<RepoRecord | null>(() => {
-    if (!catalog || !repoParam) return null;
-    return catalog.repoByNameLower.get(repoParam.toLowerCase()) ?? null;
-  }, [catalog, repoParam]);
+    if (!catalog || !trimmedRepoParam) return null;
+    return catalog.repoByNameLower.get(trimmedRepoParam.toLowerCase()) ?? null;
+  }, [catalog, trimmedRepoParam]);
 
   const [searchController] = useState(createInputController);
   const searchAnchorRef = useRef<HTMLDivElement>(null);
-  const isModalOpen = mobileFiltersOpen || inspectedRepo !== null;
+  const isModalOpen = mobileFiltersOpen || trimmedRepoParam !== '';
 
   const hasActiveDiscovery =
     activeTab !== 'catalog' ||
@@ -126,6 +238,16 @@ function AppContent() {
     setActiveTab(tab);
   };
 
+  const handleToggleSavedView = useCallback(() => {
+    setHeroExpanded(false);
+    if (activeTab === 'catalog' && filters.preset === 'saved') {
+      updateFilters({ preset: 'all' });
+    } else {
+      setActiveTab('catalog');
+      updateFilters({ preset: 'saved' });
+    }
+  }, [activeTab, filters.preset, setActiveTab, updateFilters]);
+
   const isHeroCompact = hasActiveDiscovery && !heroExpanded;
 
   const prevCompactRef = useRef(isHeroCompact);
@@ -141,15 +263,15 @@ function AppContent() {
     searchController.focus();
   }, [searchController]);
 
-  // "/" or Ctrl/Cmd+K focuses the hero search from anywhere when no modal drawer is open
+  // Ctrl/Cmd+K focuses the hero search from anywhere when no modal drawer is open
   useEffect(() => {
     if (isModalOpen) return;
     const onKey = (e: KeyboardEvent) => {
+      if (e.isComposing) return;
       const el = document.activeElement as HTMLElement | null;
       const editable = el?.tagName === 'INPUT' || el?.tagName === 'TEXTAREA' || el?.tagName === 'SELECT' || el?.isContentEditable;
-      const slash = e.key === '/' && !e.ctrlKey && !e.metaKey;
       const chord = e.key.toLowerCase() === 'k' && (e.ctrlKey || e.metaKey);
-      if (!editable && !e.altKey && (slash || chord)) {
+      if (!editable && !e.altKey && chord) {
         e.preventDefault();
         openSearch();
       }
@@ -201,8 +323,8 @@ function AppContent() {
     }
     setExportNotice(null);
   }, []);
-  const [pendingExport, setPendingExport] = useState<'csv' | 'json' | 'bibtex' | null>(null);
-  const [pendingJumpRepo, setPendingJumpRepo] = useState<string | null>(null);
+  const [pendingExport, setPendingExport] = useState<PendingExportKind | null>(null);
+  const [failedExport, setFailedExport] = useState<PendingExportKind | null>(null);
   const [bilingualDesc, setBilingualDesc] = useState<boolean>(() => {
     try {
       const saved = localStorage.getItem('ohp_bilingual');
@@ -224,7 +346,7 @@ function AppContent() {
   useEffect(() => {
     document.documentElement.lang = toBcp47(lang);
     try {
-      localStorage.setItem('ohp_lang', lang);
+      localStorage.setItem(LANG_STORAGE_KEY, lang);
     } catch {
       // ignore
     }
@@ -250,23 +372,65 @@ function AppContent() {
 
   // Only the top shard is here: still downloading, or the full index failed. Counts, pages and exports must
   // never be worked out from those 200 rows as if they were the whole catalog.
+  const isEmptySavedView = filters.preset === 'saved' && savedNames.size === 0;
   const isPartialCatalog = isHydratingFull || recordsError !== null;
-  const waitingForFullCatalog = isPartialCatalog && !isDefaultLandingQuery;
+  const waitingForFullCatalog = isPartialCatalog && !isDefaultLandingQuery && !isEmptySavedView;
 
-  // Typing stays responsive on 50,000 entries: the list follows the query one render later
-  const deferredQuery = useDeferredValue(filters.q);
-  const deferredFilters = useMemo(
-    () => (deferredQuery === filters.q ? filters : { ...filters, q: deferredQuery }),
-    [filters, deferredQuery],
+  const { deferredQuery, filteredRepos } = useFilteredRepos(
+    catalog,
+    filters,
+    savedNames,
+    waitingForFullCatalog || isEmptySavedView,
   );
+  const isSearchPending = filters.q !== deferredQuery;
 
-  const filteredRepos = useMemo(() => {
-    if (!catalog) return [];
-    if (waitingForFullCatalog) return [];
-    const matches = filterAndSortRepos(catalog, deferredFilters);
-    return deferredFilters.preset === 'saved' ? matches.filter((r) => savedNames.has(r.fullNameLower)) : matches;
-  }, [catalog, deferredFilters, savedNames, waitingForFullCatalog]);
+  const handleQueryChange = useCallback(
+    (q: string) => updateFilters({ q }, true, 'replace'),
+    [updateFilters],
+  );
+  const handleSelectDomain = useCallback(
+    (domId: string) => updateFilters({ domain: domId, sub: '' }),
+    [updateFilters],
+  );
+  const handleSelectSub = useCallback(
+    (subId: string) => updateFilters({ sub: subId }),
+    [updateFilters],
+  );
+  const handleSidebarUpdate = useCallback(
+    (patch: Partial<FilterState>) => updateFilters(patch),
+    [updateFilters],
+  );
+  const handleCloseMobileFilters = useCallback(() => setMobileFiltersOpen(false), []);
 
+  const sidebarFilters = useMemo<FilterState>(
+    () => ({
+      ...DEFAULT_FILTERS,
+      q: deferredQuery,
+      era: filters.era,
+      region: filters.region,
+      platform: filters.platform,
+      preset: filters.preset,
+      lang: filters.lang,
+      stars: filters.stars,
+      freshness: filters.freshness,
+      hideArchived: filters.hideArchived,
+      source: filters.source,
+      license: filters.license,
+    }),
+    [
+      deferredQuery,
+      filters.era,
+      filters.region,
+      filters.platform,
+      filters.preset,
+      filters.lang,
+      filters.stars,
+      filters.freshness,
+      filters.hideArchived,
+      filters.source,
+      filters.license,
+    ],
+  );
   const displayTotalMatches =
     isPartialCatalog && isDefaultLandingQuery && catalog
       ? catalog.meta.total_repos
@@ -324,30 +488,14 @@ function AppContent() {
 
   const runExportJson = () => {
     if (!catalog) return;
-    const payload = filteredRepos.slice(0, EXPORT_LIMIT).map((r) => ({
-      full_name: r.fullName,
-      platform: r.platformId,
-      url: safeHttpUrl(r.url),
-      stars: r.stars,
-      metric: r.metric,
-      forks: r.forks,
-      language: r.language,
-      license: r.license,
-      release_tag: r.releaseTag,
-      install_cmd: r.installCmd,
-      periods: catalog?.eras.filter((_, i) => (r.eraMask >> i) & 1).map((e) => e.id) ?? [],
-      regions: catalog?.regions.filter((_, i) => (r.regionMask >> i) & 1).map((g) => g.id) ?? [],
-      pushed_days_ago: r.pushedDays,
-      description: r.desc,
-      topics: r.topics,
-    }));
-    triggerDownload(JSON.stringify(payload, null, 2), 'openhistpolindex-filtered.json', 'application/json');
+    triggerDownload(exportReposAsJson(catalog, filteredRepos.slice(0, EXPORT_LIMIT)), 'openhistpolindex-filtered.json', 'application/json');
     showCappedExportNotice('JSON', filteredRepos.length);
     announceExport('JSON', filteredRepos.length);
   };
 
   const handleExportCsv = () => {
     if (!catalog) return;
+    setFailedExport(null);
     if (isHydratingFull) {
       setPendingExport('csv');
       return;
@@ -364,6 +512,7 @@ function AppContent() {
 
   const handleExportBibtex = () => {
     if (!catalog) return;
+    setFailedExport(null);
     if (isHydratingFull) {
       setPendingExport('bibtex');
       return;
@@ -373,6 +522,7 @@ function AppContent() {
 
   const handleExportJson = () => {
     if (!catalog) return;
+    setFailedExport(null);
     if (isHydratingFull) {
       setPendingExport('json');
       return;
@@ -380,11 +530,38 @@ function AppContent() {
     runExportJson();
   };
 
+  const handleCancelExport = useCallback(() => {
+    setPendingExport(null);
+    announce(t(lang, 'exportCanceledAnnouncement'), 'polite');
+  }, [announce, lang]);
+
+  const handleRetryFailedExport = useCallback(() => {
+    if (!failedExport) return;
+    const kind = failedExport;
+    setFailedExport(null);
+    setPendingExport(kind);
+    void retryRecords();
+  }, [failedExport, retryRecords]);
+
+  const handleDismissFailedExport = useCallback(() => {
+    setFailedExport(null);
+  }, []);
+
+  useEffect(() => {
+    if (!isHydratingFull && !recordsError && failedExport) {
+      setFailedExport(null);
+    }
+  }, [isHydratingFull, recordsError, failedExport]);
+
   useEffect(() => {
     if (!pendingExport || isHydratingFull || !catalog) return;
     const kind = pendingExport;
     setPendingExport(null);
-    if (recordsError) return; // the full index did not arrive: no file is better than a partial one
+    if (recordsError) {
+      setFailedExport(kind);
+      announce(t(lang, 'exportFailedAnnouncement', { format: EXPORT_FORMAT_LABELS[kind] }), 'assertive');
+      return;
+    }
     if (kind === 'csv') {
       runExportCsv();
     } else if (kind === 'bibtex') {
@@ -392,32 +569,24 @@ function AppContent() {
     } else {
       runExportJson();
     }
-  }, [pendingExport, isHydratingFull, recordsError, catalog, filteredRepos]);
+  }, [pendingExport, isHydratingFull, recordsError, catalog, filteredRepos, lang, announce]);
 
-  const handleJumpToRepo = (fullName: string) => {
-    const found = catalog?.repoByNameLower.get(fullName.toLowerCase());
-    if (found) {
-      setRepoParam(found.fullName);
-    } else if (isHydratingFull) {
-      setPendingJumpRepo(fullName);
-    } else {
-      setActiveTab('catalog');
-      updateFilters({ q: fullName });
-    }
-  };
+  const handleJumpToRepo = useCallback(
+    (fullName: string) => {
+      const found = catalog?.repoByNameLower.get(fullName.toLowerCase());
+      setRepoParam(found ? found.fullName : fullName);
+    },
+    [catalog, setRepoParam]
+  );
 
-  useEffect(() => {
-    if (!pendingJumpRepo || isHydratingFull || !catalog) return;
-    const target = pendingJumpRepo;
-    setPendingJumpRepo(null);
-    const found = catalog.repoByNameLower.get(target.toLowerCase());
-    if (found) {
-      setRepoParam(found.fullName);
-    } else {
+  const handleSearchCatalogFromDrawer = useCallback(
+    (query: string) => {
+      setRepoParam('');
       setActiveTab('catalog');
-      updateFilters({ q: target });
-    }
-  }, [pendingJumpRepo, isHydratingFull, catalog, setActiveTab, setRepoParam, updateFilters]);
+      updateFilters({ q: query });
+    },
+    [setRepoParam, setActiveTab, updateFilters]
+  );
 
   const goHome = () => {
     setHeroExpanded(false);
@@ -443,13 +612,16 @@ function AppContent() {
 
       <Header
         lang={lang}
-        onToggleLang={() => setLang((l) => (l === 'zh' ? 'en' : 'zh'))}
+        onToggleLang={toggleLang}
         dark={dark}
         onToggleTheme={toggleTheme}
         activeTab={activeTab}
         onChangeTab={handleChangeTab}
         onHome={goHome}
         onOpenSearch={openSearch}
+        savedCount={savedList.length}
+        savedActive={activeTab === 'catalog' && filters.preset === 'saved'}
+        onToggleSavedView={handleToggleSavedView}
       />
 
       {loading && !catalog && (
@@ -480,7 +652,7 @@ function AppContent() {
               activeTab={activeTab}
               onChangeTab={handleChangeTab}
               query={filters.q}
-              onQueryChange={(q) => updateFilters({ q }, true, 'replace')}
+              onQueryChange={handleQueryChange}
               searchController={searchController}
               searchAnchorRef={searchAnchorRef}
               compact={isHeroCompact}
@@ -516,25 +688,30 @@ function AppContent() {
                 selectedDomain={filters.domain}
                 selectedSub={filters.sub}
                 lang={lang}
-                onSelectDomain={(domId) => updateFilters({ domain: domId, sub: '' })}
-                onSelectSub={(subId) => updateFilters({ sub: subId })}
+                onSelectDomain={handleSelectDomain}
+                onSelectSub={handleSelectSub}
               />
 
               <div className="relative max-w-[1360px] w-full mx-auto px-4 sm:px-8 py-6 flex gap-8 flex-1 min-w-0">
                 <FilterSidebar
                   meta={catalog.meta}
                   platforms={catalog.platforms}
-                  filters={filters}
+                  filters={sidebarFilters}
                   lang={lang}
                   version={APP_VERSION}
-                  onUpdate={(patch) => updateFilters(patch)}
+                  onUpdate={handleSidebarUpdate}
                   savedCount={savedList.length}
                   onReset={resetFilters}
                   mobileOpen={mobileFiltersOpen}
-                  onCloseMobile={() => setMobileFiltersOpen(false)}
+                  onCloseMobile={handleCloseMobileFilters}
                 />
 
-                <main id="main-content" tabIndex={-1} className="flex-1 min-w-0 scroll-mt-[var(--header-offset)]">
+                <main
+                  id="main-content"
+                  tabIndex={-1}
+                  aria-busy={isSearchPending || undefined}
+                  className="flex-1 min-w-0 scroll-mt-[var(--header-offset)]"
+                >
                   <h2 className="sr-only">{t(lang, 'catalogResults')}</h2>
                   <RepoListToolbar
                     totalMatches={displayTotalMatches}
@@ -544,16 +721,23 @@ function AppContent() {
                     lang={lang}
                     loadFailed={recordsError !== null}
                     bilingualDesc={bilingualDesc}
-                    countPending={isPartialCatalog}
-                    exportPending={pendingExport !== null}
+                    countPending={isPartialCatalog && !isEmptySavedView}
+                    searchPending={isSearchPending}
+                    pendingExport={pendingExport}
+                    failedExport={failedExport}
                     onToggleBilingualDesc={() => setBilingualDesc((v) => !v)}
                     mobileFiltersOpen={mobileFiltersOpen}
+                    savedCount={savedList.length}
                     onUpdate={(patch, reset = true) => updateFilters(patch, reset)}
                     onReset={resetFilters}
+                    onClearSaved={clearSaved}
                     onOpenMobileFilters={() => setMobileFiltersOpen(true)}
                     onExportCsv={handleExportCsv}
                     onExportJson={handleExportJson}
                     onExportBibtex={handleExportBibtex}
+                    onCancelExport={handleCancelExport}
+                    onRetryFailedExport={handleRetryFailedExport}
+                    onDismissFailedExport={handleDismissFailedExport}
                   />
 
                   <ErrorBoundary
@@ -572,11 +756,19 @@ function AppContent() {
                         <CatalogLoadingPanel lang={lang} progress={progress} viewMode={filters.viewMode} />
                       )
                     ) : pageSlice.length === 0 ? (
-                      <EmptyView lang={lang} onReset={resetFilters} />
+                      isEmptySavedView ? (
+                        <EmptySavedView lang={lang} onBrowseAll={resetFilters} />
+                      ) : (
+                        <EmptyView lang={lang} onReset={resetFilters} />
+                      )
                     ) : (
                       <>
                         {filters.viewMode === 'list' ? (
-                          <div className="space-y-3">
+                          <div
+                            className={`space-y-3 transition-opacity duration-150 ${
+                              isSearchPending ? 'opacity-60' : 'opacity-100'
+                            }`}
+                          >
                             {pageSlice.map((repo) => (
                               <RepoRow
                                 key={repo.fullName}
@@ -588,13 +780,17 @@ function AppContent() {
                                 saved={savedNames.has(repo.fullNameLower)}
                                 onToggleSaved={toggleSaved}
                                 onInspect={handleInspectRepo}
-                                onSelectDomain={(domId) => updateFilters({ domain: domId, sub: '' })}
+                                onSelectDomain={handleSelectDomain}
                                 onSelectPlatform={(platformId) => updateFilters({ platform: platformId })}
                               />
                             ))}
                           </div>
                         ) : (
-                          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
+                          <div
+                            className={`grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3 transition-opacity duration-150 ${
+                              isSearchPending ? 'opacity-60' : 'opacity-100'
+                            }`}
+                          >
                             {pageSlice.map((repo) => (
                               <RepoCard
                                 key={repo.fullName}
@@ -606,7 +802,7 @@ function AppContent() {
                                 saved={savedNames.has(repo.fullNameLower)}
                                 onToggleSaved={toggleSaved}
                                 onInspect={handleInspectRepo}
-                                onSelectDomain={(domId) => updateFilters({ domain: domId, sub: '' })}
+                                onSelectDomain={handleSelectDomain}
                                 onSelectPlatform={(platformId) => updateFilters({ platform: platformId })}
                               />
                             ))}
@@ -646,16 +842,19 @@ function AppContent() {
                     <ErrorView lang={lang} error={recordsError} onRetry={retryRecords} inline />
                   </div>
                 )}
-                <GuidesView
-                  catalog={catalog}
-                  lang={lang}
-                  isHydratingFull={isHydratingFull}
-                  selected={guideParam}
-                  savedNames={savedNames}
-                  onSelect={setGuide}
-                  onInspect={handleJumpToRepo}
-                  onToggleSaved={toggleSaved}
-                />
+                <Suspense fallback={<LoadingView lang={lang} inline />}>
+                  <GuidesView
+                    catalog={catalog}
+                    lang={lang}
+                    isHydratingFull={isHydratingFull}
+                    loadFailed={recordsError !== null}
+                    selected={guideParam}
+                    savedNames={savedNames}
+                    onSelect={setGuide}
+                    onInspect={handleJumpToRepo}
+                    onToggleSaved={toggleSaved}
+                  />
+                </Suspense>
               </ErrorBoundary>
             </main>
           )}
@@ -669,13 +868,16 @@ function AppContent() {
                 sectionName={t(lang, 'sectionWeekly')}
                 resetKey={activeTab}
               >
-                <WeeklyView
-                  changelog={changelog}
-                  catalog={catalog}
-                  lang={lang}
-                  bilingualDesc={bilingualDesc}
-                  onJumpToRepo={handleJumpToRepo}
-                />
+                <Suspense fallback={<LoadingView lang={lang} inline />}>
+                  <WeeklyView
+                    changelog={changelog}
+                    loading={changelogLoading}
+                    catalog={catalog}
+                    lang={lang}
+                    bilingualDesc={bilingualDesc}
+                    onJumpToRepo={handleJumpToRepo}
+                  />
+                </Suspense>
               </ErrorBoundary>
             </main>
           )}
@@ -701,71 +903,82 @@ function AppContent() {
                     <CatalogLoadingPanel lang={lang} progress={progress} viewMode="grid" />
                   </div>
                 ) : (
-                  <InsightsView
-                    catalog={catalog}
-                    lang={lang}
-                    onFilterFacets={(era, region) => {
-                      setActiveTab('catalog');
-                      updateFilters({ era, region });
-                    }}
-                    onFilterPlatform={(platform) => {
-                      setActiveTab('catalog');
-                      updateFilters({ platform });
-                    }}
-                    onFilterDomain={(domain) => {
-                      setActiveTab('catalog');
-                      updateFilters({ domain, sub: '' });
-                    }}
-                    onFilterLang={(langName) => {
-                      setActiveTab('catalog');
-                      updateFilters({ lang: langName });
-                    }}
-                    onFilterSource={(source) => {
-                      setActiveTab('catalog');
-                      updateFilters({ source });
-                    }}
-                    onFilterLicense={(license) => {
-                      setActiveTab('catalog');
-                      updateFilters({ license });
-                    }}
-                  />
+                  <Suspense fallback={<LoadingView lang={lang} inline />}>
+                    <InsightsView
+                      catalog={catalog}
+                      lang={lang}
+                      onFilterFacets={(era, region) => {
+                        replaceFilters({ era, region });
+                        setActiveTab('catalog');
+                      }}
+                      onFilterPlatform={(platform) => {
+                        replaceFilters({ platform });
+                        setActiveTab('catalog');
+                      }}
+                      onFilterDomain={(domain) => {
+                        replaceFilters({ domain });
+                        setActiveTab('catalog');
+                      }}
+                      onFilterLang={(langName) => {
+                        replaceFilters({ lang: langName });
+                        setActiveTab('catalog');
+                      }}
+                      onFilterSource={(source) => {
+                        replaceFilters({ source });
+                        setActiveTab('catalog');
+                      }}
+                      onFilterLicense={(license) => {
+                        replaceFilters({ license });
+                        setActiveTab('catalog');
+                      }}
+                    />
+                  </Suspense>
                 )}
               </ErrorBoundary>
             </main>
           )}
 
-          <ErrorBoundary
-            scope="overlay"
-            lang={lang}
-            sectionName={t(lang, 'sectionDrawer')}
-            resetKey={inspectedRepo?.id ?? 'closed'}
-            onReset={handleCloseDrawer}
-          >
-            <RepoDrawer
-              repo={inspectedRepo}
-              catalog={catalog}
+          {(trimmedRepoParam || inspectedRepo) && (
+            <ErrorBoundary
+              scope="overlay"
               lang={lang}
-              isHydratingFull={isHydratingFull}
-              loadFailed={recordsError !== null}
-              bilingualDesc={bilingualDesc}
-              saved={inspectedRepo ? savedNames.has(inspectedRepo.fullNameLower) : false}
-              onToggleSaved={toggleSaved}
-              onSelectFacet={(patch) => {
-                setActiveTab('catalog');
-                updateFilters(patch);
-              }}
-              onClose={handleCloseDrawer}
-              onInspect={handleInspectRepo}
-              onSelectDomain={(domId) => {
-                setActiveTab('catalog');
-                updateFilters({ domain: domId, sub: '' });
-              }}
-              onSelectPlatform={(platformId) => {
-                setActiveTab('catalog');
-                updateFilters({ platform: platformId });
-              }}
-            />
-          </ErrorBoundary>
+              sectionName={t(lang, 'sectionDrawer')}
+              resetKey={inspectedRepo?.id ?? (trimmedRepoParam || 'closed')}
+              onReset={handleCloseDrawer}
+            >
+              <Suspense fallback={null}>
+                <RepoDrawer
+                  repo={inspectedRepo}
+                  repoParam={trimmedRepoParam}
+                  catalog={catalog}
+                  lang={lang}
+                  isHydratingFull={isHydratingFull}
+                  progress={progress}
+                  recordsError={recordsError}
+                  loadFailed={recordsError !== null}
+                  bilingualDesc={bilingualDesc}
+                  saved={inspectedRepo ? savedNames.has(inspectedRepo.fullNameLower) : false}
+                  onToggleSaved={toggleSaved}
+                  onSelectFacet={(patch) => {
+                    setActiveTab('catalog');
+                    updateFilters(patch);
+                  }}
+                  onClose={handleCloseDrawer}
+                  onInspect={handleInspectRepo}
+                  onSelectDomain={(domId) => {
+                    setActiveTab('catalog');
+                    updateFilters({ domain: domId, sub: '' });
+                  }}
+                  onSelectPlatform={(platformId) => {
+                    setActiveTab('catalog');
+                    updateFilters({ platform: platformId });
+                  }}
+                  onRetryRecords={retryRecords}
+                  onSearchCatalog={handleSearchCatalogFromDrawer}
+                />
+              </Suspense>
+            </ErrorBoundary>
+          )}
         </>
       )}
 
@@ -806,7 +1019,7 @@ function AppContent() {
         version={APP_VERSION}
         meta={shell?.meta ?? null}
         onChangeTab={handleChangeTab}
-        onToggleLang={() => setLang((l) => (l === 'zh' ? 'en' : 'zh'))}
+        onToggleLang={toggleLang}
       />
     </div>
   );

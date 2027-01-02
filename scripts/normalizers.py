@@ -113,6 +113,7 @@ _LICENSE_EXACT_MAP: dict[str, str] = {
     "cc0": "CC0-1.0",
     "mpl-2.0": "MPL-2.0",
     "isc": "ISC",
+    "isc-license": "ISC",
     "isc license": "ISC",
     "unlicense": "Unlicense",
     "artistic-2.0": "Artistic-2.0",
@@ -124,11 +125,35 @@ _LICENSE_EXACT_MAP: dict[str, str] = {
     "epl-1.0": "EPL-1.0",
     "eclipse public license 1.0": "EPL-1.0",
     "bsl-1.0": "BSL-1.0",
+    "boost software license 1.0": "BSL-1.0",
+    "boost software license": "BSL-1.0",
     "cecill-2.1": "CeCILL-2.1",
     "cecill": "CeCILL",
     "cecill-b": "CeCILL",
     "eupl-1.2": "EUPL-1.2",
+    "european union public license 1.2": "EUPL-1.2",
+    "european union public license v1.2": "EUPL-1.2",
     "eupl-1.1": "EUPL-1.1",
+    "odbl-1.0": "ODbL-1.0",
+    "odbl": "ODbL-1.0",
+    "odc-odbl": "ODbL-1.0",
+    "odc-odbl-1.0": "ODbL-1.0",
+    "odc open database license v1.0": "ODbL-1.0",
+    "odc open database license 1.0": "ODbL-1.0",
+    "etalab-2.0": "Etalab-2.0",
+    "etalab open license 2.0": "Etalab-2.0",
+    "licence ouverte 2.0": "Etalab-2.0",
+    "icu": "ICU",
+    "icu license": "ICU",
+    "cnri-python-gpl-compatible": "CNRI-Python-GPL-Compatible",
+    "cnri python open source gpl compatible l": "CNRI-Python-GPL-Compatible",
+    "cnri python open source gpl compatible license": "CNRI-Python-GPL-Compatible",
+    "cnri python open source gpl compatible license agreement": "CNRI-Python-GPL-Compatible",
+    "pddl-1.0": "PDDL-1.0",
+    "odc-pddl-1.0": "PDDL-1.0",
+    "odc public domain dedication & license 1": "PDDL-1.0",
+    "odc public domain dedication & license 1.0": "PDDL-1.0",
+    "odc public domain dedication and license 1.0": "PDDL-1.0",
     "zlib": "Zlib",
     "ofl-1.1": "OFL-1.1",
     "ms-pl": "MS-PL",
@@ -347,7 +372,19 @@ def normalize_license(raw: str | None) -> str:
         return ""
     if "non-commercial" in low:
         return "Non-Commercial"
-    return val[:40]
+    return _truncate_word_boundary(val, 40)
+
+
+def _truncate_word_boundary(val: str, limit: int = 40) -> str:
+    """Truncate unknown license labels to <= limit chars without splitting a word."""
+    if len(val) <= limit:
+        return val
+    if val[limit].isspace():
+        return val[:limit].rstrip()
+    cut = val[:limit].rfind(" ")
+    if cut > 0:
+        return val[:cut].rstrip()
+    return val[:limit]
 
 
 _LANG_LIST_SPLIT_RE = re.compile(r"\s*(?:;|,|\band\b|\s/\s)\s*", re.IGNORECASE)
@@ -538,58 +575,68 @@ _INSTALL_CMD_EXACT_TEMPLATES = (
     re.compile(r"""^PackageManager: InstallPackage\("[A-Za-z0-9_.-]+"\);$"""),
     re.compile(r"""^isabelle build -d '\$AFP' [A-Za-z0-9_.-]+$"""),
 )
-_INSTALL_CMD_GIT_CLONE_RE = re.compile(
-    r"^git clone https://[A-Za-z0-9.-]+(?::\d+)?/[A-Za-z0-9._~/%+-]+(?: --recursive)?$"
-)
-_INSTALL_CMD_SAFE_PREFIXES = (
-    "pip install ",
-    "pip3 install ",
-    "conda install ",
-    "spack install ",
-    "sudo apt install ",
-    "apt-get install ",
-    "apt install ",
-    "cargo add ",
-    "cargo install ",
-    "npm install ",
-    "go get ",
-    "gem install ",
-    "cabal install ",
-    "dotnet add package ",
-    "Install-Package ",
-    "ssc install ",
-    "opam install ",
-    "pkg install ",
-    "hf download ",
-    "huggingface-cli download ",
-    "nextflow run ",
-    "shed-tools install ",
-    "curl -O https://",
-    "darcs get https://",
-    "darcs get http://",
-    "install.packages(",
-    "BiocManager::install(",
-    "] add ",
-    "Pkg.add(",
-    "implementation '",
-    'implementation "',
-    'require "',
-    'needsPackage "',
-    "DOI:",
-    "Cite: https://",
-    "Download from https://",
-    "Download from http://",
-    "Install from ",
-    "Add-On Explorer",
-    "See https://",
+_INSTALL_CMD_PATTERNS = (
+    # Python (pip / pip3)
+    re.compile(r"^pip3? install [A-Za-z0-9][A-Za-z0-9._-]*(?: [A-Za-z0-9][A-Za-z0-9._-]*)?(?: --index-url https://pypi\.org/simple)?$"),
+    re.compile(r"^pip3? install -i https://pypi\.anaconda\.org/[A-Za-z0-9][A-Za-z0-9._-]*/simple [A-Za-z0-9][A-Za-z0-9._-]*$"),
+    re.compile(r"^pip install (?:lhapdf \(or build from source\)|pyhepmc \(Python\) or build from source)$"),
+    # Non-executable citations & references
+    re.compile(r"^Cite: https://[A-Za-z0-9][A-Za-z0-9.-]*(?::\d+)?(?:/[A-Za-z0-9._~/%+:,@()=#?-]*)?$"),
+    # Conda
+    re.compile(r"^conda install(?: -c [A-Za-z0-9][A-Za-z0-9._-]*)? [A-Za-z0-9][A-Za-z0-9._-]*$"),
+    # R (CRAN, r-universe, Bioconductor)
+    re.compile(r'^install\.packages\("[A-Za-z][A-Za-z0-9_.-]*"\)$'),
+    re.compile(r'^install\.packages\("[A-Za-z][A-Za-z0-9_.-]*", repos = c\("https://[A-Za-z0-9-]+\.r-universe\.dev", "https://cloud\.r-project\.org"\)\)$'),
+    re.compile(r'^BiocManager::install\("[A-Za-z][A-Za-z0-9_.-]*"\)$'),
+    # JavaScript / npm
+    re.compile(r"^npm install (?:@[A-Za-z0-9._-]+/)?[A-Za-z0-9][A-Za-z0-9._-]*$"),
+    # DOI
+    re.compile(r"^DOI: 10\.\d{4,9}/[A-Za-z0-9._()/:+-]+$"),
+    # Hugging Face CLI
+    re.compile(r"^hf download [A-Za-z0-9][A-Za-z0-9._-]*/[A-Za-z0-9._-]+(?: --repo-type (?:dataset|model|space)| --repo-(?:t|ty|typ|type|type d|type da|type dat|type data|type datas))?$"),
+    re.compile(r"^huggingface-cli download (?:[A-Za-z0-9][A-Za-z0-9._-]*/[A-Za-z0-9._-]+(?: --repo-type (?:dataset|model|space))?|--repo-type (?:dataset|model|space) [A-Za-z0-9][A-Za-z0-9._-]*/[A-Za-z0-9._-]+)$"),
+    # Non-executable download / install hints
+    re.compile(r"^Download from https?://[A-Za-z0-9][A-Za-z0-9.-]*(?::\d+)?(?:/[A-Za-z0-9._~/%+:,@()=#?-]*)?(?: \((?:or )?pip install [A-Za-z0-9][A-Za-z0-9._-]*\))?$"),
+    re.compile(r"^Install from the Galaxy ToolShed: [A-Za-z0-9][A-Za-z0-9._-]*/[A-Za-z0-9._-]+$"),
+    re.compile(r"^Install from MATLAB File Exchange #\d+ \([A-Za-z0-9 ._+/'-]+\)$"),
+    re.compile(r"^Install from your distribution(?: or https://[A-Za-z0-9][A-Za-z0-9.-]*/[A-Za-z0-9._/-]*)?$"),
+    re.compile(r"^Add-On Explorer in MATLAB, or download from File Exchange$"),
+    re.compile(r"^See https://[A-Za-z0-9][A-Za-z0-9.-]*(?::\d+)?(?:/[A-Za-z0-9._~/%+:,@()=#?-]*)?(?: \((?:or )?pip install [A-Za-z0-9][A-Za-z0-9._-]*\))?$"),
+    # Git clone
+    re.compile(r"^git clone https://[A-Za-z0-9][A-Za-z0-9.-]*(?::\d+)?/[A-Za-z0-9._~/%+-]+(?: --recursive)?$"),
+    # Rust / Spack / APT
+    re.compile(r"^cargo (?:add|install) [A-Za-z0-9][A-Za-z0-9._-]*$"),
+    re.compile(r"^spack install [A-Za-z0-9][A-Za-z0-9._-]*$"),
+    re.compile(r"^(?:sudo )?apt(?:-get)? install [A-Za-z0-9][A-Za-z0-9._+-]*$"),
+    re.compile(r"^apt install (?:gchempaint \(GNOME Chemistry Utils\)|cod-tools \(or query https://www\.crystallography\.net/cod/\))$"),
+    # Lean / Netlib / Julia / NuGet / OCaml / Macaulay2
+    re.compile(r'^require "[A-Za-z0-9._-]+" / "[A-Za-z0-9._ -]+"$'),
+    re.compile(r"^curl -O https://www\.netlib\.org/[A-Za-z0-9._/-]+$"),
+    re.compile(r'^Pkg\.add\("[A-Za-z][A-Za-z0-9_.-]*"\)$'),
+    re.compile(r"^\] add [A-Za-z][A-Za-z0-9_.-]*$"),
+    re.compile(r"^Install-Package [A-Za-z0-9][A-Za-z0-9._-]*$"),
+    re.compile(r"^dotnet add package [A-Za-z0-9][A-Za-z0-9._-]*$"),
+    re.compile(r"^opam install [A-Za-z0-9][A-Za-z0-9._-]*$"),
+    re.compile(r'^needsPackage "[A-Za-z0-9._-]+"$'),
+    # Go / Haskell / Nextflow / Galaxy shed-tools / Octave / Stata / Ruby / Gradle / Darcs
+    re.compile(r"^go get [A-Za-z0-9][A-Za-z0-9.-]*(?:/[A-Za-z0-9._~@-]+)+$"),
+    re.compile(r"^cabal install [A-Za-z0-9][A-Za-z0-9._-]*$"),
+    re.compile(r"^nextflow run [A-Za-z0-9][A-Za-z0-9._-]*/[A-Za-z0-9._-]+(?: -profile [A-Za-z0-9][A-Za-z0-9._,-]*)?(?: -r [A-Za-z0-9][A-Za-z0-9._-]*)?$"),
+    re.compile(r"^shed-tools install --name [A-Za-z0-9][A-Za-z0-9._-]* --owner [A-Za-z0-9][A-Za-z0-9._-]*$"),
+    re.compile(r"^pkg install(?: -forge)? [A-Za-z0-9][A-Za-z0-9._-]*$"),
+    re.compile(r"^ssc install [A-Za-z0-9][A-Za-z0-9._-]*$"),
+    re.compile(r"^gem install [A-Za-z0-9][A-Za-z0-9._-]*(?: -s https://(?:rubygems\.org|gem\.coop))?$"),
+    re.compile(r"""^implementation '[A-Za-z0-9._-]+:[A-Za-z0-9._-]+:[A-Za-z0-9._+-]+'$"""),
+    re.compile(r"""^implementation "[A-Za-z0-9._-]+:[A-Za-z0-9._-]+:[A-Za-z0-9._+-]+"$"""),
+    re.compile(r"^darcs get https?://[A-Za-z0-9][A-Za-z0-9.-]*/[A-Za-z0-9._/-]+$"),
 )
 
 
 def sanitize_install_cmd(raw: str | None) -> str:
-    """Validate and sanitize an install command string against clipboard shell injection.
+    """Validate and sanitize an install command string against clipboard shell/argument injection.
 
     Rejects ASCII control characters (including CR/LF), disallowed shell metacharacters,
-    and strings outside the known safe command prefix / template allowlist.
+    and strings that do not match a strict full-string ecosystem template.
     """
     if not raw:
         return ""
@@ -604,10 +651,9 @@ def sanitize_install_cmd(raw: str | None) -> str:
             return s
     if _INSTALL_CMD_SHELL_META_RE.search(s):
         return ""
-    if s.startswith("git clone "):
-        return s if _INSTALL_CMD_GIT_CLONE_RE.fullmatch(s) else ""
-    if any(s.startswith(prefix) for prefix in _INSTALL_CMD_SAFE_PREFIXES):
-        return s
+    for pat in _INSTALL_CMD_PATTERNS:
+        if pat.fullmatch(s):
+            return s
     return ""
 
 
@@ -642,3 +688,182 @@ def is_own_repo(package_name: str, repo_slug: str | None) -> bool:
         return True
     short, long_ = sorted((pkg, repo), key=len)
     return len(short) >= 5 and short in long_ and len(long_) - len(short) <= 8
+
+
+_DESC_TERMINAL_RE = re.compile(r"""[.!?。！？…]["'”’)\]}」』】》）]*$""")
+_DESC_ASCII_SENT_RE = re.compile(r"""([.!?])(["'”’)\]}]*)(?=\s|$)""")
+_DESC_CJK_SENT_RE = re.compile(r"""([。！？])([”’」』】》）"'\)]*)""")
+_DESC_ABBREV_WORDS = frozenset({
+    "e.g", "i.e", "vs", "etc", "dr", "mr", "mrs", "ms", "prof",
+    "fig", "vol", "no", "al", "st", "cf", "approx", "ed", "eds", "pp", "p",
+})
+_DESC_TRAILING_URL_RE = re.compile(
+    r"""(?:\s+|^)(?:https?://\S*|www\.\S*|https?:?/?/?)$""",
+    re.IGNORECASE,
+)
+_DESC_TRAILING_PUNCT = " \t\n\r,;:-–—/\\|([{\"'‘“、，；：—（【《「『&+·•"
+_DESC_TRAILING_CONNECTORS = frozenset({
+    "a", "an", "and", "as", "at", "by", "for", "from", "in", "into",
+    "of", "on", "or", "the", "to", "via", "with",
+})
+
+
+def _is_cjk_char(ch: str) -> bool:
+    code = ord(ch)
+    return (
+        0x3000 <= code <= 0x303F
+        or 0x3040 <= code <= 0x30FF
+        or 0x3400 <= code <= 0x4DBF
+        or 0x4E00 <= code <= 0x9FFF
+        or 0xAC00 <= code <= 0xD7AF
+        or 0xFF00 <= code <= 0xFFEF
+    )
+
+
+def _find_sentence_end(text: str, min_pos: int, max_pos: int) -> int | None:
+    """Return the furthest sentence end index in [min_pos, max_pos], or None."""
+    best: int | None = None
+    window = text[: max_pos + 1]
+
+    for m in _DESC_ASCII_SENT_RE.finditer(window):
+        end = m.end()
+        if end < min_pos or end > max_pos:
+            continue
+        if m.group(1) == ".":
+            # Avoid splitting on abbreviations like "e.g.", "et al.", "Dr."
+            before = window[: m.start()].rstrip()
+            last_tok = re.split(r"[\s(\[\"'/]+", before)[-1].lower() if before else ""
+            if last_tok in _DESC_ABBREV_WORDS:
+                continue
+        if best is None or end > best:
+            best = end
+
+    for m in _DESC_CJK_SENT_RE.finditer(window):
+        end = m.end()
+        if min_pos <= end <= max_pos and (best is None or end > best):
+            best = end
+
+    return best
+
+
+def _strip_trailing_url_and_connectors(stem: str, min_keep: int) -> str:
+    """Remove broken trailing URL fragments, dangling connectors, and trailing punctuation."""
+    cur = stem.rstrip()
+    # Strip broken trailing URL fragment unless it is the entire string
+    cleaned_url = _DESC_TRAILING_URL_RE.sub("", cur).rstrip()
+    if cleaned_url:
+        cur = cleaned_url
+
+    # Iteratively strip trailing punctuation and dangling connector words
+    while cur:
+        stripped = cur.rstrip(_DESC_TRAILING_PUNCT)
+        if stripped != cur:
+            cur = stripped
+            continue
+        m = re.search(r"\s+([A-Za-z]+)$", cur)
+        if m and m.group(1).lower() in _DESC_TRAILING_CONNECTORS and m.start() >= min_keep:
+            cur = cur[: m.start()].rstrip()
+            continue
+        break
+    return cur
+
+
+def _trim_last_word_fragment(text: str) -> str:
+    """Back up to the last whitespace or CJK character boundary."""
+    last_space = text.rfind(" ")
+    last_cjk = -1
+    for i in range(len(text) - 1, -1, -1):
+        if _is_cjk_char(text[i]):
+            last_cjk = i
+            break
+    if last_cjk > last_space:
+        return text[: last_cjk + 1]
+    if last_space > 0:
+        return text[:last_space]
+    return text
+
+
+def _finalize_ellipsis(stem: str, max_len: int) -> str:
+    """Append a single Unicode ellipsis unless the stem already ends cleanly."""
+    if not stem:
+        return ""
+    if _DESC_TERMINAL_RE.search(stem):
+        return stem[:max_len].rstrip()
+    if stem.endswith("..."):
+        stem = stem[:-3].rstrip(_DESC_TRAILING_PUNCT)
+    if len(stem) >= max_len:
+        stem = stem[: max_len - 1].rstrip(_DESC_TRAILING_PUNCT)
+    return f"{stem}…" if stem else "…"
+
+
+def truncate_description(
+    text: str | None,
+    max_len: int = 280,
+    *,
+    repair_legacy_cap: int | None = None,
+) -> str:
+    """Collapse whitespace and truncate a description cleanly at a sentence or word boundary.
+
+    - Prefers a complete sentence ending (., !, ?, 。, ！, ？) within the upper 40% of ``max_len``.
+    - Otherwise cuts at the last word boundary (or CJK character boundary), strips broken trailing
+      URL fragments, trailing punctuation, and dangling connectors, and appends a single ``…``.
+    - When ``repair_legacy_cap`` is given (e.g. 240) and the raw string's length equals that cap
+      without terminal punctuation, repairs the carried-over hard cut cleanly.
+    """
+    if not text or max_len <= 0:
+        return ""
+    raw = str(text)
+    is_legacy_cut = repair_legacy_cap is not None and len(raw) == repair_legacy_cap
+    raw_ended_with_ws = bool(raw) and raw[-1].isspace()
+
+    s = _WS_RE.sub(" ", raw).strip()
+    if not s:
+        return ""
+    if max_len == 1:
+        return "…" if len(s) > 1 else s
+
+    if is_legacy_cut:
+        # Already ends cleanly at a sentence terminator or ellipsis (and not a truncated URL)?
+        if _DESC_TERMINAL_RE.search(s) and not _DESC_TRAILING_URL_RE.search(s):
+            return s if len(s) <= max_len else truncate_description(s, max_len=max_len)
+
+        budget = min(len(s), max_len - 1)
+        sent_end = _find_sentence_end(s, int(len(s) * 0.6), min(len(s), max_len))
+        if sent_end is not None:
+            return s[:sent_end].rstrip()
+
+        stem = s[:budget]
+        had_url = bool(_DESC_TRAILING_URL_RE.search(stem))
+        if had_url:
+            cleaned = _DESC_TRAILING_URL_RE.sub("", stem).rstrip()
+            if cleaned:
+                stem = cleaned
+        elif not raw_ended_with_ws and stem and not _is_cjk_char(stem[-1]) and stem[-1].isalnum():
+            stem = _trim_last_word_fragment(stem)
+
+        stem = _strip_trailing_url_and_connectors(stem, min_keep=max(1, int(len(s) * 0.4)))
+        if not stem:
+            stem = s[:budget].rstrip(_DESC_TRAILING_PUNCT)
+        return _finalize_ellipsis(stem, max_len)
+
+    if len(s) <= max_len:
+        return s
+
+    # Prefer a complete sentence ending in the upper 40% of the character budget
+    sent_end = _find_sentence_end(s, int(max_len * 0.6), max_len)
+    if sent_end is not None:
+        return s[:sent_end].rstrip()
+
+    budget = max_len - 1
+    cut = s[:budget]
+    next_ch = s[budget]
+
+    # If we cut in the middle of a non-CJK word/URL, back up to the last word/CJK boundary
+    if not next_ch.isspace() and not _is_cjk_char(next_ch) and cut and not _is_cjk_char(cut[-1]):
+        cut = _trim_last_word_fragment(cut)
+
+    stem = _strip_trailing_url_and_connectors(cut, min_keep=max(1, int(max_len * 0.4)))
+    if not stem:
+        stem = s[:budget].rstrip(_DESC_TRAILING_PUNCT)
+    return _finalize_ellipsis(stem, max_len)
+

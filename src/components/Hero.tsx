@@ -3,6 +3,7 @@ import { ChevronDown, ChevronUp, Search, X } from 'lucide-react';
 import type { InputController } from '@ui-sdk/react/input';
 import { GlassInput } from '@/components/liquid-glass/glass-input';
 import { GlassTabs } from '@/components/liquid-glass/glass-tabs';
+import { getSearchShortcutHint } from '../data/platform';
 import { isSearchTokenActive, SEARCH_OPERATOR_CHIPS, toggleSearchToken } from '../data/searchEngine';
 import { t } from '../i18n/translations';
 import type { CatalogMeta, Lang, PlatformMeta, ViewTab } from '../types/catalog';
@@ -132,9 +133,7 @@ export function Hero({
     { id: '0.5', fig: t(lang, 'figLabel', { n: '0.5' }), value: syncDate, label: t(lang, 'kpiSync') },
   ];
 
-  const isApplePlatform =
-    typeof navigator !== 'undefined' && /Mac|iPhone|iPad|iPod/i.test(navigator.platform || navigator.userAgent);
-  const searchShortcutHint = isApplePlatform ? '⌘K' : 'Ctrl+K';
+  const searchShortcutHint = getSearchShortcutHint();
 
   return (
     <section aria-label={t(lang, 'statsSummary')} className="relative">
@@ -148,11 +147,21 @@ export function Hero({
           className={
             compact
               ? 'sr-only'
-              : 'enter font-display text-balance mt-4 text-[2.4rem] leading-[1.05] sm:text-6xl lg:text-[4.25rem]'
+              : lang === 'zh'
+                ? 'enter font-display break-keep mt-4 text-[2.4rem] leading-[1.18] sm:text-6xl sm:leading-[1.15] lg:text-[4.25rem]'
+                : 'enter font-display text-balance mt-4 text-[2.4rem] leading-[1.08] sm:text-6xl lg:text-[4.25rem]'
           }
           style={compact ? undefined : { color: 'var(--text-primary)' }}
         >
-          {t(lang, 'heroTitle')}
+          {!compact && lang === 'zh' ? (
+            <>
+              <span className="inline-block">历史与政治学的</span>
+              <span className="inline-block">开源工具与数据，</span>
+              <span className="inline-block">一张图谱。</span>
+            </>
+          ) : (
+            t(lang, 'heroTitle')
+          )}
         </h1>
         {!compact && (
           <p className="enter mx-auto text-pretty mt-5 max-w-2xl text-[15px] leading-relaxed" style={{ color: 'var(--text-muted)' }}>
@@ -258,7 +267,7 @@ export function Hero({
                             }
                           : {
                               backgroundColor: 'color-mix(in srgb, var(--bg-surface) 78%, transparent)',
-                              borderColor: 'var(--border-strong)',
+                              borderColor: 'var(--border-control)',
                               color: 'var(--text-secondary)',
                             }
                       }
@@ -296,7 +305,7 @@ export function Hero({
                         setPopoverOpen(false);
                         searchController.focus();
                       }}
-                      className="press p-1 rounded-full hover:bg-[var(--accent-primary-soft)] cursor-pointer"
+                      className="press inline-flex size-6 shrink-0 items-center justify-center rounded-full hover:bg-[var(--accent-primary-soft)] cursor-pointer"
                       style={{ color: 'var(--text-muted)' }}
                     >
                       <X className="w-3.5 h-3.5" aria-hidden="true" />

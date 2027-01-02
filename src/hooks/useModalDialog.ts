@@ -1,10 +1,11 @@
-import { useEffect, useRef, type RefObject } from 'react';
+import { useCallback, useEffect, useRef, type RefObject } from 'react';
 
 export interface UseModalDialogOptions {
   isOpen: boolean;
   containerRef: RefObject<HTMLElement | null>;
   initialFocusRef?: RefObject<HTMLElement | null>;
   onClose: () => void;
+  focusResetKey?: string | number | null;
 }
 
 const FOCUSABLE_SELECTOR = [
@@ -85,6 +86,7 @@ export function useModalDialog({
   containerRef,
   initialFocusRef,
   onClose,
+  focusResetKey,
 }: UseModalDialogOptions): void {
   const onCloseRef = useRef(onClose);
   const containerRefHolder = useRef(containerRef);
@@ -94,14 +96,8 @@ export function useModalDialog({
   containerRefHolder.current = containerRef;
   initialFocusRefHolder.current = initialFocusRef;
 
-  useEffect(() => {
-    if (!isOpen) return;
-
-    const prevFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+  const focusInitialTarget = useCallback(() => {
     const container = containerRefHolder.current.current;
-
-    lockBackground(container);
-
     const initialTarget = initialFocusRefHolder.current?.current ?? null;
     if (initialTarget && isVisibleFocusable(initialTarget)) {
       initialTarget.focus();
@@ -109,6 +105,16 @@ export function useModalDialog({
       const focusables = getFocusableElements(container);
       (focusables[0] ?? container).focus();
     }
+  }, []);
+
+  useEffect(() => {
+    if (!isOpen) return;
+
+    const prevFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const container = containerRefHolder.current.current;
+
+    lockBackground(container);
+    focusInitialTarget();
 
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
@@ -167,5 +173,13 @@ export function useModalDialog({
         prevFocus.focus();
       }
     };
-  }, [isOpen]);
+  }, [isOpen, focusInitialTarget]);
+
+  const prevFocusResetKeyRef = useRef(focusResetKey);
+  useEffect(() => {
+    const prevKey = prevFocusResetKeyRef.current;
+    prevFocusResetKeyRef.current = focusResetKey;
+    if (!isOpen || focusResetKey === undefined || prevKey === focusResetKey) return;
+    focusInitialTarget();
+  }, [isOpen, focusResetKey, focusInitialTarget]);
 }

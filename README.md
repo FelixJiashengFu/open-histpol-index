@@ -61,7 +61,7 @@ Specialised low-star GitHub repositories stay invisible to lists sorted by stars
     <td align="center" width="25%"><h3>50,240</h3><sub>Verified tools and datasets<br>38,393 GitHub · 11,847 beyond GitHub</sub></td>
     <td align="center" width="25%"><h3>13 × 24</h3><sub>Populated platforms<br>× discovery channels</sub></td>
     <td align="center" width="25%"><h3>24,893</h3><sub>Active niche gems (&lt;60★)<br>from a G = 0.9472 long tail</sub></td>
-    <td align="center" width="25%"><h3>&lt; 60 ms</h3><sub>Search latency gate (CI)<br>16.44 MB columnar index (1.72×)</sub></td>
+    <td align="center" width="25%"><h3>&lt; 60 ms</h3><sub>Search latency gate (CI)<br>14.39 MB columnar index (1.87×)</sub></td>
   </tr>
 </table>
 
@@ -72,7 +72,7 @@ Specialised low-star GitHub repositories stay invisible to lists sorted by stars
 | **Ask from an AI assistant or the terminal** | [`mcp/`](mcp/) | An MCP server and a command line tool without dependencies; Node 18 or later is enough |
 | **Follow updates or fetch static JSON** | [`feed.xml`](https://felixjiashengfu.github.io/open-histpol-index/feed.xml) · [`api/v1/index.json`](https://felixjiashengfu.github.io/open-histpol-index/api/v1/index.json) · [`llms.txt`](https://felixjiashengfu.github.io/open-histpol-index/llms.txt) | A weekly Atom feed, JSON files per domain, period and region, and a site description for language models |
 | **Read the math & architecture notes** | [`docs/METHODOLOGY_AND_ARCHITECTURE.md`](docs/METHODOLOGY_AND_ARCHITECTURE.md) | Derivations from the 24-bit provenance mask and Gini $`G=0.9472`$ to $`s^\star=2{,}153\star`$ saturation, with 21 checks |
-| **Query the compact index from code** | [`public/data/repos.json`](public/data/repos.json) · [`meta.json`](public/data/meta.json) | 23-column dictionary/bitmask schema (`1.72×` smaller than keyed JSON) plus 541 curated [`desc_zh.json`](public/data/desc_zh.json) summaries |
+| **Query the compact index from code** | [`public/data/repos.json`](public/data/repos.json) · [`meta.json`](public/data/meta.json) | 23-column dictionary/bitmask schema (`1.87×` smaller than keyed JSON) plus 541 curated [`desc_zh.json`](public/data/desc_zh.json) summaries |
 | **Suggest a missing tool or dataset, or run a local sync** | [Submit issue](https://github.com/FelixJiashengFu/open-histpol-index/issues/new?template=submit-repo.yml) · [`scripts/sync_refresh.py`](scripts/sync_refresh.py) | Submissions from any of the 13 forges or registries, plus a batched refresh |
 
 Three engineering guarantees:
@@ -200,7 +200,7 @@ Every record packs a 24-bit source mask $`\sigma_i`$:
 | [`scripts/merge_all_platforms.py`](scripts/merge_all_platforms.py) · [`normalizers.py`](scripts/normalizers.py) | Cross-platform slug/DOI/homepage deduplication, journal-paper consolidation, SPDX/language/URL normalization and the 23-column JSON builder |
 | [`scripts/verify_catalog.py`](scripts/verify_catalog.py) · [`verify_methodology.py`](scripts/verify_methodology.py) | Schema, hygiene and benchmark gate, plus 21 mathematical, conservation and empirical checks |
 | [`scripts/gen_visuals.py`](scripts/gen_visuals.py) · [`render_docs.py`](scripts/render_docs.py) · [`check_math.mjs`](scripts/check_math.mjs) | Deterministic EN/ZH SVG figures (`docs/assets/`), README rendering from templates, MathJax and link linter |
-| [`data/`](data/) · [`public/data/`](public/data/) | 331 GitHub seeds, 172 non-GitHub seeds, 310 strict topics, `repos.json` (`16.44 MB`), `meta.json`, `desc_zh.json` (`541` curated ZH) |
+| [`data/`](data/) · [`public/data/`](public/data/) | 331 GitHub seeds, 172 non-GitHub seeds, 310 strict topics, `repos.json` (`14.39 MB`), `meta.json`, `desc_zh.json` (`541` curated ZH) |
 | [`mcp/`](mcp/) · [`scripts/build_site_extras.mjs`](scripts/build_site_extras.mjs) | MCP server and command line tool; static JSON API, Atom feeds, `llms.txt` and sitemap generated at build time |
 | [`src/`](src/) | React 19 + TypeScript + Tailwind v4 web atlas (research guides, period × region matrix, insights view, Lorenz and license analytics, structured and ZH↔EN synonym search); WebGL2 glass controls from [Liquid Glass UI](https://github.com/bilalgursen/liquid-glass) (MIT, see [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md)) |
 | [`.github/workflows/`](.github/workflows/) | [`ci.yml`](.github/workflows/ci.yml) (Python, MathJax, SVG and Vite checks) and [`weekly-sync.yml`](.github/workflows/weekly-sync.yml) (Monday `03:00 UTC` sync and Pages deploy) |

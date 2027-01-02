@@ -1,4 +1,4 @@
-import type { FacetMeta, FilterState, Lang, RepoRecord } from '../types/catalog';
+import type { FacetMeta, FilterState, Lang, RepoRecord, SortKey } from '../types/catalog';
 import type { LoadedCatalog, SearchCorpus } from './loadCatalog';
 import { safeHttpUrl } from './safeUrl';
 import { LICENSE_FILTER_ANY } from './metadataDisplay';
@@ -484,6 +484,76 @@ export const DEFAULT_FILTERS: FilterState = {
   pageSize: 30,
 };
 
+const SORT_CACHE_THRESHOLD = 1024;
+type CachedSortKey = Exclude<SortKey, 'quality'>;
+const sortOrderCache = new WeakMap<LoadedCatalog, Partial<Record<CachedSortKey, Int32Array>>>();
+let sortMaskScratch = new Uint8Array(0);
+function getSortMaskBuffer(len: number): Uint8Array {
+  if (sortMaskScratch.length < len) sortMaskScratch = new Uint8Array(len);
+  return sortMaskScratch;
+}
+
+function compareRecords(a: RepoRecord, b: RepoRecord, sort: CachedSortKey): number {
+  if (sort === 'stars') {
+    // Stars and citations are different units: rank repository stars/likes first, papers by citations after.
+    const sa = a.metric === 'citations' ? -1 : a.stars;
+    const sb = b.metric === 'citations' ? -1 : b.stars;
+    return sb - sa || b.quality - a.quality;
+  }
+  if (sort === 'citations') {
+    const ca = a.metric === 'citations' ? a.stars : -1;
+    const cb = b.metric === 'citations' ? b.stars : -1;
+    return cb - ca || b.quality - a.quality;
+  }
+  if (sort === 'pushed') {
+    return a.pushedDays - b.pushedDays || b.stars - a.stars;
+  }
+  if (sort === 'rising') {
+    return b.starsDelta - a.starsDelta || a.pushedDays - b.pushedDays || b.stars - a.stars;
+  }
+  if (sort === 'created') {
+    return b.createdDateNum - a.createdDateNum || b.stars - a.stars;
+  }
+  if (sort === 'name') {
+    // Plain code-unit order: localeCompare costs ~100+ ms on large catalogs
+    return a.fullNameLower < b.fullNameLower ? -1 : a.fullNameLower > b.fullNameLower ? 1 : 0;
+  }
+  return 0;
+}
+
+function getSortedOrder(catalog: LoadedCatalog, sort: CachedSortKey): Int32Array {
+  let byMode = sortOrderCache.get(catalog);
+  const cached = byMode?.[sort];
+  if (cached) return cached;
+  const list = catalog.repos;
+  const order = new Int32Array(list.length);
+  for (let i = 0; i < list.length; i++) order[i] = i;
+  order.sort((a, b) => compareRecords(list[a], list[b], sort) || a - b);
+  if (!byMode) {
+    byMode = {};
+    sortOrderCache.set(catalog, byMode);
+  }
+  byMode[sort] = order;
+  return order;
+}
+
+function sortWithCachedOrder(catalog: LoadedCatalog, out: RepoRecord[], sort: CachedSortKey): RepoRecord[] {
+  const list = catalog.repos;
+  const order = getSortedOrder(catalog, sort);
+  if (out.length === list.length) {
+    for (let i = 0; i < order.length; i++) out[i] = list[order[i]];
+    return out;
+  }
+  const mask = getSortMaskBuffer(list.length);
+  mask.fill(0, 0, list.length);
+  for (let i = 0; i < out.length; i++) mask[out[i].id] = 1;
+  for (let i = 0, k = 0; i < order.length; i++) {
+    const id = order[i];
+    if (mask[id]) out[k++] = list[id];
+  }
+  return out;
+}
+
 export function filterAndSortRepos(catalog: LoadedCatalog, filters: FilterState): RepoRecord[] {
   const pq = parseSearchQuery(filters.q, catalog);
   if (pq.opDomainImpossible) return [];
@@ -865,51 +935,167 @@ export function filterAndSortRepos(catalog: LoadedCatalog, filters: FilterState)
       if (diff !== 0) return diff;
       return b.quality - a.quality || b.stars - a.stars;
     });
-  } else if (filters.sort === 'stars') {
-    // Stars and citations are different units: rank repository stars/likes first, papers by citations after.
-    const starOf = (r: RepoRecord) => (r.metric === 'citations' ? -1 : r.stars);
-    out.sort((a, b) => starOf(b) - starOf(a) || b.quality - a.quality);
-  } else if (filters.sort === 'citations') {
-    const citeOf = (r: RepoRecord) => (r.metric === 'citations' ? r.stars : -1);
-    out.sort((a, b) => citeOf(b) - citeOf(a) || b.quality - a.quality);
-  } else if (filters.sort === 'pushed') {
-    out.sort((a, b) => a.pushedDays - b.pushedDays || b.stars - a.stars);
-  } else if (filters.sort === 'rising') {
-    out.sort((a, b) => b.starsDelta - a.starsDelta || a.pushedDays - b.pushedDays || b.stars - a.stars);
-  } else if (filters.sort === 'created') {
-    out.sort((a, b) => b.createdDateNum - a.createdDateNum || b.stars - a.stars);
-  } else if (filters.sort === 'name') {
-    // Plain code-unit order: localeCompare costs ~100+ ms on large catalogs
-    out.sort((a, b) => (a.fullNameLower < b.fullNameLower ? -1 : a.fullNameLower > b.fullNameLower ? 1 : 0));
+  } else {
+    const sort = filters.sort;
+    if (out.length > SORT_CACHE_THRESHOLD) {
+      return sortWithCachedOrder(catalog, out, sort);
+    }
+    out.sort((a, b) => compareRecords(a, b, sort));
   }
 
   return out;
 }
 
-export function findSimilarRepos(catalog: LoadedCatalog, target: RepoRecord, limit = 6): RepoRecord[] {
-  const targetSubSet = new Set(target.subIdxs);
-  const scored: { repo: RepoRecord; sim: number }[] = [];
+// Build posting lists lazily. Most users never open the related-repos drawer, and a
+// preview catalog must not contribute candidates to the full catalog.
+interface RelatedIndex {
+  domains: number[][];
+  subs: number[][];
+}
+const relatedIndexes = new WeakMap<LoadedCatalog, RelatedIndex>();
 
-  for (const r of catalog.repos) {
-    if (r.id === target.id) continue;
-    let sim = 0;
-    if (r.primaryDomIdx === target.primaryDomIdx) sim += 3;
-    for (const s of r.subIdxs) {
-      if (targetSubSet.has(s)) sim += 4;
+function getRelatedIndex(catalog: LoadedCatalog): RelatedIndex {
+  const cached = relatedIndexes.get(catalog);
+  if (cached) return cached;
+  const domains: number[][] = [];
+  const subs: number[][] = [];
+  for (let idx = 0; idx < catalog.repos.length; idx++) {
+    const r = catalog.repos[idx];
+    (domains[r.primaryDomIdx] ??= []).push(idx);
+    for (const sub of r.subIdxs) {
+      (subs[sub] ??= []).push(idx);
     }
-    if (sim > 0) {
-      if (target.eraMask & r.eraMask) sim += 2;
-      if (target.regionMask & r.regionMask) sim += 2;
-      scored.push({ repo: r, sim: sim * 10 + Math.min(10, Math.log10(r.stars + 1) * 2) });
+  }
+  const index = { domains, subs };
+  relatedIndexes.set(catalog, index);
+  return index;
+}
+
+export function findSimilarRepos(catalog: LoadedCatalog, target: RepoRecord, limit = 6): RepoRecord[] {
+  if (!Number.isFinite(limit) || limit < 1) return [];
+  limit = Math.floor(limit);
+
+  const repos = catalog.repos;
+  const { domains, subs } = getRelatedIndex(catalog);
+  const overlap = new Uint8Array(repos.length);
+  const subCandidates: number[] = [];
+
+  for (const sub of new Set(target.subIdxs)) {
+    const bucket = subs[sub];
+    if (!bucket) continue;
+    for (let i = 0; i < bucket.length; i++) {
+      const idx = bucket[i];
+      if (overlap[idx]++ === 0) subCandidates.push(idx);
     }
   }
 
-  scored.sort((a, b) => b.sim - a.sim);
-  return scored.slice(0, limit).map((x) => x.repo);
+  const top: { repo: RepoRecord; sim: number; idx: number }[] = [];
+  const insertTop = (repo: RepoRecord, sim: number, idx: number) => {
+    if (top.length === limit) {
+      const tail = top[limit - 1];
+      if (sim < tail.sim || (sim === tail.sim && idx >= tail.idx)) return;
+    }
+    let at = top.length;
+    while (at > 0 && (sim > top[at - 1].sim || (sim === top[at - 1].sim && idx < top[at - 1].idx))) {
+      at--;
+    }
+    if (at >= limit) return;
+    top.splice(at, 0, { repo, sim, idx });
+    if (top.length > limit) top.pop();
+  };
+
+  for (let i = 0; i < subCandidates.length; i++) {
+    const idx = subCandidates[i];
+    const r = repos[idx];
+    if (r.id === target.id) continue;
+    let baseSim = (r.primaryDomIdx === target.primaryDomIdx ? 3 : 0) + overlap[idx] * 4;
+    if (target.eraMask & r.eraMask) baseSim += 2;
+    if (target.regionMask & r.regionMask) baseSim += 2;
+    if (top.length === limit && baseSim * 10 + 10 < top[limit - 1].sim) continue;
+    const score = baseSim * 10 + Math.min(10, Math.log10(r.stars + 1) * 2);
+    insertTop(r, score, idx);
+  }
+
+  // Maximum possible domain-only score is (3 + eraBonus + regionBonus) * 10 + 10 (40, 60, or 80).
+  const maxDomainScore = (3 + (target.eraMask ? 2 : 0) + (target.regionMask ? 2 : 0)) * 10 + 10;
+  if (top.length < limit || top[limit - 1].sim <= maxDomainScore) {
+    const domBucket = domains[target.primaryDomIdx];
+    if (domBucket) {
+      for (let i = 0; i < domBucket.length; i++) {
+        const idx = domBucket[i];
+        if (overlap[idx] !== 0) continue;
+        const r = repos[idx];
+        if (r.id === target.id) continue;
+        let baseSim = 3;
+        if (target.eraMask & r.eraMask) baseSim += 2;
+        if (target.regionMask & r.regionMask) baseSim += 2;
+        if (top.length === limit && baseSim * 10 + 10 < top[limit - 1].sim) continue;
+        const score = baseSim * 10 + Math.min(10, Math.log10(r.stars + 1) * 2);
+        insertTop(r, score, idx);
+      }
+    }
+  }
+
+  return top.map((x) => x.repo);
 }
 
-function facetNames(facets: FacetMeta[], mask: number): string {
-  return facets.filter((_, i) => (mask >> i) & 1).map((f) => f.id).join('; ');
+function facetIds(facets: FacetMeta[], mask: number): string[] {
+  return facets.filter((_, i) => (mask >> i) & 1).map((f) => f.id);
+}
+
+export interface ExportRepoRow {
+  full_name: string;
+  platform: string;
+  url: string;
+  stars: number;
+  metric: RepoRecord['metric'];
+  forks: number;
+  language: string;
+  license: string;
+  primary_domain: string;
+  domains: string[];
+  subfields: string[];
+  release_tag: string;
+  install_cmd: string;
+  created_date: string;
+  pushed_days_ago: number | null;
+  periods: string[];
+  regions: string[];
+  topics: string[];
+  description: string;
+}
+
+export function buildExportRow(catalog: LoadedCatalog, r: RepoRecord): ExportRepoRow {
+  const domains = catalog.domainIdByIdx.filter((_, i) => (r.domMask >> i) & 1);
+  const subfields = r.subIdxs
+    .map((i) => catalog.subcategories[i]?.id)
+    .filter((id): id is string => Boolean(id));
+  return {
+    full_name: r.fullName,
+    platform: r.platformId,
+    url: safeHttpUrl(r.url),
+    stars: r.stars,
+    metric: r.metric,
+    forks: r.forks,
+    language: r.language,
+    license: r.license,
+    primary_domain: catalog.domainIdByIdx[r.primaryDomIdx] || '',
+    domains,
+    subfields,
+    release_tag: r.releaseTag,
+    install_cmd: r.installCmd,
+    created_date: r.createdDate,
+    pushed_days_ago: r.pushedDays >= 9999 ? null : r.pushedDays,
+    periods: facetIds(catalog.eras, r.eraMask),
+    regions: facetIds(catalog.regions, r.regionMask),
+    topics: r.topics,
+    description: r.desc,
+  };
+}
+
+export function exportReposAsJson(catalog: LoadedCatalog, repos: RepoRecord[]): string {
+  const payload = repos.map((r) => buildExportRow(catalog, r));
+  return JSON.stringify(payload, null, 2);
 }
 
 /**
@@ -923,27 +1109,31 @@ export function exportReposAsCsv(catalog: LoadedCatalog, repos: RepoRecord[]): s
     return `"${v.replace(/"/g, '""')}"`;
   };
   const lines = [
-    'full_name,platform,url,stars,metric,forks,language,license,primary_domain,release_tag,install_cmd,pushed_days_ago,periods,regions,description',
+    'full_name,platform,url,stars,metric,forks,language,license,primary_domain,domains,subfields,release_tag,install_cmd,created_date,pushed_days_ago,periods,regions,topics,description',
   ];
   for (const r of repos) {
-    const dom = catalog.domainIdByIdx[r.primaryDomIdx] || '';
+    const row = buildExportRow(catalog, r);
     lines.push(
       [
-        esc(r.fullName),
-        esc(r.platformId),
-        esc(safeHttpUrl(r.url)),
-        r.stars,
-        esc(r.metric),
-        r.forks,
-        esc(r.language),
-        esc(r.license),
-        esc(dom),
-        esc(r.releaseTag),
-        esc(r.installCmd),
-        r.pushedDays,
-        esc(facetNames(catalog.eras, r.eraMask)),
-        esc(facetNames(catalog.regions, r.regionMask)),
-        esc(r.desc),
+        esc(row.full_name),
+        esc(row.platform),
+        esc(row.url),
+        row.stars,
+        esc(row.metric),
+        row.forks,
+        esc(row.language),
+        esc(row.license),
+        esc(row.primary_domain),
+        esc(row.domains.join('; ')),
+        esc(row.subfields.join('; ')),
+        esc(row.release_tag),
+        esc(row.install_cmd),
+        esc(row.created_date),
+        row.pushed_days_ago === null ? '' : row.pushed_days_ago,
+        esc(row.periods.join('; ')),
+        esc(row.regions.join('; ')),
+        esc(row.topics.join('; ')),
+        esc(row.description),
       ].join(',')
     );
   }

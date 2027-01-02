@@ -36,5 +36,9 @@ export function useSaved() {
     setNames((prev) => (prev.includes(nameLower) ? prev.filter((n) => n !== nameLower) : [...prev, nameLower]));
   }, []);
 
-  return { names, toggle };
+  const clearAll = useCallback(() => {
+    setNames([]);
+  }, []);
+
+  return { names, toggle, clearAll };
 }

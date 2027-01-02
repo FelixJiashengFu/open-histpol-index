@@ -32,6 +32,7 @@ import socket
 import sys
 import urllib.parse
 from datetime import datetime, timedelta, timezone
+from itertools import islice
 from pathlib import Path
 from typing import Any
 
@@ -52,6 +53,7 @@ from normalizers import (  # noqa: E402
     normalize_url,
     is_own_repo,
     sanitize_install_cmd,
+    truncate_description,
 )
 from taxonomy import (  # noqa: E402
     DOMAINS,
@@ -70,6 +72,7 @@ from taxonomy import (  # noqa: E402
     normalize_platform,
     normalize_source,
     score_relevance,
+    weekly_new_sort_key,
 )
 from facets import ERAS, REGIONS, detect_facets  # noqa: E402
 from journal_consolidate import consolidate_journal_records  # noqa: E402
@@ -214,15 +217,70 @@ V2_FIELDS = [
 TOP_SHARD_LIMIT = 200
 
 
+def decode_row_topics(
+    raw_topics: Any,
+    topics_vocab: list[str] | None = None,
+) -> list[str]:
+    """Decode column 13 (`topics`) from either topicsVocab integer indices or raw string lists."""
+    if not isinstance(raw_topics, list) or not raw_topics:
+        return []
+    if isinstance(topics_vocab, list):
+        vocab_len = len(topics_vocab)
+        out: list[str] = []
+        for item in raw_topics:
+            if isinstance(item, int) and not isinstance(item, bool):
+                if 0 <= item < vocab_len and isinstance(topics_vocab[item], str):
+                    out.append(topics_vocab[item])
+            elif isinstance(item, str):
+                out.append(item)
+        return out
+    return [str(t) for t in raw_topics if t is not None]
+
+
+def build_topics_vocab(rows: list[list[Any]], topics_col: int = 13) -> tuple[list[str], dict[str, int]]:
+    """Build a frequency-sorted topicsVocab list (descending frequency, lexicographic tie-break)."""
+    counts: dict[str, int] = {}
+    for row in rows:
+        if len(row) > topics_col and isinstance(row[topics_col], list):
+            for term in row[topics_col]:
+                s = str(term)
+                counts[s] = counts.get(s, 0) + 1
+    vocab = [term for term, _ in sorted(counts.items(), key=lambda kv: (-kv[1], kv[0]))]
+    vocab_idx = {term: idx for idx, term in enumerate(vocab)}
+    return vocab, vocab_idx
+
+
+def encode_topics_for_repos_json(
+    rows: list[list[Any]],
+    topics_col: int = 13,
+) -> tuple[list[str], list[list[Any]]]:
+    """Return (topics_vocab, indexed_rows) without mutating the caller's raw-topic rows."""
+    vocab, vocab_idx = build_topics_vocab(rows, topics_col=topics_col)
+    indexed_rows: list[list[Any]] = []
+    for row in rows:
+        encoded = list(row)
+        if len(encoded) > topics_col and isinstance(encoded[topics_col], list):
+            encoded[topics_col] = [vocab_idx[str(t)] for t in encoded[topics_col]]
+        indexed_rows.append(encoded)
+    return vocab, indexed_rows
+
+
 def build_top_rows_shard(
     rows: list[list[Any]],
     fields: list[str] = V2_FIELDS,
     limit: int = TOP_SHARD_LIMIT,
+    *,
+    generated_at: str = "",
+    translations: dict[str, str] | None = None,
 ) -> dict[str, Any]:
     """Return the first `limit` non-archived v2 rows in the exact pre-sorted catalog order."""
-    top_rows = [row for row in rows if (int(row[8]) & 1) == 0][:limit]
+    top_rows = list(islice((row for row in rows if (int(row[8]) & 1) == 0), limit))
+    names = [str(row[0]).lower() for row in top_rows]
+    translations = translations or {}
     return {
         "v": 2,
+        "generated_at": generated_at,
+        "descZhMap": {key: translations[key] for key in names if key in translations},
         "fields": list(fields),
         "rows": top_rows,
     }
@@ -302,6 +360,7 @@ def _load_existing_catalog(
     meta = json.loads(meta_path.read_text(encoding="utf-8"))
     raw = json.loads(repos_path.read_text(encoding="utf-8"))
     rows = raw.get("rows") or []
+    topics_vocab = raw.get("topicsVocab") if isinstance(raw.get("topicsVocab"), list) else None
 
     langs = [entry["name"] for entry in (meta.get("languages") or [])]
     lics = [entry["name"] for entry in (meta.get("licenses") or [])]
@@ -357,12 +416,12 @@ def _load_existing_catalog(
 
         url = str(row[19]) if len(row) > 19 and row[19] else ""
         install_cmd = sanitize_install_cmd(str(row[20])) if len(row) > 20 and row[20] else ""
-        topics = [str(t) for t in (row[13] or [])[:10]]
+        topics = decode_row_topics(row[13], topics_vocab)[:10]
         homepage = normalize_homepage(str(row[14] or ""))
 
         rec = {
             "full_name": full_name,
-            "desc": str(row[1] or "")[:240],
+            "desc": truncate_description(str(row[1] or ""), max_len=280, repair_legacy_cap=240),
             "stars": int(row[2] or 0),
             "forks": int(row[3] or 0),
             "language": normalize_language(
@@ -577,8 +636,6 @@ def _reclassify_existing_record(
     c_date = str(rec.get("created_date") or "")
     c_days = days_since(c_date, now) if c_date else p_days
 
-    if old_flags & 2:
-        norm_rec["newly_discovered"] = True
     quality, new_flags = compute_quality_and_flags(
         norm_rec,
         relevance_score=rel_score,
@@ -1150,7 +1207,7 @@ def merge_all_platforms(mode: str = "full", reclassify: bool | None = None) -> N
         verified_records.append(
             {
                 "full_name": display_name,
-                "desc": desc_clean[:240],
+                "desc": truncate_description(desc_clean, max_len=280),
                 "stars": norm_rec["stars"],
                 "forks": norm_rec["forks"],
                 "language": norm_rec["language"],
@@ -1426,12 +1483,16 @@ def merge_all_platforms(mode: str = "full", reclassify: bool | None = None) -> N
         "regions": facet_meta(REGIONS, "region_mask"),
     }
 
+    topics_vocab, indexed_rows = encode_topics_for_repos_json(rows)
     repos_out = {
         "v": 2,
         "fields": V2_FIELDS,
-        "rows": rows,
+        "topicsVocab": topics_vocab,
+        "rows": indexed_rows,
     }
-    repos_top_out = build_top_rows_shard(rows, V2_FIELDS)
+    translations_path = PUBLIC_DATA_DIR / "desc_zh.json"
+    translations = json.loads(translations_path.read_text(encoding="utf-8")) if translations_path.exists() else {}
+    repos_top_out = build_top_rows_shard(rows, V2_FIELDS, generated_at=now_iso, translations=translations)
 
     changelog_path = PUBLIC_DATA_DIR / "weekly_changelog.json"
     prev_history_log: list[dict[str, Any]] = []
@@ -1472,7 +1533,7 @@ def merge_all_platforms(mode: str = "full", reclassify: bool | None = None) -> N
         "generated_at": now_iso,
         "run_mode": mode,
         "summary": sync_entry,
-        "new_repos": [compact_digest(r) for r in sorted(weekly_new, key=lambda x: (-x["stars"], x["pushed_days"]))[:100]],
+        "new_repos": [compact_digest(r) for r in sorted(weekly_new, key=lambda x: weekly_new_sort_key(x, now))[:100]],
         "rising_repos": [compact_digest(r) for r in rising_repos[:100]],
         "recent_releases": [compact_digest(r) for r in recent_releases[:100]],
         "niche_highlights": [compact_digest(r) for r in sorted(niche_gems, key=lambda x: (x["pushed_days"], -x["quality"]))[:60]],

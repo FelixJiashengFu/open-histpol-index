@@ -37,6 +37,22 @@ export function loadAtlas() {
   loading ??= (async () => {
     const [meta, raw, zh, guides, weekly] = (await Promise.all(FILES.map(readFile))).map((t) => JSON.parse(t));
     const col = Object.fromEntries(raw.fields.map((f, i) => [f, i]));
+    const topicsVocab = Array.isArray(raw.topicsVocab) ? raw.topicsVocab : null;
+    const decodeTopics = (rawTopics) => {
+      if (!Array.isArray(rawTopics) || rawTopics.length === 0) return [];
+      if (!topicsVocab) return rawTopics.filter((t) => typeof t === 'string');
+      const out = [];
+      for (const entry of rawTopics) {
+        if (typeof entry === 'number') {
+          if (Number.isInteger(entry) && entry >= 0 && entry < topicsVocab.length && typeof topicsVocab[entry] === 'string') {
+            out.push(topicsVocab[entry]);
+          }
+        } else if (typeof entry === 'string') {
+          out.push(entry);
+        }
+      }
+      return out;
+    };
     const subs = meta.domains.flatMap((d) => d.subcategories.map((s) => ({ ...s, domain: d.id })));
     const pick = (list, mask) => list.filter((_, i) => (mask >> i) & 1).map((x) => x.id);
     const entries = raw.rows.map((r) => {
@@ -56,7 +72,7 @@ export function loadAtlas() {
         subfields: r[col.subIdxs].map((i) => subs[i]?.id).filter(Boolean),
         periods: pick(meta.eras ?? [], r[col.eraMask] ?? 0),
         regions: pick(meta.regions ?? [], r[col.regionMask] ?? 0),
-        topics: r[col.topics],
+        topics: decodeTopics(r[col.topics]),
         homepage: r[col.homepage],
         install: r[col.installCmd],
         created: r[col.createdDate],
@@ -112,7 +128,7 @@ export async function search({ query = '', domain, subfield, period, region, pla
     if (f.region && !e.regions.includes(f.region)) continue;
     if (f.platform && e.platform !== f.platform) continue;
     if (lang && e.language.toLowerCase() !== lang) continue;
-    if (min_stars && (e.stars ?? 0) < min_stars) continue;
+    if (min_stars && metric(e) < min_stars) continue;
     if (!must.every((w) => e.text.includes(w)) || never.some((w) => e.text.includes(w))) continue;
     const n = e.name.toLowerCase();
     hits.push({ e, score: e.quality + must.reduce((s, w) => s + (n.includes(w) ? 25 : 0), 0) });
@@ -173,7 +189,15 @@ export async function guide(id, lang = 'en') {
 
 export async function whatsNew(limit = 10) {
   const { weekly } = await loadAtlas();
-  const slim = (x) => ({ name: x.full_name, url: x.url, description: x.desc, stars: x.stars, gained: x.stars_delta });
+  const slim = (x) => ({
+    name: x.full_name,
+    url: x.url,
+    description: x.desc,
+    stars: x.stars,
+    gained: x.stars_delta,
+    created_date: x.created_date ?? '',
+    pushed_days: typeof x.pushed_days === 'number' ? x.pushed_days : null,
+  });
   return {
     synced: weekly.generated_at,
     new_entries: weekly.new_repos.slice(0, limit).map(slim),

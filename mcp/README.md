@@ -23,7 +23,7 @@ Other MCP clients take the same command in their configuration file:
 | `get_entry` | Everything the atlas knows about one entry |
 | `atlas_overview` | All ids that the filters accept, with counts |
 | `research_guide` | Step-by-step research guides, in English or Chinese |
-| `whats_new` | New and rising entries of the last weekly sync |
+| `whats_new` | Newly indexed active tools and rising entries of the last weekly sync (with `created_date` and `pushed_days`) |
 
 ## Command line
 

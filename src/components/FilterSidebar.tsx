@@ -1,9 +1,9 @@
-import { useRef, useState } from 'react';
+import { memo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { RotateCcw, X } from 'lucide-react';
-import { isSearchTokenActive, SEARCH_OPERATOR_CHIPS, toggleSearchToken } from '../data/searchEngine';
 import { useModalDialog } from '../hooks/useModalDialog';
 import { LICENSE_FILTER_ANY, LICENSE_FILTER_UNSPECIFIED } from '../data/metadataDisplay';
+import { CHANGELOG_URL } from '../data/projectLinks';
 import { FacetList } from './FacetList';
 import { SOURCE_LABELS, t } from '../i18n/translations';
 import { FilterGroup } from './FilterGroup';
@@ -30,7 +30,7 @@ interface FilterSidebarProps {
   onCloseMobile: () => void;
 }
 
-export function FilterSidebar({
+export const FilterSidebar = memo(function FilterSidebar({
   meta,
   platforms,
   filters,
@@ -178,7 +178,7 @@ export function FilterSidebar({
 
       {/* Platform */}
       {populatedPlatforms.length > 1 && (
-        <FilterGroup label={t(lang, 'platformFacet')} className="space-y-1 max-h-60 overflow-y-auto scroll-py-3 pr-1">
+        <FilterGroup label={t(lang, 'platformFacet')}>
           <button
             type="button"
             aria-pressed={!filters.platform}
@@ -279,7 +279,6 @@ export function FilterSidebar({
       {/* Language */}
       <FilterGroup
         label={t(lang, 'languageFacet')}
-        className="space-y-1 max-h-60 overflow-y-auto scroll-py-3 pr-1"
         footer={
           meta.languages.length > 12 ? (
             <button
@@ -335,7 +334,6 @@ export function FilterSidebar({
       {/* Discovery Channel */}
       <FilterGroup
         label={t(lang, 'channelFacet')}
-        className="space-y-1 max-h-60 overflow-y-auto scroll-py-3 pr-1"
         footer={
           activeSources.length > 10 ? (
             <button
@@ -426,43 +424,6 @@ export function FilterSidebar({
           )}
         </select>
       </div>
-
-      {/* Search Operators & Synonyms Hint */}
-      <div
-        className="rounded-2xl border px-3 py-2.5 text-[11px] space-y-1.5"
-        style={{ borderColor: 'var(--border-default)', backgroundColor: 'var(--bg-canvas)', color: 'var(--text-muted)' }}
-      >
-        <div className="font-semibold" style={{ color: 'var(--text-secondary)' }}>
-          {t(lang, 'searchTipsTitle')}
-        </div>
-        <p className="leading-relaxed">{t(lang, 'searchTipsBody')}</p>
-        <div className="flex flex-wrap gap-1 font-mono-num text-[10px]">
-          {SEARCH_OPERATOR_CHIPS.map((chip) => {
-            const tok = chip.token(lang);
-            const active = isSearchTokenActive(filters.q, tok);
-            return (
-              <button
-                key={chip.id}
-                type="button"
-                aria-pressed={active}
-                onClick={() => onUpdate({ q: toggleSearchToken(filters.q, tok) })}
-                className="inline-flex items-center min-h-6 min-w-6 px-2 py-1 rounded border hover:bg-[var(--accent-primary-soft)] cursor-pointer transition-colors"
-                style={
-                  active
-                    ? {
-                        backgroundColor: 'var(--accent-primary)',
-                        borderColor: 'var(--accent-primary)',
-                        color: 'var(--accent-primary-fg)',
-                      }
-                    : { borderColor: 'var(--border-control)', color: 'var(--text-secondary)' }
-                }
-              >
-                {chip.label}
-              </button>
-            );
-          })}
-        </div>
-      </div>
     </div>
   );
 
@@ -473,7 +434,7 @@ export function FilterSidebar({
         <div className="sticky top-20 max-h-[calc(100vh-6rem)] overflow-y-auto scroll-py-3 pr-2 pb-4">
           {renderContent(false)}
           <a
-            href={`https://github.com/FelixJiashengFu/open-histpol-index/releases/tag/v${version}`}
+            href={CHANGELOG_URL}
             target="_blank"
             rel="noopener noreferrer"
             className="press mt-6 flex items-center justify-between gap-2 rounded-xl border px-3 py-2.5 text-[13px] font-medium"
@@ -521,4 +482,4 @@ export function FilterSidebar({
         )}
     </>
   );
-}
+});

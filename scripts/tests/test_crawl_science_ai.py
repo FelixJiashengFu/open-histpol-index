@@ -1,11 +1,19 @@
+import io
+import json
 import sys
 import unittest
+import urllib.parse
 from pathlib import Path
 from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import crawl_science_ai as csa  # noqa: E402
+import ext_common  # noqa: E402
+
+
+class _FakeResponse(io.BytesIO):
+    headers: dict[str, str] = {}
 
 
 class SshocTests(unittest.TestCase):
@@ -104,6 +112,76 @@ class OpenAlexTests(unittest.TestCase):
         inv = {"A": [0], "gazetteer": [2], "historical": [1]}
         self.assertEqual(csa.openalex_abstract(inv), "A historical gazetteer")
         self.assertEqual(csa.openalex_abstract(None), "")
+
+    def test_openalex_sends_api_key_in_authorization_header(self):
+        secret = "INERT_TEST_KEY+1/="
+        captured = []
+
+        def fake_urlopen(req, **kwargs):
+            captured.append(req)
+            parsed = urllib.parse.urlparse(req.full_url)
+            if parsed.path.endswith("/sources"):
+                qs = urllib.parse.parse_qs(parsed.query)
+                jname = qs.get("search", [""])[0]
+                payload = {"results": [{"id": "https://openalex.org/S123", "display_name": jname}]}
+            else:
+                payload = {
+                    "results": [
+                        {
+                            "id": "https://openalex.org/W1",
+                            "doi": "https://doi.org/10.1017/pan.2025.1",
+                            "display_name": "Historical gazetteer toolkit",
+                            "type": "article",
+                            "publication_date": "2025-01-01",
+                            "cited_by_count": 3,
+                            "abstract_inverted_index": {"A": [0], "historical": [1], "gazetteer.": [2]},
+                        }
+                    ]
+                }
+            return _FakeResponse(json.dumps(payload).encode("utf-8"))
+
+        with mock.patch.dict("os.environ", {"OPENALEX_API_KEY": secret}), mock.patch.object(
+            csa, "OPENALEX_JOURNALS", ["Political Analysis"]
+        ), mock.patch.object(ext_common, "safe_urlopen", side_effect=fake_urlopen), mock.patch.object(
+            ext_common, "_pace"
+        ):
+            recs = csa.crawl_openalex("weekly")
+
+        self.assertEqual(len(recs), 1)
+        self.assertEqual(len(captured), 2)
+        for req in captured:
+            qs = urllib.parse.parse_qs(urllib.parse.urlparse(req.full_url).query)
+            self.assertNotIn("api_key", qs)
+            self.assertNotIn(secret, req.full_url)
+            self.assertNotIn(urllib.parse.quote(secret), req.full_url)
+            self.assertEqual(req.get_header("Authorization"), f"Bearer {secret}")
+
+    def test_openalex_omits_authorization_header_when_api_key_unset(self):
+        captured = []
+
+        def fake_urlopen(req, **kwargs):
+            captured.append(req)
+            parsed = urllib.parse.urlparse(req.full_url)
+            if parsed.path.endswith("/sources"):
+                qs = urllib.parse.parse_qs(parsed.query)
+                jname = qs.get("search", [""])[0]
+                payload = {"results": [{"id": "https://openalex.org/S123", "display_name": jname}]}
+            else:
+                payload = {"results": []}
+            return _FakeResponse(json.dumps(payload).encode("utf-8"))
+
+        with mock.patch.dict("os.environ", {"OPENALEX_API_KEY": ""}), mock.patch.object(
+            csa, "OPENALEX_JOURNALS", ["Political Analysis"]
+        ), mock.patch.object(ext_common, "safe_urlopen", side_effect=fake_urlopen), mock.patch.object(
+            ext_common, "_pace"
+        ):
+            csa.crawl_openalex("weekly")
+
+        self.assertEqual(len(captured), 2)
+        for req in captured:
+            qs = urllib.parse.parse_qs(urllib.parse.urlparse(req.full_url).query)
+            self.assertNotIn("api_key", qs)
+            self.assertIsNone(req.get_header("Authorization"))
 
 
 class DomainFilterTests(unittest.TestCase):

@@ -71,6 +71,16 @@ class NoiseTests(unittest.TestCase):
         self.assertFalse(self.verdict("a/llm-guard", "Hallucination detection and fact-checking for LLM output", ["llm", "fact-checking"])[0])
         self.assertTrue(self.verdict("a/politifact-data", "Fact-checking dataset of political claims and misinformation", ["fact-checking", "misinformation"])[0])
 
+    def test_weekly_audit_noise_families_are_rejected(self) -> None:
+        cases = [
+            ("liyf-code/reverse_practice", "python爬虫练习案例，汇总一些简单的js逆向案例。裁判文书数据，需要可联系。可代爬取xhs数据", []),
+            ("strawberrynine/ZiWeiDouShu-Master", "紫微斗数大师级分析，基于古籍 希夷先生《紫微斗数》，含完整排盘算法与格局知识库", []),
+            ("sofish/learn-js", "老婆想学 js 这件事就是一个政治任务", []),
+            ("ammarmahmood1999/HeartHealthPrediction", "Machine learning techniques for heart disease prediction using authentic dataset", ["heart-health-prediction", "healthcare"]),
+        ]
+        for name, desc, topics in cases:
+            self.assertFalse(self.verdict(name, desc, topics)[0], name)
+
     def test_new_subfields(self) -> None:
         for desc, topics, expected in [
             ("Fake news detection with BERT", ["fake-news-detection"], "fake-news-detection"),

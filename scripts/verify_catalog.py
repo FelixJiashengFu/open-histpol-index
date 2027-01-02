@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import gzip
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -32,6 +33,10 @@ MAX_GZIP_MB = 12.0
 TOP_SHARD_ROWS = 200
 MAX_TOP_RAW_KB = 150.0
 MAX_TOP_GZIP_KB = 50.0
+MAX_DESC_LEN = 280
+LEGACY_DESC_CAP = 240
+_DESC_CLEAN_END_RE = re.compile(r"""[.!?。！？…]["'”’)\]}」』】》）]*$""")
+_DESC_ALNUM_TAIL_RE = re.compile(r"[A-Za-z0-9]$")
 
 # Landmark open-source projects across the 14 domains (all curated seeds)
 REQUIRED_BENCHMARKS = [
@@ -151,6 +156,26 @@ def main() -> int:
         print(f"FAIL: repos.json too large ({size_mb:.2f} MB raw / {gz_mb:.2f} MB gzip; limits {MAX_RAW_MB} / {MAX_GZIP_MB} MB)")
         return 1
 
+    # 2a. Validate frequency-sorted topicsVocab dictionary & column 13 index bounds
+    topics_vocab = repos_data.get("topicsVocab")
+    if not isinstance(topics_vocab, list) or len(topics_vocab) == 0 or not all(isinstance(t, str) for t in topics_vocab):
+        print("FAIL: repos.json must include a non-empty string list topicsVocab")
+        return 1
+    if len(set(topics_vocab)) != len(topics_vocab):
+        print("FAIL: repos.json topicsVocab contains duplicate entries")
+        return 1
+    vocab_len = len(topics_vocab)
+    for idx, r in enumerate(rows):
+        row_topics = r[13] if len(r) > 13 else None
+        if not isinstance(row_topics, list):
+            print(f"FAIL: Row {idx} ({r[0]}) column 13 topics is not a list")
+            return 1
+        for ti in row_topics:
+            if not isinstance(ti, int) or isinstance(ti, bool) or ti < 0 or ti >= vocab_len:
+                print(f"FAIL: Row {idx} ({r[0]}) has invalid topicsVocab index: {ti!r} (vocab len={vocab_len})")
+                return 1
+    print(f"topicsVocab terms: {vocab_len:,} (all column 13 indices validated)")
+
     # 2b. Progressive Stage 1 shard (repos_top.json)
     top_raw_bytes = repos_top_path.read_bytes()
     top_raw_kb = len(top_raw_bytes) / 1024
@@ -163,12 +188,29 @@ def main() -> int:
         )
         return 1
     top_data = json.loads(top_raw_bytes.decode("utf-8"))
+    if "topicsVocab" in top_data:
+        print("FAIL: repos_top.json must stay self-contained without topicsVocab")
+        return 1
     top_rows = top_data.get("rows") or []
     top_fields = top_data.get("fields") or []
+    desc_path = PUBLIC_DATA / "desc_zh.json"
+    translations = json.loads(desc_path.read_text(encoding="utf-8")) if desc_path.exists() else {}
+    names = [str(row[0]).lower() for row in top_rows]
+    expected_zh = {key: translations[key] for key in names if key in translations}
+    if top_data.get("generated_at") != meta.get("generated_at") or top_data.get("descZhMap") != expected_zh:
+        print("FAIL: repos_top.json contains outdated metadata or translations")
+        return 1
     if top_data.get("v") != 2 or top_fields != fields:
         print(f"FAIL: repos_top.json schema mismatch (v={top_data.get('v')}, fields={len(top_fields)})")
         return 1
-    expected_top_rows = [r for r in rows if (int(r[8]) & 1) == 0][:TOP_SHARD_ROWS]
+    expected_top_rows = []
+    for r in rows:
+        if (int(r[8]) & 1) == 0:
+            decoded_row = list(r)
+            decoded_row[13] = [topics_vocab[ti] for ti in r[13]]
+            expected_top_rows.append(decoded_row)
+            if len(expected_top_rows) >= TOP_SHARD_ROWS:
+                break
     if len(top_rows) != TOP_SHARD_ROWS:
         print(f"FAIL: Expected {TOP_SHARD_ROWS} non-archived rows in repos_top.json, got {len(top_rows)}")
         return 1
@@ -279,6 +321,18 @@ def main() -> int:
     lang_names = [str(x.get("name") or "") for x in (meta.get("languages") or []) if x.get("name")]
     if len(lang_names) != len({n.lower() for n in lang_names}) or "FORTRAN" in lang_names:
         print(f"FAIL: Case-duplicate or non-canonical language names: {lang_names[:20]}")
+        return 1
+    bad_descs = []
+    for r in rows:
+        desc = str(r[1] or "")
+        if len(desc) > MAX_DESC_LEN:
+            bad_descs.append((r[0], len(desc), desc[-30:]))
+        elif len(desc) in (LEGACY_DESC_CAP, MAX_DESC_LEN):
+            trimmed = desc.rstrip()
+            if trimmed and not _DESC_CLEAN_END_RE.search(trimmed) and _DESC_ALNUM_TAIL_RE.search(trimmed):
+                bad_descs.append((r[0], len(desc), desc[-30:]))
+    if bad_descs:
+        print(f"FAIL: Found {len(bad_descs)} description(s) exceeding cap or ending mid-word at cap: {bad_descs[:10]}")
         return 1
 
     desc_zh_path = PUBLIC_DATA / "desc_zh.json"
