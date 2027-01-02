@@ -1,11 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { Bookmark, Languages, Menu, Moon, Search, Star, Sun, X } from 'lucide-react';
 import { getSearchShortcutHint } from '../data/platform';
+import { CHANGELOG_URL, REPO_URL } from '../data/projectLinks';
 import { t, toBcp47 } from '../i18n/translations';
 import type { Lang, ViewTab } from '../types/catalog';
 import { Column, Divider } from './Frame';
-
-const REPO = 'https://github.com/FelixJiashengFu/open-histpol-index';
 
 interface HeaderProps {
   lang: Lang;
@@ -76,10 +75,10 @@ export function Header({
         window.scrollTo({ top: 0, behavior: 'smooth' });
       },
     },
-    { label: t(lang, 'navMethodology'), href: `${REPO}/blob/main/docs/METHODOLOGY_AND_ARCHITECTURE${zh ? '.zh-CN' : ''}.md` },
-    { label: t(lang, 'navChangelog'), href: `${REPO}/releases` },
+    { label: t(lang, 'navMethodology'), href: `${REPO_URL}/blob/main/docs/METHODOLOGY_AND_ARCHITECTURE${zh ? '.zh-CN' : ''}.md` },
+    { label: t(lang, 'navChangelog'), href: CHANGELOG_URL },
     { label: t(lang, 'navOpenApi'), href: './api/v1/index.json' },
-    { label: t(lang, 'submitRepo'), href: `${REPO}/issues/new?template=submit-repo.yml` },
+    { label: t(lang, 'submitRepo'), href: `${REPO_URL}/issues/new?template=submit-repo.yml` },
   ];
 
   const iconBtn =
@@ -172,7 +171,7 @@ export function Header({
             <Search className="w-4 h-4" aria-hidden="true" />
           </button>
           <a
-            href={REPO}
+            href={REPO_URL}
             target="_blank"
             rel="noopener noreferrer"
             aria-label={starLabel}

@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { RotateCcw, X } from 'lucide-react';
 import { useModalDialog } from '../hooks/useModalDialog';
 import { LICENSE_FILTER_ANY, LICENSE_FILTER_UNSPECIFIED } from '../data/metadataDisplay';
+import { CHANGELOG_URL } from '../data/projectLinks';
 import { FacetList } from './FacetList';
 import { SOURCE_LABELS, t } from '../i18n/translations';
 import { FilterGroup } from './FilterGroup';
@@ -433,7 +434,7 @@ export const FilterSidebar = memo(function FilterSidebar({
         <div className="sticky top-20 max-h-[calc(100vh-6rem)] overflow-y-auto scroll-py-3 pr-2 pb-4">
           {renderContent(false)}
           <a
-            href={`https://github.com/FelixJiashengFu/open-histpol-index/releases/tag/v${version}`}
+            href={CHANGELOG_URL}
             target="_blank"
             rel="noopener noreferrer"
             className="press mt-6 flex items-center justify-between gap-2 rounded-xl border px-3 py-2.5 text-[13px] font-medium"

@@ -1,8 +1,7 @@
+import { CHANGELOG_URL, REPO_URL } from '../data/projectLinks';
 import { t, toBcp47 } from '../i18n/translations';
 import type { CatalogMeta, Lang, ViewTab } from '../types/catalog';
 import { Column, Divider } from './Frame';
-
-const REPO = 'https://github.com/FelixJiashengFu/open-histpol-index';
 
 interface SiteFooterProps {
   lang: Lang;
@@ -34,25 +33,25 @@ export function SiteFooter({ lang, version, meta, onChangeTab, onToggleLang }: S
         { label: t(lang, 'footerOpenApi'), href: './api/v1/index.json' },
         { label: t(lang, 'footerAtomFeed'), href: zh ? './feed.zh.xml' : './feed.xml' },
         { label: t(lang, 'footerLlmsTxt'), href: './llms.txt' },
-        { label: t(lang, 'footerMcpCli'), href: `${REPO}/blob/main/mcp/README.md` },
+        { label: t(lang, 'footerMcpCli'), href: `${REPO_URL}/blob/main/mcp/README.md` },
       ],
     },
     {
       title: t(lang, 'footerRawData'),
       links: [
-        { label: t(lang, 'footerDataRepos'), href: `${REPO}/blob/main/public/data/repos.json` },
-        { label: t(lang, 'footerDataMeta'), href: `${REPO}/blob/main/public/data/meta.json` },
-        { label: t(lang, 'footerDataDescZh'), href: `${REPO}/blob/main/public/data/desc_zh.json` },
-        { label: t(lang, 'methodologyLink'), href: `${REPO}/blob/main/docs/METHODOLOGY_AND_ARCHITECTURE${zh ? '.zh-CN' : ''}.md` },
+        { label: t(lang, 'footerDataRepos'), href: `${REPO_URL}/blob/main/public/data/repos.json` },
+        { label: t(lang, 'footerDataMeta'), href: `${REPO_URL}/blob/main/public/data/meta.json` },
+        { label: t(lang, 'footerDataDescZh'), href: `${REPO_URL}/blob/main/public/data/desc_zh.json` },
+        { label: t(lang, 'methodologyLink'), href: `${REPO_URL}/blob/main/docs/METHODOLOGY_AND_ARCHITECTURE${zh ? '.zh-CN' : ''}.md` },
       ],
     },
     {
       title: t(lang, 'footerProject'),
       links: [
-        { label: zh ? '在 GitHub 上点星' : 'Star on GitHub', href: REPO },
-        { label: t(lang, 'navChangelog'), href: `${REPO}/releases` },
-        { label: t(lang, 'submitRepo'), href: `${REPO}/issues/new?template=submit-repo.yml` },
-        { label: t(lang, 'footerContributing'), href: `${REPO}/blob/main/CONTRIBUTING.md` },
+        { label: zh ? '在 GitHub 上点星' : 'Star on GitHub', href: REPO_URL },
+        { label: t(lang, 'navChangelog'), href: CHANGELOG_URL },
+        { label: t(lang, 'submitRepo'), href: `${REPO_URL}/issues/new?template=submit-repo.yml` },
+        { label: t(lang, 'footerContributing'), href: `${REPO_URL}/blob/main/CONTRIBUTING.md` },
       ],
     },
   ];
@@ -75,7 +74,7 @@ export function SiteFooter({ lang, version, meta, onChangeTab, onToggleLang }: S
             {t(lang, 'footerTagline')}
           </p>
           <a
-            href={`${REPO}/releases/tag/v${version}`}
+            href={CHANGELOG_URL}
             target="_blank"
             rel="noopener noreferrer"
             className="press mt-4 inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-[12px] font-medium"
@@ -113,7 +112,7 @@ export function SiteFooter({ lang, version, meta, onChangeTab, onToggleLang }: S
       <Divider />
       <Column className="py-5 flex flex-wrap items-center justify-between gap-3 text-[12px]" >
         <p style={{ color: 'var(--text-muted)' }}>
-          <a href={`${REPO}/blob/main/LICENSE`} target="_blank" rel="noopener noreferrer" className="hover:underline underline-offset-4">
+          <a href={`${REPO_URL}/blob/main/LICENSE`} target="_blank" rel="noopener noreferrer" className="hover:underline underline-offset-4">
             {t(lang, 'footerLicense')}
           </a>
           {' · '}
