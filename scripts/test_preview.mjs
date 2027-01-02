@@ -14,7 +14,16 @@ const changelogFixture = read('weekly_changelog');
 assert.equal(preview.generated_at, meta.generated_at);
 assert.equal(preview.v, meta.v);
 assert.deepEqual(preview.fields, raw.fields);
-assert.deepEqual(preview.rows, raw.rows.filter(row => !(row[8] & 1)).slice(0, 200));
+const decodeRow = (row) => {
+  if (!Array.isArray(raw.topicsVocab) || !Array.isArray(row[13])) return row;
+  const copy = row.slice();
+  copy[13] = row[13].map((item) => (typeof item === 'number' ? raw.topicsVocab[item] : item));
+  return copy;
+};
+assert.deepEqual(
+  preview.rows,
+  raw.rows.filter(row => !(row[8] & 1)).slice(0, 200).map(decodeRow),
+);
 const names = new Set(preview.rows.map(row => row[0].toLowerCase()));
 assert.deepEqual(preview.descZhMap, Object.fromEntries(Object.entries(zh).filter(([name]) => names.has(name))));
 

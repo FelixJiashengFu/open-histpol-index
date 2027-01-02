@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-29T19:42:35Z",
+  "generated_at": "2027-01-02T05:19:25Z",
   "mode": "weekly",
   "reclassified": false,
   "total_repos": 50240,
@@ -95,5 +95,5 @@
       "count": 183
     }
   ],
-  "repos_json_bytes": 16988797
+  "repos_json_bytes": 15093073
 }
