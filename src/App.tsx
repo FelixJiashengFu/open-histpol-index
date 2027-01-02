@@ -842,7 +842,7 @@ function AppContent() {
                     <ErrorView lang={lang} error={recordsError} onRetry={retryRecords} inline />
                   </div>
                 )}
-                <Suspense fallback={<LoadingView lang={lang} />}>
+                <Suspense fallback={<LoadingView lang={lang} inline />}>
                   <GuidesView
                     catalog={catalog}
                     lang={lang}
@@ -868,7 +868,7 @@ function AppContent() {
                 sectionName={t(lang, 'sectionWeekly')}
                 resetKey={activeTab}
               >
-                <Suspense fallback={<LoadingView lang={lang} />}>
+                <Suspense fallback={<LoadingView lang={lang} inline />}>
                   <WeeklyView
                     changelog={changelog}
                     loading={changelogLoading}
@@ -903,7 +903,7 @@ function AppContent() {
                     <CatalogLoadingPanel lang={lang} progress={progress} viewMode="grid" />
                   </div>
                 ) : (
-                  <Suspense fallback={<LoadingView lang={lang} />}>
+                  <Suspense fallback={<LoadingView lang={lang} inline />}>
                     <InsightsView
                       catalog={catalog}
                       lang={lang}
