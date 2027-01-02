@@ -83,7 +83,7 @@ export function Header({
   ];
 
   const iconBtn =
-    'press inline-flex h-9 items-center justify-center gap-1.5 rounded-full px-1.5 max-[360px]:px-1 sm:px-2 lg:px-2.5 text-[13px] font-medium cursor-pointer hover:bg-[var(--accent-primary-soft)]';
+    'press inline-flex h-9 items-center justify-center gap-1.5 rounded-full px-1.5 max-[370px]:px-1 sm:px-2 lg:px-2.5 text-[13px] font-medium cursor-pointer hover:bg-[var(--accent-primary-soft)]';
   const openSearchLabel = t(lang, 'openSearch', { shortcut: getSearchShortcutHint() });
 
   return (
@@ -97,10 +97,10 @@ export function Header({
           type="button"
           aria-label={t(lang, 'homeLink')}
           onClick={onHome}
-          className="press flex items-center text-[16px] max-[360px]:text-[14px] lg:text-[19px] tracking-tight cursor-pointer shrink-0"
+          className="press flex items-center text-[16px] max-[370px]:text-[14px] lg:text-[19px] tracking-tight cursor-pointer shrink-0"
           style={{ color: 'var(--text-primary)' }}
         >
-          <img src="./favicon.svg?v=histpol" alt="" width="32" height="32" className="mr-2 size-7 max-[360px]:mr-1.5 max-[360px]:size-6 lg:size-8" />
+          <img src="./favicon.svg?v=histpol" alt="" width="32" height="32" className="mr-2 size-7 max-[370px]:mr-1.5 max-[370px]:size-6 lg:size-8" />
           <span className="font-light">Open</span>
           <span className="font-semibold">HistPolIndex</span>
         </button>
@@ -147,7 +147,7 @@ export function Header({
             aria-pressed={savedActive}
             aria-label={`${t(lang, 'presetSaved')} (${savedCount})`}
             title={t(lang, 'presetSaved')}
-            className="press inline-flex h-9 items-center justify-center gap-1 sm:gap-1.5 rounded-full border px-2 sm:px-2.5 lg:px-3 text-[13px] font-medium cursor-pointer hover:bg-[var(--accent-primary-soft)] transition-colors"
+            className="press inline-flex h-9 items-center justify-center gap-1 sm:gap-1.5 rounded-full border px-1.5 max-[370px]:px-1 sm:px-2.5 lg:px-3 text-[13px] font-medium cursor-pointer hover:bg-[var(--accent-primary-soft)] transition-colors"
             style={{
               backgroundColor: savedActive ? 'var(--accent-primary-soft)' : 'transparent',
               borderColor: savedActive ? 'var(--border-default)' : 'transparent',
