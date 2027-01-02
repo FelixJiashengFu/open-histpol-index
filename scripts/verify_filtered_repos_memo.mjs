@@ -58,6 +58,7 @@ export function memo(component) { return component; }
 export function forwardRef(render) { return render; }
 export class Component {}
 export const Fragment = Symbol('Fragment');
+export const Suspense = Symbol('Suspense');
 export default {
   useMemo,
   useDeferredValue,
@@ -71,6 +72,7 @@ export default {
   forwardRef,
   Component,
   Fragment,
+  Suspense,
 };
 `;
 

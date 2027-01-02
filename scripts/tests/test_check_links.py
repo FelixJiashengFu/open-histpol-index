@@ -113,7 +113,7 @@ class CheckLinksSecurityTests(unittest.TestCase):
             self.assertEqual(m_open.call_count, 1, msg=f"UnsafeURLError should not be retried for {target}")
 
     def test_probe_blocks_https_to_http_downgrade_redirect(self):
-        def _downgrade_open(req, timeout=25):
+        def _downgrade_open(req, timeout=25, **kwargs):
             handler = http_utils.SafeRedirectHandler(allow_http=True, resolve_dns=False)
             handler.redirect_request(
                 req,
@@ -125,16 +125,16 @@ class CheckLinksSecurityTests(unittest.TestCase):
             )
             raise AssertionError("SafeRedirectHandler should have blocked HTTPS->HTTP downgrade")
 
-        fake_opener = mock.Mock()
-        fake_opener.open.side_effect = _downgrade_open
-
-        with mock.patch("http_utils.validate_url"), mock.patch("http_utils.build_safe_opener", return_value=fake_opener):
+        with (
+            mock.patch("http_utils.validate_url"),
+            mock.patch.object(http_utils._CONNECTION_POOL, "open", side_effect=_downgrade_open) as m_open,
+        ):
             verdict, detail, final = check_links.probe("https://example.org/start")
 
         self.assertEqual(verdict, "unclear")
         self.assertIn("downgrade", detail.lower())
         self.assertEqual(final, "https://example.org/start")
-        self.assertEqual(fake_opener.open.call_count, 1)
+        self.assertEqual(m_open.call_count, 1)
 
     def test_probe_blocks_redirect_from_public_host_to_loopback_listener(self):
         internal_hits: list[str] = []
@@ -154,7 +154,7 @@ class CheckLinksSecurityTests(unittest.TestCase):
         t = threading.Thread(target=internal_srv.serve_forever, daemon=True)
         t.start()
         try:
-            def _redirect_to_loopback(req, timeout=25):
+            def _redirect_to_loopback(req, timeout=25, **kwargs):
                 handler = http_utils.SafeRedirectHandler(allow_http=True, resolve_dns=False)
                 handler.redirect_request(
                     req,
@@ -166,9 +166,6 @@ class CheckLinksSecurityTests(unittest.TestCase):
                 )
                 raise AssertionError("SafeRedirectHandler should have blocked redirect to loopback")
 
-            fake_opener = mock.Mock()
-            fake_opener.open.side_effect = _redirect_to_loopback
-
             orig_validate = http_utils.validate_url
 
             def _selective_validate(url, **kwargs):
@@ -178,7 +175,7 @@ class CheckLinksSecurityTests(unittest.TestCase):
 
             with (
                 mock.patch("http_utils.validate_url", side_effect=_selective_validate),
-                mock.patch("http_utils.build_safe_opener", return_value=fake_opener),
+                mock.patch.object(http_utils._CONNECTION_POOL, "open", side_effect=_redirect_to_loopback) as m_open,
             ):
                 verdict, detail, final = check_links.probe("http://public.example.org/start")
 
@@ -186,7 +183,7 @@ class CheckLinksSecurityTests(unittest.TestCase):
             self.assertIn("Disallowed IP address", detail)
             self.assertEqual(final, "http://public.example.org/start")
             self.assertEqual(internal_hits, [])
-            self.assertEqual(fake_opener.open.call_count, 1)
+            self.assertEqual(m_open.call_count, 1)
         finally:
             internal_srv.shutdown()
             internal_srv.server_close()

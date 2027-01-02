@@ -183,7 +183,6 @@ function extractForgeOwner(url: string): string | null {
     return null;
   }
 }
-}
 
 function parseEntryIdentity(repo: RepoRecord): {
   author: string | null;
