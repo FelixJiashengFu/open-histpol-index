@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Bookmark, Languages, Menu, Moon, Search, Sun, X } from 'lucide-react';
+import { Bookmark, Languages, Menu, Moon, Search, Star, Sun, X } from 'lucide-react';
 import { getSearchShortcutHint } from '../data/platform';
 import { t, toBcp47 } from '../i18n/translations';
 import type { Lang, ViewTab } from '../types/catalog';
@@ -43,6 +43,7 @@ export function Header({
   onToggleSavedView,
 }: HeaderProps) {
   const zh = lang === 'zh';
+  const starLabel = zh ? '在 GitHub 上给 OpenHistPolIndex 点星' : 'Star OpenHistPolIndex on GitHub';
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const headerRef = useRef<HTMLElement>(null);
   const menuToggleRef = useRef<HTMLButtonElement>(null);
@@ -82,7 +83,7 @@ export function Header({
   ];
 
   const iconBtn =
-    'press inline-flex h-9 items-center justify-center gap-1.5 rounded-full px-1.5 sm:px-2 lg:px-2.5 text-[13px] font-medium cursor-pointer hover:bg-[var(--accent-primary-soft)]';
+    'press inline-flex h-9 items-center justify-center gap-1.5 rounded-full px-1.5 max-[360px]:px-1 sm:px-2 lg:px-2.5 text-[13px] font-medium cursor-pointer hover:bg-[var(--accent-primary-soft)]';
   const openSearchLabel = t(lang, 'openSearch', { shortcut: getSearchShortcutHint() });
 
   return (
@@ -170,9 +171,22 @@ export function Header({
           <button type="button" onClick={onOpenSearch} aria-label={openSearchLabel} title={openSearchLabel} className={iconBtn}>
             <Search className="w-4 h-4" aria-hidden="true" />
           </button>
-          <a href={REPO} target="_blank" rel="noopener noreferrer" aria-label="GitHub" title="GitHub" className={iconBtn}>
-            <GithubMark className="w-4 h-4" />
-            <span className="hidden lg:inline">GitHub</span>
+          <a
+            href={REPO}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={starLabel}
+            title={starLabel}
+            className={`${iconBtn} group bg-[var(--accent-primary-soft)] hover:text-[var(--text-primary)]`}
+          >
+            <span className="relative">
+              <GithubMark className="w-4 h-4" />
+              <Star
+                className="absolute -bottom-1 -right-1 size-3 fill-amber-300 text-amber-900 motion-safe:transition-transform group-hover:scale-110"
+                aria-hidden="true"
+              />
+            </span>
+            <span className="hidden lg:inline">{zh ? '点星' : 'Star'}</span>
           </a>
           <button type="button" onClick={onToggleLang} aria-label={t(lang, 'toggleLang')} title={t(lang, 'toggleLang')} className={iconBtn}>
             <Languages className="w-4 h-4" aria-hidden="true" />
