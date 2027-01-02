@@ -24,7 +24,15 @@ const WARNING_SOURCE_TO_KEY: Record<OptionalDataSource, TextKey> = {
   desc_zh: 'warningSourceDescZh',
 };
 
-export function LoadingView({ lang, announceOnMount = false }: { lang: Lang; announceOnMount?: boolean }) {
+export function LoadingView({
+  lang,
+  announceOnMount = false,
+  inline = false,
+}: {
+  lang: Lang;
+  announceOnMount?: boolean;
+  inline?: boolean;
+}) {
   const { announce } = useLiveAnnouncer();
 
   useEffect(() => {
@@ -41,7 +49,11 @@ export function LoadingView({ lang, announceOnMount = false }: { lang: Lang; ann
     >
       <div className="text-center space-y-2">
         <BookOpen className="w-8 h-8 mx-auto animate-pulse" style={{ color: 'var(--accent-primary)' }} aria-hidden="true" />
-        <h1 className="text-base font-semibold">{t(lang, 'loadingTitle')}</h1>
+        {inline ? (
+          <h2 className="text-base font-semibold">{t(lang, 'loadingTitle')}</h2>
+        ) : (
+          <h1 className="text-base font-semibold">{t(lang, 'loadingTitle')}</h1>
+        )}
         <p className="text-xs" style={{ color: 'var(--text-muted)' }}>
           {t(lang, 'loadingDesc')}
         </p>
